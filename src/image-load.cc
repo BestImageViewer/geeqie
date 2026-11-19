@@ -151,7 +151,6 @@ static void image_loader_init(GTypeInstance *instance, gpointer)
 	il->read_buffer_size = IMAGE_LOADER_READ_BUFFER_SIZE_DEFAULT;
 	il->idle_read_loop_count = IMAGE_LOADER_IDLE_READ_LOOP_COUNT_DEFAULT;
 	il->input_buffer = nullptr;
-	il->preview_free = nullptr;
 
 	il->requested_width = 0;
 	il->requested_height = 0;
@@ -930,8 +929,6 @@ static gboolean image_loader_setup_source(ImageLoader *il)
 {
 	if (!il || il->backend || il->input_buffer) return FALSE;
 
-	il->input_buffer = nullptr;
-
 #if HAVE_FFMPEGTHUMBNAILER
 	// Video frames come from the video backend, not RAW preview extraction.
 	if (il->fd && il->fd->format_class == FORMAT_CLASS_VIDEO) return image_loader_read_source(il);
@@ -945,21 +942,11 @@ static gboolean image_loader_setup_source(ImageLoader *il)
 		if (options->thumbnails.use_exif)
 			{
 			il->input_buffer = exif_get_preview(exif, il->bytes_total, il->requested_width, il->requested_height);
-
-			if (il->input_buffer)
-				{
-				il->preview_free = exif_free_preview;
-				}
 			}
 		else
 #endif
 			{
 			il->input_buffer = libraw_get_preview(il->fd->path, il->bytes_total);
-
-			if (il->input_buffer)
-				{
-				il->preview_free = libraw_free_preview;
-				}
 			}
 
 #if HAVE_EXIV2
@@ -968,17 +955,10 @@ static gboolean image_loader_setup_source(ImageLoader *il)
 			{
 			il->input_buffer = exif_get_preview(exif, il->bytes_total, 0, 0); /* get the largest available preview image or NULL for normal images*/
 
-			if (il->input_buffer)
+			if (il->input_buffer && !is_jpeg_container(il->input_buffer, il->bytes_total))
 				{
 				/* exiv2 sometimes returns a pointer to a file section that is not a jpeg */
-				if (!is_jpeg_container(il->input_buffer, il->bytes_total))
-					{
-					g_clear_pointer(&il->input_buffer, exif_free_preview);
-					}
-				else
-					{
-					il->preview_free = exif_free_preview;
-					}
+				g_clear_pointer(&il->input_buffer, g_free);
 				}
 			}
 #endif
@@ -987,30 +967,18 @@ static gboolean image_loader_setup_source(ImageLoader *il)
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 3, "Usable reduced size (preview) image loaded from file %s", il->fd->path); // NOTRANSLATE: Diagnostic message.
 			}
+
 		exif_free_fd(il->fd, exif);
 		}
 
-	if (!il->input_buffer)
-		{
-		if (!image_loader_read_source(il)) return FALSE;
-		il->preview_free = nullptr;
-		}
-
-	return TRUE;
+	return il->input_buffer || image_loader_read_source(il);
 }
 
 static void image_loader_stop_source(ImageLoader *il)
 {
 	if (!il) return;
 
-	if (il->preview_free)
-		{
-		g_clear_pointer(&il->input_buffer, il->preview_free);
-		}
-	else
-		{
-		g_clear_pointer(&il->input_buffer, g_free);
-		}
+	g_clear_pointer(&il->input_buffer, g_free);
 }
 
 static void image_loader_stop(ImageLoader *il)

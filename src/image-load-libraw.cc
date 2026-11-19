@@ -31,19 +31,11 @@
 
 #if HAVE_RAW
 
+#include <algorithm>
+
 #include <libraw/libraw.h>
 
-#include "misc.h"
 #include "ui-fileops.h"
-
-namespace
-{
-
-// key: pointer to LibRaw thumb
-// value: LibRaw
-GHashTable *libraw_previews = nullptr;
-
-} // namespace
 
 guchar *libraw_get_preview(const gchar *path, gsize &data_len)
 {
@@ -57,35 +49,20 @@ guchar *libraw_get_preview(const gchar *path, gsize &data_len)
 		lr->recycle_datastream();
 		if (ret == LIBRAW_SUCCESS && lr->is_jpeg_thumb())
 			{
-			auto *ptr = reinterpret_cast<guchar *>(lr->imgdata.thumbnail.thumb);
+			auto *b = static_cast<guchar *>(g_try_malloc(lr->imgdata.thumbnail.tlength));
+			if (!b) return nullptr;
+
+			std::copy_n(lr->imgdata.thumbnail.thumb, lr->imgdata.thumbnail.tlength, b);
 			data_len = lr->imgdata.thumbnail.tlength;
 
-			if (!libraw_previews)
-				libraw_previews = g_hash_table_new_full(g_direct_hash, g_direct_equal, nullptr, delete_cb<LibRaw>);
-
-			if (!g_hash_table_insert(libraw_previews, ptr, lr.release()))
-				{
-				log_printf("warning: key %p already existed in libraw_previews\n", ptr);
-				}
-
-			return ptr;
+			return b;
 			}
 		}
+
 	return nullptr;
 }
 
-void libraw_free_preview(const guchar *buf)
-{
-	if (g_hash_table_remove(libraw_previews, buf)) return;
-
-	g_assert_not_reached();
-}
-
 #else /* !define HAVE_RAW */
-
-void libraw_free_preview(const guchar *)
-{
-}
 
 guchar *libraw_get_preview(const gchar *, gsize &)
 {

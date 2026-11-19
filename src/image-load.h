@@ -103,9 +103,6 @@ struct ImageLoader
 	gsize bytes_read;
 	gsize bytes_total;
 
-	using PreviewFreeFunc = void (*)(const guchar *buf);
-	PreviewFreeFunc preview_free;
-
 	gint requested_width;
 	gint requested_height;
 
