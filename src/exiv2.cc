@@ -1207,9 +1207,12 @@ guchar *exif_get_preview(const ExifData *exif, gsize &data_len, gint requested_w
 		// Let's not touch data_len until we finish copy.
 		// Just in case we run into OOM.
 		const size_t img_sz = img.size();
-		auto *b = new Exiv2::byte[img_sz];
+		auto *b = static_cast<guchar *>(g_try_malloc(img_sz));
+		if (!b) return nullptr;
+
 		std::copy_n(img.pData(), img_sz, b);
 		data_len = img_sz;
+
 		return b;
 		}
 	catch (Exiv2::AnyError& e)
@@ -1217,11 +1220,6 @@ guchar *exif_get_preview(const ExifData *exif, gsize &data_len, gint requested_w
 		debug_exception(e);
 		return nullptr;
 		}
-}
-
-void exif_free_preview(const guchar *buf)
-{
-	delete[] static_cast<const Exiv2::byte*>(buf);
 }
 
 /* embedded icc in jpeg */

@@ -24,7 +24,6 @@
 #include <glib.h>
 
 guchar *libraw_get_preview(const gchar *path, gsize &data_len);
-void libraw_free_preview(const guchar *buf);
 
 #endif
 
