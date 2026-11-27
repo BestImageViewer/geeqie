@@ -24,6 +24,7 @@
 
 #include "gtest/gtest.h"
 
+#include <gtk/gtk.h>
 #include <pango/pangocairo.h>
 
 #include "gq-color.h"
@@ -133,6 +134,31 @@ TEST(PixbufDrawLayout, KeepsAntialiasedTextColorOnTransparentBackground)
 			}
 		}
 	EXPECT_TRUE(found_edge);
+}
+
+TEST(PixbufToSizedPaintable, ReportsLogicalSizeAndDrawsAtRequestedSize)
+{
+	EXPECT_EQ(pixbuf_to_sized_paintable(nullptr, 10, 10), nullptr);
+
+	// A thumbnail rendered at twice the logical size, as for a HiDPI display.
+	g_autoptr(GdkPixbuf) pixbuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, 192, 128);
+	gdk_pixbuf_fill(pixbuf, 0xff0000ff);
+	g_autoptr(GdkPaintable) paintable = pixbuf_to_sized_paintable(pixbuf, 96, 64);
+	ASSERT_NE(paintable, nullptr);
+	EXPECT_EQ(gdk_paintable_get_intrinsic_width(paintable), 96);
+	EXPECT_EQ(gdk_paintable_get_intrinsic_height(paintable), 64);
+	EXPECT_DOUBLE_EQ(gdk_paintable_get_intrinsic_aspect_ratio(paintable), 1.5);
+	EXPECT_EQ(gdk_paintable_get_flags(paintable), GDK_PAINTABLE_STATIC_SIZE | GDK_PAINTABLE_STATIC_CONTENTS);
+
+	// The full texture is drawn into the area it is given.
+	GtkSnapshot *snapshot = gtk_snapshot_new();
+	gdk_paintable_snapshot(paintable, GDK_SNAPSHOT(snapshot), 96, 64);
+	g_autoptr(GskRenderNode) node = gtk_snapshot_free_to_node(snapshot);
+	ASSERT_NE(node, nullptr);
+	graphene_rect_t bounds;
+	gsk_render_node_get_bounds(node, &bounds);
+	EXPECT_FLOAT_EQ(bounds.size.width, 96);
+	EXPECT_FLOAT_EQ(bounds.size.height, 64);
 }
 
 }  // anonymous namespace

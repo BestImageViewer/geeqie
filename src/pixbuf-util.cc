@@ -181,6 +181,97 @@ gboolean pixbuf_to_file_as_png(GdkPixbuf *pixbuf, const gchar *filename)
 	return ret;
 }
 
+namespace
+{
+
+struct SizedPaintable
+{
+	GObject parent;
+	GdkPaintable *paintable;
+	gint width;
+	gint height;
+};
+
+struct SizedPaintableClass
+{
+	GObjectClass parent_class;
+};
+
+void sized_paintable_iface_init(gpointer g_iface, gpointer);
+
+G_DEFINE_TYPE_WITH_CODE(SizedPaintable, sized_paintable, G_TYPE_OBJECT,
+                        G_IMPLEMENT_INTERFACE(GDK_TYPE_PAINTABLE, sized_paintable_iface_init))
+
+SizedPaintable *sized_paintable_from(GdkPaintable *paintable)
+{
+	return reinterpret_cast<SizedPaintable *>(paintable);
+}
+
+void sized_paintable_snapshot(GdkPaintable *paintable, GdkSnapshot *snapshot, double width, double height)
+{
+	gdk_paintable_snapshot(sized_paintable_from(paintable)->paintable, snapshot, width, height);
+}
+
+int sized_paintable_get_intrinsic_width(GdkPaintable *paintable)
+{
+	return sized_paintable_from(paintable)->width;
+}
+
+int sized_paintable_get_intrinsic_height(GdkPaintable *paintable)
+{
+	return sized_paintable_from(paintable)->height;
+}
+
+double sized_paintable_get_intrinsic_aspect_ratio(GdkPaintable *paintable)
+{
+	const auto *self = sized_paintable_from(paintable);
+	return static_cast<double>(self->width) / self->height;
+}
+
+GdkPaintableFlags sized_paintable_get_flags(GdkPaintable *)
+{
+	return static_cast<GdkPaintableFlags>(GDK_PAINTABLE_STATIC_SIZE | GDK_PAINTABLE_STATIC_CONTENTS);
+}
+
+void sized_paintable_iface_init(gpointer g_iface, gpointer)
+{
+	auto *iface = static_cast<GdkPaintableInterface *>(g_iface);
+	iface->snapshot = sized_paintable_snapshot;
+	iface->get_intrinsic_width = sized_paintable_get_intrinsic_width;
+	iface->get_intrinsic_height = sized_paintable_get_intrinsic_height;
+	iface->get_intrinsic_aspect_ratio = sized_paintable_get_intrinsic_aspect_ratio;
+	iface->get_flags = sized_paintable_get_flags;
+}
+
+void sized_paintable_finalize(GObject *object)
+{
+	g_clear_object(&reinterpret_cast<SizedPaintable *>(object)->paintable);
+	G_OBJECT_CLASS(sized_paintable_parent_class)->finalize(object);
+}
+
+void sized_paintable_class_init(SizedPaintableClass *klass)
+{
+	G_OBJECT_CLASS(klass)->finalize = sized_paintable_finalize;
+}
+
+void sized_paintable_init(SizedPaintable *)
+{
+}
+
+} // namespace
+
+GdkPaintable *pixbuf_to_sized_paintable(GdkPixbuf *pixbuf, gint width, gint height)
+{
+	if (!pixbuf) return nullptr;
+
+	auto *self = static_cast<SizedPaintable *>(g_object_new(sized_paintable_get_type(), nullptr));
+	self->paintable = GDK_PAINTABLE(pixbuf_to_texture(pixbuf));
+	self->width = std::max(1, width);
+	self->height = std::max(1, height);
+
+	return GDK_PAINTABLE(self);
+}
+
 GdkTexture *pixbuf_to_texture(GdkPixbuf *pixbuf)
 {
 	if (!pixbuf) return nullptr;
