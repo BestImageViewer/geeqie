@@ -41,7 +41,11 @@ void history_list_add_to_key(const gchar *key, const gchar *path, gint max);
 void history_list_item_change(const gchar *key, const gchar *oldpath, const gchar *newpath);
 void history_list_item_move(const gchar *key, const gchar *path, gint direction);
 void history_list_item_remove(const gchar *key, const gchar *path);
-gchar *get_recent_viewed_folder_image(gchar *path);
+gchar *get_recent_viewed_folder_image(const gchar *path);
+
+using RecentViewedFolderImageNotifyFunc = void (*)(const gchar *image_path, gpointer data);
+void recent_viewed_folder_image_notify_add(RecentViewedFolderImageNotifyFunc func, gpointer data);
+void recent_viewed_folder_image_notify_remove(RecentViewedFolderImageNotifyFunc func, gpointer data);
 
 const gchar *history_list_find_last_path_by_key(const gchar *key);
 
