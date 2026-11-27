@@ -111,6 +111,9 @@ void thumb_loader_std_thumb_file_validate_cancel(ThumbLoaderStd *tl);
 void thumb_std_maint_removed(const gchar *source);
 void thumb_std_maint_moved(const gchar *source, const gchar *dest);
 
+/** Wait until thumbnails being written to the cache in the background are saved. */
+void thumb_std_wait_for_saves();
+
 
 /** @} */
 

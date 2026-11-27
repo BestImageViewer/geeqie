@@ -114,7 +114,7 @@ protected:
 		return pixels;
 	}
 
-	static void load(FileData *fd, gint width = 128, gint height = 128)
+	static void load(FileData *fd, gint width = 128, gint height = 128, bool wait_for_save = true)
 	{
 		struct Completion { bool done = false; bool failed = false; } result;
 		auto *loader = thumb_loader_std_new(width, height);
@@ -139,6 +139,8 @@ protected:
 		EXPECT_TRUE(result.done);
 		EXPECT_FALSE(result.failed);
 		thumb_loader_std_free(loader);
+		// Cache files are written in the background.
+		if (wait_for_save) thumb_std_wait_for_saves();
 	}
 
 	gchar *directory = nullptr;
@@ -184,6 +186,28 @@ TEST_F(ThumbnailReplacement, CachedThumbnailsDoNotWaitForTheMainImage)
 	cache_remove_thumbnails(path);
 	auto uncached = FileData::new_simple(path);
 	EXPECT_EQ(loader_priority(uncached), G_PRIORITY_LOW);
+}
+
+TEST_F(ThumbnailReplacement, RemovingImageDiscardsThumbnailBeingWritten)
+{
+	g_autoptr(GdkPixbuf) pixels = write_detailed_image();
+	use_large_cache();
+	g_autofree gchar *cache_dir = g_path_get_dirname(cache_path);
+	for (gint i = 0; i < 20; ++i)
+		{
+		auto fd = FileData::new_simple(path);
+		load(fd, 256, 256, false);
+		// The thumbnail is still being written when its image is removed.
+		thumb_std_maint_removed(path);
+		thumb_std_wait_for_saves();
+		EXPECT_FALSE(g_file_test(cache_path, G_FILE_TEST_EXISTS));
+		}
+
+	// No temporary files are left behind.
+	g_autoptr(GDir) dir = g_dir_open(cache_dir, 0, nullptr);
+	ASSERT_NE(dir, nullptr);
+	g_autofree gchar *name = g_path_get_basename(cache_path);
+	while (const gchar *entry = g_dir_read_name(dir)) EXPECT_FALSE(g_str_has_prefix(entry, name)) << entry;
 }
 
 TEST_F(ThumbnailReplacement, LegacyThumbnailWithoutSizeRemainsUsable)
@@ -341,6 +365,8 @@ TEST_F(ThumbnailReplacement, MovingCachedThumbnailsPreservesGroupingWithoutScann
 		}
 	EXPECT_FALSE(g_file_test(cache_path, G_FILE_TEST_EXISTS));
 	EXPECT_FALSE(g_file_test(large_source, G_FILE_TEST_EXISTS));
+	// The moved thumbnails are written in the background.
+	thumb_std_wait_for_saves();
 	EXPECT_EQ(unrelated->size, 0);
 	EXPECT_FALSE(image->disable_grouping);
 	EXPECT_FALSE(sidecar->disable_grouping);

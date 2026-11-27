@@ -27,9 +27,12 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <memory>
+#include <set>
 #include <string>
 
 #include <glib-object.h>
+#include <glib/gstdio.h>
 
 #include <config.h>
 
@@ -277,6 +280,94 @@ static gboolean thumb_loader_std_validate(ThumbLoaderStd *tl, GdkPixbuf *pixbuf)
 	return TRUE;
 }
 
+namespace
+{
+
+struct ThumbSaveJob
+{
+	ThumbSaveJob() = default;
+	ThumbSaveJob(const ThumbSaveJob &) = delete;
+	ThumbSaveJob &operator=(const ThumbSaveJob &) = delete;
+	~ThumbSaveJob()
+	{
+		g_object_unref(pixbuf);
+	}
+
+	GdkPixbuf *pixbuf = nullptr; /**< owned */
+	std::string source; /**< UTF-8 path of the image */
+	std::string thumb_pathl; /**< in the file system encoding */
+	std::string uri;
+	std::string mtime;
+	std::string size;
+	mode_t mode = 0;
+};
+
+struct ThumbSaveQueue
+{
+	GMutex mutex;
+	GCond cond;
+	std::multiset<std::string> sources; /**< images whose thumbnails are being written */
+};
+
+ThumbSaveQueue &thumb_save_queue()
+{
+	static ThumbSaveQueue queue{};
+	return queue;
+}
+
+/* Runs in a thread: writes a temporary file, then renames it into place */
+void thumb_save_run(gpointer data, gpointer)
+{
+	std::unique_ptr<ThumbSaveJob> job(static_cast<ThumbSaveJob *>(data));
+
+	static gint counter = 0;
+	g_autofree gchar *tmp_pathl = g_strdup_printf("%s.%d.tmp", job->thumb_pathl.c_str(), g_atomic_int_add(&counter, 1));
+	g_autofree gchar *mark_app = g_strdup_printf("%s %s", GQ_APPNAME, VERSION);
+	gboolean success = gdk_pixbuf_save(job->pixbuf, tmp_pathl, "png", nullptr,
+	                                   THUMB_MARKER_URI, job->uri.c_str(),
+	                                   THUMB_MARKER_MTIME, job->mtime.c_str(),
+	                                   THUMB_MARKER_SIZE, job->size.c_str(),
+	                                   THUMB_MARKER_APP, mark_app,
+	                                   NULL);
+	if (success)
+		{
+		chmod(tmp_pathl, job->mode);
+		success = g_rename(tmp_pathl, job->thumb_pathl.c_str()) == 0;
+		}
+	if (!success) g_unlink(tmp_pathl);
+
+	auto &queue = thumb_save_queue();
+	g_autoptr(GMutexLocker) locker = g_mutex_locker_new(&queue.mutex);
+	queue.sources.erase(queue.sources.find(job->source));
+	g_cond_broadcast(&queue.cond);
+}
+
+void thumb_save_push(ThumbSaveJob *job)
+{
+	constexpr gint save_threads = 2;
+	static GThreadPool *pool = g_thread_pool_new(thumb_save_run, nullptr, save_threads, FALSE, nullptr);
+
+	auto &queue = thumb_save_queue();
+	{
+	g_autoptr(GMutexLocker) locker = g_mutex_locker_new(&queue.mutex);
+	queue.sources.insert(job->source);
+	}
+	g_thread_pool_push(pool, job, nullptr);
+}
+
+/* Waits until the thumbnails of source, or all thumbnails if it is nullptr, are written */
+void thumb_save_wait(const gchar *source)
+{
+	auto &queue = thumb_save_queue();
+	g_autoptr(GMutexLocker) locker = g_mutex_locker_new(&queue.mutex);
+	while (source ? queue.sources.count(source) > 0 : !queue.sources.empty())
+		{
+		g_cond_wait(&queue.cond, &queue.mutex);
+		}
+}
+
+} // namespace
+
 static void thumb_loader_std_save(ThumbLoaderStd *tl, GdkPixbuf *pixbuf)
 {
 	gboolean fail;
@@ -330,39 +421,24 @@ static void thumb_loader_std_save(ThumbLoaderStd *tl, GdkPixbuf *pixbuf)
 	DEBUG_LOG(DebugCategory::THUMBNAILS, 2, "thumb saving: %s", tl->fd->path);
 	DEBUG_LOG(DebugCategory::THUMBNAILS, 2, "       saved: %s", tl->thumb_path);
 
-	/* save thumb, using a temp file then renaming into place */
-	g_autofree gchar *tmp_path = unique_filename(tl->thumb_path, ".tmp", "_", 2);
-	if (tmp_path)
-		{
-		const gchar *mark_uri;
-		gboolean success;
+	/* Encoding the PNG takes longer than decoding a JPEG at reduced size;
+	 * write it in the background so the thumbnail is shown at once.
+	 */
+	auto *job = new ThumbSaveJob();
+	job->pixbuf = pixbuf;
+	job->source = tl->fd->path;
+	g_autofree gchar *thumb_pathl = path_from_utf8(tl->thumb_path);
+	job->thumb_pathl = thumb_pathl;
+	job->uri = (tl->cache_local) ? tl->local_uri : tl->thumb_uri;
+	job->mtime = std::to_string(static_cast<unsigned long long>(tl->source_mtime));
+	job->size = std::to_string(static_cast<unsigned long long>(tl->source_size));
+	job->mode = (tl->cache_local) ? tl->source_mode : S_IRUSR | S_IWUSR;
+	thumb_save_push(job);
+}
 
-		mark_uri = (tl->cache_local) ? tl->local_uri :tl->thumb_uri;
-
-		g_autofree gchar *mark_app = g_strdup_printf("%s %s", GQ_APPNAME, VERSION);
-		const std::string mark_mtime = std::to_string(static_cast<unsigned long long>(tl->source_mtime));
-		const std::string mark_size = std::to_string(static_cast<unsigned long long>(tl->source_size));
-		g_autofree gchar *pathl = path_from_utf8(tmp_path);
-		success = gdk_pixbuf_save(pixbuf, pathl, "png", nullptr,
-		                          THUMB_MARKER_URI, mark_uri,
-		                          THUMB_MARKER_MTIME, mark_mtime.c_str(),
-		                          THUMB_MARKER_SIZE, mark_size.c_str(),
-		                          THUMB_MARKER_APP, mark_app,
-		                          NULL);
-		if (success)
-			{
-			chmod(pathl, (tl->cache_local) ? tl->source_mode : S_IRUSR | S_IWUSR);
-			success = rename_file(tmp_path, tl->thumb_path);
-			}
-
-		if (!success)
-			{
-			DEBUG_LOG(DebugCategory::THUMBNAILS, 2, "thumb save failed: %s", tl->fd->path);
-			DEBUG_LOG(DebugCategory::THUMBNAILS, 2, "            thumb: %s", tl->thumb_path);
-			}
-		}
-
-	g_object_unref(G_OBJECT(pixbuf));
+void thumb_std_wait_for_saves()
+{
+	thumb_save_wait(nullptr);
 }
 
 static void thumb_loader_std_set_fallback(ThumbLoaderStd *tl)
@@ -965,6 +1041,9 @@ static void thumb_std_maint_remove_one(const gchar *source, const gchar *uri, gb
 /* this also removes local thumbnails (the source is gone so it makes sense) */
 void thumb_std_maint_removed(const gchar *source)
 {
+	/* A pending write must not recreate the removed thumbnail */
+	thumb_save_wait(source);
+
 	g_autofree gchar *sourcel = path_from_utf8(source);
 	g_autofree gchar *uri = g_filename_to_uri(sourcel, nullptr, nullptr);
 
@@ -1087,6 +1166,9 @@ static gboolean thumb_std_maint_move_idle(gpointer)
 
 		thumb_std_maint_move_list = g_list_remove(thumb_std_maint_move_list, tm);
 		if (!thumb_std_maint_move_list) thumb_std_maint_move_tail = nullptr;
+
+		/* Move the thumbnail only once it is written */
+		thumb_save_wait(tm->source);
 
 		g_autofree gchar *pathl = path_from_utf8(tm->source);
 		tm->source_uri = g_filename_to_uri(pathl, nullptr, nullptr);

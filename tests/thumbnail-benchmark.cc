@@ -211,6 +211,7 @@ TEST(ThumbnailBenchmark, DISABLED_FolderWithMainImage)
 				}
 			thumb_loader_std_free(loader);
 			}
+		thumb_std_wait_for_saves();
 	};
 
 	const auto measure = [&](const gchar *label, bool with_files) -> Timing
@@ -247,6 +248,8 @@ TEST(ThumbnailBenchmark, DISABLED_FolderWithMainImage)
 		        with_files ? static_cast<size_t>(vf_count(bench.vf)) : 0, timing.main_ms, timing.visible_ms, timing.queue_ms);
 		EXPECT_NE(timing.main_ms, 0);
 		if (with_files) EXPECT_NE(timing.queue_ms, 0);
+		// Cache files are written in the background; the next case needs them.
+		thumb_std_wait_for_saves();
 		return timing;
 	};
 
