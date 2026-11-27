@@ -4,6 +4,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 #include <glib.h>
 #include <glib/gstdio.h>
@@ -202,6 +203,83 @@ TEST(HistoryList, CollectionHistorySurvivesReloadWithIndependentLimit)
 		g_unlink(name);
 		}
 	g_unlink(filename);
+	g_rmdir(directory);
+}
+
+TEST(HistoryList, RecentViewedFolderImageTracksFoldersAndNotifiesChanges)
+{
+	if (!options) options = conf_options_new();
+	const gint image_limit = options->recent_folder_image_list_maxsize;
+	options->recent_folder_image_list_maxsize = 10;
+	HistoryList saved_items;
+	if (auto *items = history_list_find_by_key("image_list")) saved_items = *items;
+	history_list_free_key("image_list");
+
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-recent-image-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	g_autofree gchar *subdirectory = g_build_filename(directory, "sub", nullptr);
+	ASSERT_EQ(g_mkdir(subdirectory, 0700), 0);
+	g_autofree gchar *first = g_build_filename(directory, "first.jpg", nullptr);
+	g_autofree gchar *second = g_build_filename(directory, "second.jpg", nullptr);
+	g_autofree gchar *nested = g_build_filename(subdirectory, "nested.jpg", nullptr);
+	for (const gchar *name : {first, second, nested})
+		{
+		EXPECT_TRUE(g_file_set_contents(name, "", 0, nullptr));
+		}
+
+	std::vector<std::string> notified;
+	const RecentViewedFolderImageNotifyFunc notify = [](const gchar *image_path, gpointer data)
+	{
+		static_cast<std::vector<std::string> *>(data)->emplace_back(image_path);
+	};
+	recent_viewed_folder_image_notify_add(notify, &notified);
+
+	const auto recent_image = [](const gchar *path)
+	{
+		g_autofree gchar *image = get_recent_viewed_folder_image(path);
+		return std::string(image ? image : "");
+	};
+
+	EXPECT_EQ(recent_image(directory), "");
+
+	image_chain_append_end(first);
+	EXPECT_EQ(recent_image(directory), first);
+	EXPECT_EQ(notified, std::vector<std::string>({first}));
+
+	// Images in subfolders do not belong to the parent folder.
+	image_chain_append_end(nested);
+	EXPECT_EQ(recent_image(directory), first);
+	EXPECT_EQ(recent_image(subdirectory), nested);
+	EXPECT_EQ(notified, std::vector<std::string>({first, nested}));
+
+	// Viewing the image that is already the last in its folder is not a change.
+	image_chain_append_end(first);
+	EXPECT_EQ(notified, std::vector<std::string>({first, nested}));
+
+	image_chain_append_end(second);
+	EXPECT_EQ(recent_image(directory), second);
+	EXPECT_EQ(notified, std::vector<std::string>({first, nested, second}));
+
+	// A deleted image is not reported.
+	g_unlink(second);
+	EXPECT_EQ(recent_image(directory), "");
+
+	recent_viewed_folder_image_notify_remove(notify, &notified);
+	image_chain_append_end(first);
+	EXPECT_EQ(notified, std::vector<std::string>({first, nested, second}));
+
+	options->recent_folder_image_list_maxsize = 0;
+	EXPECT_EQ(recent_image(directory), "");
+
+	options->recent_folder_image_list_maxsize = image_limit;
+	history_list_free_key("image_list");
+	for (auto work = saved_items.crbegin(); work != saved_items.crend(); ++work)
+		{
+		history_list_add_to_key("image_list", work->c_str(), 0);
+		}
+	g_unlink(first);
+	g_unlink(nested);
+	g_rmdir(subdirectory);
 	g_rmdir(directory);
 }
 

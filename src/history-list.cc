@@ -24,6 +24,7 @@
 #include <cstdio>
 #include <cstring>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include <gio/gio.h>
@@ -103,6 +104,8 @@ HistoryChain history_chain{};
 HistoryChain image_chain{};
 
 std::unordered_map<std::string, HistoryList> history_list_map;
+
+std::vector<std::pair<RecentViewedFolderImageNotifyFunc, gpointer>> recent_viewed_folder_image_notify_list;
 
 bool dirname_compare(const std::string &item, const gchar *path)
 {
@@ -479,7 +482,7 @@ HistoryList *history_list_find_by_key(const gchar *key)
  *
  * Returned string should be freed
  */
-gchar *get_recent_viewed_folder_image(gchar *path)
+gchar *get_recent_viewed_folder_image(const gchar *path)
 {
 	if (options->recent_folder_image_list_maxsize == 0)
 		{
@@ -512,12 +515,42 @@ static void update_recent_viewed_folder_image_list(const gchar *path)
 	                         [image_dir](const std::string &item){ return dirname_compare(item, image_dir); });
 	if (work != items.end())
 		{
+		const bool changed = (*work != path);
 		*work = path;
 		items.splice(items.begin(), items, work);
+		if (!changed) return;
 		}
 	else
 		{
 		items.emplace_front(path);
 		}
+
+	/* Copy, so that a listener may add or remove listeners */
+	const auto listeners = recent_viewed_folder_image_notify_list;
+	for (const auto &[func, data] : listeners)
+		{
+		func(path, data);
+		}
+}
+
+/**
+ * @brief Registers a function called whenever the last image viewed in a folder changes
+ * @param func Function called with the path of the newly viewed image
+ * @param data User data passed to @a func
+ */
+void recent_viewed_folder_image_notify_add(RecentViewedFolderImageNotifyFunc func, gpointer data)
+{
+	if (!func) return;
+
+	recent_viewed_folder_image_notify_list.emplace_back(func, data);
+}
+
+/**
+ * @brief Unregisters a function added with recent_viewed_folder_image_notify_add()
+ */
+void recent_viewed_folder_image_notify_remove(RecentViewedFolderImageNotifyFunc func, gpointer data)
+{
+	auto &list = recent_viewed_folder_image_notify_list;
+	list.erase(std::remove(list.begin(), list.end(), std::make_pair(func, data)), list.end());
 }
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */
