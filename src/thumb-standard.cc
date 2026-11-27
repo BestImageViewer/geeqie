@@ -665,7 +665,12 @@ static void thumb_loader_std_progress_cb(ImageLoader *, gdouble percent, gpointe
 static gboolean thumb_loader_std_setup(ThumbLoaderStd *tl, FileData *fd)
 {
 	tl->il = image_loader_new(fd);
-	image_loader_set_priority(tl->il, G_PRIORITY_LOW);
+	/* Reading a cached thumbnail is quick, so it does not wait for the main image
+	 * and is shown promptly. Generating a thumbnail waits for the main image.
+	 * Cached thumbnails share the main image's priority rather than exceeding it;
+	 * otherwise their completions would delay showing the main image.
+	 */
+	image_loader_set_priority(tl->il, fd != tl->fd ? G_PRIORITY_DEFAULT_IDLE : G_PRIORITY_LOW);
 
 	// Decode enough detail for both the display and the standard cache. A square
 	// bound also accommodates EXIF orientations that exchange width and height.
