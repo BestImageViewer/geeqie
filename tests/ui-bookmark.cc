@@ -18,6 +18,22 @@
 namespace
 {
 
+/* Returns the buttons of a bookmark list in display order */
+std::vector<GtkWidget *> bookmark_buttons(GtkWidget *bookmarks)
+{
+	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
+	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
+	auto *items = gtk_widget_get_first_child(box);
+
+	std::vector<GtkWidget *> buttons;
+	for (auto *child = items ? gtk_widget_get_first_child(items) : nullptr; child; child = gtk_widget_get_next_sibling(child))
+		{
+		buttons.push_back(GTK_IS_FLOW_BOX_CHILD(child) ? gtk_flow_box_child_get_child(GTK_FLOW_BOX_CHILD(child)) : child);
+		}
+
+	return buttons;
+}
+
 bool wait_availability(const std::function<bool()> &ready)
 {
 	const auto deadline = g_get_monotonic_time() + 3 * G_TIME_SPAN_SECOND;
@@ -87,10 +103,10 @@ TEST(BookmarkDestination, UnavailableShortcutsRemainEditableAndRecover)
 	auto *window = gtk_window_new();
 	gtk_window_set_child(GTK_WINDOW(window), bookmarks);
 	gtk_window_present(GTK_WINDOW(window));
-	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
-	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
-	auto *missing_button = gtk_widget_get_first_child(box);
-	auto *available_button = gtk_widget_get_next_sibling(missing_button);
+	const auto buttons = bookmark_buttons(bookmarks);
+	ASSERT_EQ(buttons.size(), 2U);
+	auto *missing_button = buttons[0];
+	auto *available_button = buttons[1];
 	ASSERT_TRUE(wait_availability([&]()
 		{
 		return gtk_widget_get_mapped(bookmarks) &&
@@ -182,10 +198,8 @@ TEST(BookmarkDestination, HighlightSurvivesRefreshAndModeChanges)
 
 	// Adding another entry rebuilds the buttons without losing the destination.
 	bookmark_list_add(bookmarks, "Third", "/tmp/third.gqv");
-	GtkWidget *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
-	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
 	guint highlighted = 0;
-	for (GtkWidget *child = gtk_widget_get_first_child(box); child; child = gtk_widget_get_next_sibling(child))
+	for (GtkWidget *child : bookmark_buttons(bookmarks))
 		{
 		if (gtk_widget_has_css_class(child, "suggested-action")) highlighted++;
 		}
@@ -223,10 +237,8 @@ TEST(BookmarkDestination, NumbersMatchVisibleOrderAndStopAtNine)
 		g_autofree gchar *path = g_strdup_printf("/tmp/numbered-destination-%u", i);
 		bookmark_list_add(bookmarks, name, path);
 		}
-	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
-	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
 	guint position = 0;
-	for (auto *button = gtk_widget_get_first_child(box); button; button = gtk_widget_get_next_sibling(button))
+	for (auto *button : bookmark_buttons(bookmarks))
 		{
 		++position;
 		auto *contents = gtk_button_get_child(GTK_BUTTON(button));
@@ -309,10 +321,9 @@ TEST(BookmarkDestination, CtrlClickSelectsWithoutActivating)
 /* Returns the widget currently shown as icon of the first bookmark button */
 GtkWidget *first_bookmark_icon(GtkWidget *bookmarks)
 {
-	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
-	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
-	auto *button = gtk_widget_get_first_child(box);
-	if (!button) return nullptr;
+	const auto buttons = bookmark_buttons(bookmarks);
+	if (buttons.empty()) return nullptr;
+	auto *button = buttons.front();
 	auto *icon_box = gtk_widget_get_first_child(gtk_button_get_child(GTK_BUTTON(button)));
 	return icon_box ? gtk_widget_get_first_child(icon_box) : nullptr;
 }

@@ -180,10 +180,8 @@ protected:
 
 	void expect_destinations(std::initializer_list<const char *> expected)
 	{
-		GtkWidget *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
-		if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
 		guint count = 0;
-		for (auto *child = gtk_widget_get_first_child(box); child; child = gtk_widget_get_next_sibling(child)) ++count;
+		while (bookmark_list_get_path_at_index(bookmarks, count)) ++count;
 		EXPECT_EQ(count, expected.size());
 		for (const char *path : expected)
 			{
@@ -214,6 +212,22 @@ bool wait_sort_availability(const std::function<bool()> &ready)
 	return false;
 }
 
+/* Returns the buttons of a bookmark list in display order */
+std::vector<GtkWidget *> sort_destination_buttons(GtkWidget *bookmarks)
+{
+	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
+	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
+	auto *items = gtk_widget_get_first_child(box);
+
+	std::vector<GtkWidget *> buttons;
+	for (auto *child = items ? gtk_widget_get_first_child(items) : nullptr; child; child = gtk_widget_get_next_sibling(child))
+		{
+		buttons.push_back(GTK_IS_FLOW_BOX_CHILD(child) ? gtk_flow_box_child_get_child(GTK_FLOW_BOX_CHILD(child)) : child);
+		}
+
+	return buttons;
+}
+
 TEST_F(SortFolderDestinations, FolderAvailabilityPreservesOrderAndRejectsInvalidOperations)
 {
 	gtk_check_button_set_active(folder_specific, TRUE);
@@ -228,11 +242,11 @@ TEST_F(SortFolderDestinations, FolderAvailabilityPreservesOrderAndRejectsInvalid
 	gtk_widget_set_visible(bar, TRUE);
 	gtk_window_set_child(GTK_WINDOW(window), bar);
 	gtk_window_present(GTK_WINDOW(window));
-	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
-	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
-	auto *missing_button = gtk_widget_get_first_child(box);
-	auto *file_button = gtk_widget_get_next_sibling(missing_button);
-	auto *folder_button = gtk_widget_get_next_sibling(file_button);
+	const auto buttons = sort_destination_buttons(bookmarks);
+	ASSERT_EQ(buttons.size(), 3U);
+	auto *missing_button = buttons[0];
+	auto *file_button = buttons[1];
+	auto *folder_button = buttons[2];
 	ASSERT_TRUE(wait_sort_availability([&]()
 		{
 		return gtk_widget_get_mapped(bookmarks) &&
@@ -280,11 +294,11 @@ TEST_F(SortFolderDestinations, CollectionAvailabilityRejectsDirectoriesAndMissin
 	gtk_widget_set_visible(bar, TRUE);
 	gtk_window_set_child(GTK_WINDOW(window), bar);
 	gtk_window_present(GTK_WINDOW(window));
-	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
-	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
-	auto *collection_button = gtk_widget_get_first_child(box);
-	auto *folder_button = gtk_widget_get_next_sibling(collection_button);
-	auto *missing_button = gtk_widget_get_next_sibling(folder_button);
+	const auto buttons = sort_destination_buttons(bookmarks);
+	ASSERT_EQ(buttons.size(), 3U);
+	auto *collection_button = buttons[0];
+	auto *folder_button = buttons[1];
+	auto *missing_button = buttons[2];
 	ASSERT_TRUE(wait_sort_availability([&]()
 		{
 		return gtk_widget_get_mapped(bookmarks) &&

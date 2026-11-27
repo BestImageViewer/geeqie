@@ -73,6 +73,22 @@
 namespace
 {
 
+/* Returns the buttons of a bookmark list in display order */
+std::vector<GtkWidget *> bookmark_buttons(GtkWidget *bookmarks)
+{
+	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
+	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
+	auto *items = gtk_widget_get_first_child(box);
+
+	std::vector<GtkWidget *> buttons;
+	for (auto *child = items ? gtk_widget_get_first_child(items) : nullptr; child; child = gtk_widget_get_next_sibling(child))
+		{
+		buttons.push_back(GTK_IS_FLOW_BOX_CHILD(child) ? gtk_flow_box_child_get_child(GTK_FLOW_BOX_CHILD(child)) : child);
+		}
+
+	return buttons;
+}
+
 GtkWidget *find_widget(GtkWidget *widget, GType type, const gchar *label = nullptr)
 {
 	if (G_TYPE_CHECK_INSTANCE_TYPE(widget, type))
@@ -2888,13 +2904,13 @@ TEST_F(PartialLayoutConfig, UnavailableShortcutsDisplayLastWithoutChangingSavedO
 	bookmark_list_set_check_availability(bookmarks, TRUE);
 	bookmark_list_set_unavailable_last(bookmarks, true);
 	gtk_window_set_child(GTK_WINDOW(window), bookmarks);
-	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
-	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
-	auto *first_button = gtk_widget_get_first_child(box);
-	auto *missing_button = gtk_widget_get_next_sibling(first_button);
-	auto *second_button = gtk_widget_get_next_sibling(missing_button);
-	for (auto *child = gtk_widget_get_first_child(box); child; child = gtk_widget_get_next_sibling(child))
-		gtk_widget_set_size_request(child, -1, 100);
+	const auto buttons = bookmark_buttons(bookmarks);
+	ASSERT_EQ(buttons.size(), 4U);
+	auto *first_button = buttons[0];
+	auto *missing_button = buttons[1];
+	auto *second_button = buttons[2];
+	for (auto *button : buttons)
+		gtk_widget_set_size_request(button, -1, 100);
 	gtk_window_set_default_size(GTK_WINDOW(window), 320, 180);
 	gtk_window_present(GTK_WINDOW(window));
 	ASSERT_TRUE(wait_layout([&]()
@@ -2952,9 +2968,9 @@ TEST_F(PartialLayoutConfig, BookmarkReorderingShortcutsFollowFocusAndConfigurati
 	gtk_box_append(GTK_BOX(box), other);
 	gtk_window_present(GTK_WINDOW(window));
 	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(bookmarks) && gtk_window_is_active(GTK_WINDOW(window)); }));
-	auto *buttons = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
-	if (GTK_IS_VIEWPORT(buttons)) buttons = gtk_viewport_get_child(GTK_VIEWPORT(buttons));
-	auto *second = gtk_widget_get_next_sibling(gtk_widget_get_first_child(buttons));
+	const auto buttons = bookmark_buttons(bookmarks);
+	ASSERT_EQ(buttons.size(), 3U);
+	auto *second = buttons[1];
 	ASSERT_TRUE(gtk_widget_grab_focus(second));
 	auto *keys = context_controller(second, "bookmark-shortcuts");
 	ASSERT_NE(keys, nullptr);
