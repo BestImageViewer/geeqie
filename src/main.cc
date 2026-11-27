@@ -81,6 +81,7 @@
 #include "shortcut-upgrade.h"
 #include "signal-handler.h"
 #include "third-party/whereami.h"
+#include "thumb-standard.h"
 #include "thumb.h"
 #include "ui-bookmark.h"
 #include "ui-fileops.h"
@@ -334,6 +335,7 @@ void exit_program_final()
 	layout_editors_reload_finish();
 
 	collect_manager_flush();
+	thumb_std_wait_for_saves();
 
 	/* Save the named windows */
 	if (layout_window_count() > 1)
