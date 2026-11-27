@@ -18,6 +18,7 @@
 #include "metadata.h"
 #include "options.h"
 #include "thumb-standard.h"
+#include "thumb.h"
 #include "ui-fileops.h"
 
 namespace
@@ -380,5 +381,33 @@ TEST_F(ThumbnailReplacement, ReusedFilenameReloadsTheNewExifOrientation)
 	EXPECT_LT(gdk_pixbuf_get_width(fd->thumb_pixbuf), gdk_pixbuf_get_height(fd->thumb_pixbuf));
 }
 #endif
+
+
+TEST(ThumbnailRequest, RequestedSizeDecidesWhetherAThumbnailIsDetailedEnough)
+{
+	EXPECT_FALSE(thumb_pixbuf_satisfies(nullptr, 96, 72));
+
+	// Loaded for a HiDPI display: good enough at both scales.
+	g_autoptr(GdkPixbuf) hidpi = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 192, 128);
+	thumb_pixbuf_set_requested_size(hidpi, 192, 144);
+	EXPECT_TRUE(thumb_pixbuf_satisfies(hidpi, 96, 72));
+	EXPECT_TRUE(thumb_pixbuf_satisfies(hidpi, 192, 144));
+
+	// Loaded at the logical size: too small for a HiDPI display.
+	g_autoptr(GdkPixbuf) lowdpi = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 96, 64);
+	thumb_pixbuf_set_requested_size(lowdpi, 96, 72);
+	EXPECT_TRUE(thumb_pixbuf_satisfies(lowdpi, 96, 72));
+	EXPECT_FALSE(thumb_pixbuf_satisfies(lowdpi, 192, 144));
+
+	// A small image requested large enough is not loaded again.
+	g_autoptr(GdkPixbuf) small = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 40, 30);
+	thumb_pixbuf_set_requested_size(small, 192, 144);
+	EXPECT_TRUE(thumb_pixbuf_satisfies(small, 192, 144));
+
+	// Without a recorded request, the pixel size decides.
+	g_autoptr(GdkPixbuf) unknown = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 96, 50);
+	EXPECT_TRUE(thumb_pixbuf_satisfies(unknown, 96, 72));
+	EXPECT_FALSE(thumb_pixbuf_satisfies(unknown, 192, 144));
+}
 
 } // namespace

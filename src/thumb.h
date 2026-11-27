@@ -78,6 +78,16 @@ void thumb_loader_free(ThumbLoader *tl);
 
 GdkPixbuf *thumb_loader_get_pixbuf(ThumbLoader *tl);
 
+/** Record the size @a pixbuf was requested at by a thumbnail loader. */
+void thumb_pixbuf_set_requested_size(GdkPixbuf *pixbuf, gint width, gint height);
+/**
+ * @brief Checks whether a thumbnail is detailed enough for a @a width x @a height request
+ *
+ * A thumbnail requested at least as large qualifies even when the image is
+ * smaller, so small images and fallback icons are not loaded again.
+ */
+gboolean thumb_pixbuf_satisfies(GdkPixbuf *pixbuf, gint width, gint height);
+
 void thumb_notify_cb(FileData *fd, NotifyType type, gpointer data);
 
 /** @} */
