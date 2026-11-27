@@ -106,6 +106,7 @@ static void thumb_loader_set_fallback(ThumbLoader *tl)
 {
 	if (tl->fd->thumb_pixbuf) g_object_unref(tl->fd->thumb_pixbuf);
 	tl->fd->thumb_pixbuf = pixbuf_fallback(tl->fd, tl->max_w, tl->max_h);
+	thumb_pixbuf_set_requested_size(tl->fd->thumb_pixbuf, tl->max_w, tl->max_h);
 }
 
 static void thumb_loader_done_cb(ImageLoader *il, gpointer data)
@@ -178,6 +179,7 @@ static void thumb_loader_done_cb(ImageLoader *il, gpointer data)
 			g_object_unref(tl->fd->thumb_pixbuf);
 			tl->fd->thumb_pixbuf = scaled;
 			}
+		thumb_pixbuf_set_requested_size(tl->fd->thumb_pixbuf, tl->max_w, tl->max_h);
 		if (rotated) g_object_unref(rotated);
 		if (tl->func_done) tl->func_done(tl, tl->data);
 		return;
@@ -228,6 +230,8 @@ static void thumb_loader_done_cb(ImageLoader *il, gpointer data)
 			}
 		save = image_loader_get_shrunk(il);
 		}
+
+	if (tl->fd) thumb_pixbuf_set_requested_size(tl->fd->thumb_pixbuf, tl->max_w, tl->max_h);
 
 	if (rotated) g_object_unref(rotated);
 
@@ -416,6 +420,37 @@ GdkPixbuf *thumb_loader_get_pixbuf(ThumbLoader *tl)
 		}
 
 	return pixbuf;
+}
+
+namespace
+{
+
+constexpr const gchar *thumb_requested_width_key = "gq-thumb-requested-width";
+constexpr const gchar *thumb_requested_height_key = "gq-thumb-requested-height";
+
+} // namespace
+
+void thumb_pixbuf_set_requested_size(GdkPixbuf *pixbuf, gint width, gint height)
+{
+	if (!pixbuf) return;
+
+	g_object_set_data(G_OBJECT(pixbuf), thumb_requested_width_key, GINT_TO_POINTER(width));
+	g_object_set_data(G_OBJECT(pixbuf), thumb_requested_height_key, GINT_TO_POINTER(height));
+}
+
+gboolean thumb_pixbuf_satisfies(GdkPixbuf *pixbuf, gint width, gint height)
+{
+	if (!pixbuf) return FALSE;
+
+	const gint requested_width = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(pixbuf), thumb_requested_width_key));
+	const gint requested_height = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(pixbuf), thumb_requested_height_key));
+	if (requested_width > 0 && requested_height > 0)
+		{
+		return requested_width >= width && requested_height >= height;
+		}
+
+	/* Thumbnails keep the aspect ratio, so one side reaches the requested size */
+	return gdk_pixbuf_get_width(pixbuf) >= width || gdk_pixbuf_get_height(pixbuf) >= height;
 }
 
 ThumbLoader *thumb_loader_new(gint width, gint height)

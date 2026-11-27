@@ -40,6 +40,7 @@
 #include "metadata.h"
 #include "options.h"
 #include "pixbuf-util.h"
+#include "thumb.h"
 #include "ui-fileops.h"
 
 struct ExifData;
@@ -366,6 +367,7 @@ static void thumb_loader_std_set_fallback(ThumbLoaderStd *tl)
 {
 	if (tl->fd->thumb_pixbuf) g_object_unref(tl->fd->thumb_pixbuf);
 	tl->fd->thumb_pixbuf = pixbuf_fallback(tl->fd, tl->requested_width, tl->requested_height);
+	thumb_pixbuf_set_requested_size(tl->fd->thumb_pixbuf, tl->requested_width, tl->requested_height);
 }
 
 
@@ -602,6 +604,7 @@ static void thumb_loader_std_done_cb(ImageLoader *il, gpointer data)
 		{
 		if (tl->fd->thumb_pixbuf) g_object_unref(tl->fd->thumb_pixbuf);
 		tl->fd->thumb_pixbuf = thumb_loader_std_finish(tl, pixbuf, image_loader_get_shrunk(il));
+		thumb_pixbuf_set_requested_size(tl->fd->thumb_pixbuf, tl->requested_width, tl->requested_height);
 		}
 
 	if (tl->func_done) tl->func_done(tl, tl->data);
