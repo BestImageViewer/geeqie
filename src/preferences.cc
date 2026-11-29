@@ -2555,7 +2555,7 @@ static void config_tab_windows(GtkWidget *notebook, ConfOptions *c_options)
 		{
 		checkbox = pref_checkbox_new_int(group, _("Remember window monitor"),
 		                                 options->save_window_monitor, &c_options->save_window_monitor);
-		gtk_widget_set_tooltip_text(checkbox, _("Restore the main window on the monitor it was last used on, with the size it had there"));
+		gtk_widget_set_tooltip_text(checkbox, _("Restore the main window on the monitor it was last used on, with the size and divider proportions it had there"));
 		pref_checkbox_link_sensitivity(ct_button, checkbox);
 		}
 

@@ -7,6 +7,7 @@
 #include "window-placement.h"
 
 #include <cerrno>
+#include <cmath>
 #include <cstring>
 
 namespace
@@ -14,7 +15,9 @@ namespace
 
 constexpr const gchar *ENTRY_SEPARATOR = ";";
 constexpr const gchar *FIELD_SEPARATOR = ",";
-constexpr guint FIELD_COUNT = 6;
+constexpr guint FIELD_COUNT = 9;
+/** Entries saved before the divider ratios were added end after the maximized state */
+constexpr guint FIELD_COUNT_WITHOUT_RATIOS = 6;
 
 /** Copies a monitor identifier, replacing characters used by the string format. */
 void copy_monitor(gchar *dest, const gchar *monitor)
@@ -41,10 +44,27 @@ bool parse_int(const gchar *text, gint &value)
 	return true;
 }
 
+/** @return The ratio, or -1 when the text is not a fraction between 0 and 1 */
+gdouble parse_ratio(const gchar *text)
+{
+	gchar *end = nullptr;
+	const gdouble parsed = g_ascii_strtod(text, &end);
+	if (end == text || *end != '\0' || std::isnan(parsed) || parsed < 0.0 || parsed > 1.0) return -1.0;
+
+	return parsed;
+}
+
+void append_ratio(std::string &text, gdouble ratio)
+{
+	gchar buffer[G_ASCII_DTOSTR_BUF_SIZE];
+	text += g_ascii_formatd(buffer, sizeof(buffer), "%.4f", ratio >= 0.0 && ratio <= 1.0 ? ratio : -1.0);
+}
+
 bool parse_entry(const gchar *text, WindowPlacement &placement)
 {
 	g_auto(GStrv) fields = g_strsplit(text, FIELD_SEPARATOR, -1);
-	if (g_strv_length(fields) != FIELD_COUNT || fields[0][0] == '\0') return false;
+	const guint field_count = g_strv_length(fields);
+	if ((field_count != FIELD_COUNT && field_count != FIELD_COUNT_WITHOUT_RATIOS) || fields[0][0] == '\0') return false;
 
 	gint maximized;
 	if (!parse_int(fields[1], placement.rect.x) ||
@@ -59,6 +79,10 @@ bool parse_entry(const gchar *text, WindowPlacement &placement)
 
 	copy_monitor(placement.monitor, fields[0]);
 	placement.maximized = maximized != 0;
+	const bool has_ratios = field_count == FIELD_COUNT;
+	placement.hdivider_ratio = has_ratios ? parse_ratio(fields[6]) : -1.0;
+	placement.vdivider_ratio = has_ratios ? parse_ratio(fields[7]) : -1.0;
+	placement.folder_divider_ratio = has_ratios ? parse_ratio(fields[8]) : -1.0;
 
 	return true;
 }
@@ -159,6 +183,16 @@ void window_placement_preserve_normal_state(WindowPlacement &placement, const Wi
 	placement.rect.y = previous->rect.y;
 }
 
+void window_placement_preserve_divider_ratios(WindowPlacement &placement, const WindowPlacements &placements)
+{
+	const auto *previous = window_placements_find(placements, placement.monitor);
+	if (!previous) return;
+
+	if (placement.hdivider_ratio < 0.0) placement.hdivider_ratio = previous->hdivider_ratio;
+	if (placement.vdivider_ratio < 0.0) placement.vdivider_ratio = previous->vdivider_ratio;
+	if (placement.folder_divider_ratio < 0.0) placement.folder_divider_ratio = previous->folder_divider_ratio;
+}
+
 /**
  * @brief Sets the monitor of a placement.
  *
@@ -179,7 +213,8 @@ void window_placements_set_preferred(WindowPlacements &placements, const gchar *
  * @brief Converts placements, except the preferred monitor, to their configuration string.
  *
  * Entries are separated by ";" and have the fields
- * "monitor,x,y,width,height,maximized".
+ * "monitor,x,y,width,height,maximized,hdivider_ratio,vdivider_ratio,folder_divider_ratio".
+ * Entries without the ratios are accepted when parsing.
  */
 std::string window_placements_to_string(const WindowPlacements &placements)
 {
@@ -196,6 +231,12 @@ std::string window_placements_to_string(const WindowPlacements &placements)
 			text += FIELD_SEPARATOR;
 			text += std::to_string(value);
 			}
+		text += FIELD_SEPARATOR;
+		append_ratio(text, placement.hdivider_ratio);
+		text += FIELD_SEPARATOR;
+		append_ratio(text, placement.vdivider_ratio);
+		text += FIELD_SEPARATOR;
+		append_ratio(text, placement.folder_divider_ratio);
 		}
 
 	return text;

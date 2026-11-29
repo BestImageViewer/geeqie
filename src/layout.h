@@ -151,6 +151,16 @@ struct LayoutOptions
 	gint sort_manager_width;
 };
 
+/** Main window dividers whose proportions are remembered: horizontal, vertical, and between shortcuts and folders */
+constexpr gint LAYOUT_RESTORED_DIVIDERS = 3;
+
+/** A divider position applied from a restored ratio */
+struct LayoutRestoredDivider
+{
+	gint size;     /**< Size of the pane when the ratio was applied, 0 before it is */
+	gint position; /**< Position the ratio was applied as */
+};
+
 struct LayoutWindow
 {
 	LayoutOptions options;
@@ -171,6 +181,10 @@ GtkBuilder *builder;
 	WindowPlacement restore_placement; /**< Placement applied when the window is mapped */
 	gboolean main_window_was_maximized; /**< Last observed maximized state outside main-window fullscreen */
 	gboolean main_window_was_fullscreen; /**< Last observed main-window fullscreen state */
+	GtkWidget *folder_pane;            /**< Paned between shortcuts and folders, weak pointer */
+	gulong restore_dividers_id;        /**< Handler applying the divider ratios of restore_placement on layout */
+	GdkSurface *restore_dividers_surface; /**< Surface restore_dividers_id is connected to, weak pointer */
+	LayoutRestoredDivider restore_dividers[LAYOUT_RESTORED_DIVIDERS];
 	GtkWidget *scrolled_window;
 
 	/* menus, path selector */
@@ -280,6 +294,10 @@ gboolean layout_valid(LayoutWindow **lw);
 void layout_show_config_window(LayoutWindow *lw);
 
 void layout_sync_options_with_current_state(LayoutWindow *lw);
+/**
+ * @brief Keeps the main window dividers at the ratios of restore_placement until the user moves one.
+ */
+void layout_restore_dividers(LayoutWindow *lw);
 void layout_write_config(LayoutWindow *lw, RcString &rc);
 
 

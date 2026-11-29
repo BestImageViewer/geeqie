@@ -2416,6 +2416,77 @@ TEST_F(PartialLayoutConfig, SortManagerWidthSurvivesWindowResizeAndSidebarToggle
 	EXPECT_EQ(gtk_widget_get_width(layout->bar_sort), sidebar_width);
 }
 
+namespace
+{
+
+gint divider_size(GtkWidget *paned)
+{
+	return gtk_orientable_get_orientation(GTK_ORIENTABLE(paned)) == GTK_ORIENTATION_HORIZONTAL ? gtk_widget_get_width(paned) : gtk_widget_get_height(paned);
+}
+
+/** @return Whether the divider is within rounding of the ratio */
+bool divider_at_ratio(GtkWidget *paned, gdouble ratio)
+{
+	const gint size = divider_size(paned);
+	return size > 0 && std::abs(gtk_paned_get_position(GTK_PANED(paned)) - (ratio * size)) <= 2.0;
+}
+
+} // namespace
+
+TEST_F(PartialLayoutConfig, RestoredDividerRatiosFollowLaterWindowResizes)
+{
+	auto *window = GTK_WINDOW(layout->window);
+	gtk_window_set_default_size(window, 500, 400);
+	gtk_window_present(window);
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->window) && divider_size(layout->h_pane) > 0; }));
+
+	layout->restore_placement.hdivider_ratio = 0.7;
+	layout->restore_placement.vdivider_ratio = 0.3;
+	layout->restore_placement.folder_divider_ratio = -1.0;
+	layout_restore_dividers(layout);
+	ASSERT_TRUE(wait_layout([&]() { return divider_at_ratio(layout->h_pane, 0.7) && divider_at_ratio(layout->v_pane, 0.3); }));
+
+	/* A window can take longer to settle than any fixed delay */
+	g_usleep(G_USEC_PER_SEC + (G_USEC_PER_SEC / 2));
+	while (g_main_context_iteration(nullptr, FALSE)) {}
+
+	const gint width = gtk_widget_get_width(layout->window);
+	gtk_window_set_default_size(window, 1400, 1000);
+	EXPECT_TRUE(wait_layout([&]()
+		{
+		return gtk_widget_get_width(layout->window) > width &&
+		       divider_at_ratio(layout->h_pane, 0.7) && divider_at_ratio(layout->v_pane, 0.3);
+		}))
+		<< "h: " << gtk_paned_get_position(GTK_PANED(layout->h_pane)) << " of " << divider_size(layout->h_pane)
+		<< ", v: " << gtk_paned_get_position(GTK_PANED(layout->v_pane)) << " of " << divider_size(layout->v_pane);
+}
+
+TEST_F(PartialLayoutConfig, MovingADividerStopsRestoringRatios)
+{
+	auto *window = GTK_WINDOW(layout->window);
+	gtk_window_set_default_size(window, 1000, 700);
+	gtk_window_present(window);
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->window) && divider_size(layout->h_pane) > 0; }));
+
+	layout->restore_placement.hdivider_ratio = 0.7;
+	layout->restore_placement.vdivider_ratio = 0.3;
+	layout->restore_placement.folder_divider_ratio = -1.0;
+	layout_restore_dividers(layout);
+	ASSERT_TRUE(wait_layout([&]() { return divider_at_ratio(layout->h_pane, 0.7); }));
+
+	const gint moved = divider_size(layout->h_pane) / 2;
+	gtk_paned_set_position(GTK_PANED(layout->h_pane), moved);
+	ASSERT_TRUE(wait_layout([&]() { return layout->restore_dividers_id == 0; }));
+	EXPECT_EQ(gtk_paned_get_position(GTK_PANED(layout->h_pane)), moved);
+
+	const gint width = gtk_widget_get_width(layout->window);
+	gtk_window_set_default_size(window, 1400, 1000);
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_width(layout->window) > width; }));
+	while (g_main_context_iteration(nullptr, FALSE)) {}
+	EXPECT_TRUE(divider_at_ratio(layout->h_pane, 0.5))
+		<< "h: " << gtk_paned_get_position(GTK_PANED(layout->h_pane)) << " of " << divider_size(layout->h_pane);
+}
+
 class MainWindowGeometry : public PartialLayoutConfig, public testing::WithParamInterface<std::tuple<bool, bool>>
 {
 };

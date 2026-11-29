@@ -33,7 +33,7 @@
         </term>
         <listitem>
           <para>
-            Restores the main window on the monitor it was last used on. Its size and maximized state are remembered separately for each monitor, so a window moved to another monitor while its usual one is disconnected returns there once it is connected again. This option is only shown on macOS, where it is supported.
+            Restores the main window on the monitor it was last used on. Its size, maximized state and divider proportions are remembered separately for each monitor, so a window moved to another monitor while its usual one is disconnected returns there once it is connected again. This option is only shown on macOS, where it is supported.
           </para>
         </listitem>
       </varlistentry>
