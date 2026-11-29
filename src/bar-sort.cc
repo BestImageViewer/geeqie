@@ -218,6 +218,10 @@ static void bar_sort_mode_sync(SortData *sd, BarSort::Mode mode)
 	bookmark_list_set_selected_path(sd->bookmarks,
 	                                folder_mode && g_strcmp0(sd->folder_key, SORT_KEY_FOLDERS) != 0
 	                                ? nullptr : history_list_find_last_path_by_key(bar_sort_destination_key(sd->mode)));
+	// The select callbacks validate synchronously so an operation uses the images
+	// selected at the time of the click, rather than after an availability query.
+	bookmark_list_set_check_availability(sd->bookmarks, TRUE, folder_mode
+	                                    ? PathAvailabilityKind::DIRECTORY : PathAvailabilityKind::REGULAR_FILE, false);
 	bar_sort_undo_set(sd, nullptr, nullptr);
 }
 
@@ -350,6 +354,7 @@ static void bar_sort_undo_cb(GtkWidget *button, gpointer data)
 
 static void bar_sort_bookmark_select_folder(SortData *sd, const gchar *path)
 {
+	bookmark_list_refresh_availability(sd->bookmarks);
 	if (!isdir(path)) return;
 
 	bookmark_list_set_selected_path(sd->bookmarks, path);
@@ -380,6 +385,9 @@ static void bar_sort_bookmark_select_folder(SortData *sd, const gchar *path)
 
 static void bar_sort_bookmark_select_collection(SortData *sd, const gchar *path)
 {
+	bookmark_list_refresh_availability(sd->bookmarks);
+	if (!isfile(path)) return;
+
 	bookmark_list_set_selected_path(sd->bookmarks, path);
 	g_autoptr(FileDataList) list = nullptr;
 
@@ -441,7 +449,7 @@ static void bar_sort_bookmark_drop_folder(SortData *sd, const gchar *path, GList
 
 static void bar_sort_bookmark_drop_collection(SortData *sd, const gchar *path, GList *list)
 {
-	if (!path || !list) return;
+	if (!path || !list || !isfile(path)) return;
 
 	bookmark_list_set_selected_path(sd->bookmarks, path);
 	bar_sort_undo_set(sd, list, path);
@@ -466,7 +474,7 @@ void bar_sort_add_selection(GtkWidget *bar, guint destination)
 		{
 		bar_sort_bookmark_select_folder(sd, path);
 		}
-	else if (isfile(path))
+	else
 		{
 		bar_sort_bookmark_select_collection(sd, path);
 		}
@@ -792,6 +800,8 @@ static GtkWidget *bar_sort_new(LayoutWindow *lw, const BarSort &bar_sort)
 	});
 	bookmark_list_set_drop_func(sd->bookmarks, [sd](const gchar *path, GList *list, const BookmarkDropInfo &)
 	{
+		bookmark_list_refresh_availability(sd->bookmarks);
+		if (sd->mode == BarSort::MODE_FOLDER ? !isdir(path) : !isfile(path)) return GDK_ACTION_NONE;
 		bar_sort_bookmark_drop(sd, path, list);
 		return GDK_ACTION_COPY;
 	});

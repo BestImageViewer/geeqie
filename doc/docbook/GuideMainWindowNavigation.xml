@@ -23,7 +23,7 @@
   <section id="Directpathentry">
     <title>Direct path entry</title>
     <para>The current path is displayed in an entry field above the folder list. A folder or file can be typed into the entry to quickly change to a desired location or image, the main window will update after pressing the Enter key. Tab completion is also available in the path entry.</para>
-    <para>Next to the path entry is a button with a down arrow, clicking this will display a drop down list containing the most recent locations viewed. The list is ordered such that the most recent location is at the top. Selecting a location from the drop down list will change the window to display the location.</para>
+    <para>Next to the path entry is a button with a down arrow, clicking this will display a drop down list containing the most recent locations viewed. Available locations appear first, followed by dimmed unavailable locations; each group retains its recency order. Unavailable entries cannot be opened. Use the remove button beside an entry to remove it from history. Availability is checked when the dropdown opens and again before opening a selected destination. Selecting a location from the drop down list will change the window to display the location.</para>
     <para />
   </section>
   <section id="Steppingthroughimagessequentially">

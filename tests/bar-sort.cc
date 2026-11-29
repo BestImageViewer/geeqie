@@ -2,6 +2,7 @@
 
 #include "gtest/gtest.h"
 
+#include <functional>
 #include <initializer_list>
 #include <map>
 #include <string>
@@ -149,6 +150,7 @@ protected:
 
 	void TearDown() override
 	{
+		if (window) gtk_window_destroy(GTK_WINDOW(window));
 		g_clear_object(&bar);
 		file_data_unref(layout.dir_fd);
 		for (const auto &key : keys) history_list_free_key(key.c_str());
@@ -191,12 +193,116 @@ protected:
 
 	LayoutWindow layout{};
 	GtkWidget *bar = nullptr;
+	GtkWidget *window = nullptr;
 	GtkWidget *bookmarks = nullptr;
 	GtkCheckButton *folder_specific = nullptr;
 	gchar *directory = nullptr;
 	std::vector<std::string> keys;
 	std::map<std::string, HistoryList> saved;
 };
+
+bool wait_sort_availability(const std::function<bool()> &ready)
+{
+	const auto deadline = g_get_monotonic_time() + 3 * G_TIME_SPAN_SECOND;
+	while (g_get_monotonic_time() < deadline)
+		{
+		while (g_main_context_iteration(nullptr, FALSE)) {}
+		if (ready()) return true;
+		g_usleep(1000);
+		}
+	return false;
+}
+
+TEST_F(SortFolderDestinations, FolderAvailabilityPreservesOrderAndRejectsInvalidOperations)
+{
+	gtk_check_button_set_active(folder_specific, TRUE);
+	g_autofree gchar *missing = g_build_filename(directory, "missing", nullptr);
+	g_autofree gchar *file = g_build_filename(directory, "wrong-type", nullptr);
+	g_autofree gchar *folder = g_build_filename(directory, "Sports", nullptr);
+	ASSERT_TRUE(g_file_set_contents(file, "test", -1, nullptr));
+	bookmark_list_add(bookmarks, "Missing", missing);
+	bookmark_list_add(bookmarks, "File", file);
+	bookmark_list_add(bookmarks, "Folder", folder);
+	window = gtk_window_new();
+	gtk_widget_set_visible(bar, TRUE);
+	gtk_window_set_child(GTK_WINDOW(window), bar);
+	gtk_window_present(GTK_WINDOW(window));
+	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
+	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
+	auto *missing_button = gtk_widget_get_first_child(box);
+	auto *file_button = gtk_widget_get_next_sibling(missing_button);
+	auto *folder_button = gtk_widget_get_next_sibling(file_button);
+	ASSERT_TRUE(wait_sort_availability([&]()
+		{
+		return gtk_widget_get_mapped(bookmarks) &&
+		       g_object_get_data(G_OBJECT(missing_button), "destination-unavailable") &&
+		       g_object_get_data(G_OBJECT(file_button), "destination-unavailable") &&
+		       gtk_widget_get_opacity(gtk_button_get_child(GTK_BUTTON(folder_button))) > 0.9;
+		}));
+	EXPECT_TRUE(gtk_widget_is_sensitive(missing_button));
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 0), missing);
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 1), file);
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 2), folder);
+	bookmark_list_set_selected_path(bookmarks, folder);
+	bar_sort_add_selection(bar, 1);
+	bar_sort_add_selection(bar, 2);
+	EXPECT_STREQ(bookmark_list_get_selected_path(bookmarks), folder);
+	GList files{nullptr, nullptr, nullptr};
+	BookmarkDropInfo info{bookmarks, GDK_ACTION_COPY, GDK_ACTION_COPY, {0, 0}};
+	EXPECT_EQ(bookmark_list_receive_drop(missing, &files, info), GDK_ACTION_NONE);
+	EXPECT_EQ(bookmark_list_receive_drop(file, &files, info), GDK_ACTION_NONE);
+	ASSERT_EQ(g_mkdir(missing, 0700), 0);
+	bookmark_list_refresh_availability(bookmarks);
+	ASSERT_TRUE(wait_sort_availability([&]()
+		{
+		return gtk_widget_get_opacity(gtk_button_get_child(GTK_BUTTON(missing_button))) > 0.9;
+		}));
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 0), missing);
+	g_unlink(file);
+	g_rmdir(missing);
+}
+
+TEST_F(SortFolderDestinations, CollectionAvailabilityRejectsDirectoriesAndMissingFiles)
+{
+	auto *mode = GTK_DROP_DOWN(find_sort_widget(bar, GTK_TYPE_DROP_DOWN));
+	ASSERT_NE(mode, nullptr);
+	gtk_drop_down_set_selected(mode, BarSort::MODE_COLLECTION);
+	g_autofree gchar *collection = g_build_filename(directory, "test.gqv", nullptr);
+	g_autofree gchar *missing = g_build_filename(directory, "missing.gqv", nullptr);
+	g_autofree gchar *folder = g_build_filename(directory, "Sports", nullptr);
+	ASSERT_TRUE(g_file_set_contents(collection, "#Geeqie collection\n", -1, nullptr));
+	history_list_free_key("sort_manager_collections");
+	bookmark_list_add(bookmarks, "Collection", collection);
+	bookmark_list_add(bookmarks, "Folder", folder);
+	bookmark_list_add(bookmarks, "Missing", missing);
+	window = gtk_window_new();
+	gtk_widget_set_visible(bar, TRUE);
+	gtk_window_set_child(GTK_WINDOW(window), bar);
+	gtk_window_present(GTK_WINDOW(window));
+	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
+	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
+	auto *collection_button = gtk_widget_get_first_child(box);
+	auto *folder_button = gtk_widget_get_next_sibling(collection_button);
+	auto *missing_button = gtk_widget_get_next_sibling(folder_button);
+	ASSERT_TRUE(wait_sort_availability([&]()
+		{
+		return gtk_widget_get_mapped(bookmarks) &&
+		       gtk_widget_get_opacity(gtk_button_get_child(GTK_BUTTON(collection_button))) > 0.9 &&
+		       g_object_get_data(G_OBJECT(folder_button), "destination-unavailable") &&
+		       g_object_get_data(G_OBJECT(missing_button), "destination-unavailable");
+		}));
+	bookmark_list_set_selected_path(bookmarks, collection);
+	bar_sort_add_selection(bar, 2);
+	bar_sort_add_selection(bar, 3);
+	EXPECT_STREQ(bookmark_list_get_selected_path(bookmarks), collection);
+	GList files{nullptr, nullptr, nullptr};
+	BookmarkDropInfo info{bookmarks, GDK_ACTION_COPY, GDK_ACTION_COPY, {0, 0}};
+	EXPECT_EQ(bookmark_list_receive_drop(folder, &files, info), GDK_ACTION_NONE);
+	EXPECT_EQ(bookmark_list_receive_drop(missing, &files, info), GDK_ACTION_NONE);
+	collect_manager_flush();
+	EXPECT_FALSE(g_file_test(missing, G_FILE_TEST_EXISTS));
+	g_unlink(collection);
+}
 
 TEST_F(SortFolderDestinations, NumberedDestinationsFollowTheActiveList)
 {

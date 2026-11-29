@@ -1,15 +1,110 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 
+#include <functional>
+
+#include <glib/gstdio.h>
 #include <gtk/gtk.h>
 
 #include "gtest/gtest.h"
 
 #include "compat.h"
 #include "history-list.h"
+#include "path-availability.h"
 #include "ui-bookmark.h"
 
 namespace
 {
+
+bool wait_availability(const std::function<bool()> &ready)
+{
+	const auto deadline = g_get_monotonic_time() + 3 * G_TIME_SPAN_SECOND;
+	while (g_get_monotonic_time() < deadline)
+		{
+		while (g_main_context_iteration(nullptr, FALSE)) {}
+		if (ready()) return true;
+		g_usleep(1000);
+		}
+	return false;
+}
+
+TEST(PathAvailability, ReplacedAndDestroyedTargetsDoNotReceiveCallbacks)
+{
+	if (!g_getenv("DISPLAY") && !g_getenv("WAYLAND_DISPLAY")) GTEST_SKIP() << "Requires a display";
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	guint discarded = 0;
+	guint delivered = 0;
+	g_autoptr(GtkWidget) target = gtk_button_new();
+	g_object_ref_sink(target);
+	path_availability_check(target, g_get_tmp_dir(), [&](GtkWidget *, bool) { ++discarded; });
+	path_availability_check(target, g_get_tmp_dir(), [&](GtkWidget *, bool available)
+		{
+		EXPECT_TRUE(available);
+		++delivered;
+		});
+	ASSERT_TRUE(wait_availability([&]() { return delivered == 1; }));
+	EXPECT_EQ(discarded, 0U);
+	path_availability_check(target, g_get_tmp_dir(), [&](GtkWidget *, bool) { ++discarded; });
+	g_clear_object(&target);
+	g_autoptr(GtkWidget) barrier = gtk_button_new();
+	g_object_ref_sink(barrier);
+	path_availability_check(barrier, g_get_tmp_dir(), [&](GtkWidget *, bool) { ++delivered; });
+	ASSERT_TRUE(wait_availability([&]() { return delivered == 2; }));
+	EXPECT_EQ(discarded, 0U);
+}
+
+TEST(BookmarkDestination, UnavailableShortcutsRemainEditableAndRecover)
+{
+	if (!g_getenv("DISPLAY") && !g_getenv("WAYLAND_DISPLAY")) GTEST_SKIP() << "Requires a display";
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	constexpr const char *key = "test_unavailable_shortcuts";
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-availability-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	g_autofree gchar *missing = g_build_filename(directory, "missing", nullptr);
+	g_autofree gchar *regular = g_build_filename(directory, "collection.gqv", nullptr);
+	ASSERT_TRUE(g_file_set_contents(regular, "test", -1, nullptr));
+	history_list_free_key(key);
+	g_autofree gchar *entry = g_strconcat("Missing[path]", missing, nullptr);
+	history_list_add_to_key(key, entry, 0);
+	guint activations = 0;
+	auto *bookmarks = bookmark_list_new(key, [&](const gchar *) { ++activations; });
+	bookmark_list_set_no_defaults(bookmarks, TRUE);
+	bookmark_list_add(bookmarks, "Collection", regular);
+	bookmark_list_set_check_availability(bookmarks, TRUE);
+	auto *window = gtk_window_new();
+	gtk_window_set_child(GTK_WINDOW(window), bookmarks);
+	gtk_window_present(GTK_WINDOW(window));
+	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
+	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
+	auto *missing_button = gtk_widget_get_first_child(box);
+	auto *available_button = gtk_widget_get_next_sibling(missing_button);
+	ASSERT_TRUE(wait_availability([&]()
+		{
+		return gtk_widget_get_mapped(bookmarks) &&
+		       gtk_widget_get_opacity(gtk_button_get_child(GTK_BUTTON(available_button))) > 0.9 &&
+		       g_object_get_data(G_OBJECT(missing_button), "destination-unavailable");
+		}));
+	EXPECT_TRUE(gtk_widget_is_sensitive(missing_button)); // Context menu remains available.
+	EXPECT_LT(gtk_widget_get_opacity(gtk_button_get_child(GTK_BUTTON(missing_button))), 0.6);
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 0), missing);
+	g_signal_emit_by_name(missing_button, "clicked");
+	g_signal_emit_by_name(available_button, "clicked");
+	ASSERT_TRUE(wait_availability([&]() { return activations == 1; }));
+	// A temporarily absent destination can return without rebuilding or reordering.
+	ASSERT_EQ(g_mkdir(missing, 0700), 0);
+	bookmark_list_refresh_availability(bookmarks);
+	ASSERT_TRUE(wait_availability([&]()
+		{
+		return gtk_widget_get_opacity(gtk_button_get_child(GTK_BUTTON(missing_button))) > 0.9;
+		}));
+	g_signal_emit_by_name(missing_button, "clicked");
+	ASSERT_TRUE(wait_availability([&]() { return activations == 2; }));
+	gtk_window_destroy(GTK_WINDOW(window));
+	EXPECT_NE(history_list_find_by_key(key), nullptr);
+	history_list_free_key(key);
+	g_unlink(regular);
+	g_rmdir(missing);
+	g_rmdir(directory);
+}
 
 TEST(BookmarkDestination, DropDeliveryPreservesContextAndRejectsClosedWindows)
 {

@@ -28,6 +28,8 @@
 #include <glib.h>
 #include <gtk/gtk.h>
 
+#include "path-availability.h"
+
 /* bookmarks */
 
 using BookmarkSelectFunc = std::function<void(const gchar *path)>;
@@ -43,6 +45,14 @@ using BookmarkDropFunc = std::function<GdkDragAction(const gchar *path, GList *l
 /** Deliver borrowed files only while the bookmark destination is still mapped. */
 GdkDragAction bookmark_list_receive_drop(const gchar *path, GList *list, const BookmarkDropInfo &info);
 GtkWidget *bookmark_list_new(const gchar *key, const BookmarkSelectFunc &select_func);
+/**
+ * @brief Check destination availability without disabling editing or reordering.
+ * @param check_activation Recheck before selection; false when the select callback validates its destination itself.
+ */
+void bookmark_list_set_check_availability(GtkWidget *list, gboolean enabled,
+                                           PathAvailabilityKind kind = PathAvailabilityKind::ANY, bool check_activation = true);
+/** @brief Refresh availability asynchronously, preserving the saved order. */
+void bookmark_list_refresh_availability(GtkWidget *list);
 /** Show position numbers 1–9 beside the first nine entries. */
 void bookmark_list_set_numbered(GtkWidget *list, gboolean numbered);
 /** @return Borrowed path at a zero-based visible position, or nullptr. */

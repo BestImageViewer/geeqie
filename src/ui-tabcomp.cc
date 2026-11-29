@@ -21,7 +21,10 @@
 
 #include "ui-tabcomp.h"
 
+#include <algorithm>
 #include <cstring>
+#include <string>
+#include <vector>
 
 #include <gdk/gdk.h>
 #include <glib-object.h>
@@ -32,6 +35,7 @@
 #include "main.h"
 #include "misc.h"
 #include "options.h"
+#include "path-availability.h"
 #include "ui-file-chooser.h"
 #include "ui-fileops.h"
 #include "ui-menu.h"
@@ -102,34 +106,115 @@ inline TabCompData *tab_completion_get_from_entry(GtkWidget *entry)
 static void tab_completion_select_show(TabCompData *td);
 static gint tab_completion_do(TabCompData *td);
 
-static void tab_completion_history_item_cb(GtkWidget *button, gpointer data)
+static void tab_completion_history_rebuild(TabCompData *td);
+static void tab_completion_history_refresh(GObject *button, GParamSpec *, gpointer data);
+
+static bool tab_completion_is_path_history(const TabCompData *td)
 {
-	auto td = static_cast<TabCompData *>(data);
-	const auto *text = static_cast<const gchar *>(g_object_get_data(G_OBJECT(button), "history-text"));
-	if (!text) return;
-
-	entry_set_text(GTK_ENTRY(td->entry), text);
-	gtk_editable_set_position(GTK_EDITABLE(td->entry), -1);
-	gtk_menu_button_set_active(GTK_MENU_BUTTON(td->history_button), FALSE);
-
-	if (td->history_func) td->history_func(text);
+	return g_strcmp0(td->history_key, "path_list") == 0;
 }
 
-static gboolean tab_completion_history_focus_cb(gpointer data)
+static void tab_completion_history_activate(GtkWidget *entry, const char *path)
 {
-	auto *list = GTK_WIDGET(data);
+	auto *td = tab_completion_get_from_entry(entry);
+	if (!td) return;
+	entry_set_text(GTK_ENTRY(entry), path);
+	gtk_editable_set_position(GTK_EDITABLE(entry), -1);
+	gtk_menu_button_set_active(GTK_MENU_BUTTON(td->history_button), FALSE);
+	if (td->history_func) td->history_func(path);
+}
+
+static void tab_completion_history_item_cb(GtkWidget *button, gpointer data)
+{
+	auto *td = static_cast<TabCompData *>(data);
+	const auto *text = static_cast<const gchar *>(g_object_get_data(G_OBJECT(button), "history-text"));
+	if (!text) return;
+	const std::string path = text; // Rebuilding the dropdown can destroy its buttons.
+	if (tab_completion_is_path_history(td))
+		{
+		path_availability_check(td->entry, path.c_str(), [path](GtkWidget *entry, bool available)
+			{
+			if (!gtk_widget_get_root(entry)) return;
+			if (available)
+				tab_completion_history_activate(entry, path.c_str());
+			else if (auto *current = tab_completion_get_from_entry(entry))
+				tab_completion_history_refresh(G_OBJECT(current->history_button), nullptr, current);
+			});
+		return;
+		}
+	tab_completion_history_activate(td->entry, path.c_str());
+}
+
+static void tab_completion_history_sort(GtkWidget *list)
+{
+	std::vector<GtkWidget *> rows;
+	for (auto *row = gtk_widget_get_first_child(list); row; row = gtk_widget_get_next_sibling(row)) rows.push_back(row);
+	std::sort(rows.begin(), rows.end(), [](GtkWidget *a, GtkWidget *b)
+		{
+		const bool available_a = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(a), "history-available")) == 1;
+		const bool available_b = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "history-available")) == 1;
+		if (available_a != available_b) return available_a;
+		return GPOINTER_TO_INT(g_object_get_data(G_OBJECT(a), "history-index")) <
+		       GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "history-index"));
+		});
+	GtkWidget *previous = nullptr;
+	for (auto *row : rows)
+		{
+		gtk_box_reorder_child_after(GTK_BOX(list), row, previous);
+		previous = row;
+		}
+}
+
+static void tab_completion_history_check(GtkWidget *row)
+{
+	auto *button = gtk_widget_get_first_child(row);
+	const auto *path = static_cast<const gchar *>(g_object_get_data(G_OBJECT(button), "history-text"));
+	path_availability_check(row, path, [](GtkWidget *target, bool available)
+		{
+		auto *button = gtk_widget_get_first_child(target);
+		if (!button) return;
+		gtk_widget_set_sensitive(button, available);
+		gtk_widget_set_tooltip_text(button, available ? nullptr : _("Currently unavailable"));
+		g_object_set_data(G_OBJECT(target), "history-available", GINT_TO_POINTER(available ? 1 : 2));
+		if (auto *list = gtk_widget_get_parent(target)) tab_completion_history_sort(list);
+		});
+}
+
+static void tab_completion_history_refresh(GObject *button, GParamSpec *, gpointer data)
+{
+	auto *td = static_cast<TabCompData *>(data);
+	if (!gtk_menu_button_get_active(GTK_MENU_BUTTON(button)) || !tab_completion_is_path_history(td)) return;
+	auto *popover = gtk_menu_button_get_popover(GTK_MENU_BUTTON(button));
+	auto *scrolled = gtk_popover_get_child(popover);
+	auto *list = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(scrolled));
+	if (GTK_IS_VIEWPORT(list)) list = gtk_viewport_get_child(GTK_VIEWPORT(list));
+	for (auto *row = gtk_widget_get_first_child(list); row; row = gtk_widget_get_next_sibling(row))
+		tab_completion_history_check(row);
+}
+
+static void tab_completion_history_remove_cb(GtkWidget *button, gpointer data)
+{
+	auto *td = static_cast<TabCompData *>(data);
+	auto *row = gtk_widget_get_parent(button);
+	auto *destination = gtk_widget_get_first_child(row);
+	const auto *path = static_cast<const gchar *>(g_object_get_data(G_OBJECT(destination), "history-text"));
+	history_list_item_remove(td->history_key, path);
+	tab_completion_history_rebuild(td);
+}
+
+static gboolean tab_completion_history_focus_cb(GtkWidget *list)
+{
 	if (!gtk_widget_get_mapped(list)) return G_SOURCE_REMOVE;
-
-	GtkWidget *button = gtk_widget_get_first_child(list);
-	if (button) gtk_widget_grab_focus(button);
-
+	gtk_widget_child_focus(list, GTK_DIR_TAB_FORWARD);
 	return G_SOURCE_REMOVE;
 }
 
-static void tab_completion_history_map_cb(GtkWidget *, gpointer data)
+static void tab_completion_history_map_cb(GtkWidget *list, gpointer)
 {
-	g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, tab_completion_history_focus_cb,
-	                g_object_ref(data), g_object_unref);
+	g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, +[](gpointer data) -> gboolean
+		{
+		return tab_completion_history_focus_cb(GTK_WIDGET(data));
+		}, g_object_ref(list), g_object_unref);
 }
 
 static void tab_completion_history_rebuild(TabCompData *td)
@@ -152,14 +237,33 @@ static void tab_completion_history_rebuild(TabCompData *td)
 			gtk_widget_add_css_class(button, "flat");
 			g_object_set_data_full(G_OBJECT(button), "history-text", g_strdup(item.c_str()), g_free);
 			g_signal_connect(button, "clicked", G_CALLBACK(tab_completion_history_item_cb), td);
-			gtk_box_append(GTK_BOX(list), button);
+			if (tab_completion_is_path_history(td))
+				{
+				auto *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+				gtk_widget_set_hexpand(button, TRUE);
+				gtk_widget_set_sensitive(button, FALSE);
+				gtk_widget_set_tooltip_text(button, _("Checking availability…"));
+				gtk_box_append(GTK_BOX(row), button);
+				auto *remove = gtk_button_new();
+				gtk_button_set_child(GTK_BUTTON(remove), ui_image_new_from_icon_name(GQ_ICON_REMOVE));
+				gtk_widget_add_css_class(remove, "flat");
+				gtk_widget_set_tooltip_text(remove, _("Remove from history"));
+				gtk_accessible_update_property(GTK_ACCESSIBLE(remove), GTK_ACCESSIBLE_PROPERTY_LABEL, _("Remove from history"), -1);
+				g_signal_connect(remove, "clicked", G_CALLBACK(tab_completion_history_remove_cb), td);
+				gtk_box_append(GTK_BOX(row), remove);
+				g_object_set_data(G_OBJECT(row), "history-index", GINT_TO_POINTER(count));
+				gtk_box_append(GTK_BOX(list), row);
+				tab_completion_history_check(row);
+				}
+			else
+				gtk_box_append(GTK_BOX(list), button);
 			count++;
 			}
 		}
 
 	GtkWidget *popover = gtk_popover_new();
 	gtk_popover_set_child(GTK_POPOVER(popover), scrolled);
-	g_signal_connect(popover, "map", G_CALLBACK(tab_completion_history_map_cb), list);
+	g_signal_connect(list, "map", G_CALLBACK(tab_completion_history_map_cb), nullptr);
 	gtk_menu_button_set_popover(GTK_MENU_BUTTON(td->history_button), popover);
 	gtk_widget_set_sensitive(td->history_button, count > 0);
 }
@@ -778,6 +882,7 @@ GtkWidget *tab_completion_new_with_history(GtkWidget *parent_box, const gchar *t
 	gtk_widget_set_tooltip_text(td->history_button, _("Show history"));
 	gtk_widget_set_focusable(td->history_button, FALSE);
 	gtk_box_append(GTK_BOX(box), td->history_button);
+	g_signal_connect(td->history_button, "notify::active", G_CALLBACK(tab_completion_history_refresh), td);
 	tab_completion_history_rebuild(td);
 
 	GtkWidget *button = tab_completion_create_complete_button(entry);

@@ -57,6 +57,7 @@
 #include "ui-bookmark.h"
 #include "ui-fileops.h"
 #include "ui-menu.h"
+#include "ui-tabcomp.h"
 #include "ui-utildlg.h"
 #include "view-dir.h"
 #include "view-file.h"
@@ -405,6 +406,50 @@ protected:
 	bool saved_menu_settings = false;
 };
 
+TEST_F(PartialLayoutConfig, UnavailableLocationHistoryCanBeRemovedAndRechecked)
+{
+	g_autofree gchar *missing = g_build_filename(directory, "missing", nullptr);
+	g_autofree gchar *collection = g_build_filename(directory, "test.gqv", nullptr);
+	ASSERT_TRUE(g_file_set_contents(collection, "#Geeqie collection\n", -1, nullptr));
+	history_list_free_key("path_list");
+	tab_completion_append_to_history(layout->path_entry, directory);
+	tab_completion_append_to_history(layout->path_entry, collection);
+	tab_completion_append_to_history(layout->path_entry, missing);
+	auto *box = gtk_widget_get_parent(layout->path_entry);
+	auto button = [&](const char *path) { return find_widget(box, GTK_TYPE_BUTTON, path); };
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return gtk_widget_get_sensitive(button(collection)) && gtk_widget_get_sensitive(button(directory));
+		}));
+	auto *missing_button = button(missing);
+	ASSERT_NE(missing_button, nullptr);
+	EXPECT_FALSE(gtk_widget_get_sensitive(missing_button));
+	auto *list = gtk_widget_get_parent(gtk_widget_get_parent(missing_button));
+	auto *first_row = gtk_widget_get_first_child(list);
+	EXPECT_STREQ(gtk_button_get_label(GTK_BUTTON(gtk_widget_get_first_child(first_row))), collection);
+	EXPECT_EQ(gtk_widget_get_last_child(list), gtk_widget_get_parent(missing_button));
+	g_autofree gchar *before = g_strdup(gtk_editable_get_text(GTK_EDITABLE(layout->path_entry)));
+	// Even a stale enabled row must recheck before replacing the current location.
+	ASSERT_EQ(g_mkdir(missing, 0700), 0);
+	gtk_window_present(GTK_WINDOW(layout->window));
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->path_entry); }));
+	tab_completion_show_history(layout->path_entry);
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_sensitive(button(missing)); }));
+	ASSERT_EQ(g_rmdir(missing), 0);
+	g_signal_emit_by_name(button(missing), "clicked");
+	ASSERT_TRUE(wait_layout([&]() { return !gtk_widget_get_sensitive(button(missing)); }));
+	EXPECT_STREQ(gtk_editable_get_text(GTK_EDITABLE(layout->path_entry)), before);
+	missing_button = button(missing);
+	auto *remove = gtk_widget_get_next_sibling(missing_button);
+	ASSERT_TRUE(GTK_IS_BUTTON(remove));
+	g_signal_emit_by_name(remove, "clicked");
+	EXPECT_EQ(button(missing), nullptr);
+	const auto *history = history_list_find_by_key("path_list");
+	ASSERT_NE(history, nullptr);
+	EXPECT_EQ(std::find(history->begin(), history->end(), missing), history->end());
+	g_unlink(collection);
+}
+
 TEST_F(PartialLayoutConfig, CollectionNavigationHistory)
 {
 	g_autofree gchar *parent = g_build_filename(directory, "collections", nullptr);
@@ -460,6 +505,7 @@ TEST_F(PartialLayoutConfig, CollectionNavigationHistory)
 	auto *parent_button = find_widget(gtk_widget_get_parent(layout->path_entry), GTK_TYPE_BUTTON, parent);
 	ASSERT_NE(parent_button, nullptr);
 	g_signal_emit_by_name(parent_button, "clicked");
+	ASSERT_TRUE(wait_layout([&]() { return layout->vf->collection == nullptr; }));
 	EXPECT_EQ(layout->vf->collection, nullptr);
 	g_autofree gchar *moved = g_strconcat(path, ".moved", nullptr);
 	ASSERT_EQ(g_rename(path, moved), 0);

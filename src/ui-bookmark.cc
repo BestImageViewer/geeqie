@@ -40,6 +40,7 @@
 #include "layout.h"
 #include "main-defines.h"
 #include "misc.h"
+#include "path-availability.h"
 #include "pixbuf-util.h"
 #include "ui-file-chooser.h"
 #include "ui-fileops.h"
@@ -87,6 +88,11 @@ struct BookMarkData
 	gboolean only_directories;
 	gboolean select_only_on_ctrl;
 	gboolean numbered;
+	gboolean check_availability = FALSE;
+	PathAvailabilityKind availability_kind = PathAvailabilityKind::ANY;
+	bool check_activation = true;
+	GWeakRef availability_root;
+	gulong availability_handler = 0;
 
 	GtkWidget *active_button;
 };
@@ -129,6 +135,7 @@ const gchar *bookmark_icon(const gchar *path)
 } // namespace
 
 static void bookmark_populate_all(const std::string &key);
+static void bookmark_availability_map_cb(GtkWidget *list, gpointer);
 
 
 static BookButtonData *bookmark_from_string(const gchar *text)
@@ -210,6 +217,30 @@ static void bookmark_select_cb(GtkWidget *button, gpointer data)
 		return;
 		}
 
+	if (bm->check_availability && bm->check_activation)
+		{
+		const std::string path = b->path;
+		const std::string key = bm->key;
+		const auto kind = bm->availability_kind;
+		// Presentation refreshes must not cancel the user's pending selection.
+		path_availability_check(bm->widget, path.c_str(), [path, key, kind](GtkWidget *list, bool available)
+			{
+			auto *current = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+			if (!current || !current->check_availability || current->key != key || current->availability_kind != kind || !gtk_widget_get_mapped(list)) return;
+			for (auto *target = gtk_widget_get_first_child(current->box); target; target = gtk_widget_get_next_sibling(target))
+				{
+				auto *item = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(target), "bookbuttondata"));
+				if (!item || item->path != path) continue;
+				if (auto *child = gtk_button_get_child(GTK_BUTTON(target)))
+					gtk_widget_set_opacity(child, available ? 1.0 : 0.5);
+				g_object_set_data(G_OBJECT(target), "destination-unavailable", GINT_TO_POINTER(!available));
+				const auto select = current->select_func;
+				if (available && select) select(path.c_str());
+				return;
+				}
+			}, bm->availability_kind);
+		return;
+		}
 	if (bm->select_func) bm->select_func(b->path.c_str());
 }
 
@@ -540,7 +571,9 @@ static gboolean bookmark_tooltip_cb(GtkWidget *button, gint, gint, gboolean,
 	auto *b = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(button), "bookbuttondata"));
 	if (!b) return FALSE;
 
-	const std::string text = bm->tooltip_func ? bm->tooltip_func(b->path.c_str()) : b->path;
+	std::string text = bm->tooltip_func ? bm->tooltip_func(b->path.c_str()) : b->path;
+	if (g_object_get_data(G_OBJECT(button), "destination-unavailable"))
+		text += std::string("\n") + _("Currently unavailable");
 	gtk_tooltip_set_text(tooltip, text.c_str());
 	return TRUE;
 }
@@ -618,6 +651,17 @@ static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &posi
 		pref_label_new(box, number);
 		}
 	pref_label_new(box, b->name.c_str());
+
+	if (bm->check_availability)
+		{
+		gtk_widget_set_opacity(box, 0.5);
+		path_availability_check(button, b->path.c_str(), [](GtkWidget *target, bool available)
+			{
+			if (auto *child = gtk_button_get_child(GTK_BUTTON(target)))
+				gtk_widget_set_opacity(child, available ? 1.0 : 0.5);
+			g_object_set_data(G_OBJECT(target), "destination-unavailable", GINT_TO_POINTER(!available));
+			}, bm->availability_kind);
+		}
 
 	g_signal_connect(G_OBJECT(button), "clicked",
 	                 G_CALLBACK(bookmark_select_cb), bm);
@@ -770,6 +814,10 @@ static void bookmark_data_destroy(gpointer data)
 		bookmark_widget_list.erase(it);
 		}
 
+	g_autoptr(GObject) root = G_OBJECT(g_weak_ref_get(&bm->availability_root));
+	if (root && bm->availability_handler && g_signal_handler_is_connected(root, bm->availability_handler))
+		g_signal_handler_disconnect(root, bm->availability_handler);
+	g_weak_ref_clear(&bm->availability_root);
 	delete bm;
 }
 
@@ -781,6 +829,7 @@ const ActionDef *get_bookmark_actions()
 GtkWidget *bookmark_list_new(const gchar *key, const BookmarkSelectFunc &select_func)
 {
 	auto *bm = new BookMarkData();
+	g_weak_ref_init(&bm->availability_root, nullptr);
 	bm->key = key ? key : "bookmarks";
 	bm->select_func = select_func;
 	bm->drop_func = nullptr;
@@ -806,11 +855,60 @@ GtkWidget *bookmark_list_new(const gchar *key, const BookmarkSelectFunc &select_
 	g_object_set_data_full(G_OBJECT(bm->box), BOOKMARK_DATA_KEY, bm, bookmark_data_destroy);
 	g_object_set_data(G_OBJECT(scrolled), BOOKMARK_DATA_KEY, bm);
 	bm->widget = scrolled;
+	g_signal_connect(scrolled, "map", G_CALLBACK(bookmark_availability_map_cb), nullptr);
 	bookmark_list_dnd_init(bm);
 
 	bookmark_widget_list.push_back(bm);
 
 	return scrolled;
+}
+
+void bookmark_list_refresh_availability(GtkWidget *list)
+{
+	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+	if (!bm || !bm->check_availability) return;
+	for (auto *button = gtk_widget_get_first_child(bm->box); button; button = gtk_widget_get_next_sibling(button))
+		{
+		auto *data = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(button), "bookbuttondata"));
+		if (!data) continue;
+		path_availability_check(button, data->path.c_str(), [](GtkWidget *target, bool available)
+			{
+			if (auto *child = gtk_button_get_child(GTK_BUTTON(target)))
+				gtk_widget_set_opacity(child, available ? 1.0 : 0.5);
+			g_object_set_data(G_OBJECT(target), "destination-unavailable", GINT_TO_POINTER(!available));
+			}, bm->availability_kind);
+		}
+}
+
+static void bookmark_availability_map_cb(GtkWidget *list, gpointer)
+{
+	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+	if (!bm || !bm->check_availability) return;
+	bookmark_list_refresh_availability(list);
+	auto *root = gtk_widget_get_root(list);
+	g_autoptr(GObject) previous = G_OBJECT(g_weak_ref_get(&bm->availability_root));
+	if (previous == G_OBJECT(root)) return;
+	if (previous && bm->availability_handler && g_signal_handler_is_connected(previous, bm->availability_handler))
+		g_signal_handler_disconnect(previous, bm->availability_handler);
+	g_weak_ref_set(&bm->availability_root, root);
+	bm->availability_handler = 0;
+	if (GTK_IS_WINDOW(root))
+		bm->availability_handler = g_signal_connect_object(root, "notify::is-active",
+			G_CALLBACK(+[](GObject *window, GParamSpec *, gpointer data)
+				{
+				if (gtk_window_is_active(GTK_WINDOW(window))) bookmark_list_refresh_availability(GTK_WIDGET(data));
+				}), list, G_CONNECT_DEFAULT);
+}
+
+void bookmark_list_set_check_availability(GtkWidget *list, gboolean enabled, PathAvailabilityKind kind, bool check_activation)
+{
+	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+	if (!bm || (bm->check_availability == enabled && bm->availability_kind == kind && bm->check_activation == check_activation)) return;
+	bm->check_availability = enabled;
+	bm->availability_kind = kind;
+	bm->check_activation = check_activation;
+	bookmark_populate(bm);
+	if (enabled) bookmark_availability_map_cb(list, nullptr);
 }
 
 void bookmark_list_set_numbered(GtkWidget *list, gboolean numbered)
