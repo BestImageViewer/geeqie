@@ -34,7 +34,7 @@ const char *get_description_for_action_name(const char *action_name)
 		get_search_actions(),
 		get_view_file_actions(),
 		get_log_actions(),
-		get_bookmark_actions()
+		get_bookmark_actions(), get_history_actions()
 		};
 
 	g_autofree gchar *base_name = nullptr;
@@ -442,7 +442,7 @@ void register_actions_from_table(GtkApplication *app, GtkWidget *window, const A
 
 bool action_uses_context_shortcut(const gchar *name)
 {
-	const ActionDef *tables[] = {get_main_actions(), get_image_actions(), get_pan_view_actions(), get_log_actions(), get_bookmark_actions()};
+	const ActionDef *tables[] = {get_main_actions(), get_image_actions(), get_pan_view_actions(), get_log_actions(), get_bookmark_actions(), get_history_actions()};
 	for (const auto *table : tables)
 		for (const auto *def = table; def->action_name; ++def)
 			if (g_strcmp0(name, def->action_name) == 0) return def->context_shortcut;
@@ -522,7 +522,7 @@ const char *get_icon_for_action_name(const char *action_name)
 		get_search_actions(),
 		get_view_file_actions(),
 		get_log_actions(),
-		get_bookmark_actions()
+		get_bookmark_actions(), get_history_actions()
 		};
 
 	for (const ActionDef *action_table : action_sets)

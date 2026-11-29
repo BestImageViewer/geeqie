@@ -443,11 +443,123 @@ TEST_F(PartialLayoutConfig, UnavailableLocationHistoryCanBeRemovedAndRechecked)
 	auto *remove = gtk_widget_get_next_sibling(missing_button);
 	ASSERT_TRUE(GTK_IS_BUTTON(remove));
 	g_signal_emit_by_name(remove, "clicked");
+	EXPECT_TRUE(gtk_widget_get_mapped(list));
 	EXPECT_EQ(button(missing), nullptr);
 	const auto *history = history_list_find_by_key("path_list");
 	ASSERT_NE(history, nullptr);
 	EXPECT_EQ(std::find(history->begin(), history->end(), missing), history->end());
 	g_unlink(collection);
+}
+
+TEST_F(PartialLayoutConfig, HistoryRemovalKeepsPopupFocusAndSupportsRemapping)
+{
+	ShortcutOverride binding("history.remove-entry");
+	binding.set("Delete");
+	g_autofree gchar *first = g_build_filename(directory, "missing-first", nullptr);
+	g_autofree gchar *second = g_build_filename(directory, "missing-second", nullptr);
+	history_list_free_key("path_list");
+	history_list_add_to_key("path_list", first, 0);
+	history_list_add_to_key("path_list", second, 0);
+	tab_completion_append_to_history(layout->path_entry, directory);
+	auto activations = std::make_shared<int>(0);
+	tab_completion_set_history_func(layout->path_entry, [activations](const gchar *) { ++*activations; });
+	gtk_window_present(GTK_WINDOW(layout->window));
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->path_entry); }));
+	tab_completion_show_history(layout->path_entry);
+	auto *box = gtk_widget_get_parent(layout->path_entry);
+	auto *valid = find_widget(box, GTK_TYPE_BUTTON, directory);
+	ASSERT_NE(valid, nullptr);
+	auto *list = gtk_widget_get_parent(gtk_widget_get_parent(valid));
+	auto *popover = gtk_widget_get_ancestor(list, GTK_TYPE_POPOVER);
+	ASSERT_NE(popover, nullptr);
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(list) && gtk_widget_is_sensitive(valid); }));
+	auto *keys = context_controller(list, "history-shortcuts");
+	ASSERT_NE(keys, nullptr);
+	const auto press = [&](guint keyval, GdkModifierType mods = GDK_NO_MODIFIER_MASK)
+		{
+		gboolean handled = FALSE;
+		g_signal_emit_by_name(keys, "key-pressed", keyval, 0, mods, &handled);
+		return handled;
+		};
+	ASSERT_TRUE(gtk_widget_grab_focus(valid));
+	EXPECT_TRUE(focused_context_shortcut_matches(layout->window, GDK_KEY_Delete, GDK_NO_MODIFIER_MASK));
+	// Start a selection and delete its entry before its async check can activate it.
+	g_signal_emit_by_name(valid, "clicked");
+	EXPECT_TRUE(press(GDK_KEY_Delete));
+	EXPECT_EQ(find_widget(box, GTK_TYPE_BUTTON, directory), nullptr);
+	EXPECT_TRUE(gtk_widget_get_mapped(popover));
+	auto *second_button = find_widget(box, GTK_TYPE_BUTTON, second);
+	ASSERT_NE(second_button, nullptr);
+	auto *second_remove = gtk_widget_get_next_sibling(second_button);
+	EXPECT_EQ(gtk_root_get_focus(GTK_ROOT(layout->window)), second_remove);
+
+	binding.set("<Control>BackSpace");
+	EXPECT_FALSE(press(GDK_KEY_Delete));
+	EXPECT_NE(find_widget(box, GTK_TYPE_BUTTON, second), nullptr);
+	EXPECT_TRUE(press(GDK_KEY_BackSpace, GDK_CONTROL_MASK));
+	EXPECT_EQ(find_widget(box, GTK_TYPE_BUTTON, second), nullptr);
+	EXPECT_TRUE(gtk_widget_get_mapped(popover));
+	auto *first_button = find_widget(box, GTK_TYPE_BUTTON, first);
+	ASSERT_NE(first_button, nullptr);
+	EXPECT_EQ(gtk_root_get_focus(GTK_ROOT(layout->window)), gtk_widget_get_next_sibling(first_button));
+	EXPECT_TRUE(press(GDK_KEY_BackSpace, GDK_CONTROL_MASK));
+	ASSERT_TRUE(wait_layout([&]() { return !gtk_widget_get_mapped(popover); }));
+	EXPECT_EQ(history_list_find_by_key("path_list"), nullptr);
+	auto *focus = gtk_root_get_focus(GTK_ROOT(layout->window));
+	EXPECT_TRUE(focus == layout->path_entry || (focus && gtk_widget_is_ancestor(focus, layout->path_entry)));
+	EXPECT_FALSE(focused_context_shortcut_matches(layout->window, GDK_KEY_BackSpace, GDK_CONTROL_MASK));
+	EXPECT_EQ(*activations, 0);
+}
+
+TEST_F(PartialLayoutConfig, HistoryMouseRemovalPreservesScrollAndFocusesPreviousAtEnd)
+{
+	struct RestoreLimit
+	{
+		gint value = options->open_recent_list_maxsize;
+		~RestoreLimit() { options->open_recent_list_maxsize = value; }
+	} restore;
+	options->open_recent_list_maxsize = 50;
+	history_list_free_key("path_list");
+	for (int i = 0; i < 30; ++i)
+		{
+		g_autofree gchar *path = g_strdup_printf("%s/missing-%02d", directory, i);
+		history_list_add_to_key("path_list", path, 0);
+		}
+	tab_completion_append_to_history(layout->path_entry, directory);
+	gtk_window_present(GTK_WINDOW(layout->window));
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->path_entry); }));
+	tab_completion_show_history(layout->path_entry);
+	auto *valid = find_widget(gtk_widget_get_parent(layout->path_entry), GTK_TYPE_BUTTON, directory);
+	ASSERT_NE(valid, nullptr);
+	auto *list = gtk_widget_get_parent(gtk_widget_get_parent(valid));
+	auto *popover = gtk_widget_get_ancestor(list, GTK_TYPE_POPOVER);
+	auto *scrolled = GTK_SCROLLED_WINDOW(gtk_widget_get_ancestor(list, GTK_TYPE_SCROLLED_WINDOW));
+	auto *adjustment = gtk_scrolled_window_get_vadjustment(scrolled);
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return gtk_widget_get_mapped(list) && gtk_adjustment_get_upper(adjustment) > gtk_adjustment_get_page_size(adjustment) + 100;
+		}));
+	auto *row = gtk_widget_get_first_child(list);
+	for (int i = 0; i < 15; ++i) row = gtk_widget_get_next_sibling(row);
+	ASSERT_NE(row, nullptr);
+	graphene_rect_t bounds{};
+	ASSERT_TRUE(gtk_widget_compute_bounds(row, list, &bounds));
+	const double position = bounds.origin.y - gtk_adjustment_get_page_size(adjustment) / 2;
+	gtk_adjustment_set_value(adjustment, position);
+	const int old_height = gtk_widget_get_height(list);
+	auto *remove = gtk_widget_get_last_child(row);
+	g_signal_emit_by_name(remove, "clicked");
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_height(list) < old_height; }));
+	EXPECT_TRUE(gtk_widget_get_mapped(popover));
+	EXPECT_NEAR(gtk_adjustment_get_value(adjustment), position, 1.0);
+
+	row = gtk_widget_get_last_child(list);
+	auto *previous = gtk_widget_get_prev_sibling(row);
+	ASSERT_NE(previous, nullptr);
+	auto *previous_remove = gtk_widget_get_last_child(previous);
+	g_signal_emit_by_name(gtk_widget_get_last_child(row), "clicked");
+	EXPECT_TRUE(gtk_widget_get_mapped(popover));
+	EXPECT_EQ(gtk_root_get_focus(GTK_ROOT(layout->window)), previous_remove);
 }
 
 TEST_F(PartialLayoutConfig, CollectionNavigationHistory)

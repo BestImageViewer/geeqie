@@ -64,3 +64,8 @@ void path_availability_check(GtkWidget *widget, const char *path,
 	g_file_query_info_async(file, G_FILE_ATTRIBUTE_STANDARD_TYPE, G_FILE_QUERY_INFO_NONE,
 	                        G_PRIORITY_DEFAULT, cancellable, availability_ready, request.release());
 }
+
+void path_availability_cancel(GtkWidget *widget)
+{
+	g_object_set_data(G_OBJECT(widget), request_key, nullptr);
+}

@@ -29,6 +29,7 @@
 #include <gdk/gdk.h>
 #include <glib-object.h>
 
+#include "actions.h"
 #include "history-list.h"
 #include "intl.h"
 #include "main-defines.h"
@@ -135,6 +136,8 @@ static void tab_completion_history_item_cb(GtkWidget *button, gpointer data)
 		path_availability_check(td->entry, path.c_str(), [path](GtkWidget *entry, bool available)
 			{
 			if (!gtk_widget_get_root(entry)) return;
+			const auto *history = history_list_find_by_key("path_list");
+			if (!history || std::find(history->begin(), history->end(), path) == history->end()) return;
 			if (available)
 				tab_completion_history_activate(entry, path.c_str());
 			else if (auto *current = tab_completion_get_from_entry(entry))
@@ -192,14 +195,73 @@ static void tab_completion_history_refresh(GObject *button, GParamSpec *, gpoint
 		tab_completion_history_check(row);
 }
 
-static void tab_completion_history_remove_cb(GtkWidget *button, gpointer data)
+static void tab_completion_history_remove_row(GtkWidget *row, TabCompData *td)
 {
-	auto *td = static_cast<TabCompData *>(data);
-	auto *row = gtk_widget_get_parent(button);
+	auto *list = gtk_widget_get_parent(row);
+	if (!list) return;
 	auto *destination = gtk_widget_get_first_child(row);
 	const auto *path = static_cast<const gchar *>(g_object_get_data(G_OBJECT(destination), "history-text"));
+	if (!path) return;
+	path_availability_cancel(td->entry);
 	history_list_item_remove(td->history_key, path);
-	tab_completion_history_rebuild(td);
+
+	auto *scrolled = GTK_SCROLLED_WINDOW(gtk_widget_get_ancestor(list, GTK_TYPE_SCROLLED_WINDOW));
+	auto *adjustment = gtk_scrolled_window_get_vadjustment(scrolled);
+	const double scroll_position = gtk_adjustment_get_value(adjustment);
+	auto *root = gtk_widget_get_root(row);
+	auto *focus = root ? gtk_root_get_focus(root) : nullptr;
+	const bool navigation_focus = focus == destination || (focus && gtk_widget_is_ancestor(focus, destination));
+	auto *next = gtk_widget_get_next_sibling(row);
+	if (!next) next = gtk_widget_get_prev_sibling(row);
+	if (next)
+		{
+		auto *target = gtk_widget_get_first_child(next);
+		if (!navigation_focus || !gtk_widget_is_sensitive(target)) target = gtk_widget_get_last_child(next);
+		gtk_widget_grab_focus(target);
+		}
+	gtk_box_remove(GTK_BOX(list), row);
+	gtk_adjustment_set_value(adjustment, scroll_position);
+	if (!next)
+		{
+		gtk_menu_button_popdown(GTK_MENU_BUTTON(td->history_button));
+		gtk_widget_set_sensitive(td->history_button, FALSE);
+		gtk_widget_grab_focus(td->entry);
+		}
+}
+
+static void tab_completion_history_remove_cb(GtkWidget *button, gpointer data)
+{
+	tab_completion_history_remove_row(gtk_widget_get_parent(button), static_cast<TabCompData *>(data));
+}
+
+static void tab_completion_history_remove_action_cb(GSimpleAction *, GVariant *, gpointer data)
+{
+	auto *list = GTK_WIDGET(data);
+	auto *root = gtk_widget_get_root(list);
+	auto *row = root ? gtk_root_get_focus(root) : nullptr;
+	while (row && gtk_widget_get_parent(row) != list) row = gtk_widget_get_parent(row);
+	if (!row) return;
+	auto *td = static_cast<TabCompData *>(g_object_get_data(G_OBJECT(list), "history-data"));
+	tab_completion_history_remove_row(row, td);
+}
+
+const ActionDef history_actions[] =
+{
+	{"history.remove-entry", GQ_ICON_REMOVE, N_("Remove selected history entry"), tab_completion_history_remove_action_cb,
+	 nullptr, ActionStateType::NONE, FALSE, nullptr, 0, nullptr, true},
+	{nullptr, nullptr, nullptr, nullptr, nullptr, ActionStateType::NONE, FALSE, nullptr, 0, nullptr}
+};
+
+const ActionDef *get_history_actions()
+{
+	return history_actions;
+}
+
+static gboolean tab_completion_history_key_pressed(GtkEventControllerKey *controller, guint keyval, guint,
+                                                   GdkModifierType state, gpointer)
+{
+	return activate_context_shortcut(gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(controller)),
+	                                 history_actions, keyval, state);
 }
 
 static gboolean tab_completion_history_focus_cb(GtkWidget *list)
@@ -225,6 +287,16 @@ static void tab_completion_history_rebuild(TabCompData *td)
 	gtk_scrolled_window_set_max_content_height(GTK_SCROLLED_WINDOW(scrolled), 400);
 	gtk_scrolled_window_set_propagate_natural_height(GTK_SCROLLED_WINDOW(scrolled), TRUE);
 	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrolled), list);
+	if (tab_completion_is_path_history(td))
+		{
+		g_object_set_data(G_OBJECT(list), "history-data", td);
+		register_widget_context_shortcuts(list, "history", history_actions, list);
+		auto *keys = gtk_event_controller_key_new();
+		gtk_event_controller_set_name(keys, "history-shortcuts");
+		gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
+		g_signal_connect(keys, "key-pressed", G_CALLBACK(tab_completion_history_key_pressed), nullptr);
+		gtk_widget_add_controller(list, keys);
+		}
 
 	gint count = 0;
 	const HistoryList *history = history_list_find_by_key(td->history_key);

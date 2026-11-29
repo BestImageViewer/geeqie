@@ -52,6 +52,7 @@ const ActionDef *get_search_actions();
 const ActionDef *get_view_file_actions();
 const ActionDef *get_log_actions();
 const ActionDef *get_bookmark_actions();
+const ActionDef *get_history_actions();
 
 bool action_matches_shortcut(const gchar *action, guint keyval, GdkModifierType state);
 bool focused_context_shortcut_matches(GtkWidget *window, guint keyval, GdkModifierType state);

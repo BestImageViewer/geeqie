@@ -20,4 +20,7 @@ void path_availability_check(GtkWidget *widget, const char *path,
                              const std::function<void(GtkWidget *, bool)> &callback,
                              PathAvailabilityKind kind = PathAvailabilityKind::ANY);
 
+/** @brief Cancel a widget's pending availability check without invoking its callback. */
+void path_availability_cancel(GtkWidget *widget);
+
 #endif

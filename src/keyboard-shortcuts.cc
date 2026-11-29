@@ -332,6 +332,7 @@ ActionTableDef shortcut_tables[] =
 	{ nullptr, "view-file", N_("Files Pane") },
 	{ nullptr, "log", N_("Log Window") },
 	{ nullptr, "bookmarks", N_("Bookmarks and Destinations") },
+	{ nullptr, "history", N_("Location History") },
 };
 
 void shortcut_tables_set_actions()
@@ -347,6 +348,7 @@ void shortcut_tables_set_actions()
 	shortcut_tables[8].actions = get_view_file_actions();
 	shortcut_tables[9].actions = get_log_actions();
 	shortcut_tables[10].actions = get_bookmark_actions();
+	shortcut_tables[11].actions = get_history_actions();
 }
 
 } // namespace

@@ -2068,6 +2068,7 @@ static constexpr KeyboardMapScope keyboard_map_scopes[] =
 	{ N_("Files Pane"), "win.view-file-", "view_file_window" },
 	{ N_("Log Window"), "win.log-win-", "log_window" },
 	{ N_("Bookmarks and Destinations"), "bookmark.", "bookmarks" },
+	{ N_("Location History"), "history.", "history" },
 	{ N_("All Windows"), nullptr, "all_windows" },
 };
 

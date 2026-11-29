@@ -171,6 +171,19 @@ TEST(KeyboardMap, BookmarkBindingsHaveTheirOwnScope)
 	EXPECT_NE(g_strstr_len(xml, -1, "Move bookmark or destination up"), nullptr); // NOTRANSLATE: Expected shortcut description.
 }
 
+TEST(KeyboardMap, HistoryRemovalHasItsOwnScope)
+{
+	g_autoptr(GKeyFile) key_file = g_key_file_new();
+	g_autoptr(GPtrArray) shortcuts = g_ptr_array_new_with_free_func(g_free);
+	g_key_file_set_string(key_file, "history.remove-entry", "accels", "Delete");
+	get_actions_and_accelerators(key_file, shortcuts, "history.");
+	ASSERT_EQ(shortcuts->len, 3U);
+	EXPECT_STREQ(static_cast<const gchar *>(g_ptr_array_index(shortcuts, 0)), "history.remove-entry");
+	EXPECT_TRUE(action_uses_context_shortcut("history.remove-entry"));
+	g_autofree gchar *xml = shortcuts_xml_from_keyfile(key_file);
+	EXPECT_NE(g_strstr_len(xml, -1, "Remove selected history entry"), nullptr); // NOTRANSLATE: Expected shortcut description.
+}
+
 GKeyFile *load_default_shortcuts()
 {
 	g_autoptr(GBytes) bytes = g_resources_lookup_data(GQ_RESOURCE_PATH_DATA "/accels.ini", G_RESOURCE_LOOKUP_FLAGS_NONE, nullptr);
