@@ -40,7 +40,7 @@ cp /path/to/geeqie-source/data/completions/geeqie \
       <programlisting>chmod +x /absolute/path/to/Geeqie.AppImage
 mkdir -p "$HOME/.local/bin"
 ln -s /absolute/path/to/Geeqie.AppImage "$HOME/.local/bin/geeqie"</programlisting>
-      <para>The <command>geeqie-download-appimage.sh</command> downloader already creates a <command>geeqie</command> link in <filename>$HOME/bin</filename>. If you use that link, ensure <filename>$HOME/bin</filename> is on your <literal>PATH</literal>.</para>
+      <para><ulink url="https://github.com/mijorus/gearlever">Gear Lever</ulink> and <ulink url="https://github.com/TheAssassin/AppImageLauncher">AppImageLauncher</ulink> can manage AppImages and create desktop application-menu entries. <ulink url="https://github.com/AppImageCommunity/AppImageUpdate">AppImageUpdate</ulink> provides graphical and command-line updates for AppImages with embedded update information. See the <ulink url="https://github.com/BestImageViewer/geeqie/blob/master/INSTALL.md#appimages">installation instructions</ulink>. Desktop integration does not install Bash completion; use the host command and completion script described here.</para>
       <para>Obtain the Geeqie source archive matching your AppImage version from the <ulink url="https://github.com/BestImageViewer/geeqie/releases">release downloads</ulink>. Install its <filename>data/completions/geeqie</filename> file on the host, replacing the source path below with your source directory:</para>
       <programlisting>mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions"
 cp /path/to/geeqie-source/data/completions/geeqie \

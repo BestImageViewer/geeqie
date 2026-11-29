@@ -18,9 +18,7 @@ Geeqie is available:
 
 ## AppImages
 
-The Continuous Build release version has AppImages that are automatically generated each time the source code is updated. There are two versions - the full version is about 120MB and the minimal version is about 10MB and will therefore load much faster.
-
-The minimal version can display jpegs, pngs and some other formats, but does not have the range of the full version.
+Download an AppImage from the [Geeqie releases page](https://github.com/BestImageViewer/geeqie/releases). The [Continuous Build release](https://github.com/BestImageViewer/geeqie/releases/tag/continuous) is updated automatically from the latest sources. Choose the full or minimal variant for your architecture; the minimal variant supports fewer image formats and features. An x86_64 debug variant is also available for investigating problems.
 
 Store the AppImage in a directory you own, such as `$HOME/Applications`. Make it executable, then run it directly:
 
@@ -31,58 +29,61 @@ chmod +x "$HOME/Applications/Geeqie-latest-x86_64.AppImage"
 "$HOME/Applications/Geeqie-latest-x86_64.AppImage"
 ```
 
-Adjust the filename for the minimal or ARM version.
+Adjust the filename for the minimal, debug, or ARM version.
+
+### Desktop integration and management
+
+Use one of these optional tools to manage AppImages and add Geeqie to your desktop application menu:
+
+* [Gear Lever](https://github.com/mijorus/gearlever) provides an interface for organizing AppImages in a chosen directory, creating application-menu entries, managing updates, and retaining older versions.
+* [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher) offers integration when you open an AppImage, with desktop-launcher actions for updating and removing integrated applications.
+
+Follow the chosen project's installation instructions for your distribution. These tools manage the AppImage file and its desktop integration; Geeqie itself does not install or update them.
+
+Keep older AppImages separately if you need to return to an earlier build. Existing AppImages downloaded by the former Geeqie downloader can be opened directly or imported into your chosen manager.
+
+### Updating
 
 Continuous Build AppImages contain update information. You can update them using [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate), or its command-line tool, `appimageupdatetool`. These are separate tools; Geeqie does not update itself automatically.
 
-Close Geeqie before updating. With `appimageupdatetool` installed, run:
+Close Geeqie before updating. In AppImageUpdate, select your existing Geeqie AppImage and start the update. With `appimageupdatetool` installed, the equivalent command is:
 
 ```sh
 appimageupdatetool "$HOME/Applications/Geeqie-latest-x86_64.AppImage"
 ```
 
-The updater uses the information embedded in the AppImage to find the latest Continuous Build of the same variant and architecture. It downloads only the changed portions where possible. The directory containing the AppImage must be writable.
+The updater uses the information embedded in the AppImage to find the latest Continuous Build of the same variant and architecture. It downloads only the changed portions where possible. The directory containing the AppImage must be writable. Gear Lever and AppImageLauncher also provide update facilities; consult their documentation for setup and supported update sources.
 
 Alternatively, download a new AppImage and replace the old file. Numbered release AppImages do not contain Continuous Build update information; to update those, download the desired release manually.
 
-This script file will download to `$HOME/bin` the latest Continuous Build AppImages for you:
+### Extraction and command-line use
+
+If you need an extracted copy, run the AppImage with `--appimage-extract` from a separate directory and launch its `squashfs-root/AppRun` file. Updating the original AppImage does not update an extracted copy; extract the updated file into a fresh directory and update any launcher that points to the old extraction.
+
+For a command on your `PATH`, create the user executable directory:
 
 ```sh
-wget https://raw.githubusercontent.com/BestImageViewer/geeqie/master/tools/geeqie-download-appimage.sh
-chmod +x geeqie-download-appimage.sh
+mkdir -p "$HOME/.local/bin"
 ```
 
-The script can download either the full size or the minimal version of the AppImage, set a symbolic link to the executable file, keep local backups, revert to an earlier downloaded AppImage, install desktop icons and menu items, and optionally extract the AppImage. The `--help` option lists all options.
-
-The full version takes a noticeable time to load, and runs slightly slower than a normal packaged release.
-The above script has the option `--extract` which extracts the contents of either AppImage to a sub-directory under `$HOME/bin`.
-With this option the loading and run time is the same as for a packaged release.
-
-AppImageUpdate does not update an already extracted `squashfs-root` directory. If you use `--extract`, continue to use `geeqie-download-appimage.sh --extract`; when the script downloads a newer AppImage, it re-extracts it and updates the symbolic link.
-
-AppImages have a "portable mode" which is described [here](https://docs.appimage.org/user-guide/portable-mode.html).
-
-**Note:**
-
-Command line auto-completion does not work with AppImages. If you are using the AppImage `--extract` option, this is a work-around.
-
-Assuming you have extracted the AppImage to `$HOME/bin/Geeqie-latest-x86_64-AppImage/`, create a symbolic link as follows:
+Save this wrapper as `$HOME/.local/bin/geeqie-appimage`:
 
 ```sh
-mkdir --parents $HOME/.local/share/bash-completion/completions/
-ln --symbolic $HOME/bin/Geeqie-latest-x86_64-AppImage/squashfs-root/usr/local/share/bash-completion/completions/geeqie $HOME/.local/share/bash-completion/completions/geeqie
-```
-
-**Note:**
-
-Calling an extracted AppImage (`./squashfs-root/AppRun`) via a symbolic link does not work. The script `geeqie-download-appimage.sh --extract` will fix the problem for you. Otherwise create an intermediate script e.g.
-
-```sh
-geeqie-symbolic.sh
 #!/bin/sh
-cd ./squashfs-root
-./AppRun
+exec "$HOME/Applications/Geeqie-latest-x86_64.AppImage" "$@"
 ```
+
+Make the wrapper executable and ensure `$HOME/.local/bin` is on your `PATH`:
+
+```sh
+chmod +x "$HOME/.local/bin/geeqie-appimage"
+```
+
+Update the wrapper if a manager moves or renames the AppImage. A wrapper for an extracted copy should execute the absolute path to `squashfs-root/AppRun`.
+
+Bash completion is installed separately from desktop integration and does not require extracting the AppImage. The current bundled completion script registers the command name `geeqie`. See [Bash Completion in the manual](https://www.geeqie.org/help/GuideReferenceCommandLine.html#BashCompletionAppImage) for the completion script and launcher naming requirements.
+
+AppImages also support [portable mode](https://docs.appimage.org/user-guide/portable-mode.html).
 
 **Note:**
 
