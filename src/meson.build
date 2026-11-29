@@ -228,6 +228,8 @@ main_sources = files('accelerators.cc',
 'view-file.h',
 'window.cc',
 'window.h',
+'window-placement.cc',
+'window-placement.h',
 'window-position.cc',
 'window-position.h')
 
