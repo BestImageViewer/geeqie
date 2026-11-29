@@ -67,6 +67,7 @@ jobs:
               -Dtiff=disabled \
               -Dvideothumbnailer=disabled \
               -Dwebp=disabled \
+              -Dyelp_build=disabled \
               -Dprefix=$GITHUB_WORKSPACE/AppDir/usr build
             ninja -C build install
             mkdir -p tools

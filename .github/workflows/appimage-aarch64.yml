@@ -63,7 +63,7 @@ jobs:
               -Dcms=enabled \
               -Ddoxygen=disabled \
               -Dunit_tests=disabled \
-              -Dyelp_build=disabled \
+              -Dyelp_build=enabled \
               -Dprefix=$GITHUB_WORKSPACE/AppDir/usr build
             ninja -C build install
             mkdir -p tools
