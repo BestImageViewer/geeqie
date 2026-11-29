@@ -227,7 +227,9 @@ main_sources = files('accelerators.cc',
 'view-dir-tree.h',
 'view-file.h',
 'window.cc',
-'window.h')
+'window.h',
+'window-position.cc',
+'window-position.h')
 
 if conf_data.get('HAVE_ARCHIVE', 0) == 1
     main_sources += files('image-load-ora.cc', 'image-load-ora.h')
@@ -369,16 +371,30 @@ endif
 
 code_sources += main_sources
 
+# The AppKit backend of window-position.cc is Objective-C++, which the
+# analysis suite does not check, so it is not part of code_sources.
+macos_window_sources = []
+appkit_dep = []
+if gtk_dep.get_variable(pkgconfig : 'targets', default_value : '').split().contains('macos')
+    add_languages('objcpp', native : false, required : true)
+    appkit_dep = dependency('appleframeworks', modules : ['AppKit', 'ApplicationServices'])
+    macos_window_sources = files(
+        'window-position-macos.h',
+        'window-position-macos.mm',
+    )
+endif
+
 subdir('filedata')
 subdir('pan-view')
 subdir('third-party')
 subdir('view-file')
 
-project_sources += code_sources
+project_sources += code_sources + macos_window_sources
 
 geeqie_exe = executable('geeqie', project_sources,
 dependencies : [
 gtk_dep,
+appkit_dep,
 ddjvuapi_dep,
 exiv2_dep,
 exr_dep,
