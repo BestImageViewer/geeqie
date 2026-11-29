@@ -27,6 +27,14 @@ if not option.disabled()
             build_by_default: true,
             install: false
             )
+        # The target output is a stamp; copy the generated directory at install
+        # time so a clean configuration does not snapshot an empty directory.
+        meson.add_install_script(
+            find_program('../build-aux/install-html-help.sh'),
+            destdir,
+            htmldir,
+            install_tag: 'help'
+            )
         summary({'help': ['Help files created:', true]}, section: 'Documentation', bool_yn: true)
     else
         summary({'help' : ['yelp-build not found - Help files created:', false]}, section : 'Documentation', bool_yn : true)
