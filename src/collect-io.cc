@@ -81,7 +81,7 @@ struct CollectManagerEntry
 	void add_action(CollectManagerAction *action);
 	gchar *get_new_path();
 	gboolean get_new_path(gchar **path_ptr);
-	[[nodiscard]] bool process() const;
+	[[nodiscard]] bool process();
 
 	std::string path;
 
@@ -94,7 +94,6 @@ private:
 
 struct CollectManager
 {
-	CollectManagerEntry *get_entry(const gchar *path) const;
 	gboolean process();
 	void add_action(CollectManagerAction *action);
 
@@ -111,19 +110,11 @@ private:
 	std::list<CollectManagerAction *> action_list;
 } collect_manager{};
 
-CollectManagerEntry *CollectManager::get_entry(const gchar *path) const
-{
-	auto work = std::find_if(entry_list.cbegin(), entry_list.cend(),
-	                         [path](const CollectManagerEntry *entry){ return entry->path == path; });
-
-	return (work != entry_list.cend()) ? *work : nullptr;
-}
-
 } // namespace
 
 static gboolean collection_save_private(CollectionData *cd, const gchar *path);
 
-static gboolean collection_load_private(CollectionData *cd, const gchar *path, CollectionLoadFlags flags)
+static gboolean collection_load_private(CollectionData *cd, const gchar *path, CollectionLoadFlags flags, CollectManagerEntry *entry)
 {
 	gchar s_buf[GQ_COLLECTION_READ_BUFSIZE];
 	FILE *f;
@@ -135,13 +126,8 @@ static gboolean collection_load_private(CollectionData *cd, const gchar *path, C
 	guint total = 0;
 	guint fail = 0;
 	gboolean changed = FALSE;
-	CollectManagerEntry *entry = nullptr;
-	guint flush = !!(flags & COLLECTION_LOAD_FLUSH);
 	guint append = !!(flags & COLLECTION_LOAD_APPEND);
 	g_autofree gchar *infotext = nullptr;
-
-	if (flush) collect_manager_flush();
-	else entry = collect_manager.get_entry(path);
 
 	if (!append)
 		{
@@ -157,7 +143,7 @@ static gboolean collection_load_private(CollectionData *cd, const gchar *path, C
 	g_autofree gchar *absolute_path = g_canonicalize_filename(path, nullptr);
 	g_autofree gchar *directory = g_path_get_dirname(absolute_path);
 
-	DEBUG_LOG(DebugCategory::COLLECTIONS, 2, "collection load: append=%d flush=%d path=%s", append, flush, pathl); // NOTRANSLATE: Diagnostic message.
+	DEBUG_LOG(DebugCategory::COLLECTIONS, 2, "collection load: append=%d flush=%d path=%s", append, !entry, pathl); // NOTRANSLATE: Diagnostic message.
 
 	/* load it */
 	f = fopen(pathl, "r");
@@ -270,7 +256,7 @@ static gboolean collection_load_private(CollectionData *cd, const gchar *path, C
 
 		total++;
 
-		if (!flush)
+		if (entry)
 			changed |= entry->get_new_path(&filename);
 		if (!*filename)
 			{
@@ -300,7 +286,7 @@ static gboolean collection_load_private(CollectionData *cd, const gchar *path, C
 
 	fclose(f);
 
-	if (!flush)
+	if (entry)
 		{
 		while (true)
 			{
@@ -314,11 +300,13 @@ static gboolean collection_load_private(CollectionData *cd, const gchar *path, C
 
 	cd->list = collection_list_sort(cd->list, cd->sort_method);
 
-	if (!flush && changed && success)
-		collection_save_private(cd, path);
+	if (entry)
+		{
+		if (changed && success)
+			collection_save_private(cd, path);
 
-	if (!flush)
 		entry->reset();
+		}
 
 	if (!append) cd->changed = FALSE;
 	collection_changed(cd);
@@ -328,13 +316,11 @@ static gboolean collection_load_private(CollectionData *cd, const gchar *path, C
 
 gboolean collection_load(CollectionData *cd, const gchar *path, CollectionLoadFlags flags)
 {
-	if (collection_load_private(cd, path, static_cast<CollectionLoadFlags>(flags | COLLECTION_LOAD_FLUSH)))
-		{
-		layout_recent_add_path(cd->path);
-		return TRUE;
-		}
+	collect_manager_flush();
+	if (!collection_load_private(cd, path, flags, nullptr)) return FALSE;
 
-	return FALSE;
+	layout_recent_add_path(cd->path);
+	return TRUE;
 }
 
 static gboolean collection_save_private(CollectionData *cd, const gchar *path)
@@ -672,12 +658,12 @@ void CollectManager::process_actions(gint max)
 		}
 }
 
-bool CollectManagerEntry::process() const
+bool CollectManagerEntry::process()
 {
 	if (empty) return false;
 
 	g_autoptr(CollectionData) cd = collection_new(path.c_str());
-	(void) collection_load_private(cd, path.c_str(), COLLECTION_LOAD_NONE);
+	(void) collection_load_private(cd, path.c_str(), COLLECTION_LOAD_NONE, this);
 
 	return true;
 }
