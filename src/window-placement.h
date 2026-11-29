@@ -35,6 +35,9 @@ struct WindowPlacement
 	gchar monitor[WINDOW_PLACEMENT_MONITOR_SIZE]; /**< Identifier of the monitor, never empty */
 	GdkRectangle rect;                            /**< Unmaximized geometry; x and y are relative to the monitor's top-left corner */
 	gboolean maximized;
+	gdouble hdivider_ratio;                       /**< Main window horizontal divider as a fraction of its pane, negative when unknown */
+	gdouble vdivider_ratio;                       /**< Main window vertical divider as a fraction of its pane, negative when unknown */
+	gdouble folder_divider_ratio;                 /**< Divider between shortcuts and folders as a fraction of its pane, negative when unknown */
 };
 
 /**
@@ -60,6 +63,13 @@ void window_placements_record(WindowPlacements &placements, const WindowPlacemen
  * independently of whether fullscreen restoration is enabled.
  */
 void window_placement_preserve_normal_state(WindowPlacement &placement, const WindowPlacements &placements, gboolean fullscreen);
+
+/**
+ * @brief Keeps the previous divider ratios on the same monitor where they are unknown.
+ *
+ * The ratio of a pane is unknown while the pane is hidden.
+ */
+void window_placement_preserve_divider_ratios(WindowPlacement &placement, const WindowPlacements &placements);
 
 void window_placement_set_monitor(WindowPlacement &placement, const gchar *monitor);
 void window_placements_set_preferred(WindowPlacements &placements, const gchar *monitor);

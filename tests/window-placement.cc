@@ -19,6 +19,9 @@ WindowPlacement make_placement(const gchar *monitor, gint x, gint y, gboolean ma
 	window_placement_set_monitor(placement, monitor);
 	placement.rect = {x, y, 1200, 800};
 	placement.maximized = maximized;
+	placement.hdivider_ratio = 0.25;
+	placement.vdivider_ratio = 0.5;
+	placement.folder_divider_ratio = 0.1;
 	return placement;
 }
 
@@ -118,6 +121,30 @@ TEST(WindowPlacement, MaximizedAndFullscreenPlacementsKeepCurrentNormalSizeAndSt
 		}
 }
 
+TEST(WindowPlacement, UnknownDividerRatiosKeepTheMonitorsPreviousRatios)
+{
+	WindowPlacements placements{};
+	const auto both = connected_monitors({BUILT_IN, EXTERNAL});
+	window_placements_record(placements, make_placement(EXTERNAL, 10, 20), both);
+	auto built_in = make_placement(BUILT_IN, 10, 20);
+	built_in.folder_divider_ratio = 0.6;
+	window_placements_record(placements, built_in, both);
+
+	auto current = make_placement(EXTERNAL, 30, 40);
+	current.hdivider_ratio = 0.4;
+	current.vdivider_ratio = -1.0;
+	current.folder_divider_ratio = -1.0;
+	window_placement_preserve_divider_ratios(current, placements);
+	EXPECT_DOUBLE_EQ(current.hdivider_ratio, 0.4);
+	EXPECT_DOUBLE_EQ(current.vdivider_ratio, 0.5);
+	EXPECT_DOUBLE_EQ(current.folder_divider_ratio, 0.1);
+
+	auto unknown = make_placement("unknown", 30, 40);
+	unknown.vdivider_ratio = -1.0;
+	window_placement_preserve_divider_ratios(unknown, placements);
+	EXPECT_LT(unknown.vdivider_ratio, 0.0);
+}
+
 TEST(WindowPlacement, NormalWindowCanReplacePreviousPositionAndMaximizedState)
 {
 	WindowPlacements placements{};
@@ -185,20 +212,42 @@ TEST(WindowPlacement, StringRoundTrip)
 	WindowPlacements placements{};
 	const auto both = connected_monitors({BUILT_IN, EXTERNAL});
 	window_placements_record(placements, make_placement(BUILT_IN, -30, 40), both);
-	window_placements_record(placements, make_placement(EXTERNAL, 10, -20, TRUE), both);
+	WindowPlacement external = make_placement(EXTERNAL, 10, -20, TRUE);
+	external.vdivider_ratio = -1.0;
+	window_placements_record(placements, external, both);
 
 	const std::string text = window_placements_to_string(placements);
 	WindowPlacements loaded{};
 	window_placements_from_string(loaded, text.c_str());
 
-	EXPECT_EQ(text, "external,10,-20,1200,800,1;built-in,-30,40,1200,800,0");
+	EXPECT_EQ(text, "external,10,-20,1200,800,1,0.2500,-1.0000,0.1000;built-in,-30,40,1200,800,0,0.2500,0.5000,0.1000");
 	ASSERT_EQ(loaded.count, 2);
 	EXPECT_STREQ(loaded.entries[0].monitor, EXTERNAL);
 	EXPECT_EQ(loaded.entries[0].rect.y, -20);
 	EXPECT_TRUE(loaded.entries[0].maximized);
+	EXPECT_DOUBLE_EQ(loaded.entries[0].hdivider_ratio, 0.25);
+	EXPECT_LT(loaded.entries[0].vdivider_ratio, 0.0);
 	EXPECT_STREQ(loaded.entries[1].monitor, BUILT_IN);
 	EXPECT_EQ(loaded.entries[1].rect.x, -30);
 	EXPECT_FALSE(loaded.entries[1].maximized);
+	EXPECT_DOUBLE_EQ(loaded.entries[1].vdivider_ratio, 0.5);
+	EXPECT_DOUBLE_EQ(loaded.entries[1].folder_divider_ratio, 0.1);
+}
+
+TEST(WindowPlacement, ParsesEntriesWithoutRatios)
+{
+	WindowPlacements placements{};
+
+	window_placements_from_string(placements, "old,1,2,300,200,1;new,3,4,300,200,0,0.25,0.5,0.2");
+
+	ASSERT_EQ(placements.count, 2);
+	EXPECT_STREQ(placements.entries[0].monitor, "old");
+	EXPECT_TRUE(placements.entries[0].maximized);
+	EXPECT_LT(placements.entries[0].hdivider_ratio, 0.0);
+	EXPECT_LT(placements.entries[0].vdivider_ratio, 0.0);
+	EXPECT_LT(placements.entries[0].folder_divider_ratio, 0.0);
+	EXPECT_STREQ(placements.entries[1].monitor, "new");
+	EXPECT_DOUBLE_EQ(placements.entries[1].folder_divider_ratio, 0.2);
 }
 
 TEST(WindowPlacement, ParsingSkipsMalformedEntries)
@@ -206,21 +255,23 @@ TEST(WindowPlacement, ParsingSkipsMalformedEntries)
 	WindowPlacements placements{};
 
 	window_placements_from_string(placements,
-	                              "ok,1,2,300,200,0;"
+	                              "ok,1,2,300,200,0,0.5,0.5,0.5;"
 	                              "short,1,2;"
-	                              "missing-field,1,2,300,200;"
-	                              "extra-field,1,2,300,200,0,9;"
-	                              ",1,2,300,200,0;"
-	                              "bad-size,1,2,0,200,0;"
-	                              "bad-int,1,x,300,200,0;"
-	                              "ok,9,9,300,200,0;"
-	                              "maximized,1,2,300,200,1");
+	                              "missing-field,1,2,300,200,0,0.5,0.5;"
+	                              "extra-field,1,2,300,200,0,0.5,0.5,0.5,9;"
+	                              ",1,2,300,200,0,0.5,0.5,0.5;"
+	                              "bad-size,1,2,0,200,0,0.5,0.5,0.5;"
+	                              "bad-int,1,x,300,200,0,0.5,0.5,0.5;"
+	                              "ok,9,9,300,200,0,0.5,0.5,0.5;"
+	                              "ratio,1,2,300,200,1,2.5,nan,-3");
 
 	ASSERT_EQ(placements.count, 2);
 	EXPECT_STREQ(placements.entries[0].monitor, "ok");
 	EXPECT_EQ(placements.entries[0].rect.x, 1);
-	EXPECT_STREQ(placements.entries[1].monitor, "maximized");
-	EXPECT_TRUE(placements.entries[1].maximized);
+	EXPECT_STREQ(placements.entries[1].monitor, "ratio");
+	EXPECT_LT(placements.entries[1].hdivider_ratio, 0.0);
+	EXPECT_LT(placements.entries[1].vdivider_ratio, 0.0);
+	EXPECT_LT(placements.entries[1].folder_divider_ratio, 0.0);
 }
 
 TEST(WindowPlacement, MonitorSeparatorsAreReplaced)
