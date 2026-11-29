@@ -48,6 +48,7 @@
 
 #include "accelerators.h"
 #include "actions.h"
+#include "bash-completion.h"
 #include "cache-maint.h"
 #include "cache.h"
 #include "collect-io.h"
@@ -142,6 +143,7 @@ GOptionEntry command_line_options[] =
 	{ "action"                    ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_STRING, nullptr, _("execute keyboard action (https://www.geeqie.org/help/GuideReferenceRemoteKeyboardActions.html)"), "<ACTION>" },
 	{ "action-list"               ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE  , nullptr, _("list available keyboard actions (some are redundant)")                        , nullptr },
 	{ "back"                      , 'b', G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE  , nullptr, _("previous image")                                                              , nullptr },
+	{ "bash-completion"           ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE  , nullptr, _("write Bash completion to stdout (--bash-completion=COMMAND selects a launcher)") , nullptr },
 	{ "cache-metadata"            ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE  , nullptr, _("clean the metadata cache")                                                    , nullptr },
 	{ "cache-render"              ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_STRING, nullptr, _("render thumbnails")                                                           , "<folder>" },
 	{ "cache-render-recurse"      ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_STRING, nullptr, _("render thumbnails recursively")                                               , "<folder>" },
@@ -947,6 +949,8 @@ gint main(gint argc, gchar *argv[])
 {
 	gint status;
 	GtkApplication *app;
+
+	if (const auto result = bash_completion_handle_command_line(argc, argv)) return *result;
 
 	if (command_line_is_version_only(argc, argv))
 		{

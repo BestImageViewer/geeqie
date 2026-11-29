@@ -5,6 +5,7 @@
 
 <gresources>
   <gresource prefix="/org/geeqie/geeqie/data">
+    <file alias="bash-completion">completions/geeqie</file>
     <file>accels.ini</file>
     <file>accels-v2.ini</file>
     <file alias="geocode-parameters.awk">plugins/geocode-parameters/geocode-parameters.awk</file>

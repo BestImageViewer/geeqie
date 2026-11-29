@@ -647,3 +647,11 @@ preserving the last saved report. No filesystem is filled and no process limits
 are changed. `LogCapture.RapidSettingsChangesAreRecordedWithoutGuiPolling` checks
 immediate ordered changes, ignored no-ops, invalid-domain rejection, and escaped
 multiline regex values without iterating the main loop.
+
+The `Bash completion export` functional test checks export without a display or
+session bus, rejects invalid arguments, and verifies that named launchers can
+coexist without sharing completion data. Run it with:
+
+```sh
+meson test -C build 'Bash completion export'
+```

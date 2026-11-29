@@ -33,8 +33,7 @@ options_cc=$(mktemp "${HOME}/geeqie_bash_completions_test.XXXXXXXXXX")
 options_help=$(mktemp "${HOME}/geeqie_bash_completions_test.XXXXXXXXXX")
 
 options1=$(grep 'options=' "$completions_file")
-# length(options=') = 9
-options2=$(echo "$options1" | cut -c 9-)
+options2=$(printf '%s\n' "$options1" | sed 's/^[[:space:]]*local options=//')
 # \x27 is "-" character
 options3=$(echo "$options2" | sed "s/\x27//g")
 options4=$(echo "$options3" | sed "s/ /\n/g")

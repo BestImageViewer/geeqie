@@ -117,6 +117,14 @@ Geeqie is a graphics file viewer. Basic features:
 * [Translators](TRANSLATORS.md)
 * [Code of conduct](CODE_OF_CONDUCT.md)
 
+## Bash completion
+
+Native and Snap packages provide a Bash completion script. Flatpak and AppImage
+users can export the same script with `--bash-completion=COMMAND` and install it
+for a named host launcher. See the [setup instructions](doc/docbook/GuideReferenceCommandLine.xml).
+The host needs the `bash-completion` package. Regenerate exported scripts after
+upgrading Geeqie.
+
 ## Contact
 
 Please send any questions, problems or suggestions to the

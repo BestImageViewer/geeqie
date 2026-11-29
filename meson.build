@@ -900,6 +900,12 @@ test('Ancillary files', test_ancillary_files_sh, args: [meson.current_source_dir
 
 summary({'Ancillary files' : ['Test runs:', true]}, section : 'Testing', bool_yn : true)
 
+# Headless completion export is also available without Xvfb.
+test('Bash completion export', release_test_python,
+    args: [join_paths(buildauxdir, 'test-bash-completion-export.py'), geeqie_exe.full_path(),
+           join_paths(meson.project_source_root(), 'data', 'completions', 'geeqie')],
+    timeout: 30, suite: 'functional')
+
 # Bash completions test
 if xvfb.found()
     bash_completions_test_sh = find_program('test-bash-completions.sh', dirs : buildauxdir, required : true)

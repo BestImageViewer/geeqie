@@ -12,6 +12,8 @@
     <para>Geeqie provides Bash completion for command line options, action names, and image filenames. Type <literal>geeqie --</literal> and press <keycap>Tab</keycap> twice to list available options.</para>
     <para>Install the <literal>bash-completion</literal> package on the host and ensure it is enabled in your interactive Bash shell. On Ubuntu, install it with:</para>
     <programlisting>sudo apt install bash-completion</programlisting>
+    <para><literal>geeqie --bash-completion</literal> writes the bundled script to standard output without opening a window or loading configuration. Use this option alone. <literal>--bash-completion=COMMAND</literal> registers completion for a named launcher, with a separate function and data so multiple Geeqie installations can coexist. Native and Snap installations continue to use their packaged script.</para>
+    <para>The following wrappers provide distinct host commands. Completion applies to the wrapper command, rather than arguments after <literal>flatpak run</literal> or arbitrary AppImage filenames. Filename completion uses files visible to the host shell; sandbox permissions still control which files Geeqie can open.</para>
     <section id="BashCompletionSnap">
       <title>Snap</title>
       <para>The Snap package registers completion for <command>geeqie</command>, <command>geeqie.wayland</command>, and <command>geeqie.x11</command>.</para>
@@ -20,33 +22,29 @@
     </section>
     <section id="BashCompletionFlatpak">
       <title>Flatpak</title>
-      <para>To use Geeqie's Bash completion with Flatpak, create a host-side command named <command>geeqie</command> and install the completion script on the host. A script installed inside the Flatpak is not automatically loaded by your host shell.</para>
-      <para>Create the directory <filename>$HOME/.local/bin</filename> if necessary, and save the following wrapper as <filename>$HOME/.local/bin/geeqie</filename>:</para>
+      <para>Create <filename>$HOME/.local/bin</filename> if necessary and save this wrapper as <filename>$HOME/.local/bin/geeqie-flatpak</filename>. Ensure that directory is on your <literal>PATH</literal>:</para>
       <programlisting>#!/bin/sh
 exec flatpak run org.geeqie.Geeqie "$@"</programlisting>
-      <para>Make it executable and ensure <filename>$HOME/.local/bin</filename> is on your <literal>PATH</literal>:</para>
-      <programlisting>chmod +x "$HOME/.local/bin/geeqie"</programlisting>
-      <para>Obtain the Geeqie source archive matching your Flatpak version from the <ulink url="https://github.com/BestImageViewer/geeqie/releases">release downloads</ulink>. Install its completion script on the host, replacing the source path below with your source directory:</para>
-      <programlisting>mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions"
-cp /path/to/geeqie-source/data/completions/geeqie \
-   "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions/geeqie"</programlisting>
-      <para>Start a new Bash shell and check <literal>command -v geeqie</literal> to confirm it selects your wrapper. Type <literal>geeqie --</literal> and press <keycap>Tab</keycap> twice. After triggering completion, <literal>complete -p geeqie</literal> should show <literal>_geeqie</literal>. These instructions register completion for the wrapper, not for arguments after <literal>flatpak run org.geeqie.Geeqie</literal>.</para>
-      <para>Update the completion script when you update the Flatpak. Filename completion uses files visible to the host shell; the Flatpak's filesystem permissions still determine which files Geeqie can open.</para>
+      <para>Make the wrapper executable.</para>
+      <programlisting>chmod +x "$HOME/.local/bin/geeqie-flatpak"
+mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions"
+flatpak run org.geeqie.Geeqie --bash-completion=geeqie-flatpak \
+    &gt; "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions/geeqie-flatpak"</programlisting>
+      <para>Start a new Bash shell, type <literal>geeqie-flatpak --</literal>, and press <keycap>Tab</keycap> twice. After triggering completion, <literal>complete -p geeqie-flatpak</literal> shows its registered function. Regenerate the completion file after upgrading Geeqie. Update the wrapper if the executable moves.</para>
     </section>
     <section id="BashCompletionAppImage">
       <title>AppImage</title>
       <para>An AppImage does not need to be extracted to use Bash completion. The completion script runs in the host shell, separately from the AppImage.</para>
-      <para>Make the AppImage executable and create a symbolic link named <command>geeqie</command> in a directory on your <literal>PATH</literal>. For example, replace the AppImage path below with its actual absolute path, and ensure <filename>$HOME/.local/bin</filename> is on your <literal>PATH</literal>:</para>
-      <programlisting>chmod +x /absolute/path/to/Geeqie.AppImage
-mkdir -p "$HOME/.local/bin"
-ln -s /absolute/path/to/Geeqie.AppImage "$HOME/.local/bin/geeqie"</programlisting>
       <para><ulink url="https://github.com/mijorus/gearlever">Gear Lever</ulink> and <ulink url="https://github.com/TheAssassin/AppImageLauncher">AppImageLauncher</ulink> can manage AppImages and create desktop application-menu entries. <ulink url="https://github.com/AppImageCommunity/AppImageUpdate">AppImageUpdate</ulink> provides graphical and command-line updates for AppImages with embedded update information. See the <ulink url="https://github.com/BestImageViewer/geeqie/blob/master/INSTALL.md#appimages">installation instructions</ulink>. Desktop integration does not install Bash completion; use the host command and completion script described here.</para>
-      <para>Obtain the Geeqie source archive matching your AppImage version from the <ulink url="https://github.com/BestImageViewer/geeqie/releases">release downloads</ulink>. Install its <filename>data/completions/geeqie</filename> file on the host, replacing the source path below with your source directory:</para>
-      <programlisting>mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions"
-cp /path/to/geeqie-source/data/completions/geeqie \
-   "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions/geeqie"</programlisting>
-      <para>Start a new Bash shell, type <literal>geeqie --</literal>, and press <keycap>Tab</keycap> twice. Use the command named <command>geeqie</command>; the script does not register completion for arbitrary AppImage filenames. After triggering completion, <literal>complete -p geeqie</literal> should show <literal>_geeqie</literal>.</para>
-      <para>Update the completion script when you update the AppImage so that the available options and actions stay current. If you have already extracted an AppImage, you can use its <filename>squashfs-root/usr/share/bash-completion/completions/geeqie</filename> file instead of the source copy.</para>
+      <para>Create <filename>$HOME/.local/bin</filename> if necessary and save this wrapper as <filename>$HOME/.local/bin/geeqie-appimage</filename>. Ensure that directory is on your <literal>PATH</literal>:</para>
+      <programlisting>#!/bin/sh
+exec "/absolute/path/to/Geeqie.AppImage" "$@"</programlisting>
+      <para>Replace the example path with the AppImage’s actual absolute path. Make both the wrapper and the AppImage executable.</para>
+      <programlisting>chmod +x "/absolute/path/to/Geeqie.AppImage" "$HOME/.local/bin/geeqie-appimage"
+mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions"
+"/absolute/path/to/Geeqie.AppImage" --bash-completion=geeqie-appimage \
+    &gt; "${XDG_DATA_HOME:-$HOME/.local/share}/bash-completion/completions/geeqie-appimage"</programlisting>
+      <para>Start a new Bash shell, type <literal>geeqie-appimage --</literal>, and press <keycap>Tab</keycap> twice. After triggering completion, <literal>complete -p geeqie-appimage</literal> shows its registered function. Regenerate the completion file after upgrading Geeqie. Update the wrapper if the executable moves.</para>
     </section>
   </section>
   <section id="IndependentInstances">
