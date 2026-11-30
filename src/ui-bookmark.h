@@ -51,8 +51,10 @@ GtkWidget *bookmark_list_new(const gchar *key, const BookmarkSelectFunc &select_
  */
 void bookmark_list_set_check_availability(GtkWidget *list, gboolean enabled,
                                            PathAvailabilityKind kind = PathAvailabilityKind::ANY, bool check_activation = true);
-/** @brief Refresh availability asynchronously, preserving the saved order. */
+/** @brief Refresh availability asynchronously without changing saved order. */
 void bookmark_list_refresh_availability(GtkWidget *list);
+/** Display unavailable entries last, preserving saved order within each group. */
+void bookmark_list_set_unavailable_last(GtkWidget *list, bool enabled);
 /** Show position numbers 1–9 beside the first nine entries. */
 void bookmark_list_set_numbered(GtkWidget *list, gboolean numbered);
 /** @return Borrowed path at a zero-based visible position, or nullptr. */

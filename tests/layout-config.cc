@@ -2516,6 +2516,85 @@ TEST_F(PartialLayoutConfig, HamburgerMenuShortcutCanBeChangedAndDisabled)
 		}
 }
 
+TEST_F(PartialLayoutConfig, UnavailableShortcutsDisplayLastWithoutChangingSavedOrder)
+{
+	constexpr const char *key = "test_grouped_shortcuts";
+	struct Cleanup
+	{
+		const char *key;
+		const char *directory;
+		~Cleanup()
+			{
+			history_list_free_key(key);
+			for (const char *name : {"first", "second", "missing"})
+				{
+				g_autofree gchar *path = g_build_filename(directory, name, nullptr);
+				g_rmdir(path);
+				}
+			}
+	} cleanup{key, directory};
+	history_list_free_key(key);
+	g_autofree gchar *first = g_build_filename(directory, "first", nullptr);
+	g_autofree gchar *second = g_build_filename(directory, "second", nullptr);
+	g_autofree gchar *missing = g_build_filename(directory, "missing", nullptr);
+	g_autofree gchar *absent = g_build_filename(directory, "absent", nullptr);
+	ASSERT_EQ(g_mkdir(first, 0700), 0);
+	ASSERT_EQ(g_mkdir(second, 0700), 0);
+	for (const char *path : {first, missing, second, absent})
+		{
+		const auto text = std::string(path) + "[path]" + path;
+		history_list_add_to_key(key, text.c_str(), 0);
+		}
+	const auto saved = *history_list_find_by_key(key);
+	auto *window = gtk_application_window_new(app);
+	struct Destroy { GtkWidget *window; ~Destroy() { gtk_window_destroy(GTK_WINDOW(window)); } } destroy{window};
+	auto *bookmarks = bookmark_list_new(key, nullptr);
+	bookmark_list_set_check_availability(bookmarks, TRUE);
+	bookmark_list_set_unavailable_last(bookmarks, true);
+	gtk_window_set_child(GTK_WINDOW(window), bookmarks);
+	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
+	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
+	auto *first_button = gtk_widget_get_first_child(box);
+	auto *missing_button = gtk_widget_get_next_sibling(first_button);
+	auto *second_button = gtk_widget_get_next_sibling(missing_button);
+	for (auto *child = gtk_widget_get_first_child(box); child; child = gtk_widget_get_next_sibling(child))
+		gtk_widget_set_size_request(child, -1, 100);
+	gtk_window_set_default_size(GTK_WINDOW(window), 320, 180);
+	gtk_window_present(GTK_WINDOW(window));
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return g_strcmp0(bookmark_list_get_path_at_index(bookmarks, 1), second) == 0 &&
+		       g_strcmp0(bookmark_list_get_path_at_index(bookmarks, 3), absent) == 0 &&
+		       g_object_get_data(G_OBJECT(missing_button), "destination-unavailable");
+		}));
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 0), first);
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 2), missing);
+	EXPECT_EQ(*history_list_find_by_key(key), saved);
+	ASSERT_TRUE(gtk_widget_grab_focus(second_button));
+	ASSERT_TRUE(gtk_widget_activate_action(second_button, "bookmark.move-up", nullptr));
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 0), second);
+	EXPECT_EQ(gtk_root_get_focus(GTK_ROOT(window)), second_button);
+	// Moving the last available item down must not cross into the unavailable group.
+	ASSERT_TRUE(gtk_widget_grab_focus(first_button));
+	ASSERT_TRUE(gtk_widget_activate_action(first_button, "bookmark.move-down", nullptr));
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 1), first);
+	const auto moved = *history_list_find_by_key(key);
+	auto *scroll = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(bookmarks));
+	ASSERT_TRUE(wait_layout([&]() { return gtk_adjustment_get_upper(scroll) > gtk_adjustment_get_page_size(scroll) + 35; }));
+	gtk_adjustment_set_value(scroll, 35);
+	ASSERT_EQ(g_mkdir(missing, 0700), 0);
+	bookmark_list_refresh_availability(bookmarks);
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return g_strcmp0(bookmark_list_get_path_at_index(bookmarks, 1), missing) == 0;
+		}));
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 0), second);
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 2), first);
+	EXPECT_EQ(gtk_root_get_focus(GTK_ROOT(window)), first_button);
+	EXPECT_DOUBLE_EQ(gtk_adjustment_get_value(scroll), 35);
+	EXPECT_EQ(*history_list_find_by_key(key), moved);
+}
+
 TEST_F(PartialLayoutConfig, BookmarkReorderingShortcutsFollowFocusAndConfiguration)
 {
 	const gchar *key = "test_configurable_bookmark_shortcuts";
