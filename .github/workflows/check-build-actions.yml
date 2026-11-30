@@ -10,7 +10,7 @@ jobs:
       run: |
         apt-get update
         apt-get install -y --no-install-recommends \
-          build-essential gettext git libgtk-4-dev libgtest-dev libgmock-dev \
+          build-essential ca-certificates gettext git libgtk-4-dev libgtest-dev libgmock-dev \
           meson ninja-build pkg-config python3
     - uses: actions/checkout@v4
       with:
