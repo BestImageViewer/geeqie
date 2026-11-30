@@ -443,7 +443,6 @@ void CollectManagerEntry::init_data()
 	oldpath_hash = g_hash_table_new_full(g_str_hash, g_str_equal, nullptr, reinterpret_cast<GDestroyNotify>(collect_manager_action_unref));
 	newpath_hash = g_hash_table_new(g_str_hash, g_str_equal);
 	empty = true;
-
 }
 
 static CollectManagerEntry *collect_manager_entry_new(std::string path)
@@ -624,14 +623,16 @@ void CollectManager::process_actions(gint max)
 		{
 		CollectManagerAction *action = action_list.front();
 
-		for (CollectManagerEntry *entry : entry_list)
+		if (action->type == COLLECTION_MANAGER_UPDATE)
 			{
-			if (action->type == COLLECTION_MANAGER_UPDATE)
-				{
+			for (CollectManagerEntry *entry : entry_list)
 				entry->add_action(action);
-				}
-			else if (action->oldpath && action->newpath &&
-			         action->newpath == entry->path)
+			}
+		else if (action->oldpath && action->newpath) // newpath is collection path
+			{
+			auto it = std::find_if(entry_list.cbegin(), entry_list.cend(),
+			                       [action](const CollectManagerEntry *entry){ return entry->path == action->newpath; });
+			if (it != entry_list.cend())
 				{
 				/* convert action to standard add format */
 				g_clear_pointer(&action->newpath, g_free);
@@ -639,22 +640,21 @@ void CollectManager::process_actions(gint max)
 					{
 					std::swap(action->newpath, action->oldpath);
 					}
-				entry->add_action(action);
+
+				(*it)->add_action(action);
+				}
+			else
+				{
+				log_printf("collection manager failed to %s %s for collection %s\n",
+				           (action->type == COLLECTION_MANAGER_ADD) ? "add" : "remove",
+				           action->oldpath, action->newpath);
 				}
 			}
 
 		max -= entry_list.size();
 
-		if (action->type != COLLECTION_MANAGER_UPDATE &&
-		    action->oldpath && action->newpath)
-			{
-			log_printf("collection manager failed to %s %s for collection %s\n",
-				(action->type == COLLECTION_MANAGER_ADD) ? "add" : "remove",
-				action->oldpath, action->newpath);
-			}
-
-		action_list.pop_front();
 		collect_manager_action_unref(action); // from action_list
+		action_list.pop_front();
 		}
 }
 
