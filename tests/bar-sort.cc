@@ -220,9 +220,18 @@ std::vector<GtkWidget *> sort_destination_buttons(GtkWidget *bookmarks)
 	auto *items = gtk_widget_get_first_child(box);
 
 	std::vector<GtkWidget *> buttons;
+	if (GTK_IS_FLOW_BOX(items))
+		{
+		for (gint i = 0; auto *child = gtk_flow_box_get_child_at_index(GTK_FLOW_BOX(items), i); ++i)
+			{
+			buttons.push_back(gtk_flow_box_child_get_child(child));
+			}
+		return buttons;
+		}
+
 	for (auto *child = items ? gtk_widget_get_first_child(items) : nullptr; child; child = gtk_widget_get_next_sibling(child))
 		{
-		buttons.push_back(GTK_IS_FLOW_BOX_CHILD(child) ? gtk_flow_box_child_get_child(GTK_FLOW_BOX_CHILD(child)) : child);
+		buttons.push_back(child);
 		}
 
 	return buttons;

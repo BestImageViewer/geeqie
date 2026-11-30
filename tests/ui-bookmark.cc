@@ -14,6 +14,7 @@
 #include "options.h"
 #include "path-availability.h"
 #include "ui-bookmark.h"
+#include "ui-menu.h"
 
 namespace
 {
@@ -26,9 +27,18 @@ std::vector<GtkWidget *> bookmark_buttons(GtkWidget *bookmarks)
 	auto *items = gtk_widget_get_first_child(box);
 
 	std::vector<GtkWidget *> buttons;
+	if (GTK_IS_FLOW_BOX(items))
+		{
+		for (gint i = 0; auto *child = gtk_flow_box_get_child_at_index(GTK_FLOW_BOX(items), i); ++i)
+			{
+			buttons.push_back(gtk_flow_box_child_get_child(child));
+			}
+		return buttons;
+		}
+
 	for (auto *child = items ? gtk_widget_get_first_child(items) : nullptr; child; child = gtk_widget_get_next_sibling(child))
 		{
-		buttons.push_back(GTK_IS_FLOW_BOX_CHILD(child) ? gtk_flow_box_child_get_child(GTK_FLOW_BOX_CHILD(child)) : child);
+		buttons.push_back(child);
 		}
 
 	return buttons;
@@ -491,6 +501,211 @@ TEST(BookmarkIcon, LastViewedImageWaitsForAvailableDestination)
 		}
 	g_unlink(image_path);
 	g_rmdir(directory);
+}
+
+TEST(BookmarkGrid, ReflowsKeepsOrderAndMovesEntries)
+{
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	constexpr const gchar *key = "test_bookmark_grid";
+	history_list_free_key(key);
+	history_list_add_to_key(key, "Seed[path]/tmp/grid-seed", 0);
+	auto *bookmarks = bookmark_list_new(key, nullptr);
+	bookmark_list_set_no_defaults(bookmarks, TRUE);
+	history_list_free_key(key);
+	bookmark_list_set_numbered(bookmarks, TRUE);
+	for (guint i = 1; i <= 4; ++i)
+		{
+		g_autofree gchar *name = g_strdup_printf("A rather long folder name %u", i);
+		g_autofree gchar *path = g_strdup_printf("/tmp/grid-destination-%u", i);
+		bookmark_list_add(bookmarks, name, path);
+		}
+	bookmark_list_set_selected_path(bookmarks, "/tmp/grid-destination-3");
+
+	EXPECT_FALSE(bookmark_list_get_grid(bookmarks));
+	bookmark_list_set_grid(bookmarks, TRUE);
+	EXPECT_TRUE(bookmark_list_get_grid(bookmarks));
+
+	// Order, numbering, selection and the highlight survive the layout change.
+	auto buttons = bookmark_buttons(bookmarks);
+	ASSERT_EQ(buttons.size(), 4U);
+	for (guint i = 0; i < buttons.size(); ++i)
+		{
+		g_autofree gchar *path = g_strdup_printf("/tmp/grid-destination-%u", i + 1);
+		EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, i), path);
+		EXPECT_EQ(gtk_widget_has_css_class(buttons[i], "suggested-action"), i == 2);
+		EXPECT_FALSE(gtk_widget_get_focusable(gtk_widget_get_parent(buttons[i])));
+
+		// Names are below the icon, after the position number, and shortened.
+		auto *contents = gtk_button_get_child(GTK_BUTTON(buttons[i]));
+		ASSERT_EQ(gtk_orientable_get_orientation(GTK_ORIENTABLE(contents)), GTK_ORIENTATION_VERTICAL);
+		auto *label_box = gtk_widget_get_next_sibling(gtk_widget_get_first_child(contents));
+		auto *number = gtk_widget_get_first_child(label_box);
+		auto *name = gtk_widget_get_next_sibling(number);
+		ASSERT_TRUE(GTK_IS_LABEL(number));
+		ASSERT_TRUE(GTK_IS_LABEL(name));
+		g_autofree gchar *expected_number = g_strdup_printf("%u", i + 1);
+		EXPECT_STREQ(gtk_label_get_text(GTK_LABEL(number)), expected_number);
+		EXPECT_EQ(gtk_label_get_ellipsize(GTK_LABEL(name)), PANGO_ELLIPSIZE_END);
+		}
+	EXPECT_STREQ(bookmark_list_get_selected_path(bookmarks), "/tmp/grid-destination-3");
+
+	// Entries share rows when the pane is wide enough and wrap when it is narrow.
+	auto *window = gtk_window_new();
+	gtk_window_set_child(GTK_WINDOW(window), bookmarks);
+	gtk_window_set_default_size(GTK_WINDOW(window), 1000, 400);
+	gtk_window_present(GTK_WINDOW(window));
+	const auto drain_events = []()
+	{
+		for (int i = 0; i < 200; ++i)
+			{
+			while (g_main_context_iteration(nullptr, FALSE)) {}
+			g_usleep(1000);
+			}
+	};
+	drain_events();
+	const auto row_of = [&](GtkWidget *button)
+	{
+		graphene_rect_t bounds;
+		EXPECT_TRUE(gtk_widget_compute_bounds(button, bookmarks, &bounds));
+		return bounds.origin.y;
+	};
+	buttons = bookmark_buttons(bookmarks);
+	EXPECT_EQ(row_of(buttons[0]), row_of(buttons[3]));
+
+	gtk_window_set_default_size(GTK_WINDOW(window), 1, 400);
+	gtk_widget_set_size_request(window, 1, 400);
+	gtk_widget_queue_resize(window);
+	drain_events();
+	EXPECT_LT(row_of(buttons[0]), row_of(buttons[3]));
+
+	// Arrow keys move the focus between entries, as bound by the flow box.
+	auto *flow_box = gtk_widget_get_parent(gtk_widget_get_parent(buttons[0]));
+	ASSERT_TRUE(GTK_IS_FLOW_BOX(flow_box));
+	gtk_widget_grab_focus(buttons[0]);
+	const auto move_cursor = [flow_box](GtkMovementStep step, gint count)
+	{
+		gboolean handled = FALSE;
+		g_signal_emit_by_name(flow_box, "move-cursor", step, count, FALSE, FALSE, &handled);
+		EXPECT_TRUE(handled);
+	};
+	// The narrow pane has one entry per row.
+	move_cursor(GTK_MOVEMENT_DISPLAY_LINES, 1);
+	EXPECT_TRUE(gtk_widget_has_focus(buttons[1]));
+	move_cursor(GTK_MOVEMENT_VISUAL_POSITIONS, 1);
+	EXPECT_TRUE(gtk_widget_has_focus(buttons[2]));
+	move_cursor(GTK_MOVEMENT_BUFFER_ENDS, 1);
+	EXPECT_TRUE(gtk_widget_has_focus(buttons[3]));
+	// Moving past the last entry keeps the focus.
+	move_cursor(GTK_MOVEMENT_DISPLAY_LINES, 1);
+	EXPECT_TRUE(gtk_widget_has_focus(buttons[3]));
+	move_cursor(GTK_MOVEMENT_DISPLAY_LINES, -2);
+	EXPECT_TRUE(gtk_widget_has_focus(buttons[1]));
+
+	// Moving an entry keeps the focus on it at its new position.
+	gtk_widget_grab_focus(buttons[1]);
+	EXPECT_TRUE(gtk_widget_activate_action(buttons[1], "bookmark.move-down", nullptr));
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 2), "/tmp/grid-destination-2");
+	buttons = bookmark_buttons(bookmarks);
+	EXPECT_TRUE(gtk_widget_has_focus(buttons[2]));
+
+	// Switching back restores the vertical list.
+	bookmark_list_set_grid(bookmarks, FALSE);
+	buttons = bookmark_buttons(bookmarks);
+	ASSERT_EQ(buttons.size(), 4U);
+	EXPECT_EQ(gtk_orientable_get_orientation(GTK_ORIENTABLE(gtk_button_get_child(GTK_BUTTON(buttons[0])))), GTK_ORIENTATION_HORIZONTAL);
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 2), "/tmp/grid-destination-2");
+
+	gtk_window_destroy(GTK_WINDOW(window));
+	history_list_free_key(key);
+}
+
+TEST(BookmarkGrid, UnavailableEntriesSortLastAndRecover)
+{
+	if (!g_getenv("DISPLAY") && !g_getenv("WAYLAND_DISPLAY")) GTEST_SKIP() << "Requires a display";
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	constexpr const gchar *key = "test_bookmark_grid_unavailable";
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-grid-availability-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	g_autofree gchar *missing = g_build_filename(directory, "missing", nullptr);
+	history_list_free_key(key);
+	g_autofree gchar *entry = g_strconcat("Missing[path]", missing, nullptr);
+	history_list_add_to_key(key, entry, 0);
+	auto *bookmarks = bookmark_list_new(key, nullptr);
+	bookmark_list_set_no_defaults(bookmarks, TRUE);
+	bookmark_list_add(bookmarks, "Present", directory);
+	bookmark_list_set_check_availability(bookmarks, TRUE);
+	bookmark_list_set_unavailable_last(bookmarks, true);
+	bookmark_list_set_grid(bookmarks, TRUE);
+	auto *window = gtk_window_new();
+	gtk_window_set_child(GTK_WINDOW(window), bookmarks);
+	gtk_window_present(GTK_WINDOW(window));
+
+	// The grid shows the unavailable entry after the available one.
+	ASSERT_TRUE(wait_availability([&]()
+		{
+		return gtk_widget_get_mapped(bookmarks) &&
+		       g_strcmp0(bookmark_list_get_path_at_index(bookmarks, 0), directory) == 0;
+		}));
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 1), missing);
+	auto buttons = bookmark_buttons(bookmarks);
+	ASSERT_EQ(buttons.size(), 2U);
+	EXPECT_TRUE(g_object_get_data(G_OBJECT(buttons[1]), "destination-unavailable"));
+
+	// Once the destination returns, the saved order is restored.
+	ASSERT_EQ(g_mkdir(missing, 0700), 0);
+	bookmark_list_refresh_availability(bookmarks);
+	ASSERT_TRUE(wait_availability([&]()
+		{
+		return g_strcmp0(bookmark_list_get_path_at_index(bookmarks, 0), missing) == 0;
+		}));
+	buttons = bookmark_buttons(bookmarks);
+	ASSERT_EQ(buttons.size(), 2U);
+	EXPECT_FALSE(g_object_get_data(G_OBJECT(buttons[0]), "destination-unavailable"));
+
+	gtk_window_destroy(GTK_WINDOW(window));
+	history_list_free_key(key);
+	g_rmdir(missing);
+	g_rmdir(directory);
+}
+
+TEST(BookmarkGrid, MenuOnRebuiltButtonClosesSafely)
+{
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	constexpr const gchar *key = "test_bookmark_grid_menu";
+	history_list_free_key(key);
+	history_list_add_to_key(key, "First[path]/tmp/grid-menu-first", 0);
+	history_list_add_to_key(key, "Second[path]/tmp/grid-menu-second", 0);
+	auto *bookmarks = bookmark_list_new(key, nullptr);
+	bookmark_list_set_no_defaults(bookmarks, TRUE);
+	auto *window = gtk_window_new();
+	gtk_window_set_child(GTK_WINDOW(window), bookmarks);
+	gtk_window_present(GTK_WINDOW(window));
+	const auto drain_events = []()
+	{
+		for (int i = 0; i < 200; ++i)
+			{
+			while (g_main_context_iteration(nullptr, FALSE)) {}
+			g_usleep(1000);
+			}
+	};
+	drain_events();
+
+	for (const gboolean grid : std::initializer_list<gboolean>{TRUE, FALSE})
+		{
+		// A context menu item closes the menu, then switches the layout.
+		g_autoptr(GMenu) menu = g_menu_new();
+		auto *popover = gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
+		popover_set_parent(popover, bookmark_buttons(bookmarks).front());
+		popover_popup(popover);
+		drain_events();
+		gtk_popover_popdown(GTK_POPOVER(popover));
+		bookmark_list_set_grid(bookmarks, grid);
+		drain_events();
+		EXPECT_EQ(bookmark_list_get_grid(bookmarks), grid);
+		}
+
+	gtk_window_destroy(GTK_WINDOW(window));
+	history_list_free_key(key);
 }
 
 } // namespace

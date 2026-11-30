@@ -232,6 +232,15 @@
         submenu of the context menu sets the size of the shortcut icons in this window: Small, Medium, Large, or Extra large. The size is saved with the window layout. Thumbnails larger than the thumbnail size set in Preferences are enlarged and may appear less sharp.
       </para>
       <para>
+        By default the shortcuts are arranged in a grid that fills the width of the pane, with each name below its icon. Long names are shortened. Clear
+        <guimenuitem>Show as grid</guimenuitem>
+        in the context menu to show them as a vertical list instead. In the grid, the arrow keys move between shortcuts, and
+        <guimenuitem>Move back</guimenuitem>
+        and
+        <guimenuitem>Move forward</guimenuitem>
+        change their order. The layout is saved with the window layout.
+      </para>
+      <para>
         To edit an item select
         <emphasis role="bold">Properties</emphasis>
         from its context menu. A dialog will appear allowing the Name, Path, and Icon for the item to be changed. Select OK to close the dialog and apply the changes, or Cancel to close the dialog and discard the changes.
@@ -241,7 +250,10 @@
         <emphasis role="bold">Move up</emphasis>
         or
         <emphasis role="bold">Move down</emphasis>
-        from the item's context menu. To move an item with the keyboard move the focus to that item, then press
+        (<emphasis role="bold">Move back</emphasis>
+        or
+        <emphasis role="bold">Move forward</emphasis>
+        in the grid) from the item's context menu. To move an item with the keyboard move the focus to that item, then press
         <keycombo>
           <keycap>Shift</keycap>
           <keycap>Up</keycap>

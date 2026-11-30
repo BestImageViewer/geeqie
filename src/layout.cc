@@ -153,6 +153,7 @@ void layout_load_attributes(LayoutOptions &lop, const gchar **attribute_names, c
 		if (READ_BOOL(lop, show_thumbnails)) continue;
 		if (READ_BOOL(lop, show_directory_date)) continue;
 		if (READ_INT_CLAMP(lop, shortcuts_icon_size, 16, 256)) continue;
+		if (READ_BOOL(lop, shortcuts_grid)) continue;
 		if (READ_CHAR(lop, home_path)) continue;
 		if (READ_UINT_ENUM_CLAMP(lop, startup_path, 0, STARTUP_PATH_HOME)) continue;
 
@@ -280,6 +281,7 @@ LayoutOptions init_layout_options(const gchar **attribute_names, const gchar **a
 	lop.order = g_strdup("123");
 	lop.show_directory_date = FALSE;
 	lop.shortcuts_icon_size = 16;
+	lop.shortcuts_grid = TRUE;
 	lop.show_marks = FALSE;
 	lop.show_file_filter = FALSE;
 	lop.show_thumbnails = FALSE;
@@ -3492,6 +3494,7 @@ static void layout_write_attributes(const LayoutOptions &lop, RcString &rc)
 	WRITE_NL(); WRITE_BOOL(lop, show_thumbnails);
 	WRITE_NL(); WRITE_BOOL(lop, show_directory_date);
 	WRITE_NL(); WRITE_INT(lop, shortcuts_icon_size);
+	WRITE_NL(); WRITE_BOOL(lop, shortcuts_grid);
 	WRITE_NL(); WRITE_CHAR(lop, home_path);
 	WRITE_NL(); WRITE_UINT(lop, startup_path);
 	WRITE_SEPARATOR();
