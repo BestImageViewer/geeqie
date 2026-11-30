@@ -406,6 +406,137 @@ protected:
 	bool saved_menu_settings = false;
 };
 
+TEST_F(PartialLayoutConfig, NarrowToolsScrollMenuAndLocationControls)
+{
+	options->expand_menu_toolbar = FALSE;
+	options->hamburger_menu = FALSE;
+	layout_style_set(layout, 0, "123");
+	gtk_window_set_default_size(GTK_WINDOW(layout->window), 1000, 700);
+	gtk_window_present(GTK_WINDOW(layout->window));
+	gtk_paned_set_position(GTK_PANED(layout->h_pane), 0);
+	ASSERT_NE(layout->menu_bar_scrolled, nullptr);
+	auto *menu_scroll = GTK_SCROLLED_WINDOW(layout->menu_bar_scrolled);
+	auto *menu_adjustment = gtk_scrolled_window_get_hadjustment(menu_scroll);
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return gtk_widget_get_mapped(layout->menu_bar_scrolled) &&
+		       gtk_adjustment_get_upper(menu_adjustment) > gtk_adjustment_get_page_size(menu_adjustment);
+		}));
+	gint menu_minimum = 0;
+	gtk_widget_measure(layout->menu_bar, GTK_ORIENTATION_HORIZONTAL, -1, &menu_minimum, nullptr, nullptr, nullptr);
+	EXPECT_LT(gtk_widget_get_width(layout->menu_bar_scrolled), menu_minimum);
+	const double end = gtk_adjustment_get_upper(menu_adjustment) - gtk_adjustment_get_page_size(menu_adjustment);
+	gtk_adjustment_set_value(menu_adjustment, end);
+	EXPECT_NEAR(gtk_adjustment_get_value(menu_adjustment), end, 1.0);
+
+	auto *path_scroll = GTK_SCROLLED_WINDOW(gtk_widget_get_ancestor(layout->path_entry, GTK_TYPE_SCROLLED_WINDOW));
+	ASSERT_NE(path_scroll, nullptr);
+	auto *path_adjustment = gtk_scrolled_window_get_hadjustment(path_scroll);
+	auto *row = gtk_widget_get_parent(layout->path_entry);
+	// Even if the controls require more room, they scroll inside the narrow pane.
+	gtk_widget_set_size_request(row, 400, -1);
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return gtk_adjustment_get_upper(path_adjustment) > gtk_adjustment_get_page_size(path_adjustment);
+		}));
+	EXPECT_LT(gtk_widget_get_width(GTK_WIDGET(path_scroll)), 400);
+	GtkPolicyType horizontal;
+	GtkPolicyType vertical;
+	gtk_scrolled_window_get_policy(path_scroll, &horizontal, &vertical);
+	EXPECT_EQ(horizontal, GTK_POLICY_AUTOMATIC);
+	EXPECT_EQ(vertical, GTK_POLICY_NEVER);
+	gtk_widget_set_size_request(row, -1, -1);
+	ASSERT_TRUE(gtk_widget_grab_focus(layout->path_entry));
+
+	struct Restore
+	{
+		gboolean menu_bar = options->selectable_bars.menu_bar;
+		~Restore() { options->selectable_bars.menu_bar = menu_bar; }
+	} restore;
+	options->selectable_bars.menu_bar = TRUE;
+	layout_selectable_toolbars_toggle(layout);
+	EXPECT_FALSE(gtk_widget_get_visible(layout->menu_bar_scrolled));
+	layout_selectable_toolbars_toggle(layout);
+	EXPECT_TRUE(gtk_widget_get_visible(layout->menu_bar_scrolled));
+}
+
+TEST_F(PartialLayoutConfig, ScrollableMenuSurvivesLayoutAndFloatingToolsChanges)
+{
+	options->hamburger_menu = FALSE;
+	for (bool expand : {false, true})
+		{
+		options->expand_menu_toolbar = expand;
+		layout_style_set(layout, -1, nullptr);
+		auto *menu = layout->menu_bar;
+		auto *wrapper = layout->menu_bar_scrolled;
+		ASSERT_NE(wrapper, nullptr);
+		for (int repeat = 0; repeat < 3; ++repeat)
+			{
+			layout_tools_float_set(layout, TRUE, FALSE);
+			ASSERT_NE(layout->tools, nullptr);
+			EXPECT_EQ(layout->menu_bar, menu);
+			EXPECT_EQ(layout->menu_bar_scrolled, wrapper);
+			EXPECT_EQ(gtk_widget_get_root(wrapper), GTK_ROOT(layout->tools));
+			layout_tools_float_set(layout, FALSE, FALSE);
+			EXPECT_EQ(gtk_widget_get_root(wrapper), GTK_ROOT(layout->window));
+			EXPECT_TRUE(gtk_widget_is_ancestor(menu, wrapper));
+			}
+		}
+}
+
+TEST_F(PartialLayoutConfig, OuterDividersKeepToolsWithinTheirAllocation)
+{
+	options->expand_menu_toolbar = FALSE;
+	options->hamburger_menu = FALSE;
+	gtk_window_set_default_size(GTK_WINDOW(layout->window), 1200, 800);
+	gtk_window_present(GTK_WINDOW(layout->window));
+
+	const auto verify = [&](GtkWidget *widget)
+		{
+		auto *pane = GTK_PANED(widget);
+		ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(widget); }));
+		const auto orientation = gtk_orientable_get_orientation(GTK_ORIENTABLE(pane));
+		auto *clock = gtk_widget_get_frame_clock(widget);
+		ASSERT_NE(clock, nullptr);
+		for (int position : {0, 100000})
+			{
+			const auto frame = gdk_frame_clock_get_frame_counter(clock);
+			gtk_paned_set_position(pane, position);
+			gtk_widget_queue_allocate(widget);
+			ASSERT_TRUE(wait_layout([&]() { return gdk_frame_clock_get_frame_counter(clock) > frame; }));
+			for (auto *child : {gtk_paned_get_start_child(pane), gtk_paned_get_end_child(pane)})
+				{
+				if (!child || (!gtk_widget_is_ancestor(layout->vf->listview, child) &&
+				               !gtk_widget_is_ancestor(layout->vd->view, child))) continue;
+				gint minimum = 0;
+				gtk_widget_measure(child, orientation, -1, &minimum, nullptr, nullptr, nullptr);
+				graphene_rect_t bounds{};
+				ASSERT_TRUE(gtk_widget_compute_bounds(child, widget, &bounds));
+				const bool horizontal = orientation == GTK_ORIENTATION_HORIZONTAL;
+				const float origin = horizontal ? bounds.origin.x : bounds.origin.y;
+				const float size = horizontal ? bounds.size.width : bounds.size.height;
+				const int allocation = horizontal ? gtk_widget_get_width(widget) : gtk_widget_get_height(widget);
+				EXPECT_GE(size, minimum);
+				EXPECT_GE(origin, -1);
+				EXPECT_LE(origin + size, allocation + 1);
+				}
+			}
+		};
+
+	for (const char *order : {"123", "321"})
+		for (int style : {0, 1, 2, 3})
+			{
+			SCOPED_TRACE(testing::Message() << "style=" << style << " order=" << order);
+			layout_style_set(layout, style, order);
+			ASSERT_NO_FATAL_FAILURE(verify(layout->h_pane));
+			ASSERT_NO_FATAL_FAILURE(verify(layout->v_pane));
+			}
+	layout_tools_float_set(layout, TRUE, FALSE);
+	ASSERT_NE(layout->tools_pane, nullptr);
+	ASSERT_NO_FATAL_FAILURE(verify(layout->tools_pane));
+	layout_tools_float_set(layout, FALSE, FALSE);
+}
+
 TEST_F(PartialLayoutConfig, UnavailableLocationHistoryCanBeRemovedAndRechecked)
 {
 	g_autofree gchar *missing = g_build_filename(directory, "missing", nullptr);
@@ -3074,7 +3205,12 @@ TEST_F(PartialLayoutConfig, SidebarsCanFollowFloatingTools)
 			{
 			ASSERT_TRUE(gtk_widget_activate_action(layout->window, "win.main-win-float-tools", nullptr));
 			ASSERT_TRUE(layout->options.tools_float);
-			ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->tools) && sort_width_settled(); }));
+			ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->tools) && sort_width_settled(); }))
+				<< "utility width=" << gtk_widget_get_width(layout->utility_paned)
+				<< " sort divider=" << gtk_paned_get_position(GTK_PANED(layout->sort_manager_paned))
+				<< " sort pane width=" << gtk_widget_get_width(layout->sort_manager_paned)
+				<< " saved sort width=" << layout->options.sort_manager_width
+				<< " restore=" << layout->sort_manager_restore_id;
 			EXPECT_EQ(layout->options.sort_manager_width, 360);
 			EXPECT_EQ(layout->bar, bar);
 			EXPECT_EQ(layout->bar_sort, sort);

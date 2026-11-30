@@ -633,6 +633,29 @@ static void layout_hamburger_menu_set_window(LayoutWindow *lw, GtkWidget *window
 		}
 }
 
+static GtkWidget *layout_controls_scrolled_new(GtkWidget *controls)
+{
+	auto *scrolled = gtk_scrolled_window_new();
+	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled), GTK_POLICY_AUTOMATIC, GTK_POLICY_NEVER);
+	gtk_widget_set_hexpand(scrolled, TRUE);
+	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrolled), controls);
+	auto *viewport = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(scrolled));
+	if (GTK_IS_VIEWPORT(viewport)) gtk_viewport_set_scroll_to_focus(GTK_VIEWPORT(viewport), TRUE);
+	return scrolled;
+}
+
+static GtkWidget *layout_menu_bar_scrolled(LayoutWindow *lw)
+{
+	if (!lw->menu_bar_scrolled)
+		{
+		auto *menu_bar = layout_actions_menu_bar(lw);
+		lw->menu_bar_scrolled = layout_controls_scrolled_new(menu_bar);
+		g_object_ref_sink(lw->menu_bar_scrolled);
+		g_object_bind_property(menu_bar, "visible", lw->menu_bar_scrolled, "visible", G_BINDING_SYNC_CREATE);
+		}
+	return lw->menu_bar_scrolled;
+}
+
 static GtkWidget *layout_tool_setup(LayoutWindow *lw)
 {
 	GtkWidget *box;
@@ -668,7 +691,7 @@ static GtkWidget *layout_tool_setup(LayoutWindow *lw)
 		{
 		if (!options->hamburger_menu)
 			{
-			GtkWidget *menu_bar = layout_actions_menu_bar(lw);
+			GtkWidget *menu_bar = layout_menu_bar_scrolled(lw);
 
 			widget_remove_from_parent(menu_bar);
 			gtk_box_append(GTK_BOX(box), menu_bar);
@@ -704,7 +727,7 @@ static GtkWidget *layout_tool_setup(LayoutWindow *lw)
 		}
 	else if (options->expand_menu_toolbar)
 		{
-		GtkWidget *menu_bar = layout_actions_menu_bar(lw);
+		GtkWidget *menu_bar = layout_menu_bar_scrolled(lw);
 
 		widget_remove_from_parent(menu_bar);
 		gtk_box_prepend(GTK_BOX(lw->main_box), menu_bar);
@@ -712,6 +735,8 @@ static GtkWidget *layout_tool_setup(LayoutWindow *lw)
 
 	lw->path_entry = tab_completion_new_with_history(nullptr, nullptr, "path_list", -1);
 	tab_completion_set_directory_only(lw->path_entry, TRUE);
+	/* Let the entry scroll its text before the whole control row needs scrolling. */
+	gtk_editable_set_width_chars(GTK_EDITABLE(lw->path_entry), 1);
 	GtkWidget *tabcomp = tab_completion_get_box(lw->path_entry);
 	DEBUG_NAME(tabcomp);
 	tab_completion_set_enter_func(lw->path_entry, [lw](const char * text)
@@ -731,7 +756,7 @@ static GtkWidget *layout_tool_setup(LayoutWindow *lw)
 		layout_path_entry_history_cb(lw, path);
 		});
 
-	gtk_box_append(GTK_BOX(box), tabcomp);
+	gtk_box_append(GTK_BOX(box), layout_controls_scrolled_new(tabcomp));
 
 	gtk_widget_set_has_tooltip(tabcomp, TRUE);
 	g_signal_connect(G_OBJECT(tabcomp), "query_tooltip", G_CALLBACK(path_entry_tooltip_cb), lw);
@@ -2221,7 +2246,7 @@ static void layout_tools_setup(LayoutWindow *lw, GtkWidget *tools, GtkWidget *fi
 
 		if (options->expand_menu_toolbar)
 			{
-			widget_remove_from_parent(lw->menu_bar);
+			widget_remove_from_parent(lw->menu_bar_scrolled);
 			widget_remove_from_parent(lw->scrolled_window);
 			}
 
@@ -2243,8 +2268,8 @@ static void layout_tools_setup(LayoutWindow *lw, GtkWidget *tools, GtkWidget *fi
 		{
 		if (!options->hamburger_menu)
 			{
-			widget_remove_from_parent(lw->menu_bar);
-			gtk_box_append(GTK_BOX(vbox), lw->menu_bar);
+			widget_remove_from_parent(lw->menu_bar_scrolled);
+			gtk_box_append(GTK_BOX(vbox), lw->menu_bar_scrolled);
 			}
 
 		widget_remove_from_parent(lw->scrolled_window);
@@ -2261,6 +2286,8 @@ static void layout_tools_setup(LayoutWindow *lw, GtkWidget *tools, GtkWidget *fi
 
 	gtk_paned_set_start_child(GTK_PANED(lw->tools_pane), w1);
 	gtk_paned_set_end_child(GTK_PANED(lw->tools_pane), w2);
+	gtk_paned_set_shrink_start_child(GTK_PANED(lw->tools_pane), FALSE);
+	gtk_paned_set_shrink_end_child(GTK_PANED(lw->tools_pane), FALSE);
 
 
 	if (new_window)
@@ -2471,6 +2498,24 @@ static void layout_grid_setup(LayoutWindow *lw)
 			widget_remove_from_parent(tools_content);
 			widget_remove_from_parent(lw->utility_box);
 			gtk_paned_set_start_child(GTK_PANED(lw->utility_paned), tools_content);
+			gtk_paned_set_shrink_start_child(GTK_PANED(lw->utility_paned), FALSE);
+			gtk_paned_set_shrink_end_child(GTK_PANED(lw->utility_paned), FALSE);
+			gtk_paned_set_shrink_start_child(GTK_PANED(lw->sort_manager_paned), FALSE);
+			// Preserve sidebar widths without allocating less than the tools need.
+			int minimum_width = 0;
+			gtk_widget_measure(lw->utility_box, GTK_ORIENTATION_HORIZONTAL, -1, &minimum_width, nullptr, nullptr, nullptr);
+			for (auto *sidebar : {lw->bar, lw->bar_sort})
+				{
+				if (!sidebar || !gtk_widget_get_visible(sidebar)) continue;
+				int minimum = 0;
+				gtk_widget_measure(sidebar, GTK_ORIENTATION_HORIZONTAL, -1, &minimum, nullptr, nullptr, nullptr);
+				const int preferred = sidebar == lw->bar_sort ? lw->options.sort_manager_width : gtk_widget_get_width(sidebar);
+				minimum_width += std::max(0, preferred - minimum);
+				}
+			int width;
+			int height;
+			gtk_window_get_default_size(GTK_WINDOW(lw->tools), &width, &height);
+			gtk_window_set_default_size(GTK_WINDOW(lw->tools), std::max(width, minimum_width), height);
 			gtk_box_insert_child_after(GTK_BOX(tools_box), lw->utility_box, previous);
 			gtk_widget_set_hexpand(lw->utility_box, TRUE);
 			gtk_widget_set_vexpand(lw->utility_box, TRUE);
@@ -2537,6 +2582,13 @@ static void layout_grid_setup(LayoutWindow *lw)
 		gtk_paned_set_end_child(GTK_PANED(h), w3);
 		}
 
+	/* Underallocating the tools clips whole rows rather than scrolling them.
+	 * Protect either side of each divider, while allowing the image to shrink. */
+	for (auto *pane : {v, h})
+		{
+		gtk_paned_set_shrink_start_child(GTK_PANED(pane), gtk_paned_get_start_child(GTK_PANED(pane)) == image_sb);
+		gtk_paned_set_shrink_end_child(GTK_PANED(pane), gtk_paned_get_end_child(GTK_PANED(pane)) == image_sb);
+		}
 
 
 	/* fix to have image pane visible when it is left and priority widget */
@@ -2582,6 +2634,7 @@ void layout_style_set(LayoutWindow *lw, gint style, const gchar *order)
 	// Release the context menu and focus while the old file view is still alive.
 	vd_pop_menu_close(lw->vd);
 	gtk_window_set_focus(GTK_WINDOW(lw->window), nullptr);
+	if (lw->tools) gtk_window_set_focus(GTK_WINDOW(lw->tools), nullptr);
 	vf_pop_menu_close(lw->vf);
 
 	/* remember state */
@@ -2601,6 +2654,9 @@ void layout_style_set(LayoutWindow *lw, gint style, const gchar *order)
 		widget_remove_from_parent(image);
 		widget_remove_from_parent(lw->utility_box);
 		gtk_paned_set_start_child(GTK_PANED(lw->utility_paned), image);
+		gtk_paned_set_shrink_start_child(GTK_PANED(lw->utility_paned), TRUE);
+		gtk_paned_set_shrink_end_child(GTK_PANED(lw->utility_paned), TRUE);
+		gtk_paned_set_shrink_start_child(GTK_PANED(lw->sort_manager_paned), TRUE);
 		lw->tools_pane = nullptr;
 		gtk_box_append(GTK_BOX(lw->group_box), lw->utility_box);
 		lw->sidebars_in_tools = false;
@@ -2621,11 +2677,11 @@ void layout_style_set(LayoutWindow *lw, gint style, const gchar *order)
 		if (lw->toolbar[TOOLBAR_STATUS]) widget_remove_from_parent(lw->toolbar[TOOLBAR_STATUS]);
 
 		if (lw->scrolled_window) widget_remove_from_parent(lw->scrolled_window);
-		if (lw->menu_bar) widget_remove_from_parent(lw->menu_bar);
+		if (lw->menu_bar_scrolled) widget_remove_from_parent(lw->menu_bar_scrolled);
 		}
 	else
 		{
-		if (lw->menu_bar) widget_remove_from_parent(lw->menu_bar);
+		if (lw->menu_bar_scrolled) widget_remove_from_parent(lw->menu_bar_scrolled);
 		if (lw->scrolled_window) widget_remove_from_parent(lw->scrolled_window);
 		for (i = 0; i < TOOLBAR_COUNT; i++)
 			if (i != TOOLBAR_MAIN && lw->toolbar[i]) widget_remove_from_parent(lw->toolbar[i]);
@@ -3059,6 +3115,7 @@ void layout_free(LayoutWindow *lw)
 	layout_bars_close(lw);
 
 	if (lw->menu_bar) g_object_unref(lw->menu_bar);
+	if (lw->menu_bar_scrolled) g_object_unref(lw->menu_bar_scrolled);
 	if (lw->scrolled_window) g_object_unref(lw->scrolled_window);
 	if (lw->utility_box) g_object_unref(lw->utility_box);
 
