@@ -23,6 +23,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
@@ -134,7 +135,8 @@ struct BookMarkData
 
 	gint icon_size = bookmark_icon_size_default; /**< logical pixels */
 	gint icon_scale = 1; /**< display scale factor icons are rendered at */
-	BookmarkIconSizeFunc icon_size_func;
+	gboolean grid = FALSE; /**< show the buttons in a reflowing grid instead of a vertical list */
+	BookmarkViewFunc view_func;
 
 	GtkWidget *active_button;
 };
@@ -175,12 +177,27 @@ const gchar *bookmark_icon(const gchar *path)
 	return strstr(real_path, get_collections_dir()) ? PIXBUF_INLINE_COLLECTION : GQ_ICON_FILE;
 }
 
+BookButtonData *bookmark_button_data(GtkWidget *button)
+{
+	return static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(button), "bookbuttondata"));
+}
+
 /**
  * @brief Returns the bookmark buttons in display order
  */
 std::vector<GtkWidget *> bookmark_buttons(const BookMarkData *bm)
 {
 	std::vector<GtkWidget *> buttons;
+
+	if (GTK_IS_FLOW_BOX(bm->items))
+		{
+		/* Flow boxes wrap each button in a GtkFlowBoxChild, kept in sorted order */
+		for (gint i = 0; GtkFlowBoxChild *child = gtk_flow_box_get_child_at_index(GTK_FLOW_BOX(bm->items), i); ++i)
+			{
+			buttons.push_back(gtk_flow_box_child_get_child(child));
+			}
+		return buttons;
+		}
 
 	for (GtkWidget *child = gtk_widget_get_first_child(bm->items); child; child = gtk_widget_get_next_sibling(child))
 		{
@@ -192,7 +209,16 @@ std::vector<GtkWidget *> bookmark_buttons(const BookMarkData *bm)
 
 void bookmark_items_append(BookMarkData *bm, GtkWidget *button)
 {
-	gtk_box_append(GTK_BOX(bm->items), button);
+	if (GTK_IS_FLOW_BOX(bm->items))
+		{
+		gtk_flow_box_append(GTK_FLOW_BOX(bm->items), button);
+		/* Only the button takes the focus */
+		gtk_widget_set_focusable(gtk_widget_get_parent(button), FALSE);
+		}
+	else
+		{
+		gtk_box_append(GTK_BOX(bm->items), button);
+		}
 }
 
 void bookmark_items_remove_all(BookMarkData *bm)
@@ -202,8 +228,168 @@ void bookmark_items_remove_all(BookMarkData *bm)
 
 	while (GtkWidget *child = gtk_widget_get_first_child(bm->items))
 		{
-		gtk_box_remove(GTK_BOX(bm->items), child);
+		if (GTK_IS_FLOW_BOX(bm->items))
+			{
+			gtk_flow_box_remove(GTK_FLOW_BOX(bm->items), child);
+			}
+		else
+			{
+			gtk_box_remove(GTK_BOX(bm->items), child);
+			}
 		}
+}
+
+/**
+ * @brief Returns the button in the next row (@a down) or previous row that is
+ * horizontally closest to @a from, or nullptr
+ */
+GtkWidget *bookmark_grid_button_in_adjacent_row(const BookMarkData *bm, GtkWidget *from, bool down)
+{
+	graphene_rect_t from_bounds;
+	if (!gtk_widget_compute_bounds(from, bm->items, &from_bounds)) return nullptr;
+
+	const gfloat from_y = from_bounds.origin.y;
+	const gfloat from_x = from_bounds.origin.x + (from_bounds.size.width / 2);
+
+	GtkWidget *target = nullptr;
+	gfloat target_y = 0;
+	gfloat target_dx = 0;
+	for (GtkWidget *button : bookmark_buttons(bm))
+		{
+		graphene_rect_t bounds;
+		if (!gtk_widget_compute_bounds(button, bm->items, &bounds)) continue;
+
+		const gfloat y = bounds.origin.y;
+		if (down ? y <= from_y : y >= from_y) continue;
+
+		const gfloat dx = std::abs(bounds.origin.x + (bounds.size.width / 2) - from_x);
+		const bool closer_row = !target || (down ? y < target_y : y > target_y);
+		if (closer_row || (y == target_y && dx < target_dx))
+			{
+			target = button;
+			target_y = y;
+			target_dx = dx;
+			}
+		}
+
+	return target;
+}
+
+/**
+ * @brief Moves the keyboard focus between the buttons of a grid
+ *
+ * The flow box tracks the focus on its own children, which do not take the
+ * focus here, so its default cursor movement does not reach the buttons.
+ */
+gboolean bookmark_grid_move_cursor_cb(GtkFlowBox *, GtkMovementStep step, gint count, gboolean, gboolean, gpointer data)
+{
+	auto *bm = static_cast<BookMarkData *>(data);
+	const auto buttons = bookmark_buttons(bm);
+	if (buttons.empty() || count == 0) return FALSE;
+
+	auto *root = gtk_widget_get_root(bm->items);
+	GtkWidget *focus = root ? gtk_root_get_focus(root) : nullptr;
+	const auto it = std::find_if(buttons.cbegin(), buttons.cend(),
+	                             [focus](GtkWidget *button){ return focus && (focus == button || gtk_widget_is_ancestor(focus, button)); });
+	if (it == buttons.cend()) return FALSE;
+
+	GtkWidget *target = nullptr;
+	GtkDirectionType direction;
+	switch (step)
+		{
+		case GTK_MOVEMENT_VISUAL_POSITIONS:
+			{
+			if (gtk_widget_get_direction(bm->items) == GTK_TEXT_DIR_RTL) count = -count;
+			direction = (count > 0) ? GTK_DIR_RIGHT : GTK_DIR_LEFT;
+			const auto index = std::distance(buttons.cbegin(), it) + count;
+			if (index >= 0 && static_cast<size_t>(index) < buttons.size()) target = buttons[index];
+			break;
+			}
+		case GTK_MOVEMENT_DISPLAY_LINES:
+			direction = (count > 0) ? GTK_DIR_DOWN : GTK_DIR_UP;
+			target = *it;
+			for (gint i = 0; target && i < std::abs(count); ++i)
+				{
+				target = bookmark_grid_button_in_adjacent_row(bm, target, count > 0);
+				}
+			break;
+		case GTK_MOVEMENT_BUFFER_ENDS:
+			direction = (count > 0) ? GTK_DIR_DOWN : GTK_DIR_UP;
+			target = (count > 0) ? buttons.back() : buttons.front();
+			break;
+		default:
+			return FALSE;
+		}
+
+	if (target && target != *it)
+		{
+		gtk_widget_grab_focus(target);
+		}
+	else
+		{
+		gtk_widget_keynav_failed(*it, direction);
+		}
+
+	return TRUE;
+}
+
+bool bookmark_unavailable(GtkWidget *button)
+{
+	return g_object_get_data(G_OBJECT(button), "destination-unavailable") != nullptr; // NOTRANSLATE: Object data key.
+}
+
+/**
+ * @brief Checks whether button @a a is shown before button @a b
+ *
+ * Buttons follow their saved order, with unavailable destinations last when
+ * the list asks for it.
+ */
+bool bookmark_order_before(const BookMarkData *bm, GtkWidget *a, GtkWidget *b)
+{
+	if (bm->unavailable_last && bookmark_unavailable(a) != bookmark_unavailable(b))
+		return !bookmark_unavailable(a);
+	auto *first = bookmark_button_data(a);
+	auto *second = bookmark_button_data(b);
+	if (!first || !second) return first && !second;
+	return first->saved_position < second->saved_position;
+}
+
+/**
+ * @brief Creates the button container for the current layout, replacing any previous one
+ */
+void bookmark_items_create(BookMarkData *bm)
+{
+	if (bm->items) gtk_box_remove(GTK_BOX(bm->box), bm->items);
+
+	if (bm->grid)
+		{
+		bm->items = gtk_flow_box_new();
+		gtk_flow_box_set_selection_mode(GTK_FLOW_BOX(bm->items), GTK_SELECTION_NONE);
+		gtk_flow_box_set_homogeneous(GTK_FLOW_BOX(bm->items), TRUE);
+		gtk_flow_box_set_max_children_per_line(GTK_FLOW_BOX(bm->items), G_MAXINT16);
+		gtk_flow_box_set_activate_on_single_click(GTK_FLOW_BOX(bm->items), FALSE);
+		gtk_widget_set_valign(bm->items, GTK_ALIGN_START);
+		g_signal_connect(bm->items, "move-cursor", G_CALLBACK(bookmark_grid_move_cursor_cb), bm);
+		/* A flow box cannot reorder its children, so it sorts them instead */
+		gtk_flow_box_set_sort_func(GTK_FLOW_BOX(bm->items), [](GtkFlowBoxChild *a, GtkFlowBoxChild *b, gpointer data)
+			{
+			auto *bm = static_cast<BookMarkData *>(data);
+			GtkWidget *first = gtk_flow_box_child_get_child(a);
+			GtkWidget *second = gtk_flow_box_child_get_child(b);
+			if (bookmark_order_before(bm, first, second)) return -1;
+			return bookmark_order_before(bm, second, first) ? 1 : 0;
+			}, bm, nullptr);
+		}
+	else
+		{
+		bm->items = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+		}
+
+	gtk_box_append(GTK_BOX(bm->box), bm->items);
+
+	/* A grid reflows to the available width instead of scrolling horizontally */
+	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(bm->widget),
+	                               bm->grid ? GTK_POLICY_NEVER : GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
 }
 
 /**
@@ -212,11 +398,6 @@ void bookmark_items_remove_all(BookMarkData *bm)
 bool bookmark_is_button(const BookMarkData *bm, GtkWidget *widget)
 {
 	return widget && g_object_get_data(G_OBJECT(widget), "bookbuttondata") && gtk_widget_is_ancestor(widget, bm->items);
-}
-
-BookButtonData *bookmark_button_data(GtkWidget *button)
-{
-	return static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(button), "bookbuttondata"));
 }
 
 /**
@@ -238,21 +419,18 @@ static void bookmark_populate_all(const std::string &key);
 static void bookmark_availability_map_cb(GtkWidget *list, gpointer);
 static void bookmark_button_load_last_image(BookButtonData *b);
 
-static bool bookmark_unavailable(GtkWidget *button)
-{
-	return g_object_get_data(G_OBJECT(button), "destination-unavailable") != nullptr; // NOTRANSLATE: Object data key.
-}
-
 static void bookmark_apply_order(BookMarkData *bm)
 {
+	if (GTK_IS_FLOW_BOX(bm->items))
+		{
+		gtk_flow_box_invalidate_sort(GTK_FLOW_BOX(bm->items));
+		return;
+		}
+
 	auto buttons = bookmark_buttons(bm);
 	std::stable_sort(buttons.begin(), buttons.end(), [bm](GtkWidget *a, GtkWidget *b)
 		{
-		if (bm->unavailable_last && bookmark_unavailable(a) != bookmark_unavailable(b))
-			return !bookmark_unavailable(a);
-		auto *first = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(a), "bookbuttondata"));
-		auto *second = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(b), "bookbuttondata"));
-		return first->saved_position < second->saved_position;
+		return bookmark_order_before(bm, a, b);
 		});
 	GtkWidget *previous = nullptr;
 	for (auto *button : buttons)
@@ -582,13 +760,25 @@ static void bookmark_move(BookMarkData *bm, GtkWidget *button, gint direction)
 		return;
 		}
 
-
 	const auto buttons = bookmark_buttons(bm);
 	const auto it = std::find(buttons.cbegin(), buttons.cend(), button);
 	if (it == buttons.cend()) return;
 
 	const gint p = std::distance(buttons.cbegin(), it);
 	if (p + direction < 0) return;
+
+	const gint position = p + direction;
+
+	if (bm->grid)
+		{
+		/* Rebuild, then keep the focus on the moved entry */
+		history_list_item_move(bm->key.c_str(), b->text.c_str(), -direction);
+		bookmark_populate_all(bm->key);
+
+		const auto moved = bookmark_buttons(bm);
+		if (static_cast<size_t>(position) < moved.size()) gtk_widget_grab_focus(moved[position]);
+		return;
+		}
 
 	std::string key_holder = bm->key;
 	bm->key = "_TEMPHOLDER";
@@ -598,7 +788,6 @@ static void bookmark_move(BookMarkData *bm, GtkWidget *button, gint direction)
 
 	GtkWidget *previous = nullptr;
 	gint index = 0;
-	const gint position = p + direction;
 	for (GtkWidget *work : buttons)
 		{
 		if (work == button) continue;
@@ -662,7 +851,16 @@ static void bookmark_menu_icon_size_cb(GSimpleAction *action, GVariant *value, g
 
 	g_simple_action_set_state(action, value);
 	bookmark_list_set_icon_size(bm->widget, size);
-	if (bm->icon_size_func) bm->icon_size_func(size);
+	if (bm->view_func) bm->view_func(bm->icon_size, bm->grid);
+}
+
+static void bookmark_menu_grid_cb(GSimpleAction *action, GVariant *value, gpointer data)
+{
+	auto *bm = static_cast<BookMarkData *>(data);
+
+	g_simple_action_set_state(action, value);
+	bookmark_list_set_grid(bm->widget, g_variant_get_boolean(value));
+	if (bm->view_func) bm->view_func(bm->icon_size, bm->grid);
 }
 
 static void bookmark_menu_popup(BookMarkData *bm, GtkWidget *button)
@@ -699,11 +897,19 @@ static void bookmark_menu_popup(BookMarkData *bm, GtkWidget *button)
 	g_action_map_add_action(G_ACTION_MAP(action_group), G_ACTION(remove_action));
 
 	bookmark_menu_append_item(menu, _("_Properties…"), PIXBUF_INLINE_ICON_PROPERTIES, "bookmark.properties");
-	bookmark_menu_append_item(menu, _("Move _up"), GQ_ICON_GO_UP, "bookmark.move-up");
-	bookmark_menu_append_item(menu, _("Move _down"), GQ_ICON_GO_DOWN, "bookmark.move-down");
+	if (bm->grid)
+		{
+		bookmark_menu_append_item(menu, _("Move _back"), GQ_ICON_GO_PREV, "bookmark.move-up");
+		bookmark_menu_append_item(menu, _("Move _forward"), GQ_ICON_GO_NEXT, "bookmark.move-down");
+		}
+	else
+		{
+		bookmark_menu_append_item(menu, _("Move _up"), GQ_ICON_GO_UP, "bookmark.move-up");
+		bookmark_menu_append_item(menu, _("Move _down"), GQ_ICON_GO_DOWN, "bookmark.move-down");
+		}
 	bookmark_menu_append_item(menu, _("_Remove"), GQ_ICON_REMOVE, "bookmark.remove");
 
-	if (bm->icon_size_func)
+	if (bm->view_func)
 		{
 		g_autoptr(GSimpleAction) icon_size_action = g_simple_action_new_stateful("icon-size", G_VARIANT_TYPE_INT32,
 		                                                                         g_variant_new_int32(bm->icon_size));
@@ -718,7 +924,12 @@ static void bookmark_menu_popup(BookMarkData *bm, GtkWidget *button)
 			g_menu_append_item(size_menu, item);
 			}
 
+		g_autoptr(GSimpleAction) grid_action = g_simple_action_new_stateful("grid", nullptr, g_variant_new_boolean(bm->grid));
+		g_signal_connect(grid_action, "change-state", G_CALLBACK(bookmark_menu_grid_cb), bm);
+		g_action_map_add_action(G_ACTION_MAP(action_group), G_ACTION(grid_action));
+
 		g_autoptr(GMenu) section = g_menu_new();
+		g_menu_append(section, _("Show as _grid"), "bookmark.grid");
 		g_menu_append_submenu(section, _("Icon _size"), G_MENU_MODEL(size_menu));
 		g_menu_append_section(menu, nullptr, G_MENU_MODEL(section));
 		}
@@ -1054,14 +1265,16 @@ static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &posi
 		gtk_widget_remove_css_class(button, "flat");
 		gtk_widget_add_css_class(button, "suggested-action");
 		}
+	/* Attach the data first: a grid sorts its buttons by it when they are added */
+	g_object_set_data_full(G_OBJECT(button), "bookbuttondata", b, delete_cb<BookButtonData>);
 	bookmark_items_append(bm, button);
 
-	g_object_set_data_full(G_OBJECT(button), "bookbuttondata", b, delete_cb<BookButtonData>);
-
-	GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, PREF_PAD_BUTTON_GAP);
+	/* In a grid the name is shown below the icon */
+	GtkWidget *box = gtk_box_new(bm->grid ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL, PREF_PAD_BUTTON_GAP);
 	gtk_button_set_child(GTK_BUTTON(button), box);
 
 	b->icon_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+	if (bm->grid) gtk_widget_set_halign(b->icon_box, GTK_ALIGN_CENTER);
 	gtk_box_append(GTK_BOX(box), b->icon_box);
 	b->icon_size = bm->icon_size;
 	b->icon_scale = bm->icon_scale;
@@ -1069,12 +1282,27 @@ static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &posi
 	bookmark_button_set_icon(b);
 	if (b->last_image_pending) bookmark_schedule_icon_load(bm);
 
+	GtkWidget *label_box = box;
+	if (bm->grid)
+		{
+		label_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, PREF_PAD_BUTTON_GAP);
+		gtk_widget_set_halign(label_box, GTK_ALIGN_CENTER);
+		gtk_box_append(GTK_BOX(box), label_box);
+		}
+
 	if (bm->numbered && position <= 9)
 		{
 		g_autofree gchar *number = g_strdup_printf("%u", position);
-		pref_label_new(box, number);
+		pref_label_new(label_box, number);
 		}
-	pref_label_new(box, b->name.c_str());
+	GtkWidget *name_label = pref_label_new(label_box, b->name.c_str());
+	if (bm->grid)
+		{
+		constexpr gint grid_label_max_width_chars = 12;
+
+		gtk_label_set_ellipsize(GTK_LABEL(name_label), PANGO_ELLIPSIZE_END);
+		gtk_label_set_max_width_chars(GTK_LABEL(name_label), grid_label_max_width_chars);
+		}
 
 	if (bm->check_availability)
 		{
@@ -1267,18 +1495,17 @@ GtkWidget *bookmark_list_new(const gchar *key, const BookmarkSelectFunc &select_
 
 	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled), GTK_POLICY_AUTOMATIC, GTK_POLICY_AUTOMATIC);
 
+	bm->widget = scrolled;
 	bm->box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	register_widget_context_shortcuts(bm->box, "bookmark", bookmark_actions, bm);
 	gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scrolled), bm->box);
 
-	bm->items = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-	gtk_box_append(GTK_BOX(bm->box), bm->items);
+	bookmark_items_create(bm);
 
 	bookmark_populate(bm);
 
 	g_object_set_data_full(G_OBJECT(bm->box), BOOKMARK_DATA_KEY, bm, bookmark_data_destroy);
 	g_object_set_data(G_OBJECT(scrolled), BOOKMARK_DATA_KEY, bm);
-	bm->widget = scrolled;
 	g_signal_connect(scrolled, "map", G_CALLBACK(bookmark_availability_map_cb), nullptr);
 	bookmark_list_dnd_init(bm);
 
@@ -1375,12 +1602,29 @@ gint bookmark_list_get_icon_size(GtkWidget *list)
 	return bm ? bm->icon_size : bookmark_icon_size_default;
 }
 
-void bookmark_list_set_icon_size_func(GtkWidget *list, const BookmarkIconSizeFunc &icon_size_func)
+void bookmark_list_set_grid(GtkWidget *list, gboolean grid)
+{
+	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+	if (!bm || !grid == !bm->grid) return;
+
+	bm->grid = grid;
+	bookmark_items_create(bm);
+	bookmark_populate(bm);
+}
+
+gboolean bookmark_list_get_grid(GtkWidget *list)
+{
+	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+
+	return bm ? bm->grid : FALSE;
+}
+
+void bookmark_list_set_view_func(GtkWidget *list, const BookmarkViewFunc &view_func)
 {
 	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
 	if (!bm) return;
 
-	bm->icon_size_func = icon_size_func;
+	bm->view_func = view_func;
 }
 
 const gchar *bookmark_list_get_path_at_index(GtkWidget *list, guint index)
