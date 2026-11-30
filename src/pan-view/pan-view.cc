@@ -1401,6 +1401,11 @@ static void pan_window_entry_activate_cb(PanWindow *pw, const gchar *new_text)
 	file_data_unref(dir_fd);
 }
 
+PanWindow *pan_window_from_widget(GtkWidget *window)
+{
+	return static_cast<PanWindow *>(g_object_get_data(G_OBJECT(window), PAN_WINDOW_DATA_KEY));
+}
+
 static void pan_window_close(PanWindow *pw)
 {
 	pref_list_int_set(PAN_PREF_GROUP, PAN_PREF_EXIF_PAN_DATE, pw->exif_date_enable);

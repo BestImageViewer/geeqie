@@ -611,6 +611,7 @@ conf_data.set_quoted('PACKAGE_STRING', meson.project_version())
 conf_data.set_quoted('PACKAGE_TARNAME', meson.project_name())
 conf_data.set_quoted('PACKAGE_VERSION', meson.project_version())
 conf_data.set_quoted('VERSION', meson.project_version())
+conf_data.set_quoted('GQ_BUILD_TYPE', get_option('buildtype'))
 
 configure_file(input : 'config.h.in',
                output : 'config.h',

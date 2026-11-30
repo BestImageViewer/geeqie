@@ -12,8 +12,11 @@ struct LayoutWindow;
 /** Classify an environment hint without returning arbitrary user-provided text. */
 std::string diagnostic_report_desktop_hint(const char *value);
 
-/** Build a report using only explicitly allowed technical fields. */
-std::string diagnostic_report_create(const LayoutWindow *layout = nullptr);
+/** Build a report using only explicitly allowed technical fields.
+ * @param layout Window to report, or nullptr for all windows.
+ * @param include_geometry Collect live widget geometry; disabled for periodic crash snapshots.
+ */
+std::string diagnostic_report_create(const LayoutWindow *layout = nullptr, bool include_geometry = true);
 
 /** Refresh the immutable crash snapshot from the main thread. */
 void diagnostic_report_refresh();

@@ -137,6 +137,23 @@ split_mode=2
                           {'id': 'lw-report-2', 'show_marks': 'true'}])
         self.assertEqual(root.find('global').attrib, {})
 
+    def test_observed_geometry_is_not_reconstructed_as_settings(self):
+        prefs, windows, skipped = self.parsed(NATIVE + '''build_type=debugoptimized
+[Window 1]
+file_view=list
+[Window 1 geometry]
+window.width=900
+horizontal_pane.divider=250
+renderer=GskCairoRenderer
+[Window 2]
+show_marks=1
+''')
+        root = TOOL.create_config(prefs, windows)
+        self.assertEqual([node.attrib for node in root.findall('layout')],
+                         [{'id': 'lw-report-1', 'file_view_type': '0'},
+                          {'id': 'lw-report-2', 'show_marks': 'true'}])
+        self.assertEqual(skipped, [])
+
     def test_global_only_report_does_not_invent_window_settings(self):
         prefs, windows, _ = self.parsed(NATIVE + '[Preferences]\nimage.read_ahead_images=8\n')
         root = TOOL.create_config(prefs, windows)

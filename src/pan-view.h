@@ -22,9 +22,15 @@
 #ifndef PAN_VIEW_H
 #define PAN_VIEW_H
 
+#include <gtk/gtk.h>
+
 class FileData;
+struct PanWindow;
 
 void pan_window_new(FileData *dir_fd);
+
+/** Return the borrowed Pan View state for its window, or nullptr for other widgets. */
+PanWindow *pan_window_from_widget(GtkWidget *window);
 
 #endif
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */

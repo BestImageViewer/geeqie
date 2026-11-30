@@ -59,8 +59,10 @@ GtkWidget *window_new(const gchar *role, const gchar *icon, const gchar *subtitl
 
 	gtk_window_set_title(GTK_WINDOW(window), title);
 
-	/* GTK4: per-window pixbuf icons and window roles are not supported. */
-	(void)role;
+	// Retain only fixed technical classifications, never titles or arbitrary roles.
+	for (const char *known : {"view", "dupe", "search", "fullscreen"}) // NOTRANSLATE: Diagnostic window types.
+		if (g_strcmp0(role, known) == 0)
+			g_object_set_data(G_OBJECT(window), "diagnostic-window-type", const_cast<char *>(known)); // NOTRANSLATE: Object data key.
 	gtk_window_set_icon_name(GTK_WINDOW(window), icon ? icon : "org.geeqie.Geeqie");
 
 	if (options->hide_window_decorations)
@@ -69,6 +71,11 @@ GtkWidget *window_new(const gchar *role, const gchar *icon, const gchar *subtitl
 		}
 
 	return window;
+}
+
+const char *window_get_diagnostic_type(GtkWidget *window)
+{
+	return static_cast<const char *>(g_object_get_data(G_OBJECT(window), "diagnostic-window-type")); // NOTRANSLATE: Object data key.
 }
 
 static gboolean window_escape_key_cb(GtkEventControllerKey *, guint keyval, guint, GdkModifierType state, gpointer data)

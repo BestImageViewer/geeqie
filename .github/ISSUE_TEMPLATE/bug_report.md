@@ -26,6 +26,14 @@ system rather than the package's runtime environment.
 If available in your version, select **Help → Save diagnostic report…**, review
 the preview, and attach the saved text file. It includes technical settings such
 as list/icons mode without exporting your configuration file or personal paths.
+Recent versions also include the build type, build and runtime library versions,
+renderer, display scaling, and current window and pane sizes, including open
+Advanced EXIF, Pan View, standalone image, fullscreen, duplicates and search
+windows. Collection views are identified in their main window. Reports also
+include window state and directory/file scrollbar ranges and positions.
+Geometry is sampled
+when the report is requested; periodic crash snapshots omit it. The standalone
+script below cannot collect live window geometry or the active renderer.
 
 For older versions, download [geeqie-diagnostic-report.py](https://raw.githubusercontent.com/BestImageViewer/geeqie/master/tools/geeqie-diagnostic-report.py)
 and run it with Python 3:

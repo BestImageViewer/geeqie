@@ -43,6 +43,10 @@ TEST_F(DiagnosticReport, IncludesRuntimeViewsAndSafePreferences)
 	layout.options.dir_view_type = DIRVIEW_TREE;
 	layout.options.show_thumbnails = TRUE;
 	auto report = diagnostic_report_create(&layout);
+	EXPECT_NE(report.find("build_type="), std::string::npos);
+	EXPECT_NE(report.find("GTK_build="), std::string::npos);
+	EXPECT_NE(report.find("GLib_build="), std::string::npos);
+	EXPECT_NE(report.find("[Window 1 geometry]"), std::string::npos);
 	EXPECT_NE(report.find("file_view=icons\n"), std::string::npos);
 	EXPECT_NE(report.find("directory_view=tree\n"), std::string::npos);
 	EXPECT_NE(report.find("image.read_ahead_images=7\n"), std::string::npos);
@@ -53,6 +57,9 @@ TEST_F(DiagnosticReport, IncludesRuntimeViewsAndSafePreferences)
 	report = diagnostic_report_create(&layout);
 	EXPECT_NE(report.find("file_view=list\n"), std::string::npos);
 	EXPECT_NE(report.find("directory_view=list\n"), std::string::npos);
+	const auto snapshot = diagnostic_report_create(&layout, false);
+	EXPECT_EQ(snapshot.find("[Window 1 geometry]"), std::string::npos);
+	EXPECT_NE(snapshot.find("file_view=list\n"), std::string::npos);
 }
 
 TEST_F(DiagnosticReport, ExcludesPrivateStrings)

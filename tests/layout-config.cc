@@ -3626,6 +3626,13 @@ TEST_F(PartialLayoutConfig, ActionHistoryRecordsStateChanges)
 
 TEST_F(PartialLayoutConfig, DiagnosticReportPreviewsRuntimeSettings)
 {
+	gtk_window_present(GTK_WINDOW(layout->window));
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->window); }));
+	const auto report = diagnostic_report_create(layout);
+	EXPECT_NE(report.find("window.width=" + std::to_string(gtk_widget_get_width(layout->window)) + "\n"), std::string::npos);
+	EXPECT_NE(report.find("scale_factor="), std::string::npos);
+	EXPECT_NE(report.find("renderer="), std::string::npos);
+	EXPECT_EQ(report.find(directory), std::string::npos);
 	register_app_actions(app);
 	ASSERT_TRUE(gtk_widget_activate_action(layout->window, "app.diagnostic-report", nullptr));
 	GtkWindow *dialog = nullptr;
@@ -3650,6 +3657,77 @@ TEST_F(PartialLayoutConfig, DiagnosticReportPreviewsRuntimeSettings)
 	auto *close = find_widget(GTK_WIDGET(dialog), GTK_TYPE_BUTTON, "Close");
 	ASSERT_NE(close, nullptr);
 	g_signal_emit_by_name(close, "clicked");
+}
+
+TEST_F(PartialLayoutConfig, DiagnosticReportIncludesExifAndPanViewGeometry)
+{
+	layout_exif_window_new(layout);
+	ASSERT_NE(layout->exif_window, nullptr);
+	auto dir = FileData::new_dir(directory);
+	pan_window_new(dir);
+	std::unique_ptr<GtkWindow, decltype(&gtk_window_close)> pan(window_with_action("pan-win-close-window"), gtk_window_close);
+	ASSERT_NE(pan, nullptr);
+	ASSERT_NE(pan_window_from_widget(GTK_WIDGET(pan.get())), nullptr);
+	EXPECT_EQ(pan_window_from_widget(layout->window), nullptr);
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return gtk_widget_get_mapped(layout->exif_window) && gtk_widget_get_mapped(GTK_WIDGET(pan.get()));
+		}));
+	// Window titles and the Pan View directory must never appear in reports.
+	gtk_window_set_title(pan.get(), directory);
+	gtk_window_set_title(GTK_WINDOW(layout->exif_window), directory);
+	const auto report = diagnostic_report_create(layout);
+	EXPECT_NE(report.find("[Window 1 EXIF geometry]\nwindow.width=" + std::to_string(gtk_widget_get_width(layout->exif_window))), std::string::npos);
+	EXPECT_NE(report.find("[Pan View 1 geometry]\nwindow.width=" + std::to_string(gtk_widget_get_width(GTK_WIDGET(pan.get())))), std::string::npos);
+	EXPECT_EQ(report.find(directory), std::string::npos);
+	const auto snapshot = diagnostic_report_create(layout, false);
+	EXPECT_EQ(snapshot.find("EXIF geometry"), std::string::npos);
+	EXPECT_EQ(snapshot.find("Pan View"), std::string::npos);
+}
+
+TEST_F(PartialLayoutConfig, DiagnosticReportIncludesAuxiliaryWindowsAndScrollState)
+{
+	gtk_window_present(GTK_WINDOW(layout->window));
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->window); }));
+	auto *duplicates = dupe_window_new();
+	ASSERT_NE(duplicates, nullptr);
+	std::unique_ptr<GtkWindow, decltype(&gtk_window_close)> duplicates_window(GTK_WINDOW(duplicates->window), gtk_window_close);
+	auto dir = FileData::new_dir(directory);
+	search_new(dir, nullptr);
+	std::unique_ptr<GtkWindow, decltype(&gtk_window_close)> search(window_with_action("search-win-window-close"), gtk_window_close);
+	ASSERT_NE(search, nullptr);
+	struct ImageFile
+	{
+		gchar *path;
+		~ImageFile() { g_unlink(path); g_free(path); }
+	} image_file{g_build_filename(directory, "diagnostic.png", nullptr)};
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 1, 1);
+	gdk_pixbuf_fill(pixels, 0x000000ff);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, image_file.path, "png", nullptr, nullptr));
+	auto file = FileData::new_simple(image_file.path);
+	view_window_new(file);
+	std::unique_ptr<GtkWindow, decltype(&gtk_window_close)> image(window_with_action("image-win-close-window"), gtk_window_close);
+	ASSERT_NE(image, nullptr);
+	const auto report = diagnostic_report_create(layout);
+	EXPECT_NE(report.find("window.type=dupe\n"), std::string::npos);
+	EXPECT_NE(report.find("window.type=search\n"), std::string::npos);
+	EXPECT_NE(report.find("window.type=view\n"), std::string::npos);
+	EXPECT_NE(report.find("window.maximized="), std::string::npos);
+	EXPECT_NE(report.find("window.fullscreen="), std::string::npos);
+	EXPECT_NE(report.find("window.active="), std::string::npos);
+	EXPECT_NE(report.find("directory_scroll.horizontal.page_size="), std::string::npos);
+	EXPECT_NE(report.find("file_names_scroll.vertical.upper="), std::string::npos);
+	EXPECT_EQ(report.find(directory), std::string::npos);
+	layout_image_full_screen_start(layout);
+	ASSERT_NE(layout->full_screen, nullptr);
+	EXPECT_NE(diagnostic_report_create(layout).find("[Window 1 fullscreen geometry]"), std::string::npos);
+	layout_image_full_screen_stop(layout);
+	g_autoptr(CollectionData) collection = collection_new(nullptr);
+	ASSERT_TRUE(layout_set_collection(layout, collection));
+	EXPECT_NE(diagnostic_report_create(layout).find("window.content=collection\n"), std::string::npos);
+	const auto snapshot = diagnostic_report_create(layout, false);
+	EXPECT_EQ(snapshot.find("[Auxiliary "), std::string::npos);
+	EXPECT_EQ(snapshot.find("directory_scroll."), std::string::npos);
 }
 
 TEST_F(PartialLayoutConfig, CrashNotificationOffersReportAndDoesNotRepeat)

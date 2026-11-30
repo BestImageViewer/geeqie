@@ -25,6 +25,8 @@
 #include <gtk/gtk.h>
 
 GtkWidget *window_new(const gchar *role, const gchar *icon, const gchar *subtitle);
+/** Return a borrowed, allowlisted diagnostic window type, or nullptr. */
+const char *window_get_diagnostic_type(GtkWidget *window);
 void window_close_on_escape(GtkWidget *window, GtkPropagationPhase phase = GTK_PHASE_BUBBLE);
 gboolean window_maximized(GtkWidget *window);
 

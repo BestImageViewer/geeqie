@@ -117,6 +117,7 @@
 
 /* Version number of package */
 #mesondefine VERSION
+#mesondefine GQ_BUILD_TYPE
 
 /* Name of package */
 #mesondefine PACKAGE
