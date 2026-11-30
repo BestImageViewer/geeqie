@@ -31,6 +31,7 @@
 #include "actions.h"
 #include "collect-io.h"
 #include "collect.h"
+#include "compat.h"
 #include "editors.h"
 #include "filedata.h"
 #include "history-list.h"

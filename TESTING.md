@@ -20,6 +20,24 @@ meson test -C build --suite analysis --suite unit
 
 See the Unit tests section for how to enable unit tests.
 
+## Minimum GTK compatibility
+
+The `Check-Build-GTK-4-18` CI job uses Debian Trixie to compile against the
+minimum supported GTK series. It verifies GTK 4.18.x explicitly, disables
+optional features, and enables unit tests so both application and test sources
+are checked. It runs the unit suite without a display; GUI tests remain covered
+by the other build jobs. Xvfb is intentionally absent from this job, which also
+avoids downloading the image test repository during configuration.
+
+The `GTK compatibility includes` analysis test checks that sources using
+`GDK_ACTION_NONE` directly include `compat.h`, which supplies the GTK 4.18
+fallback. Extend its API list when adding other compatibility definitions.
+This check can also run independently of the build:
+
+```sh
+python3 build-aux/check-gtk-compat.py .
+```
+
 ## Deprecation warnings
 
 Enable warnings for deprecated APIs with:

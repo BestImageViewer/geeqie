@@ -13,6 +13,7 @@
 #include "bar-sort.h"
 #include "collect-io.h"
 #include "collect.h"
+#include "compat.h"
 #include "filedata.h"
 #include "history-list.h"
 #include "layout.h"

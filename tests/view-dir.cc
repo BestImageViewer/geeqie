@@ -10,6 +10,7 @@
 #include <gtk/gtk.h>
 
 #include "accelerators.h"
+#include "compat.h"
 #include "filedata.h"
 #include "filefilter.h"
 #include "layout.h"

@@ -2,6 +2,43 @@ name: Geeqie check build
 run-name: ${{ github.actor }} is running Geeqie check build
 on: [push, pull_request]
 jobs:
+  Check-Build-GTK-4-18:
+    runs-on: ubuntu-26.04
+    container: debian:trixie
+    steps:
+    - name: Install minimum GTK build dependencies
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends \
+          build-essential gettext git libgtk-4-dev libgtest-dev libgmock-dev \
+          meson ninja-build pkg-config python3
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Verify GTK 4.18
+      run: |
+        gtk_version=$(pkg-config --modversion gtk4)
+        printf 'Checking minimum supported GTK series: %s\n' "$gtk_version"
+        case "$gtk_version" in
+          4.18.*) ;;
+          *) printf 'Expected GTK 4.18.x\n' >&2; exit 1 ;;
+        esac
+    - name: Configure with optional features disabled and unit tests enabled
+      run: meson setup build --buildtype=debugoptimized --auto-features=disabled -Dunit_tests=enabled
+    - name: Compile application and all unit-test sources
+      run: meson compile -C build -j 2
+    - name: Check compatibility includes and run headless unit tests
+      run: |
+        meson test -C build 'GTK compatibility includes' --print-errorlogs
+        meson test -C build --suite unit --print-errorlogs
+    - name: Upload minimum GTK build logs
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: logs-gtk-4-18
+        path: build/meson-logs/*.txt
+        retention-days: 5
+
   Check-Markdown:
     runs-on: ubuntu-26.04
     steps:

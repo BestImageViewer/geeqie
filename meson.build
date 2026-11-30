@@ -760,6 +760,12 @@ test('Icon naming', icon_naming_python,
      timeout : 30, suite : 'analysis')
 
 # Code correctness checks
+test('GTK compatibility includes', icon_naming_python,
+     args : [files('build-aux/check-gtk-compat.py'), meson.project_source_root()],
+     timeout : 30, suite : 'analysis')
+test('GTK compatibility checker tests', icon_naming_python,
+     args : [files('build-aux/test-gtk-compat.py')],
+     timeout : 30, suite : 'analysis')
 test('Configuration from diagnostic report', icon_naming_python,
      args : [files('build-aux/test-config-from-report.py')],
      timeout : 30, suite : 'functional')
