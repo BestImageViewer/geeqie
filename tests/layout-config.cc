@@ -536,6 +536,56 @@ TEST_F(PartialLayoutConfig, FloatingToolsContextMenusUseOwnerActionsAndCoordinat
 		}
 }
 
+TEST_F(PartialLayoutConfig, RepeatedFileContextMenusPreserveTheirNewTarget)
+{
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 8, 8);
+	gdk_pixbuf_fill(pixels, 0x336699ff);
+	std::vector<std::string> paths;
+	struct Remove { std::vector<std::string> &paths; ~Remove() { for (const auto &path : paths) g_unlink(path.c_str()); } } remove{paths};
+	for (const char *name : {"first.png", "second.png"})
+		{
+		g_autofree gchar *path = g_build_filename(directory, name, nullptr);
+		ASSERT_TRUE(gdk_pixbuf_save(pixels, path, "png", nullptr, nullptr));
+		paths.emplace_back(path);
+		}
+	auto first = FileData::new_simple(paths[0].c_str());
+	auto second = FileData::new_simple(paths[1].c_str());
+	layout_set_path(layout, directory);
+	gtk_window_present(GTK_WINDOW(layout->window));
+	for (auto type : {FILEVIEW_LIST, FILEVIEW_ICON})
+		{
+		layout->options.file_view_type = type;
+		layout_style_set(layout, -1, nullptr);
+		ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->vf->listview); }));
+		for (int repeat = 0; repeat < 3; ++repeat)
+			{
+			layout->vf->click_fd = first;
+			g_autoptr(GtkWidget) old = GTK_WIDGET(g_object_ref(vf_pop_menu(layout->vf, layout->vf->listview, 20, 20)));
+			ASSERT_EQ(layout->vf->click_fd, static_cast<FileData *>(first));
+			layout->vf->click_fd = second;
+			auto *current = vf_pop_menu(layout->vf, layout->vf->listview, 30, 30);
+			ASSERT_EQ(layout->vf->popup, current);
+			EXPECT_EQ(layout->vf->click_fd, static_cast<FileData *>(second));
+			EXPECT_TRUE(g_action_group_get_action_enabled(G_ACTION_GROUP(layout->window), "view-file-copy-path"));
+			// Destruction of a retained old popup must not clear the current target.
+			g_clear_object(&old);
+			EXPECT_EQ(layout->vf->popup, current);
+			EXPECT_EQ(layout->vf->click_fd, static_cast<FileData *>(second));
+			gtk_popover_popdown(GTK_POPOVER(current));
+			// Reopen before the old popup's deferred detach has run.
+			layout->vf->click_fd = first;
+			current = vf_pop_menu(layout->vf, layout->vf->listview, 40, 40);
+			EXPECT_EQ(layout->vf->click_fd, static_cast<FileData *>(first));
+			EXPECT_TRUE(g_action_group_get_action_enabled(G_ACTION_GROUP(layout->window), "view-file-copy-path"));
+			while (g_main_context_iteration(nullptr, FALSE)) {}
+			EXPECT_EQ(layout->vf->popup, current);
+			EXPECT_EQ(layout->vf->click_fd, static_cast<FileData *>(first));
+			vf_pop_menu_close(layout->vf);
+			EXPECT_EQ(layout->vf->click_fd, nullptr);
+			}
+		}
+}
+
 TEST_F(PartialLayoutConfig, FileContextMenusFitNearUpperRows)
 {
 	layout_set_path(layout, directory);

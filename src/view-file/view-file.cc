@@ -1132,9 +1132,12 @@ static void vf_pop_menu_refresh_cb(GtkWidget *, gpointer data)
 
 static void vf_collection_actions_update(ViewFile *vf);
 
-static void vf_popup_destroy_cb(GtkWidget *, gpointer data)
+static void vf_popup_destroy_cb(GtkWidget *popup, gpointer data)
 {
 	auto vf = static_cast<ViewFile *>(data);
+	if (vf->popup != popup) return;
+	// A subsequent press may already have selected another target.
+	vf->click_fd = static_cast<FileData *>(g_object_get_data(G_OBJECT(popup), "view-file-popup-target")); // NOTRANSLATE: Object data key.
 
 	switch (vf->type)
 	{
@@ -1158,9 +1161,17 @@ void vf_pop_menu_close(ViewFile *vf)
 	g_signal_handlers_disconnect_by_data(popup, vf);
 	// A closed popover can survive until its deferred detach runs.
 	// Clear its ViewFile callback before the view is destroyed.
-	vf_popup_destroy_cb(nullptr, vf);
+	vf_popup_destroy_cb(popup, vf);
 	gtk_popover_popdown(GTK_POPOVER(popup));
 	if (gtk_widget_get_parent(popup)) gtk_widget_unparent(popup);
+}
+
+static void vf_popup_track(ViewFile *vf, GtkWidget *popup)
+{
+	g_object_set_data_full(G_OBJECT(popup), "view-file-popup-target", file_data_ref(vf->click_fd), // NOTRANSLATE: Owned popup target.
+		+[](gpointer data) { file_data_unref(static_cast<FileData *>(data)); });
+	vf->popup = popup;
+	g_signal_connect(popup, "destroy", G_CALLBACK(vf_popup_destroy_cb), vf);
 }
 
 static ViewFile *vf_from_action_data(gpointer data)
@@ -1714,7 +1725,11 @@ GtkWidget *vf_pop_menu(ViewFile *vf, GtkWidget *parent, gdouble x, gdouble y)
 {
 	gboolean active = FALSE;
 	gboolean class_archive = FALSE;
+	FileDataRef target(vf->click_fd);
+	const gint clicked_mark = vf->clicked_mark;
 	vf_pop_menu_close(vf);
+	vf->click_fd = target;
+	vf->clicked_mark = clicked_mark;
 
 	// GtkTreeView owns its internal children; attach the popover to the window.
 	GtkWidget *origin = parent ? parent : vf->listview;
@@ -1767,7 +1782,7 @@ GtkWidget *vf_pop_menu(ViewFile *vf, GtkWidget *parent, gdouble x, gdouble y)
 		popover_set_parent(menu, menu_parent);
 		gtk_popover_set_pointing_to(GTK_POPOVER(menu), &pointing_to);
 		popover_popup(menu);
-		g_signal_connect(G_OBJECT(menu), "destroy", G_CALLBACK(vf_popup_destroy_cb), vf);
+		vf_popup_track(vf, menu);
 		return menu;
 		}
 
@@ -1905,8 +1920,7 @@ GtkWidget *vf_pop_menu(ViewFile *vf, GtkWidget *parent, gdouble x, gdouble y)
 	vf_pop_menu_set_boolean_state(vf, "view-file-show-star-rating", options->show_star_rating);
 
 	GtkWidget *menu = popup_menu_at(menu_model, menu_parent, point.x, point.y);
-	g_signal_connect(G_OBJECT(menu), "destroy",
-			 G_CALLBACK(vf_popup_destroy_cb), vf);
+	vf_popup_track(vf, menu);
 
 	return menu;
 }
