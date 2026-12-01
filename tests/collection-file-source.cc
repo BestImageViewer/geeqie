@@ -485,12 +485,21 @@ TEST_F(CollectionFileSource, MissingFileNotifiesOnlyOnAvailabilityChanges)
 
 TEST_F(CollectionFileSource, MissingSourceUsesCachedThumbnail)
 {
+	// This test needs a recognized source format, not optional SVG loader support.
+	g_autofree gchar *source_path = g_build_filename(directory, "cached-source.png", nullptr);
+	paths.emplace_back(source_path);
+	g_autoptr(GdkPixbuf) source_pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 8, 8);
+	gdk_pixbuf_fill(source_pixels, 0x0000ffff);
+	ASSERT_TRUE(gdk_pixbuf_save(source_pixels, source_path, "png", nullptr, nullptr));
+	auto source = FileData::new_simple(source_path);
+	ASSERT_EQ(source->format_class, FORMAT_CLASS_IMAGE);
+	ASSERT_EQ(g_remove(source_path), 0);
 	options->thumbnails.enable_caching = TRUE;
 	for (gboolean standard : {false, true})
 		{
 		options->thumbnails.spec_standard = standard;
 		g_autofree gchar *cache_path = nullptr;
-		g_autofree gchar *uri = g_filename_to_uri(first->path, nullptr, nullptr);
+		g_autofree gchar *uri = g_filename_to_uri(source->path, nullptr, nullptr);
 		if (standard)
 			{
 			g_autofree gchar *hash = g_compute_checksum_for_string(G_CHECKSUM_MD5, uri, -1);
@@ -499,7 +508,7 @@ TEST_F(CollectionFileSource, MissingSourceUsesCachedThumbnail)
 			}
 		else
 			{
-			cache_path = cache_get_location(CacheType::THUMB, first->path);
+			cache_path = cache_get_location(CacheType::THUMB, source->path);
 			}
 		g_autofree gchar *parent = g_path_get_dirname(cache_path);
 		ASSERT_EQ(g_mkdir_with_parents(parent, 0700), 0);
@@ -508,14 +517,13 @@ TEST_F(CollectionFileSource, MissingSourceUsesCachedThumbnail)
 		gdk_pixbuf_fill(cached, 0xff0000ff);
 		ASSERT_TRUE(gdk_pixbuf_save(cached, cache_path, "png", nullptr,
 		                           "tEXt::Thumb::URI", uri, "tEXt::Thumb::MTime", "1", nullptr));
-		g_remove(first->path);
-		g_clear_object(&first->thumb_pixbuf);
+		g_clear_object(&source->thumb_pixbuf);
 		gint completed = 0;
 		const auto done = [](ThumbLoader *, gpointer data) { *static_cast<gint *>(data) = 1; };
 		const auto error = [](ThumbLoader *, gpointer data) { *static_cast<gint *>(data) = -1; };
 		ThumbLoader *loader = thumb_loader_new(128, 128);
 		thumb_loader_set_callbacks(loader, done, error, nullptr, &completed);
-		gboolean started = thumb_loader_start(loader, first);
+		gboolean started = thumb_loader_start(loader, source);
 		if (started)
 			{
 			gint64 deadline = g_get_monotonic_time() + 5 * G_TIME_SPAN_SECOND;
@@ -527,9 +535,9 @@ TEST_F(CollectionFileSource, MissingSourceUsesCachedThumbnail)
 			}
 		EXPECT_TRUE(started);
 		EXPECT_EQ(completed, 1);
-		if (first->thumb_pixbuf)
+		if (source->thumb_pixbuf)
 			{
-			const guchar *pixels = gdk_pixbuf_get_pixels(first->thumb_pixbuf);
+			const guchar *pixels = gdk_pixbuf_get_pixels(source->thumb_pixbuf);
 			EXPECT_EQ(pixels[0], 255);
 			EXPECT_EQ(pixels[1], 0);
 			EXPECT_EQ(pixels[2], 0);

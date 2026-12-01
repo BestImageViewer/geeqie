@@ -11,7 +11,7 @@ jobs:
         apt-get update
         apt-get install -y --no-install-recommends \
           build-essential ca-certificates gettext git libgtk-4-dev libgtest-dev libgmock-dev \
-          meson ninja-build pkg-config python3
+          librsvg2-common meson ninja-build passwd pkg-config python3 util-linux
     - uses: actions/checkout@v4
       with:
         fetch-depth: 0
@@ -30,7 +30,9 @@ jobs:
     - name: Check compatibility includes and run headless unit tests
       run: |
         meson test -C build 'GTK compatibility includes' --print-errorlogs
-        meson test -C build --suite unit --print-errorlogs
+        useradd --create-home --user-group geeqie-test
+        chown -R geeqie-test:geeqie-test build
+        runuser -u geeqie-test -- meson test -C build --suite unit --no-rebuild --print-errorlogs
     - name: Upload minimum GTK build logs
       if: always()
       uses: actions/upload-artifact@v4

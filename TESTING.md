@@ -28,6 +28,8 @@ optional features, and enables unit tests so both application and test sources
 are checked. It runs the unit suite without a display; GUI tests remain covered
 by the other build jobs. Xvfb is intentionally absent from this job, which also
 avoids downloading the image test repository during configuration.
+The container installs SVG loader support explicitly and runs the unit suite
+as an unprivileged user so permission checks exercise normal user behavior.
 
 The `GTK compatibility includes` analysis test checks that sources using
 `GDK_ACTION_NONE` directly include `compat.h`, which supplies the GTK 4.18
