@@ -3,6 +3,7 @@
 #include "gtest/gtest.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <filesystem>
 #include <functional>
 #include <map>
@@ -530,6 +531,46 @@ TEST_F(PartialLayoutConfig, FloatingToolsContextMenusUseOwnerActionsAndCoordinat
 			const bool files_ascending = layout->options.file_view_list_sort.ascending;
 			ASSERT_TRUE(gtk_widget_activate_action(layout->vf->popup, "win.view-file-sort-ascending", nullptr));
 			EXPECT_EQ(static_cast<bool>(layout->options.file_view_list_sort.ascending), !files_ascending);
+			vf_pop_menu_close(layout->vf);
+			}
+		}
+}
+
+TEST_F(PartialLayoutConfig, FileContextMenusFitNearUpperRows)
+{
+	layout_set_path(layout, directory);
+	gtk_window_set_default_size(GTK_WINDOW(layout->window), 1000, 800);
+	gtk_window_present(GTK_WINDOW(layout->window));
+	for (bool floating : {false, true})
+		{
+		layout_tools_float_set(layout, floating, FALSE);
+		ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->vf->listview); }));
+		auto *window = floating ? layout->tools : layout->window;
+		for (double y : {4.0, 24.0, 64.0, 160.0})
+			{
+			SCOPED_TRACE(y);
+			layout->vf->popup = vf_pop_menu(layout->vf, layout->vf->listview, 30, y);
+			auto *menu = layout->vf->popup;
+			ASSERT_NE(menu, nullptr);
+			ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(menu); }));
+			graphene_point_t point{30, static_cast<float>(y)};
+			graphene_point_t expected{};
+			ASSERT_TRUE(gtk_widget_compute_point(layout->vf->listview, window, &point, &expected));
+			GdkRectangle anchor{};
+			ASSERT_TRUE(gtk_popover_get_pointing_to(GTK_POPOVER(menu), &anchor));
+			EXPECT_EQ(anchor.y, static_cast<int>(expected.y));
+			auto *surface = gtk_native_get_surface(GTK_NATIVE(menu));
+			ASSERT_NE(surface, nullptr);
+			ASSERT_TRUE(wait_layout([&]() { return gdk_surface_get_height(surface) > 1; }));
+			auto *monitor = gdk_display_get_monitor_at_surface(gtk_widget_get_display(window), surface);
+			ASSERT_NE(monitor, nullptr);
+			GdkRectangle geometry{};
+			gdk_monitor_get_geometry(monitor, &geometry);
+			EXPECT_LE(gdk_surface_get_height(surface), geometry.height / 2);
+			ASSERT_TRUE(GDK_IS_POPUP(surface));
+			const int top = gdk_popup_get_position_y(GDK_POPUP(surface));
+			const int bottom = top + gdk_surface_get_height(surface);
+			EXPECT_LE(std::min(std::abs(top - anchor.y), std::abs(bottom - anchor.y)), 48);
 			vf_pop_menu_close(layout->vf);
 			}
 		}

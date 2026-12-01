@@ -62,6 +62,7 @@ void plugins_menu_populate(GMenu *plugins_menu, const char *action, GList *fd_li
 void menu_icon_rows_refresh(GtkWidget *menu, GMenuModel *model);
 void color_profiles_menu_populate(LayoutWindow *lw, const char *action);
 GtkWidget *popup_menu(GMenu *menu_model, GtkWidget *window);
+/** Show a pointer-anchored menu; a negative height selects a monitor-based scroll limit. */
 GtkWidget *popup_menu_at(GMenu *menu_model, GtkWidget *parent, gdouble x, gdouble y, gint max_height = -1);
 
 #endif

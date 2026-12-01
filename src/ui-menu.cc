@@ -463,6 +463,20 @@ static bool menu_limit_height(GtkWidget *widget, gint height)
 
 GtkWidget *popup_menu_at(GMenu *menu_model, GtkWidget *parent, gdouble x, gdouble y, gint max_height)
 {
+	if (max_height < 0)
+		{
+		auto *native = gtk_widget_get_native(parent);
+		auto *surface = native ? gtk_native_get_surface(native) : nullptr;
+		auto *monitor = surface ? gdk_display_get_monitor_at_surface(gtk_widget_get_display(parent), surface) : nullptr;
+		if (monitor)
+			{
+			GdkRectangle geometry{};
+			gdk_monitor_get_geometry(monitor, &geometry);
+			// Fit above or below the pointer instead of sliding to the screen edge.
+			// Reserve space for popup shadows, padding and desktop panels.
+			max_height = MAX(100, (geometry.height / 2) - 96);
+			}
+		}
 	GtkWidget *popover = gtk_popover_menu_new_from_model_full(G_MENU_MODEL(menu_model), GTK_POPOVER_MENU_NESTED);
 	menu_nested_submenus_setup(popover);
 	GdkRectangle pointing_to{
