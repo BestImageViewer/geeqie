@@ -112,19 +112,23 @@ enum {
 	FULLSCREEN_CURSOR_BUSY   = 1 << 2
 };
 
-void clear_mouse_cursor(GtkWidget *widget, gint state)
+void clear_mouse_cursor(FullScreenData *fs)
 {
-	if (state & FULLSCREEN_CURSOR_BUSY)
+	if (fs->cursor_state & FULLSCREEN_CURSOR_BUSY)
 		{
-		gtk_widget_set_cursor_from_name(widget, "wait");
+		gtk_widget_set_cursor_from_name(fs->window, "wait");
 		}
-	else if (state & FULLSCREEN_CURSOR_NORMAL)
+	else if (fs->cursor_state & FULLSCREEN_CURSOR_NORMAL)
 		{
-		gtk_widget_set_cursor_from_name(widget, nullptr);
+		gtk_widget_set_cursor_from_name(fs->window, nullptr);
 		}
 	else
 		{
-		gtk_widget_set_cursor_from_name(widget, "none");
+		gtk_widget_set_cursor_from_name(fs->window, "none");
+
+		/* GDK may not apply the cursor of a covering window, as it was
+		 * resized under the pointer without the pointer entering it. */
+		if (fs->cover) window_fullscreen_cover_hide_cursor();
 		}
 }
 
@@ -135,7 +139,7 @@ gboolean fullscreen_hide_mouse_cb(gpointer data)
 	if (fs->hide_mouse_id)
 		{
 		fs->cursor_state &= ~FULLSCREEN_CURSOR_NORMAL;
-		if (!(fs->cursor_state & FULLSCREEN_CURSOR_BUSY)) clear_mouse_cursor(fs->window, fs->cursor_state);
+		if (!(fs->cursor_state & FULLSCREEN_CURSOR_BUSY)) clear_mouse_cursor(fs);
 
 		g_clear_handle_id(&fs->hide_mouse_id, g_source_remove);
 		}
@@ -156,7 +160,7 @@ void fullscreen_mouse_moved(GtkEventControllerMotion *, double, double, gpointer
 	if (!(fs->cursor_state & FULLSCREEN_CURSOR_NORMAL))
 		{
 		fs->cursor_state |= FULLSCREEN_CURSOR_NORMAL;
-		if (!(fs->cursor_state & FULLSCREEN_CURSOR_BUSY)) clear_mouse_cursor(fs->window, fs->cursor_state);
+		if (!(fs->cursor_state & FULLSCREEN_CURSOR_BUSY)) clear_mouse_cursor(fs);
 		}
 	fullscreen_hide_mouse_reset(fs);
 }
@@ -176,7 +180,7 @@ void fullscreen_mouse_set_busy(FullScreenData *fs, gboolean busy)
 		fs->cursor_state &= ~FULLSCREEN_CURSOR_BUSY;
 		}
 
-	clear_mouse_cursor(fs->window, fs->cursor_state);
+	clear_mouse_cursor(fs);
 }
 
 gboolean fullscreen_mouse_set_busy_cb(gpointer data)
@@ -635,7 +639,7 @@ FullScreenData *fullscreen_start(GtkWidget *window, ImageWindow *imd,
 	g_signal_connect(controller, "motion", G_CALLBACK(fullscreen_mouse_moved), fs);
 	gtk_widget_add_controller(fs->imd->pr, controller);
 
-	clear_mouse_cursor(fs->window, fs->cursor_state);
+	clear_mouse_cursor(fs);
 
 	/* set timer to block screen saver */
 	fs->saver_block_id = g_timeout_add(60 * 1000, fullscreen_saver_block_cb, nullptr);

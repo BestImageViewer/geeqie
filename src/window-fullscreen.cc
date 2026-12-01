@@ -171,4 +171,17 @@ void window_fullscreen_uncover(GtkWindow *window)
 	(void)window;
 #endif
 }
+
+/**
+ * @brief Hide the mouse cursor until the mouse moves.
+ *
+ * GDK applies the cursor of a window only once the pointer has entered it,
+ * which a covering window resized under a still pointer does not notice.
+ */
+void window_fullscreen_cover_hide_cursor()
+{
+#ifdef GDK_WINDOWING_MACOS
+	window_fullscreen_macos_hide_cursor();
+#endif
+}
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */

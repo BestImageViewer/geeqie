@@ -17,6 +17,7 @@ void window_fullscreen_macos_prepare(gpointer native_window);
 bool window_fullscreen_macos_cover(gpointer native_window, const GdkRectangle &monitor, const GdkRectangle &monitors,
                                    gint &width, gint &height);
 void window_fullscreen_macos_uncover(gpointer native_window);
+void window_fullscreen_macos_hide_cursor();
 
 #endif /* WINDOW_FULLSCREEN_MACOS_H */
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */

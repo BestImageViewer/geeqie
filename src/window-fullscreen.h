@@ -17,6 +17,7 @@ bool window_fullscreen_cover_supported(GtkWidget *widget);
 void window_fullscreen_cover_prepare(GtkWindow *window);
 bool window_fullscreen_cover(GtkWindow *window, GdkMonitor *monitor);
 void window_fullscreen_uncover(GtkWindow *window);
+void window_fullscreen_cover_hide_cursor();
 
 #endif /* WINDOW_FULLSCREEN_H */
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */
