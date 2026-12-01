@@ -59,6 +59,10 @@
 #include "view-dir-list.h"
 #include "view-dir-tree.h"
 
+#ifdef GDK_WINDOWING_MACOS
+#include <gdk/macos/gdkmacos.h>
+#endif
+
 namespace
 {
 
@@ -1311,6 +1315,24 @@ static void vd_dnd_drop_update(ViewDir *vd, gint x, gint y)
 G_GNUC_END_IGNORE_DEPRECATIONS
 #endif
 
+/**
+ * @brief Check whether a drop can be accepted with GDK_ACTION_ASK.
+ * @param drop The drop
+ * @return Whether the windowing system completes drops offered as ask
+ *
+ * macOS has no ask drag operation and refuses such drops before they
+ * reach the drop target.
+ */
+static gboolean vd_dnd_ask_supported(GdkDrop *drop)
+{
+#ifdef GDK_WINDOWING_MACOS
+	return !GDK_IS_MACOS_DISPLAY(gdk_drop_get_display(drop));
+#else
+	(void)drop;
+	return TRUE;
+#endif
+}
+
 static GdkDragAction vd_dnd_select_action(GdkDrop *drop)
 {
 	GdkDragAction actions = gdk_drop_get_actions(drop);
@@ -1376,7 +1398,8 @@ static GdkDragAction vd_dnd_drop_motion(GtkDropTargetAsync *target, GdkDrop *dro
 		case DND_ACTION_MOVE:
 			return (actions & GDK_ACTION_MOVE) ? GDK_ACTION_MOVE : vd_dnd_select_action(drop);
 		case DND_ACTION_ASK:
-			if ((actions & GDK_ACTION_COPY) && (actions & GDK_ACTION_MOVE)) return GDK_ACTION_ASK;
+			/* Where ask is not supported, the drop still shows the action menu. */
+			if ((actions & GDK_ACTION_COPY) && (actions & GDK_ACTION_MOVE) && vd_dnd_ask_supported(drop)) return GDK_ACTION_ASK;
 			return vd_dnd_select_action(drop);
 		default:
 			return vd_dnd_select_action(drop);
