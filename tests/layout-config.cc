@@ -460,6 +460,105 @@ TEST_F(PartialLayoutConfig, NarrowToolsScrollMenuAndLocationControls)
 	EXPECT_TRUE(gtk_widget_get_visible(layout->menu_bar_scrolled));
 }
 
+TEST_F(PartialLayoutConfig, FloatingToolsContextMenusUseOwnerActionsAndCoordinates)
+{
+	g_autofree gchar *path = g_build_filename(directory, "context.png", nullptr);
+	struct Remove { const char *path; ~Remove() { g_unlink(path); } } remove{path};
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 8, 8);
+	gdk_pixbuf_fill(pixels, 0x336699ff);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, path, "png", nullptr, nullptr));
+	auto file = FileData::new_simple(path);
+	layout_set_fd(layout, file);
+	gtk_window_present(GTK_WINDOW(layout->window));
+	const std::function<GtkWidget *(GtkWidget *)> find_copy_label = [&](GtkWidget *widget) -> GtkWidget *
+		{
+		if (GTK_IS_LABEL(widget) && g_strcmp0(gtk_label_get_text(GTK_LABEL(widget)), _("Copy path")) == 0) return widget;
+		for (auto *child = gtk_widget_get_first_child(widget); child; child = gtk_widget_get_next_sibling(child))
+			if (auto *label = find_copy_label(child)) return label;
+		return nullptr;
+		};
+	for (bool icons : {false, true})
+		{
+		layout->options.file_view_type = icons ? FILEVIEW_ICON : FILEVIEW_LIST;
+		layout->options.dir_view_type = icons ? DIRVIEW_LIST : DIRVIEW_TREE;
+		layout_style_set(layout, -1, nullptr);
+		for (bool floating : {true, false, true, false})
+			{
+			SCOPED_TRACE(floating);
+			layout_tools_float_set(layout, floating, FALSE);
+			auto *window = floating ? layout->tools : layout->window;
+			ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->vd->view); }));
+			vd_pop_menu(layout->vd, layout->dir_fd, layout->vd->view, 16, 24);
+			ASSERT_NE(layout->vd->popup, nullptr);
+			EXPECT_EQ(gtk_widget_get_root(layout->vd->popup), GTK_ROOT(window));
+			graphene_point_t point{16, 24};
+			graphene_point_t expected;
+			ASSERT_TRUE(gtk_widget_compute_point(layout->vd->view, window, &point, &expected));
+			GdkRectangle anchor{};
+			ASSERT_TRUE(gtk_popover_get_pointing_to(GTK_POPOVER(layout->vd->popup), &anchor));
+			EXPECT_EQ(anchor.x, static_cast<int>(expected.x));
+			EXPECT_EQ(anchor.y, static_cast<int>(expected.y));
+			auto *directory_action = g_action_map_lookup_action(G_ACTION_MAP(layout->window), "dir-win-copy-path");
+			ASSERT_NE(directory_action, nullptr);
+			guint calls = 0;
+			const auto handler = g_signal_connect(directory_action, "activate", G_CALLBACK(+[](GSimpleAction *, GVariant *, gpointer data)
+				{
+				++*static_cast<guint *>(data);
+				}), &calls);
+			EXPECT_TRUE(gtk_widget_activate_action(layout->vd->popup, "win.dir-win-copy-path", nullptr));
+			EXPECT_EQ(calls, 1U);
+			g_signal_handler_disconnect(directory_action, handler);
+			vd_pop_menu_close(layout->vd);
+			// Keyboard invocation must use the same action scope as a pointer popup.
+			vd_pop_menu(layout->vd, layout->dir_fd);
+			ASSERT_NE(layout->vd->popup, nullptr);
+			EXPECT_EQ(gtk_widget_get_root(layout->vd->popup), GTK_ROOT(window));
+			vd_pop_menu_close(layout->vd);
+			layout->vf->click_fd = file;
+			layout->vf->popup = vf_pop_menu(layout->vf, layout->vf->listview, 20, 30);
+			ASSERT_NE(layout->vf->popup, nullptr);
+			EXPECT_EQ(gtk_widget_get_root(layout->vf->popup), GTK_ROOT(window));
+			auto *label = find_copy_label(layout->vf->popup);
+			ASSERT_NE(label, nullptr);
+			EXPECT_TRUE(gtk_widget_is_sensitive(label));
+			auto *action = g_action_map_lookup_action(G_ACTION_MAP(layout->window), "view-file-copy-path");
+			ASSERT_NE(action, nullptr);
+			g_simple_action_set_enabled(G_SIMPLE_ACTION(action), FALSE);
+			EXPECT_FALSE(gtk_widget_is_sensitive(label));
+			g_simple_action_set_enabled(G_SIMPLE_ACTION(action), TRUE);
+			EXPECT_TRUE(gtk_widget_is_sensitive(label));
+			const bool files_ascending = layout->options.file_view_list_sort.ascending;
+			ASSERT_TRUE(gtk_widget_activate_action(layout->vf->popup, "win.view-file-sort-ascending", nullptr));
+			EXPECT_EQ(static_cast<bool>(layout->options.file_view_list_sort.ascending), !files_ascending);
+			vf_pop_menu_close(layout->vf);
+			}
+		}
+}
+
+TEST_F(PartialLayoutConfig, ClosingFloatingToolsReleasesSharedWindowActions)
+{
+	layout_set_path(layout, directory);
+	layout_tools_float_set(layout, TRUE, FALSE);
+	ASSERT_NE(layout->tools, nullptr);
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->vd->view); }));
+	vd_pop_menu(layout->vd, layout->dir_fd, layout->vd->view, 16, 24);
+	ASSERT_NE(layout->vd->popup, nullptr);
+	GWeakRef tools;
+	GWeakRef main;
+	g_weak_ref_init(&tools, layout->tools);
+	g_weak_ref_init(&main, layout->window);
+	layout_free(layout);
+	layout = nullptr;
+	EXPECT_TRUE(wait_layout([&]()
+		{
+		g_autoptr(GObject) floating = G_OBJECT(g_weak_ref_get(&tools));
+		g_autoptr(GObject) owner = G_OBJECT(g_weak_ref_get(&main));
+		return !floating && !owner;
+		}));
+	g_weak_ref_clear(&tools);
+	g_weak_ref_clear(&main);
+}
+
 TEST_F(PartialLayoutConfig, ScrollableMenuSurvivesLayoutAndFloatingToolsChanges)
 {
 	options->hamburger_menu = FALSE;

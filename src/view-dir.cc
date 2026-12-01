@@ -1069,21 +1069,24 @@ void vd_pop_menu(ViewDir *vd, FileData *fd, GtkWidget *parent, gdouble x, gdoubl
 	action = g_action_map_lookup_action(G_ACTION_MAP(vd->layout->window), "dir-win-show-hidden-files");
 	g_simple_action_set_state(G_SIMPLE_ACTION(action), g_variant_new_boolean(options->file_filter.show_hidden_files));
 
+	auto *origin = parent ? parent : vd->view;
+	auto *menu_window = GTK_WIDGET(gtk_widget_get_root(origin));
+	if (!menu_window) menu_window = vd->layout->window;
 	if (parent)
 		{
-		// Keep the popup outside the directory view that its actions can replace.
+		// Keep the popup outside the directory view, but in the same window.
 		graphene_point_t point{static_cast<float>(x), static_cast<float>(y)};
 		graphene_point_t translated;
-		if (gtk_widget_compute_point(parent, vd->layout->window, &point, &translated))
+		if (gtk_widget_compute_point(parent, menu_window, &point, &translated))
 			{
 			x = translated.x;
 			y = translated.y;
 			}
-		vd->popup = popup_menu_at(menu_model, vd->layout->window, x, y);
+		vd->popup = popup_menu_at(menu_model, menu_window, x, y);
 		}
 	else
 		{
-		vd->popup = popup_menu(menu_model, vd->layout->window);
+		vd->popup = popup_menu(menu_model, menu_window);
 		}
 	g_signal_connect(vd->popup, "closed", G_CALLBACK(vd_popup_destroy_cb), vd);
 }

@@ -2260,6 +2260,8 @@ static void layout_tools_setup(LayoutWindow *lw, GtkWidget *tools, GtkWidget *fi
 		}
 
 	layout_actions_add_window(lw, lw->tools);
+	// Context menus and moved controls must resolve the owner's live actions.
+	gtk_widget_insert_action_group(lw->tools, "win", G_ACTION_GROUP(lw->window));
 
 	vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 	DEBUG_NAME(vbox);
@@ -2540,6 +2542,7 @@ static void layout_grid_setup(LayoutWindow *lw)
 	if (lw->tools)
 		{
 		layout_tools_geometry_sync(lw);
+		gtk_widget_insert_action_group(lw->tools, "win", nullptr);
 		gtk_window_destroy(GTK_WINDOW(lw->tools));
 		lw->tools = nullptr;
 		lw->tools_pane = nullptr;
@@ -3104,6 +3107,7 @@ void layout_free(LayoutWindow *lw)
 	gint i;
 	if (!lw) return;
 	g_clear_handle_id(&lw->views_idle_id, g_source_remove);
+	vd_pop_menu_close(lw->vd);
 	vf_pop_menu_close(lw->vf);
 
 	layout_window_list.erase(std::remove(layout_window_list.begin(), layout_window_list.end(), lw),
@@ -3124,6 +3128,12 @@ void layout_free(LayoutWindow *lw)
 		if (lw->toolbar[i]) g_object_unref(lw->toolbar[i]);
 		}
 
+	if (lw->tools)
+		{
+		gtk_widget_insert_action_group(lw->tools, "win", nullptr);
+		gtk_window_destroy(GTK_WINDOW(lw->tools));
+		lw->tools = nullptr;
+		}
 	g_object_set_data(G_OBJECT(lw->window), "layout-window", nullptr);
 	gtk_window_destroy(GTK_WINDOW(lw->window));
 
