@@ -201,4 +201,9 @@ void window_fullscreen_macos_uncover(gpointer native_window)
 		objc_setAssociatedObject(window, &collection_behavior_key, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
 		}
 }
+
+void window_fullscreen_macos_hide_cursor()
+{
+	[NSCursor setHiddenUntilMouseMoves:YES];
+}
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */
