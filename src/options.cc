@@ -89,6 +89,7 @@ ConfOptions *conf_options_new()
 	options->save_window_positions = TRUE;
 	options->sidebars_with_tools = FALSE;
 	options->save_window_workspace = FALSE;
+	options->save_window_monitor = FALSE;
 	options->tools_restore_state = TRUE;
 	options->save_dialog_window_positions = TRUE;
 	options->hide_window_decorations = FALSE;
