@@ -764,6 +764,9 @@ static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &posi
 
 static void bookmark_populate(BookMarkData *bm)
 {
+	/* The context menu target is one of the removed buttons */
+	bm->active_button = nullptr;
+
 	while (GtkWidget *child = gtk_widget_get_first_child(bm->box))
 		{
 		gtk_box_remove(GTK_BOX(bm->box), child);
