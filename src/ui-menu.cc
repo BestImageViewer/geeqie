@@ -346,6 +346,13 @@ static void popover_closed_cb(GtkPopover *popover, gpointer)
 	                g_object_ref(popover), g_object_unref);
 }
 
+/* A destroyed parent does not unparent its popover, which would keep a dangling parent */
+static void popover_parent_destroy_cb(GtkWidget *parent, gpointer data)
+{
+	auto *popover = GTK_WIDGET(data);
+	if (gtk_widget_get_parent(popover) == parent) gtk_widget_unparent(popover);
+}
+
 void popover_set_parent(GtkWidget *popover, GtkWidget *parent)
 {
 	g_signal_connect(popover, "closed", G_CALLBACK(popover_closed_cb), nullptr);
@@ -359,6 +366,7 @@ void popover_set_parent(GtkWidget *popover, GtkWidget *parent)
 #endif
 
 	gtk_widget_set_parent(popover, parent);
+	g_signal_connect_object(parent, "destroy", G_CALLBACK(popover_parent_destroy_cb), popover, G_CONNECT_DEFAULT);
 }
 
 void popover_popup(GtkWidget *popover)
