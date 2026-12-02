@@ -36,6 +36,7 @@
 #include "options.h"
 #include "ui-fileops.h"
 #include "ui-misc.h"
+#include "window-fullscreen.h"
 #include "window.h"
 
 namespace {
@@ -43,6 +44,11 @@ namespace {
 void fullscreen_hide_normal_window(FullScreenData *fs)
 {
 	if (!fs->same_region || !options->hide_window_in_fullscreen) return;
+
+	/* On macOS a fullscreen window has a space of its own, which is left
+	 * when the window is hidden and not returned to when it is shown again.
+	 * The fullscreen image window covers it anyway. */
+	if (gtk_window_is_fullscreen(GTK_WINDOW(fs->normal_window))) return;
 
 	fs->normal_window_was_visible = gtk_widget_get_visible(fs->normal_window);
 	if (!fs->normal_window_was_visible) return;
@@ -530,7 +536,16 @@ FullScreenData *fullscreen_start(GtkWidget *window, ImageWindow *imd,
 	gtk_window_set_default_size(GTK_WINDOW(fs->window), target.geometry.width, target.geometry.height);
 	g_signal_connect(G_OBJECT(fs->window), "close-request",
 			 G_CALLBACK(fullscreen_close_request_cb), fs);
-	if (target.monitor)
+
+	/* On macOS cover the monitor instead, so that the image is shown in the
+	 * current space rather than in a fullscreen space of its own. */
+	fs->cover = window_fullscreen_cover_supported(window);
+	if (fs->cover)
+		{
+		gtk_widget_realize(fs->window);
+		window_fullscreen_cover_prepare(GTK_WINDOW(fs->window));
+		}
+	else if (target.monitor)
 		{
 		gtk_window_fullscreen_on_monitor(GTK_WINDOW(fs->window), target.monitor);
 		}
@@ -540,7 +555,6 @@ FullScreenData *fullscreen_start(GtkWidget *window, ImageWindow *imd,
 		}
 
 	fs->same_region = target.same_region;
-	g_clear_object(&target.monitor);
 
 	fs->imd = image_new(FALSE);
 
@@ -594,6 +608,28 @@ FullScreenData *fullscreen_start(GtkWidget *window, ImageWindow *imd,
 
 	gtk_window_present(GTK_WINDOW(fs->window));
 
+	if (fs->cover)
+		{
+		g_autoptr(GdkMonitor) monitor = target.monitor ? GDK_MONITOR(g_object_ref(target.monitor))
+		                                               : fullscreen_current_monitor(gtk_widget_get_display(window), window);
+		if (!window_fullscreen_cover(GTK_WINDOW(fs->window), monitor))
+			{
+			/* Fall back to a fullscreen space, for example when the
+			 * screen of the monitor cannot be found */
+			window_fullscreen_uncover(GTK_WINDOW(fs->window));
+			fs->cover = FALSE;
+			if (monitor)
+				{
+				gtk_window_fullscreen_on_monitor(GTK_WINDOW(fs->window), monitor);
+				}
+			else
+				{
+				gtk_window_fullscreen(GTK_WINDOW(fs->window));
+				}
+			}
+		}
+	g_clear_object(&target.monitor);
+
 	/* for hiding the mouse */
 	GtkEventController *controller = gtk_event_controller_motion_new();
 	g_signal_connect(controller, "motion", G_CALLBACK(fullscreen_mouse_moved), fs);
@@ -637,7 +673,14 @@ void fullscreen_stop(FullScreenData *fs)
 			}
 		}
 
-	gtk_window_unfullscreen(GTK_WINDOW(fs->window));
+	if (fs->cover)
+		{
+		window_fullscreen_uncover(GTK_WINDOW(fs->window));
+		}
+	else
+		{
+		gtk_window_unfullscreen(GTK_WINDOW(fs->window));
+		}
 
 	if (fs->stop_func) fs->stop_func(fs);
 

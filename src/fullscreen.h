@@ -51,6 +51,7 @@ struct FullScreenData
 	StopFunc stop_func;
 
 	gboolean same_region; /**< the returned region will overlap the current location of widget. */
+	gboolean cover; /**< the window covers a monitor instead of being fullscreen */
 
 	/* GTK4 does not expose portable toplevel coordinates. Preserve only the
 	 * window state that applications are allowed to restore on Wayland. */
