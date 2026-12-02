@@ -79,6 +79,7 @@ TEST(WebPPixels, AnimatedThumbnailUsesComposedFirstFrameAndOwnsPixels)
 	EXPECT_EQ(updates, 1);
 	g_autoptr(GdkPixbuf) decoded = GDK_PIXBUF(g_object_ref(loader->get_pixbuf()));
 	loader.reset();
+	EXPECT_TRUE(image_loader_pixbuf_get_animated(decoded));
 	EXPECT_EQ(gdk_pixbuf_get_width(decoded), 8);
 	EXPECT_EQ(gdk_pixbuf_get_height(decoded), 6);
 	ASSERT_TRUE(gdk_pixbuf_get_has_alpha(decoded));
@@ -109,6 +110,7 @@ TEST(WebPPixels, StillImagesKeepRgbAndRgbaLayouts)
 		ASSERT_TRUE(loader->write(encoded.data(), chunk_size, encoded.size(), nullptr));
 		auto *pixbuf = loader->get_pixbuf();
 		ASSERT_NE(pixbuf, nullptr);
+		EXPECT_FALSE(image_loader_pixbuf_get_animated(pixbuf));
 		EXPECT_EQ(gdk_pixbuf_get_n_channels(pixbuf), alpha == 255 ? 3 : 4);
 		EXPECT_EQ(gdk_pixbuf_get_pixels(pixbuf)[0], 255);
 		if (alpha != 255) EXPECT_EQ(gdk_pixbuf_get_pixels(pixbuf)[3], alpha);

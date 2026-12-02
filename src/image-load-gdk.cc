@@ -128,7 +128,22 @@ GdkPixbuf *ImageLoaderGdk::get_pixbuf()
 
 gboolean ImageLoaderGdk::close(GError **error)
 {
-	return check_loader(error) && gdk_pixbuf_loader_close(loader, error);
+	if (!check_loader(error) || !gdk_pixbuf_loader_close(loader, error)) return FALSE;
+
+	// Retained GdkPixbuf animation API pending migration of GIF/WebP playback.
+#ifndef SHOW_ALL_DEPRECATED_WARNINGS
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+#endif
+	GdkPixbufAnimation *animation = gdk_pixbuf_loader_get_animation(loader);
+	if (animation && !gdk_pixbuf_animation_is_static_image(animation))
+		{
+		if (auto *pixbuf = gdk_pixbuf_loader_get_pixbuf(loader)) image_loader_pixbuf_set_animated(pixbuf);
+		}
+#ifndef SHOW_ALL_DEPRECATED_WARNINGS
+G_GNUC_END_IGNORE_DEPRECATIONS
+#endif
+
+	return TRUE;
 }
 
 ImageLoaderGdk::~ImageLoaderGdk()
