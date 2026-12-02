@@ -74,6 +74,34 @@
               <entry>An integer representing the marks set for the file</entry>
             </row>
             <row>
+              <entry>Image:get_keywords()</entry>
+              <entry>An array of keyword strings, or an empty array if none are set</entry>
+            </row>
+            <row>
+              <entry>Image:get_rating()</entry>
+              <entry>The rating from -1 (rejected) to 5; 0 means unrated. Invalid values return nil</entry>
+            </row>
+            <row>
+              <entry>Image:get_title()</entry>
+              <entry>The title as text, or nil if absent</entry>
+            </row>
+            <row>
+              <entry>Image:get_comment()</entry>
+              <entry>The description/comment as text, or nil if absent</entry>
+            </row>
+            <row>
+              <entry>Image:get_dimensions()</entry>
+              <entry>Two numbers: pixel width and height before orientation is applied, or nil if unavailable</entry>
+            </row>
+            <row>
+              <entry>Image:get_orientation()</entry>
+              <entry>The orientation code from 1 to 8, including temporary user rotation. Missing metadata defaults to 1; invalid metadata returns nil. This does not depend on whether automatic rotation is enabled</entry>
+            </row>
+            <row>
+              <entry>Image:get_format()</entry>
+              <entry>The detected image format name, such as png or jpeg, or nil if unavailable</entry>
+            </row>
+            <row>
               <entry>Image:get_exif()</entry>
               <entry>A data structure containing the entire exif data</entry>
             </row>
@@ -86,6 +114,14 @@
       </informaltable>
     </para>
     <para>The keyword "Image" refers to the file currently being displayed by Geeqie.</para>
+    <para>The metadata accessors include pending edits in Geeqie and do not write changes. Title and comment return the first plain-text value. Dimension and format queries may read the image file synchronously if the information is not already available, so avoid repeated calls in display scripts.</para>
+    <programlisting xml:space="preserve">
+local width, height = Image:get_dimensions()
+local rating = Image:get_rating()
+return (Image:get_title() or Image:get_name()) .. " | " ..
+       table.concat(Image:get_keywords(), ", ") .. " | " ..
+       (width and (width .. "x" .. height) or "unknown size")
+    </programlisting>
   </section>
   <section id="Examples">
     <title>Examples</title>

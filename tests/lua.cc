@@ -10,9 +10,9 @@
 #include <glib/gstdio.h>
 
 #include "exif.h"
-
 #include "filedata.h"
 #include "glua.h"
+#include "metadata.h"
 #include "options.h"
 
 namespace
@@ -106,6 +106,64 @@ TEST_F(Lua, RetainedExifSurvivesCacheEviction)
 	EXPECT_EQ(file->exif, nullptr);
 	g_autofree gchar *retained = lua_callvalue(nullptr, "", "collectgarbage('collect'); return saved_exif:get_datum('Exif.Photo.ISOSpeedRatings')");
 	EXPECT_STREQ(retained, "200");
+}
+
+TEST_F(Lua, ReadsPendingMetadata)
+{
+	auto file = FileData::new_simple("/tmp/geeqie-lua-metadata.jpg");
+	struct Cleanup
+	{
+		FileData *file;
+		~Cleanup() { metadata_write_queue_remove(file); }
+	} cleanup{file};
+	metadata_write_string(file, "Xmp.dc.title", "Field notes");
+	metadata_write_string(file, COMMENT_KEY, "A description");
+	metadata_write_string(file, RATING_KEY, "-1");
+	metadata_write_string(file, ORIENTATION_KEY, "6");
+	GList *keywords = nullptr;
+	keywords = g_list_append(keywords, const_cast<char *>("Nature"));
+	keywords = g_list_append(keywords, const_cast<char *>("Birds"));
+	metadata_write_list(file, KEYWORD_KEY, keywords);
+	g_list_free(keywords);
+	g_autofree gchar *result = lua_callvalue(file, "", "return Image:get_title() .. '|' .. Image:get_comment() .. '|' .. Image:get_rating() .. '|' .. table.concat(Image:get_keywords(), ',') .. '|' .. Image:get_orientation()");
+	EXPECT_STREQ(result, "Field notes|A description|-1|Nature,Birds|6");
+	file->user_orientation = 3;
+	g_autofree gchar *orientation = lua_callvalue(file, "", "return Image:get_orientation()");
+	EXPECT_STREQ(orientation, "3");
+	metadata_write_string(file, RATING_KEY, "invalid");
+	g_autofree gchar *invalid = lua_callvalue(file, "", "return Image:get_rating() == nil and 'ok' or 'bad'");
+	EXPECT_STREQ(invalid, "ok");
+}
+
+TEST_F(Lua, MissingMetadataAndImageInformation)
+{
+	auto file = FileData::new_simple("/does/not/exist/geeqie-lua-missing.jpg");
+	g_autofree gchar *result = lua_callvalue(file, "", "assert(Image:get_title() == nil); assert(Image:get_comment() == nil); assert(#Image:get_keywords() == 0); assert(Image:get_rating() == 0); assert(Image:get_orientation() == 1); assert(Image:get_dimensions() == nil); assert(Image:get_format() == nil); return 'ok'");
+	EXPECT_STREQ(result, "ok");
+}
+
+TEST_F(Lua, ProbesImageDimensionsAndFormat)
+{
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-lua-image-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	g_autofree gchar *path = g_build_filename(directory, "image.png", nullptr);
+	struct Cleanup
+	{
+		const char *path;
+		const char *directory;
+		~Cleanup() { g_unlink(path); g_rmdir(directory); }
+	} cleanup{path, directory};
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 24, 16);
+	gdk_pixbuf_fill(pixels, 0x123456ff);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, path, "png", nullptr, nullptr));
+	auto file = FileData::new_simple(path);
+	g_autofree gchar *result = lua_callvalue(file, "", "local w,h = Image:get_dimensions(); return w .. 'x' .. h .. ':' .. Image:get_format()");
+	EXPECT_STREQ(result, "24x16:png");
+	file->user_orientation = 6;
+	file->pixbuf = GDK_PIXBUF(g_object_ref(pixels));
+	g_autofree gchar *cached = lua_callvalue(file, "", "local w,h = Image:get_dimensions(); return w .. 'x' .. h");
+	EXPECT_STREQ(cached, "24x16");
+	g_clear_object(&file->pixbuf);
 }
 
 } // namespace

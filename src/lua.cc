@@ -35,7 +35,10 @@
 
 #include "exif.h"
 #include "filedata.h"
+#include "geometry.h"
+#include "image-load.h"
 #include "main.h"
+#include "metadata.h"
 #include "ui-fileops.h"
 
 struct ExifData;
@@ -201,6 +204,112 @@ static int lua_image_get_marks(lua_State *L)
 	return 1;
 }
 
+/** @brief Get keywords as a Lua array, including pending metadata edits. */
+static int lua_image_get_keywords(lua_State *L)
+{
+	auto *fd = lua_check_image(L, 1);
+	GList *keywords = metadata_read_list(fd, KEYWORD_KEY, METADATA_PLAIN);
+	lua_newtable(L);
+	int index = 1;
+	for (auto *entry = keywords; entry; entry = entry->next)
+		{
+		lua_pushstring(L, static_cast<const char *>(entry->data));
+		lua_rawseti(L, -2, index++);
+		}
+	g_list_free_full(keywords, g_free);
+	return 1;
+}
+
+/** @brief Get the first plain-text metadata value, or nil if absent. */
+static int lua_image_get_text(lua_State *L, const char *key)
+{
+	auto *fd = lua_check_image(L, 1);
+	g_autofree gchar *value = metadata_read_string(fd, key, METADATA_PLAIN);
+	lua_pushstring(L, value);
+	return 1;
+}
+
+/** @brief Get the image title, including pending metadata edits. */
+static int lua_image_get_title(lua_State *L)
+{
+	return lua_image_get_text(L, "Xmp.dc.title"); // NOTRANSLATE: Metadata key defined by the file format.
+}
+
+/** @brief Get the image description, including pending metadata edits. */
+static int lua_image_get_comment(lua_State *L)
+{
+	return lua_image_get_text(L, COMMENT_KEY);
+}
+
+/** @brief Get the rating (-1 to 5), defaulting to 0 for an unrated image. */
+static int lua_image_get_rating(lua_State *L)
+{
+	auto *fd = lua_check_image(L, 1);
+	g_autofree gchar *value = metadata_read_string(fd, RATING_KEY, METADATA_PLAIN);
+	if (!value)
+		{
+		lua_pushinteger(L, 0);
+		return 1;
+		}
+	gchar *end = nullptr;
+	const gint64 rating = g_ascii_strtoll(value, &end, 10);
+	if (end == value || *end != '\0' || rating < -1 || rating > 5) lua_pushnil(L);
+	else lua_pushinteger(L, rating);
+	return 1;
+}
+
+/** @brief Get pixel width and height before orientation, or nil if unavailable. */
+static int lua_image_get_dimensions(lua_State *L)
+{
+	auto *fd = lua_check_image(L, 1);
+	GqSize dimensions;
+	if (fd->pixbuf)
+		{
+		dimensions = {gdk_pixbuf_get_width(fd->pixbuf), gdk_pixbuf_get_height(fd->pixbuf)};
+		}
+	else if (!image_load_dimensions(fd, dimensions) || dimensions.width <= 0 || dimensions.height <= 0)
+		{
+		lua_pushnil(L);
+		return 1;
+		}
+	lua_pushinteger(L, dimensions.width);
+	lua_pushinteger(L, dimensions.height);
+	return 2;
+}
+
+/** @brief Get effective EXIF orientation (1 to 8), including user rotation. */
+static int lua_image_get_orientation(lua_State *L)
+{
+	auto *fd = lua_check_image(L, 1);
+	guint64 orientation = fd->user_orientation;
+	if (orientation < 1 || orientation > 8) orientation = metadata_read_int(fd, ORIENTATION_KEY, 1);
+	if (orientation < 1 || orientation > 8) lua_pushnil(L);
+	else lua_pushinteger(L, orientation);
+	return 1;
+}
+
+/** @brief Get the loader's detected format name, or nil if unavailable. */
+static int lua_image_get_format(lua_State *L)
+{
+	auto *fd = lua_check_image(L, 1);
+	if (!fd->format_name)
+		{
+		// The default loader may not identify its format until after setup.
+		g_autofree gchar *path = path_from_utf8(fd->path);
+		auto *format = gdk_pixbuf_get_file_info(path, nullptr, nullptr);
+		if (format)
+			{
+			g_autofree gchar *name = gdk_pixbuf_format_get_name(format);
+			lua_pushstring(L, name);
+			return 1;
+			}
+		GqSize dimensions;
+		image_load_dimensions(fd, dimensions);
+		}
+	lua_pushstring(L, fd->format_name);
+	return 1;
+}
+
 static ExifData *lua_check_exif(lua_State *L, int index)
 {
 	auto **fd = static_cast<FileData **>(luaL_checkudata(L, index, "Exif")); // NOTRANSLATE: Lua API identifier or diagnostic.
@@ -275,6 +384,13 @@ static const luaL_Reg image_methods[] = {
 		{"get_size", lua_image_get_size},
 		{"get_exif", lua_image_get_exif},
 		{"get_marks", lua_image_get_marks},
+		{"get_keywords", lua_image_get_keywords},
+		{"get_rating", lua_image_get_rating},
+		{"get_title", lua_image_get_title},
+		{"get_comment", lua_image_get_comment},
+		{"get_dimensions", lua_image_get_dimensions},
+		{"get_orientation", lua_image_get_orientation},
+		{"get_format", lua_image_get_format},
 		{nullptr, nullptr}
 };
 
