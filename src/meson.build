@@ -232,6 +232,8 @@ main_sources = files('accelerators.cc',
 'window.h',
 'window-placement.cc',
 'window-placement.h',
+'window-fullscreen.cc',
+'window-fullscreen.h',
 'window-position.cc',
 'window-position.h')
 
@@ -375,14 +377,17 @@ endif
 
 code_sources += main_sources
 
-# The AppKit backend of window-position.cc is Objective-C++, which the
-# analysis suite does not check, so it is not part of code_sources.
+# The AppKit backends of window-fullscreen.cc and window-position.cc are
+# Objective-C++, which the analysis suite does not check, so they are not
+# part of code_sources.
 macos_window_sources = []
 appkit_dep = []
 if gtk_dep.get_variable(pkgconfig : 'targets', default_value : '').split().contains('macos')
     add_languages('objcpp', native : false, required : true)
     appkit_dep = dependency('appleframeworks', modules : ['AppKit', 'ApplicationServices'])
     macos_window_sources = files(
+        'window-fullscreen-macos.h',
+        'window-fullscreen-macos.mm',
         'window-position-macos.h',
         'window-position-macos.mm',
     )
