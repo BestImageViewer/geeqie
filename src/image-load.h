@@ -191,6 +191,12 @@ gboolean image_loader_start_deferred(ImageLoader *il);
  * worker decodes. Do not treat a nonnull pixbuf as proof of successful completion.
  */
 GdkPixbuf *image_loader_get_pixbuf(ImageLoader *il);
+/** @brief Mark loader pixels as the first frame of an animated image.
+ * The mark stays with the pixbuf, including when it is served from the cache.
+ */
+void image_loader_pixbuf_set_animated(GdkPixbuf *pixbuf);
+/** @return TRUE if a loader marked @a pixbuf as the first frame of an animated image */
+gboolean image_loader_pixbuf_get_animated(GdkPixbuf *pixbuf);
 gdouble image_loader_get_percent(ImageLoader *il);
 gboolean image_loader_get_is_done(ImageLoader *il);
 /** Borrow the source FileData; add a reference if it must outlive the loader. */

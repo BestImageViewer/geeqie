@@ -695,8 +695,6 @@ static bool image_get_system_screen_profile(const ImageWindow *imd, ColorManMemD
 		for (GList *work = image_list; work; work = work->next)
 			{
 			auto *image = static_cast<ImageWindow *>(work->data);
-			auto *layout = layout_find_by_image(image);
-			if (!layout || layout->animation) continue;
 			if (image->image_fd && !image->il && image->color_profile_enable && options->color_profile.use_x11_screen_profile &&
 			    image_get_monitor(image) == monitor)
 				image_reload(image);
@@ -1173,9 +1171,10 @@ static void image_load_done_cb(ImageLoader *, gpointer data)
 
 		imd->unknown = TRUE;
 		}
-	else if (imd->delay_flip &&
-	    image_get_pixbuf(imd) != image_loader_get_pixbuf(imd->il))
+	else if ((imd->delay_flip && image_get_pixbuf(imd) != image_loader_get_pixbuf(imd->il)) ||
+	         (imd->cm && image_loader_pixbuf_get_animated(image_loader_get_pixbuf(imd->il))))
 		{
+		/* Some loaders find out that an image is animated only when done. */
 		g_object_set(imd->pr, "complete", FALSE, NULL);
 		image_change_pixbuf(imd, image_loader_get_pixbuf(imd->il), image_zoom_get(imd), FALSE);
 		}
@@ -1389,7 +1388,7 @@ static void image_change_complete(ImageWindow *imd, gdouble zoom)
 			pr->zoom = zoom;	/* store the zoom, needed by the loader */
 
 			LayoutWindow *lw = get_current_layout();
-			if (lw->animation)
+			if (lw && lw->animation)
 				{
 				/* Disable 2-pass for GIFs. Animated GIFs can flicker when enabled
 				 * Reduce quality to worst but fastest to avoid dropped frames */
@@ -1705,12 +1704,14 @@ GdkPixbuf *image_get_pixbuf(ImageWindow *imd)
 
 void image_change_pixbuf(ImageWindow *imd, GdkPixbuf *pixbuf, gdouble zoom, gboolean lazy, gboolean animation_frame)
 {
-	LayoutWindow *lw;
 	StereoPixbufData stereo_data = STEREO_PIXBUF_DEFAULT;
 	/* read_exif and similar functions can actually notice that the file has changed and trigger
 	   a notification that removes the pixbuf from cache and unrefs it. Therefore we must ref it
 	   here before it is taken over by the renderer. */
 	if (pixbuf) g_object_ref(pixbuf);
+
+	/* Color correction takes too much time for animations; it would drop frames. */
+	const gboolean animated = animation_frame || image_loader_pixbuf_get_animated(pixbuf);
 
 	imd->orientation = EXIF_ORIENTATION_TOP_LEFT;
 	if (imd->image_fd)
@@ -1762,9 +1763,7 @@ void image_change_pixbuf(ImageWindow *imd, GdkPixbuf *pixbuf, gdouble zoom, gboo
 
 	if (pixbuf) g_object_unref(pixbuf);
 
-	/* Color correction takes too much time for an animated gif */
-	lw = layout_find_by_image(imd);
-	if (imd->color_profile_enable && lw && !lw->animation)
+	if (imd->color_profile_enable && !animated)
 		{
 		image_post_process_color(imd, FALSE); /** @todo error handling */
 		}

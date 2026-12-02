@@ -1253,6 +1253,18 @@ gboolean image_loader_start_deferred(ImageLoader *il)
 }
 
 
+static constexpr const gchar *animated_pixbuf_key = "animated";
+
+void image_loader_pixbuf_set_animated(GdkPixbuf *pixbuf)
+{
+	g_object_set_data(G_OBJECT(pixbuf), animated_pixbuf_key, GINT_TO_POINTER(TRUE));
+}
+
+gboolean image_loader_pixbuf_get_animated(GdkPixbuf *pixbuf)
+{
+	return pixbuf && g_object_get_data(G_OBJECT(pixbuf), animated_pixbuf_key);
+}
+
 /* don't forget to gdk_pixbuf_ref() it if you want to use it after g_object_unref(il) */
 GdkPixbuf *image_loader_get_pixbuf(ImageLoader *il)
 {

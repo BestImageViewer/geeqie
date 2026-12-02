@@ -93,6 +93,7 @@ gboolean ImageLoaderWEBP::write(const guchar *buf, gsize &chunk_size, gsize coun
 		if (!decoded) return FALSE;
 		pixbuf = gdk_pixbuf_copy(decoded);
 		if (!pixbuf) return FALSE;
+		if (info.frame_count > 1) image_loader_pixbuf_set_animated(pixbuf);
 		area_updated_cb(nullptr, 0, 0, info.canvas_width, info.canvas_height, data);
 		chunk_size = count;
 		return TRUE;

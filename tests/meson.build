@@ -39,6 +39,7 @@ unit_test_sources = files(
 'image-load-webp.cc',
 'image-load-jpegxl.cc',
 'image-overlay.cc',
+'image-color-profile.cc',
 'image-crop.cc',
 'keyboard-shortcuts.cc',
 'keyword-tree.cc',
