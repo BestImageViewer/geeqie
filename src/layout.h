@@ -30,6 +30,7 @@
 #include "bar-sort.h"
 #include "filedata.h"
 #include "toolbar.h"
+#include "window-placement.h"
 
 enum DirViewType : guint;
 enum FileViewType : guint;
@@ -86,6 +87,7 @@ struct LayoutOptions
 		gboolean maximized;
 		gint hdivider_pos;
 		gint vdivider_pos;
+		WindowPlacements placements; /**< Geometry on each monitor the window was used on */
 	} main_window;
 
 	struct {
@@ -163,6 +165,7 @@ GtkBuilder *builder;
 	guint views_idle_id;
 	GtkWidget *h_pane;
 	GtkWidget *v_pane;
+	WindowPlacement restore_placement; /**< Placement applied when the window is mapped */
 	GtkWidget *scrolled_window;
 
 	/* menus, path selector */

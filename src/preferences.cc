@@ -85,6 +85,7 @@
 #include "ui-tabcomp.h"
 #include "ui-utildlg.h"
 #include "utilops.h"
+#include "window-position.h"
 #include "window.h"
 
 namespace
@@ -477,6 +478,7 @@ static void config_window_apply(const ConfOptions *c_options)
 	options->sidebars_with_tools = c_options->sidebars_with_tools;
 	options->save_window_positions = c_options->save_window_positions;
 	options->save_window_workspace = c_options->save_window_workspace;
+	options->save_window_monitor = c_options->save_window_monitor;
 	options->save_dialog_window_positions = c_options->save_dialog_window_positions;
 	options->hide_window_decorations = c_options->hide_window_decorations;
 	options->show_window_ids = c_options->show_window_ids;
@@ -2565,6 +2567,14 @@ static void config_tab_windows(GtkWidget *notebook, ConfOptions *c_options)
 	checkbox = pref_checkbox_new_int(group, _("Remember window workspace"),
 			      options->save_window_workspace, &c_options->save_window_workspace);
 	pref_checkbox_link_sensitivity(ct_button, checkbox);
+
+	if (window_position_supported())
+		{
+		checkbox = pref_checkbox_new_int(group, _("Remember window monitor"),
+		                                 options->save_window_monitor, &c_options->save_window_monitor);
+		gtk_widget_set_tooltip_text(checkbox, _("Restore the main window on the monitor it was last used on, with the size it had there"));
+		pref_checkbox_link_sensitivity(ct_button, checkbox);
+		}
 
 	pref_checkbox_new_int(group, _("Remember tool state (float/hidden)"),
 			      options->tools_restore_state, &c_options->tools_restore_state);
