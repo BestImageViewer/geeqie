@@ -30,6 +30,7 @@
       section of Window Options.
     </para>
     <para>The full extent of the Lua language is available.</para>
+    <para>Scripts used for display should return a string or number. Returning nil or no value produces empty text. Other return types and script errors produce an error message. Image and EXIF objects retained by a script remain valid across subsequent calls.</para>
   </section>
   <section id="GeeqieBuiltIn Functions">
     <title>Geeqie Lua built-in functions</title>

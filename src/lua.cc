@@ -79,7 +79,7 @@ static FileData *lua_check_image(lua_State *L, int index)
 	FileData **fd;
 	luaL_checktype(L, index, LUA_TUSERDATA);
 	fd = static_cast<FileData **>(luaL_checkudata(L, index, "Image")); // NOTRANSLATE: Lua API identifier or diagnostic.
-	if (fd == nullptr) luaL_typerror(L, index, "Image"); // NOTRANSLATE: Lua API identifier or diagnostic.
+	if (fd == nullptr || *fd == nullptr) luaL_typerror(L, index, "Image"); // NOTRANSLATE: Lua API identifier or diagnostic.
 	return *fd;
 }
 
@@ -92,18 +92,12 @@ static FileData *lua_check_image(lua_State *L, int index)
  */
 static int lua_image_get_exif(lua_State *L)
 {
-	FileData *fd;
-	ExifData *exif;
-	ExifData **exif_data;
-
-	fd = lua_check_image(L, 1);
-	exif = exif_read_fd(fd);
-
-	exif_data = static_cast<ExifData **>(lua_newuserdata(L, sizeof(ExifData *)));
+	auto *fd = lua_check_image(L, 1);
+	// EXIF belongs to the file cache; retain its file and resolve it on access.
+	auto **exif_data = static_cast<FileData **>(lua_newuserdata(L, sizeof(FileData *)));
+	*exif_data = file_data_ref(fd);
 	luaL_getmetatable(L, "Exif"); // NOTRANSLATE: Lua API identifier or diagnostic.
 	lua_setmetatable(L, -2);
-
-	*exif_data = exif;
 
 	return 1;
 }
@@ -209,11 +203,9 @@ static int lua_image_get_marks(lua_State *L)
 
 static ExifData *lua_check_exif(lua_State *L, int index)
 {
-	ExifData **exif;
-	luaL_checktype(L, index, LUA_TUSERDATA);
-	exif = static_cast<ExifData **>(luaL_checkudata(L, index, "Exif")); // NOTRANSLATE: Lua API identifier or diagnostic.
-	if (exif == nullptr) luaL_typerror(L, index, "Exif"); // NOTRANSLATE: Lua API identifier or diagnostic.
-	return *exif;
+	auto **fd = static_cast<FileData **>(luaL_checkudata(L, index, "Exif")); // NOTRANSLATE: Lua API identifier or diagnostic.
+	if (!*fd) luaL_typerror(L, index, "Exif"); // NOTRANSLATE: Lua API identifier or diagnostic.
+	return exif_read_fd(*fd);
 }
 
 /**
@@ -300,22 +292,42 @@ static const luaL_Reg exif_methods[] = {
 		{nullptr, nullptr}
 };
 
+/** Release the file reference owned by an Image or Exif userdata. */
+static int lua_file_gc(lua_State *L, const char *type)
+{
+	auto **fd = static_cast<FileData **>(luaL_checkudata(L, 1, type));
+	if (*fd)
+		{
+		file_data_unref(*fd);
+		*fd = nullptr;
+		}
+	return 0;
+}
+
 /**
  * @brief Initialize the lua interpreter.
  */
 void lua_init()
 {
+	if (L) return;
 	L = luaL_newstate();
+	if (!L) return;
 	luaL_openlibs(L); /* Open all libraries for lua programs */
 
 	/* Now create custom methodes to do something */
-	static const luaL_Reg meta_methods[] = {
+	static const luaL_Reg image_meta_methods[] = {
+			{"__gc", +[](lua_State *state) { return lua_file_gc(state, "Image"); }}, // NOTRANSLATE: Lua API identifier.
+			{nullptr, nullptr}
+	};
+
+	static const luaL_Reg exif_meta_methods[] = {
+			{"__gc", +[](lua_State *state) { return lua_file_gc(state, "Exif"); }}, // NOTRANSLATE: Lua API identifier.
 			{nullptr, nullptr}
 	};
 
 	LUA_register_global(L, "Image", image_methods); // NOTRANSLATE: Lua API identifier or diagnostic.
 	luaL_newmetatable(L, "Image"); // NOTRANSLATE: Lua API identifier or diagnostic.
-	LUA_register_meta(L, meta_methods);
+	LUA_register_meta(L, image_meta_methods);
 	lua_pushliteral(L, "__index");
 	lua_pushvalue(L, -3);
 	lua_settable(L, -3);
@@ -327,7 +339,7 @@ void lua_init()
 
 	LUA_register_global(L, "Exif", exif_methods); // NOTRANSLATE: Lua API identifier or diagnostic.
 	luaL_newmetatable(L, "Exif"); // NOTRANSLATE: Lua API identifier or diagnostic.
-	LUA_register_meta(L, meta_methods);
+	LUA_register_meta(L, exif_meta_methods);
 	lua_pushliteral(L, "__index");
 	lua_pushvalue(L, -3);
 	lua_settable(L, -3);
@@ -343,28 +355,38 @@ void lua_init()
  */
 gchar *lua_callvalue(FileData *fd, const gchar *file, const gchar *function)
 {
-	g_autofree gchar *path = g_build_filename(get_rc_dir(), "lua", file, NULL);
-	if (access(path, R_OK) == -1)
+	if (!L || !file) return g_strdup("");
+	const int stack_top = lua_gettop(L);
+	struct StackRestore
+	{
+		lua_State *state;
+		int top;
+		~StackRestore() { lua_settop(state, top); }
+	} restore{L, stack_top};
+
+	g_autofree gchar *path = nullptr;
+	if (file[0] != '\0')
 		{
-		g_free(path);
-		path = g_build_filename(gq_bindir, file, NULL);
+		path = g_build_filename(get_rc_dir(), "lua", file, NULL);
 		if (access(path, R_OK) == -1)
 			{
-			return g_strdup("");
+			g_free(path);
+			path = g_build_filename(gq_bindir, file, NULL);
+			if (access(path, R_OK) == -1) return g_strdup("");
 			}
 		}
+	else if (!function) return g_strdup("");
 
 	/* Collection Table (Dummy at the moment) */
 	lua_newtable(L);
 	lua_setglobal(L, "Collection"); // NOTRANSLATE: Lua API identifier or diagnostic.
 
 	/* Current Image */
-	auto image_data = static_cast<FileData **>(lua_newuserdata(L, sizeof(FileData *)));
+	auto **image_data = static_cast<FileData **>(lua_newuserdata(L, sizeof(FileData *)));
+	*image_data = file_data_ref(fd);
 	luaL_getmetatable(L, "Image"); // NOTRANSLATE: Lua API identifier or diagnostic.
 	lua_setmetatable(L, -2);
 	lua_setglobal(L, "Image"); // NOTRANSLATE: Lua API identifier or diagnostic.
-
-	*image_data = fd;
 
 	gint result;
 	if (file[0] == '\0')
@@ -378,7 +400,13 @@ gchar *lua_callvalue(FileData *fd, const gchar *file, const gchar *function)
 
 	if (result)
 		{
-		return g_strdup_printf("Error running lua script: %s", lua_tostring(L, -1)); // NOTRANSLATE: Lua API identifier or diagnostic.
+		return g_strdup_printf("Error running lua script: %s", lua_isstring(L, -1) ? lua_tostring(L, -1) : "non-string error"); // NOTRANSLATE: Lua API identifier or diagnostic.
+		}
+
+	if (lua_gettop(L) == stack_top || lua_isnil(L, -1)) return g_strdup("");
+	if (!lua_isstring(L, -1))
+		{
+		return g_strdup("Error running lua script: expected a string or number result"); // NOTRANSLATE: Lua API identifier or diagnostic.
 		}
 
 	gchar *data = g_strdup(lua_tostring(L, -1));
