@@ -61,20 +61,29 @@ enum CollectManagerType {
 
 struct CollectManagerAction
 {
-	gchar *oldpath;
-	gchar *newpath;
+	CollectManagerAction(std::string oldpath, std::string newpath,
+	                     CollectManagerType type)
+	    : oldpath(std::move(oldpath))
+	    , newpath(std::move(newpath))
+	    , type(type)
+	{}
+
+	std::string oldpath;
+	std::string newpath;
 
 	CollectManagerType type;
-
-	gint ref;
 };
+
+using CollectManagerActionPtr = std::shared_ptr<CollectManagerAction>;
 
 struct CollectManagerEntry
 {
-	void free_data();
-	void init_data();
-	void reset();
-	void add_action(CollectManagerAction *action);
+	explicit CollectManagerEntry(std::string path)
+	    : path(std::move(path))
+	{}
+
+	void clear();
+	void add_action(const CollectManagerActionPtr &action);
 	gchar *get_new_path();
 	gboolean get_new_path(gchar **path_ptr);
 	[[nodiscard]] bool process();
@@ -82,28 +91,28 @@ struct CollectManagerEntry
 	std::string path;
 
 private:
-	std::list<CollectManagerAction *> add_list;
-	GHashTable *oldpath_hash = nullptr;
-	GHashTable *newpath_hash = nullptr;
+	std::list<CollectManagerActionPtr> add_list;
+	std::unordered_map<std::string, CollectManagerActionPtr> oldpath_hash; // CollectManagerAction::oldpath -> CollectManagerAction
+	std::unordered_map<std::string, CollectManagerActionPtr> newpath_hash; // CollectManagerAction::newpath -> CollectManagerAction
 	bool empty = true;
 };
 
 struct CollectManager
 {
 	gboolean process();
-	void add_action(CollectManagerAction *action);
+	void add_action(const char *oldpath, const char *newpath, CollectManagerType type);
 
 	guint timer_id = 0; /* event source id */
 
 private:
-	void refresh();
+	void refresh_entries();
 	void process_actions(gint max);
 
 	static constexpr gint ACTIONS_PER_IDLE = 1000;
 	static constexpr guint FLUSH_DELAY = 10000;
 
-	std::list<CollectManagerEntry *> entry_list;
-	std::list<CollectManagerAction *> action_list;
+	std::list<CollectManagerEntry> entry_list;
+	std::list<CollectManagerActionPtr> action_list;
 } collect_manager{};
 
 } // namespace
@@ -303,7 +312,7 @@ static gboolean collection_load_private(CollectionData *cd, const gchar *path, C
 		if (changed && success)
 			collection_save_private(cd, path);
 
-		entry->reset();
+		entry->clear();
 		}
 
 	if (!append) cd->changed = FALSE;
@@ -394,113 +403,45 @@ gboolean collection_save(CollectionData *cd, const gchar *path)
  *-------------------------------------------------------------------
  */
 
-static CollectManagerAction *collect_manager_action_new(const gchar *oldpath, const gchar *newpath,
-							CollectManagerType type)
+void CollectManagerEntry::clear()
 {
-	CollectManagerAction *action;
-
-	action = g_new0(CollectManagerAction, 1);
-	action->ref = 1;
-
-	action->oldpath = g_strdup(oldpath);
-	action->newpath = g_strdup(newpath);
-
-	action->type = type;
-
-	return action;
-}
-
-static CollectManagerAction *collect_manager_action_ref(CollectManagerAction *action)
-{
-	action->ref++;
-	return action;
-}
-
-static void collect_manager_action_unref(CollectManagerAction *action)
-{
-	action->ref--;
-
-	if (action->ref > 0) return;
-
-	g_free(action->oldpath);
-	g_free(action->newpath);
-	g_free(action);
-}
-
-void CollectManagerEntry::free_data()
-{
-	for (CollectManagerAction *action : add_list) collect_manager_action_unref(action);
 	add_list.clear();
-
-	g_hash_table_unref(oldpath_hash);
-	g_hash_table_unref(newpath_hash);
-}
-
-void CollectManagerEntry::init_data()
-{
-	oldpath_hash = g_hash_table_new_full(g_str_hash, g_str_equal, nullptr, reinterpret_cast<GDestroyNotify>(collect_manager_action_unref));
-	newpath_hash = g_hash_table_new(g_str_hash, g_str_equal);
+	oldpath_hash.clear();
+	newpath_hash.clear();
 	empty = true;
 }
 
-static CollectManagerEntry *collect_manager_entry_new(std::string path)
-{
-	auto *entry = new CollectManagerEntry();
-
-	entry->path = std::move(path);
-	entry->init_data();
-
-	return entry;
-}
-
-static void collect_manager_entry_free(CollectManagerEntry *entry)
-{
-	entry->free_data();
-
-	delete entry;
-}
-
-void CollectManagerEntry::reset()
-{
-	free_data();
-	init_data();
-}
-
-void CollectManagerEntry::add_action(CollectManagerAction *action)
+void CollectManagerEntry::add_action(const CollectManagerActionPtr &action)
 {
 	empty = false;
 
-	if (action->oldpath == nullptr)
+	if (action->oldpath.empty())
 		{
 		/* add file */
-		if (action->newpath == nullptr)
-			{
-			return;
-			}
+		if (action->newpath.empty()) return;
 
-		if (g_hash_table_contains(newpath_hash, action->newpath))
+		if (newpath_hash.find(action->newpath) != newpath_hash.end())
 			{
 			/* target already exists */
 			log_printf("collection manager failed to add another action for target %s in collection %s\n",
-			           action->newpath, path.c_str());
+			           action->newpath.c_str(), path.c_str());
 			return;
 			}
 
-		add_list.push_back(collect_manager_action_ref(action));
-		g_hash_table_insert(newpath_hash, action->newpath, action);
+		add_list.push_back(action);
+		newpath_hash[action->newpath] = action;
 		return;
 		}
 
-	auto *orig_action = static_cast<CollectManagerAction *>(g_hash_table_lookup(newpath_hash, action->oldpath));
-	if (orig_action)
+	if (auto it = newpath_hash.find(action->oldpath); it != newpath_hash.end())
 		{
 		/* new action with the same file */
-		CollectManagerAction *new_action = collect_manager_action_new(orig_action->oldpath, action->newpath, action->type);
+		CollectManagerActionPtr orig_action = it->second;
+		CollectManagerActionPtr new_action = std::make_shared<CollectManagerAction>(orig_action->oldpath, action->newpath, action->type);
 
-		if (new_action->oldpath)
+		if (!new_action->oldpath.empty())
 			{
-			g_hash_table_steal(oldpath_hash, orig_action->oldpath);
-			g_hash_table_insert(oldpath_hash, new_action->oldpath, new_action);
+			oldpath_hash[new_action->oldpath] = new_action;
 			}
 		else
 			{
@@ -508,27 +449,26 @@ void CollectManagerEntry::add_action(CollectManagerAction *action)
 			*work = new_action;
 			}
 
-		g_hash_table_remove(newpath_hash, orig_action->newpath);
-		if (new_action->newpath)
+		newpath_hash.erase(orig_action->newpath); // action->oldpath == orig_action->newpath
+		if (!new_action->newpath.empty())
 			{
-			g_hash_table_insert(newpath_hash, new_action->newpath, new_action);
+			newpath_hash[new_action->newpath] = new_action;
 			}
-		collect_manager_action_unref(orig_action); // from oldpath_hash or add_list depending on action->oldpath
 		return;
 		}
 
-	if (g_hash_table_contains(oldpath_hash, action->oldpath))
+	if (oldpath_hash.find(action->oldpath) != oldpath_hash.end())
 		{
 		/* another action for the same source, ignore */
 		log_printf("collection manager failed to add another action for source %s in collection %s\n",
-		           action->oldpath, path.c_str());
+		           action->oldpath.c_str(), path.c_str());
 		return;
 		}
 
-	g_hash_table_insert(oldpath_hash, action->oldpath, collect_manager_action_ref(action));
-	if (action->newpath)
+	oldpath_hash[action->oldpath] = action;
+	if (!action->newpath.empty())
 		{
-		g_hash_table_insert(newpath_hash, action->newpath, action);
+		newpath_hash[action->newpath] = action;
 		}
 }
 
@@ -536,15 +476,14 @@ gchar *CollectManagerEntry::get_new_path()
 {
 	if (add_list.empty()) return nullptr;
 
-	CollectManagerAction *action = add_list.front();
-	g_assert(action->oldpath == nullptr);
+	CollectManagerActionPtr action = add_list.front();
+	g_assert(action->oldpath.empty());
 
-	gchar *path = g_strdup(action->newpath);
+	gchar *newpath = g_strdup(action->newpath.c_str());
 
 	add_list.pop_front();
-	g_hash_table_remove(newpath_hash, path);
-	collect_manager_action_unref(action); // from add_list
-	return path;
+	newpath_hash.erase(newpath);
+	return newpath;
 }
 
 gboolean CollectManagerEntry::get_new_path(gchar **path_ptr)
@@ -555,15 +494,15 @@ gboolean CollectManagerEntry::get_new_path(gchar **path_ptr)
 		return (*path_ptr != nullptr);
 		}
 
-	auto *action = static_cast<CollectManagerAction *>(g_hash_table_lookup(oldpath_hash, *path_ptr));
-	if (!action) return FALSE; /* no change */
+	auto it = oldpath_hash.find(*path_ptr);
+	if (it == oldpath_hash.end()) return FALSE; /* no change */
 
 	g_free(*path_ptr);
-	*path_ptr = g_strdup(action->newpath ? action->newpath : "");
+	*path_ptr = g_strdup(it->second->newpath.c_str());
 	return TRUE;
 }
 
-void CollectManager::refresh()
+void CollectManager::refresh_entries()
 {
 	std::set<std::string> paths;
 	auto *dir_fd = file_data_new_dir(get_collections_dir());
@@ -597,61 +536,57 @@ void CollectManager::refresh()
 			}
 		}
 
-	const auto is_unknown_path = [&paths](CollectManagerEntry *entry)
+	const auto is_unknown_path = [&paths](const CollectManagerEntry &entry)
 	{
-		if (paths.erase(entry->path) != 0) return false;
-
-		collect_manager_entry_free(entry);
-		return true;
+		return paths.erase(entry.path) == 0;
 	};
 	entry_list.remove_if(is_unknown_path);
 
 	while (!paths.empty())
 		{
 		auto path = paths.extract(paths.begin());
-		entry_list.push_back(collect_manager_entry_new(std::move(path.value())));
+		entry_list.emplace_back(std::move(path.value()));
 		}
 }
 
 void CollectManager::process_actions(gint max)
 {
-	if (!action_list.empty()) DEBUG_LOG(DebugCategory::COLLECTIONS, 2, "collection manager processing actions"); // NOTRANSLATE: Diagnostic message.
+	DEBUG_LOG(DebugCategory::COLLECTIONS, 2, "collection manager processing actions"); // NOTRANSLATE: Diagnostic message.
 
 	while (!action_list.empty() && max > 0)
 		{
-		CollectManagerAction *action = action_list.front();
+		CollectManagerActionPtr action = action_list.front();
 
 		if (action->type == COLLECTION_MANAGER_UPDATE)
 			{
-			for (CollectManagerEntry *entry : entry_list)
-				entry->add_action(action);
+			for (CollectManagerEntry &entry : entry_list)
+				entry.add_action(action);
 			}
-		else if (action->oldpath && action->newpath) // newpath is collection path
+		else if (!action->oldpath.empty() && !action->newpath.empty()) // newpath is collection path
 			{
-			auto it = std::find_if(entry_list.cbegin(), entry_list.cend(),
-			                       [action](const CollectManagerEntry *entry){ return entry->path == action->newpath; });
-			if (it != entry_list.cend())
+			auto it = std::find_if(entry_list.begin(), entry_list.end(),
+			                       [action](const CollectManagerEntry &entry){ return entry.path == action->newpath; });
+			if (it != entry_list.end())
 				{
 				/* convert action to standard add format */
-				g_clear_pointer(&action->newpath, g_free);
+				action->newpath.clear();
 				if (action->type == COLLECTION_MANAGER_ADD)
 					{
 					std::swap(action->newpath, action->oldpath);
 					}
 
-				(*it)->add_action(action);
+				it->add_action(action);
 				}
 			else
 				{
 				log_printf("collection manager failed to %s %s for collection %s\n",
 				           (action->type == COLLECTION_MANAGER_ADD) ? "add" : "remove",
-				           action->oldpath, action->newpath);
+				           action->oldpath.c_str(), action->newpath.c_str());
 				}
 			}
 
 		max -= entry_list.size();
 
-		collect_manager_action_unref(action); // from action_list
 		action_list.pop_front();
 		}
 }
@@ -668,11 +603,14 @@ bool CollectManagerEntry::process()
 
 gboolean CollectManager::process()
 {
-	if (!action_list.empty()) refresh();
-	process_actions(ACTIONS_PER_IDLE);
-	if (!action_list.empty()) return G_SOURCE_CONTINUE;
+	if (!action_list.empty())
+		{
+		refresh_entries();
+		process_actions(ACTIONS_PER_IDLE);
+		if (!action_list.empty()) return G_SOURCE_CONTINUE;
+		}
 
-	if (std::any_of(entry_list.cbegin(), entry_list.cend(), std::mem_fn(&CollectManagerEntry::process))) return G_SOURCE_CONTINUE;
+	if (std::any_of(entry_list.begin(), entry_list.end(), std::mem_fn(&CollectManagerEntry::process))) return G_SOURCE_CONTINUE;
 
 	DEBUG_LOG(DebugCategory::COLLECTIONS, 2, "collection manager is up to date"); // NOTRANSLATE: Diagnostic message.
 	return G_SOURCE_REMOVE;
@@ -698,11 +636,12 @@ static gboolean collect_manager_timer_cb(gpointer user_data)
 	return G_SOURCE_REMOVE;
 }
 
-void CollectManager::add_action(CollectManagerAction *action)
+void CollectManager::add_action(const char *oldpath, const char *newpath, CollectManagerType type)
 {
-	if (!action) return;
+	if (!oldpath) oldpath = "";
+	if (!newpath) newpath = "";
 
-	action_list.push_back(action);
+	action_list.push_back(std::make_shared<CollectManagerAction>(oldpath, newpath, type));
 
 	if (timer_id == 0)
 		{
@@ -720,12 +659,7 @@ void CollectManager::add_action(CollectManagerAction *action)
  */
 void collect_manager_moved(FileData *fd)
 {
-	CollectManagerAction *action;
-	const gchar *oldpath = fd->change->source;
-	const gchar *newpath = fd->change->dest;
-
-	action = collect_manager_action_new(oldpath, newpath, COLLECTION_MANAGER_UPDATE);
-	collect_manager.add_action(action);
+	collect_manager.add_action(fd->change->source, fd->change->dest, COLLECTION_MANAGER_UPDATE);
 }
 
 /**
@@ -733,8 +667,6 @@ void collect_manager_moved(FileData *fd)
  */
 void collect_manager_add(FileData *fd, const gchar *collection)
 {
-	CollectManagerAction *action;
-
 	if (!fd || !collection) return;
 
 	if (CollectionData *cd = collection_find(collection); cd)
@@ -746,8 +678,7 @@ void collect_manager_add(FileData *fd, const gchar *collection)
 		return;
 		}
 
-	action = collect_manager_action_new(fd->path, collection, COLLECTION_MANAGER_ADD);
-	collect_manager.add_action(action);
+	collect_manager.add_action(fd->path, collection, COLLECTION_MANAGER_ADD);
 }
 
 /**
@@ -755,8 +686,6 @@ void collect_manager_add(FileData *fd, const gchar *collection)
  */
 void collect_manager_remove(FileData *fd, const gchar *collection)
 {
-	CollectManagerAction *action;
-
 	if (!fd || !collection) return;
 
 	if (CollectionData *cd = collection_find(collection); cd)
@@ -765,8 +694,7 @@ void collect_manager_remove(FileData *fd, const gchar *collection)
 		return;
 		}
 
-	action = collect_manager_action_new(fd->path, collection, COLLECTION_MANAGER_REMOVE);
-	collect_manager.add_action(action);
+	collect_manager.add_action(fd->path, collection, COLLECTION_MANAGER_REMOVE);
 }
 
 /**
