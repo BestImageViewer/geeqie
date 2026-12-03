@@ -21,9 +21,29 @@
 #ifndef GLUA_H
 #define GLUA_H
 
-#include <glib.h>
+#include <string>
+#include <vector>
+
+#include <gio/gio.h>
 
 class FileData;
+struct CollectionData;
+struct LayoutWindow;
+struct _GtkWidget;
+
+struct LuaAction
+{
+	std::string id;
+	std::string name;
+	std::string file;
+};
+
+/** Discover user-invoked scripts in the per-user lua/actions directory. */
+std::vector<LuaAction> lua_actions_list();
+/** Register window actions and optionally append their submenu. */
+void lua_actions_setup(LayoutWindow *lw, GMenu *menu, _GtkWidget *window = nullptr);
+/** Run an action with borrowed selection/collection snapshots; returns owned text. */
+gchar *lua_run_action(FileData *fd, const gchar *file, GList *selection, CollectionData *collection, GError **error);
 
 void lua_init();
 

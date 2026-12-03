@@ -41,6 +41,10 @@
 
 #include <pango/pango.h>
 
+#if HAVE_LUA
+#include "glua.h"
+#endif
+
 #include "accelerators.h"
 #include "actions.h"
 #include "archives.h"
@@ -1507,6 +1511,10 @@ static void accel_store_populate()
 		return;
 		}
 
+#if HAVE_LUA
+	const auto lua_actions = lua_actions_list();
+#endif
+
 	gsize n_groups = 0;
 	g_auto(GStrv) groups = g_key_file_get_groups(kf, &n_groups);
 	g_autoptr(GHashTable) listed_actions = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, nullptr);
@@ -1528,6 +1536,18 @@ static void accel_store_populate()
 				}
 			}
 
+#if HAVE_LUA
+		std::string lua_description;
+		for (const auto &script : lua_actions)
+			{
+			if (std::string("win.") + script.id == groups[i])
+				{
+				lua_description = script.name;
+				description = lua_description.c_str();
+				break;
+				}
+			}
+#endif
 		if (!description)
 			{
 			description = "UNKNOWN";
@@ -1550,6 +1570,17 @@ static void accel_store_populate()
 		g_list_store_append(accel_store, row);
 		g_object_unref(row);
 		}
+#if HAVE_LUA
+	for (const auto &script : lua_actions)
+		{
+		const std::string action = "win." + script.id;
+		if (g_hash_table_contains(listed_actions, action.c_str())) continue;
+		auto *row = accel_row_new(action.c_str(), "", script.name.c_str(), GQ_ICON_RUN);
+		g_list_store_append(accel_store, row);
+		g_object_unref(row);
+		}
+#endif
+
 }
 
 static gboolean accel_reload_and_apply_cb(gpointer)

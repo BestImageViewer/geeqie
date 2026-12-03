@@ -20,7 +20,8 @@ void key_file_copy_group(GKeyFile *merged, GKeyFile *user, const char *group)
 {
 	constexpr auto plugin_action_prefix = "win.main-win-plugin-run::";
 	/* Plugin targets are discovered at runtime and have no built-in group. */
-	if (g_key_file_has_group(merged, group) || g_str_has_prefix(group, plugin_action_prefix))
+	if (g_key_file_has_group(merged, group) || g_str_has_prefix(group, plugin_action_prefix) ||
+	    g_str_has_prefix(group, "win.main-win-lua-")) // NOTRANSLATE: Dynamically discovered Lua action identifier.
 		{
 		size_t n_keys = 0;
 		g_autoptr(GError) error = nullptr;

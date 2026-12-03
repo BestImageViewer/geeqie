@@ -328,6 +328,7 @@ if conf_data.get('HAVE_LUA', 0) == 1
     main_sources += files(
         'glua.h',
         'lua.cc',
+        'lua-actions.cc',
     )
 endif
 

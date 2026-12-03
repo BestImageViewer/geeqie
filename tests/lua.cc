@@ -9,10 +9,14 @@
 #include <glib.h>
 #include <glib/gstdio.h>
 
+#include "accelerators.h"
+#include "collect.h"
 #include "exif.h"
 #include "filedata.h"
 #include "glua.h"
+#include "layout.h"
 #include "metadata.h"
+#include "ui-fileops.h"
 #include "options.h"
 
 namespace
@@ -29,7 +33,7 @@ protected:
 
 	void TearDown() override
 	{
-		g_autofree gchar *result = lua_callvalue(nullptr, "", "Image = nil; saved_image = nil; saved_exif = nil; weak_results = nil; collectgarbage('collect')");
+		g_autofree gchar *result = lua_callvalue(nullptr, "", "Image = nil; Selection = nil; Collection = nil; test_action_ran = nil; saved_image = nil; saved_exif = nil; weak_results = nil; collectgarbage('collect')");
 	}
 };
 
@@ -164,6 +168,140 @@ TEST_F(Lua, ProbesImageDimensionsAndFormat)
 	g_autofree gchar *cached = lua_callvalue(file, "", "local w,h = Image:get_dimensions(); return w .. 'x' .. h");
 	EXPECT_STREQ(cached, "24x16");
 	g_clear_object(&file->pixbuf);
+}
+
+class LuaActions : public Lua
+{
+protected:
+	void SetUp() override
+	{
+		Lua::SetUp();
+		directory = g_build_filename(get_rc_dir(), "lua", "actions", nullptr);
+		ASSERT_EQ(g_mkdir_with_parents(directory, 0700), 0);
+		g_autofree gchar *uuid = g_uuid_string_random();
+		file = g_strdup_printf("test-%s with spaces.lua", uuid);
+		path = g_build_filename(directory, file, nullptr);
+		ASSERT_TRUE(g_file_set_contents(path, "return nil", -1, nullptr));
+	}
+
+	void TearDown() override
+	{
+		Lua::TearDown();
+		if (path) g_unlink(path);
+		g_free(path);
+		g_free(file);
+		g_free(directory);
+	}
+
+	gchar *directory = nullptr;
+	gchar *file = nullptr;
+	gchar *path = nullptr;
+};
+
+TEST_F(LuaActions, SelectionAndCollectionAreOrderedSnapshots)
+{
+	auto first = FileData::new_simple("/tmp/first.jpg");
+	auto second = FileData::new_simple("/tmp/second.jpg");
+	g_autoptr(CollectionData) collection = collection_new(nullptr);
+	ASSERT_TRUE(collection_add_unchecked(collection, second, FALSE));
+	ASSERT_TRUE(collection_add_unchecked(collection, first, FALSE));
+	g_autoptr(FileDataList) selection = g_list_append(nullptr, file_data_ref(first));
+	selection = g_list_append(selection, file_data_ref(second));
+	ASSERT_TRUE(g_file_set_contents(path, "assert(#Selection == 2 and #Collection == 2); return Image:get_name() .. ':' .. Selection[1]:get_name() .. ',' .. Selection[2]:get_name() .. ':' .. Collection[1]:get_name() .. ',' .. Collection[2]:get_name()", -1, nullptr));
+	g_autoptr(GError) error = nullptr;
+	g_autofree gchar *result = lua_run_action(first, file, selection, collection, &error);
+	ASSERT_EQ(error, nullptr);
+	EXPECT_STREQ(result, "first.jpg:first.jpg,second.jpg:second.jpg,first.jpg");
+	g_autofree gchar *display = lua_callvalue(first, "", "return #Selection .. ':' .. #Collection");
+	EXPECT_STREQ(display, "0:0");
+}
+
+TEST_F(LuaActions, EmptyContextAndErrors)
+{
+	ASSERT_TRUE(g_file_set_contents(path, "assert(#Selection == 0 and #Collection == 0)", -1, nullptr));
+	g_autoptr(GError) error = nullptr;
+	g_autofree gchar *result = lua_run_action(nullptr, file, nullptr, nullptr, &error);
+	EXPECT_EQ(error, nullptr);
+	EXPECT_STREQ(result, "");
+	ASSERT_TRUE(g_file_set_contents(path, "error('action failed')", -1, nullptr));
+	g_autofree gchar *failed = lua_run_action(nullptr, file, nullptr, nullptr, &error);
+	ASSERT_NE(error, nullptr);
+	EXPECT_NE(g_strstr_len(error->message, -1, "action failed"), nullptr);
+	g_clear_error(&error);
+	g_autofree gchar *invalid = lua_run_action(nullptr, "../escape.lua", nullptr, nullptr, &error);
+	EXPECT_NE(error, nullptr);
+}
+
+TEST_F(LuaActions, ShortcutOverridesSurviveConfigurationReload)
+{
+	g_autofree gchar *accels_path = accels_ini_filename();
+	g_autofree gchar *previous = nullptr;
+	gsize previous_size = 0;
+	if (g_file_get_contents(accels_path, &previous, &previous_size, nullptr) && previous_size != 0)
+		GTEST_SKIP() << "Requires an unused shortcut configuration";
+	std::string detailed;
+	for (const auto &script : lua_actions_list())
+		{
+		if (script.file == file) detailed = "win." + script.id;
+		}
+	ASSERT_FALSE(detailed.empty());
+	struct Cleanup
+	{
+		const char *path;
+		const char *contents;
+		gsize size;
+		~Cleanup()
+		{
+			if (contents) g_file_set_contents(path, contents, size, nullptr);
+			else g_unlink(path);
+			accel_map_load_merged();
+		}
+	} cleanup{accels_path, previous, previous_size};
+	ASSERT_TRUE(update_modified_shortcut(detailed.c_str(), "<Control>F12"));
+	accel_map_load_merged();
+	auto *keys = get_keyfile_merged();
+	ASSERT_NE(keys, nullptr);
+	g_autofree gchar *shortcut = g_key_file_get_string(keys, detailed.c_str(), "accels", nullptr);
+	EXPECT_STREQ(shortcut, "<Control>F12");
+}
+
+TEST_F(LuaActions, DiscoveryAndWindowActionActivation)
+{
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	std::string id;
+	for (const auto &script : lua_actions_list())
+		{
+		if (script.file == file) id = script.id;
+		}
+	ASSERT_FALSE(id.empty());
+	ASSERT_TRUE(g_file_set_contents(path, "test_action_ran = #Selection == 0 and #Collection == 0", -1, nullptr));
+	g_autoptr(GtkApplication) app = gtk_application_new(nullptr, G_APPLICATION_NON_UNIQUE);
+	ASSERT_TRUE(g_application_register(G_APPLICATION(app), nullptr, nullptr));
+	LayoutWindow layout{};
+	layout.window = gtk_application_window_new(app);
+	g_autoptr(GMenu) menu = g_menu_new();
+	if (!get_keyfile_merged()) accel_map_load_merged();
+	auto *keys = get_keyfile_merged();
+	ASSERT_NE(keys, nullptr);
+	const std::string detailed = "win." + id;
+	const char *shortcut[] = {"<Control><Shift>F12"};
+	g_key_file_set_string_list(keys, detailed.c_str(), "accels", shortcut, 1);
+	lua_actions_setup(&layout, menu);
+	g_auto(GStrv) accels = gtk_application_get_accels_for_action(app, detailed.c_str());
+	ASSERT_NE(accels, nullptr);
+	EXPECT_STREQ(accels[0], "<Shift><Control>F12");
+	g_key_file_remove_group(keys, detailed.c_str(), nullptr);
+	EXPECT_GT(g_menu_model_get_n_items(G_MENU_MODEL(menu)), 0);
+	ASSERT_TRUE(g_action_group_has_action(G_ACTION_GROUP(layout.window), id.c_str()));
+	g_action_group_activate_action(G_ACTION_GROUP(layout.window), id.c_str(), nullptr);
+	g_autofree gchar *ran = lua_callvalue(nullptr, "", "return test_action_ran and 'yes' or 'no'");
+	EXPECT_STREQ(ran, "yes");
+	g_unlink(path);
+	lua_actions_setup(&layout, nullptr);
+	EXPECT_FALSE(g_action_group_has_action(G_ACTION_GROUP(layout.window), id.c_str()));
+	g_auto(GStrv) removed_accels = gtk_application_get_accels_for_action(app, detailed.c_str());
+	EXPECT_EQ(removed_accels[0], nullptr);
+	gtk_window_destroy(GTK_WINDOW(layout.window));
 }
 
 } // namespace

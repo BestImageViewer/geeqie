@@ -36,6 +36,10 @@
 
 #include <config.h>
 
+#if HAVE_LUA
+#include "glua.h"
+#endif
+
 #include "accelerators.h"
 #include "actions.h"
 #include "advanced-exif.h"
@@ -3000,6 +3004,9 @@ static void layout_actions_setup_editors(LayoutWindow *lw)
 	g_menu_remove_all(plugins_menu);
 
 	plugins_menu_populate(plugins_menu, "win.main-win-plugin-run", nullptr, true);
+#if HAVE_LUA
+	lua_actions_setup(lw, plugins_menu);
+#endif
 	if (lw->menu_bar) menu_icon_rows_refresh(lw->menu_bar, lw->menu_model);
 	if (lw->hamburger_menu_button)
 		{
@@ -3166,6 +3173,9 @@ void layout_actions_add_window(LayoutWindow *lw, GtkWidget *window)
 	GApplication *app = g_application_get_default();
 
 	register_actions_from_table(GTK_APPLICATION(app), window, get_main_actions(), get_keyfile_merged(), lw);
+#if HAVE_LUA
+	lua_actions_setup(lw, nullptr, window);
+#endif
 	auto *menu_action = g_action_map_lookup_action(G_ACTION_MAP(window), "main-win-hamburger-menu");
 	g_simple_action_set_enabled(G_SIMPLE_ACTION(menu_action), options->hamburger_menu);
 	auto *float_action = g_action_map_lookup_action(G_ACTION_MAP(window), "main-win-float-tools");

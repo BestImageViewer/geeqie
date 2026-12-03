@@ -33,6 +33,7 @@
 #include <glib.h>
 #include <lua.hpp>
 
+#include "collect.h"
 #include "exif.h"
 #include "filedata.h"
 #include "geometry.h"
@@ -49,7 +50,7 @@ struct ExifData;
  *
  * @link image_methods Image:@endlink basic image information
  *
- * <b>Collection</b>: not implemented
+ * <b>Selection</b> and <b>Collection</b>: arrays of image objects for actions
  *
  * @link exif_methods <exif-structure>:get_datum() @endlink get single exif parameter
  *
@@ -466,10 +467,19 @@ void lua_init()
 	lua_pop(L, 1);
 }
 
+/** Push an image object holding its own reference to the file. */
+static void lua_push_image(lua_State *state, FileData *fd)
+{
+	auto **image_data = static_cast<FileData **>(lua_newuserdata(state, sizeof(FileData *)));
+	*image_data = file_data_ref(fd);
+	luaL_getmetatable(state, "Image"); // NOTRANSLATE: Lua API identifier.
+	lua_setmetatable(state, -2);
+}
+
 /**
  * @brief Call a lua function to get a single value.
  */
-gchar *lua_callvalue(FileData *fd, const gchar *file, const gchar *function)
+static gchar *lua_execute(FileData *fd, const gchar *file, const gchar *function, GList *selection, CollectionData *collection, GError **error)
 {
 	if (!L || !file) return g_strdup("");
 	const int stack_top = lua_gettop(L);
@@ -488,21 +498,34 @@ gchar *lua_callvalue(FileData *fd, const gchar *file, const gchar *function)
 			{
 			g_free(path);
 			path = g_build_filename(gq_bindir, file, NULL);
-			if (access(path, R_OK) == -1) return g_strdup("");
+			if (access(path, R_OK) == -1)
+				{
+				g_set_error_literal(error, G_FILE_ERROR, G_FILE_ERROR_NOENT, "Lua script not found or unreadable"); // NOTRANSLATE: Lua diagnostic.
+				return g_strdup("");
+				}
 			}
 		}
 	else if (!function) return g_strdup("");
 
-	/* Collection Table (Dummy at the moment) */
+	// Each call receives fresh arrays. Display scripts get empty context arrays.
 	lua_newtable(L);
-	lua_setglobal(L, "Collection"); // NOTRANSLATE: Lua API identifier or diagnostic.
-
-	/* Current Image */
-	auto **image_data = static_cast<FileData **>(lua_newuserdata(L, sizeof(FileData *)));
-	*image_data = file_data_ref(fd);
-	luaL_getmetatable(L, "Image"); // NOTRANSLATE: Lua API identifier or diagnostic.
-	lua_setmetatable(L, -2);
-	lua_setglobal(L, "Image"); // NOTRANSLATE: Lua API identifier or diagnostic.
+	int index = 1;
+	for (auto *work = selection; work; work = work->next)
+		{
+		lua_push_image(L, static_cast<FileData *>(work->data));
+		lua_rawseti(L, -2, index++);
+		}
+	lua_setglobal(L, "Selection"); // NOTRANSLATE: Lua API identifier.
+	lua_newtable(L);
+	index = 1;
+	for (auto *work = collection ? collection->list : nullptr; work; work = work->next)
+		{
+		lua_push_image(L, static_cast<CollectInfo *>(work->data)->fd);
+		lua_rawseti(L, -2, index++);
+		}
+	lua_setglobal(L, "Collection"); // NOTRANSLATE: Lua API identifier.
+	lua_push_image(L, fd);
+	lua_setglobal(L, "Image"); // NOTRANSLATE: Lua API identifier.
 
 	gint result;
 	if (file[0] == '\0')
@@ -516,27 +539,55 @@ gchar *lua_callvalue(FileData *fd, const gchar *file, const gchar *function)
 
 	if (result)
 		{
-		return g_strdup_printf("Error running lua script: %s", lua_isstring(L, -1) ? lua_tostring(L, -1) : "non-string error"); // NOTRANSLATE: Lua API identifier or diagnostic.
+		const char *message = lua_isstring(L, -1) ? lua_tostring(L, -1) : "non-string error"; // NOTRANSLATE: Lua diagnostic.
+		g_set_error_literal(error, G_FILE_ERROR, G_FILE_ERROR_FAILED, message);
+		return g_strdup_printf("Error running lua script: %s", message); // NOTRANSLATE: Lua diagnostic.
 		}
 
 	if (lua_gettop(L) == stack_top || lua_isnil(L, -1)) return g_strdup("");
 	if (!lua_isstring(L, -1))
 		{
+		g_set_error_literal(error, G_FILE_ERROR, G_FILE_ERROR_FAILED, "Expected a string or number result"); // NOTRANSLATE: Lua diagnostic.
 		return g_strdup("Error running lua script: expected a string or number result"); // NOTRANSLATE: Lua API identifier or diagnostic.
 		}
 
 	gchar *data = g_strdup(lua_tostring(L, -1));
-	g_autoptr(GError) error = nullptr;
-	g_autofree gchar *tmp = g_locale_to_utf8(data, strlen(data), nullptr, nullptr, &error);
-	if (error)
+	g_autoptr(GError) conversion_error = nullptr;
+	g_autofree gchar *tmp = g_locale_to_utf8(data, strlen(data), nullptr, nullptr, &conversion_error);
+	if (conversion_error)
 		{
-		log_printf("Error converting lua output from locale to UTF-8: %s\n", error->message); // NOTRANSLATE: Diagnostic message.
+		log_printf("Error converting lua output from locale to UTF-8: %s\n", conversion_error->message); // NOTRANSLATE: Diagnostic message.
 		}
 	else
 		{
 		std::swap(data, tmp);
 		}
 	return data;
+}
+
+gchar *lua_callvalue(FileData *fd, const gchar *file, const gchar *function)
+{
+	return lua_execute(fd, file, function, nullptr, nullptr, nullptr);
+}
+
+gchar *lua_run_action(FileData *fd, const gchar *file, GList *selection, CollectionData *collection, GError **error)
+{
+	if (!file || !*file || strchr(file, '/') || strchr(file, '\\') || !g_str_has_suffix(file, ".lua"))
+		{
+		g_set_error_literal(error, G_FILE_ERROR, G_FILE_ERROR_INVAL, "Invalid Lua action filename"); // NOTRANSLATE: Lua diagnostic.
+		return g_strdup("");
+		}
+	g_autofree gchar *path = g_build_filename("actions", file, nullptr); // NOTRANSLATE: User script directory.
+	gchar *result = lua_execute(fd, path, nullptr, selection, collection, error);
+	// Keep snapshots only if the script explicitly retained them elsewhere.
+	if (L)
+		{
+		lua_pushnil(L);
+		lua_setglobal(L, "Selection"); // NOTRANSLATE: Lua API identifier.
+		lua_pushnil(L);
+		lua_setglobal(L, "Collection"); // NOTRANSLATE: Lua API identifier.
+		}
+	return result;
 }
 
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */

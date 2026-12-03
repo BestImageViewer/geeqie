@@ -31,6 +31,10 @@
 #include <gtk/gtk.h>
 #include <pango/pango.h>
 
+#if HAVE_LUA
+#include "glua.h"
+#endif
+
 #include "actions.h"
 #include "editors.h"
 #include "intl.h"
@@ -152,6 +156,14 @@ void command_list_populate(SarData *sar)
 		g_autofree gchar *detailed_action = g_action_print_detailed_name("win.main-win-plugin-run", target);
 		append_action_to_list(sar->actions, detailed_action, editor->name, nullptr, true);
 		}
+
+#if HAVE_LUA
+	for (const auto &script : lua_actions_list())
+		{
+		const std::string action = "win." + script.id;
+		append_action_to_list(sar->actions, action.c_str(), script.name.c_str(), nullptr, true);
+		}
+#endif
 
 	std::sort(sar->actions.begin(), sar->actions.end(), [](const SearchAndRunAction *a, const SearchAndRunAction *b)
 		{

@@ -36,6 +36,10 @@
 #include <glib-object.h>
 #include <pango/pango.h>
 
+#if HAVE_LUA
+#include "glua.h"
+#endif
+
 #include "actions.h"
 #include "archives.h"
 #include "bar-sort.h"
@@ -668,6 +672,9 @@ static GtkWidget *layout_tool_setup(LayoutWindow *lw)
 	lw->builder = builder;
 	GMenuModel *menu_bar_model =    G_MENU_MODEL(gtk_builder_get_object(builder, "menubar"));
 	lw->menu_model = menu_bar_model;
+#if HAVE_LUA
+	lua_actions_setup(lw, G_MENU(gtk_builder_get_object(builder, "plugins-submenu")));
+#endif
 
 	color_profiles_menu_populate(lw, "win.main-win-color-profile");
 

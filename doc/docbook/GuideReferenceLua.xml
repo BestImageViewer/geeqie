@@ -2,7 +2,7 @@
 <section id="GuideReferenceLua">
   <title>Lua Extensions</title>
   <para>
-    Lua scripts allow the functionality of Geeqie to be extended. Lua scripts may only be used in conjunction with the
+    Lua scripts allow the functionality of Geeqie to be extended. Lua scripts can be run as user-invoked actions or used in conjunction with the
     <emphasis role="underline"><link linkend="OverlayScreenDisplay">Overlay Screen Display</link></emphasis>
     ,
     <emphasis role="underline"><link linkend="GuideSidebarsInfo" endterm="Listpanes-ExifFileinfoCopyrightLocationandGPS">List panes</link></emphasis>
@@ -146,6 +146,31 @@ return (Image:get_title() or Image:get_name()) .. " | " ..
         return (os.date(DateTimeDigitized))
       </programlisting>
     </para>
+  </section>
+  <section id="LuaScriptActions">
+    <title>Lua Script Actions</title>
+    <para>To add an action, save a Lua script in the <filename>lua/actions/</filename> subfolder of your Geeqie configuration directory, normally <filename>~/.config/geeqie/lua/actions/</filename>. Restart Geeqie to discover new scripts. The script appears under Plugins → Lua Scripts and in Search and Run. Its filename, without the .lua suffix, is its displayed name. Changing an existing script takes effect on its next invocation.</para>
+    <para>Assign a shortcut under Preferences → Keyboard by finding the script's displayed name. Shortcut identity is based on the complete script filename, so renaming it creates a different action. Actions are available in main image windows, including their floated tools and fullscreen views; they are not added to separate collection, search, duplicates, or image windows.</para>
+    <para>The script receives these globals:</para>
+    <itemizedlist>
+      <listitem><para><code>Image</code>: the current image object. If there is no image, calling its methods raises a script error.</para></listitem>
+      <listitem><para><code>Selection</code>: an array of image objects for the selected files, in Geeqie's selection-list order.</para></listitem>
+      <listitem><para><code>Collection</code>: an array of all image objects in the collection shown by the file pane, or otherwise the current image's collection, in collection order. It is empty when there is no collection.</para></listitem>
+    </itemizedlist>
+    <para>The arrays are snapshots taken when the action starts. Their objects support the same read-only methods as Image and can be retained by the script. Display scripts receive empty Selection and Collection arrays. An action can return a string or number for a result dialog, or return nil or no value to complete silently. Errors are shown in a dialog.</para>
+    <para>For example, save the following as <filename>Check titles.lua</filename>:</para>
+    <programlisting xml:space="preserve">
+local missing = {}
+for _, image in ipairs(Selection) do
+    local title = image:get_title()
+    if not title or title == "" then
+        missing[#missing + 1] = image:get_name()
+    end
+end
+if #missing == 0 then return "All selected files have titles." end
+return "Missing titles:\n" .. table.concat(missing, "\n")
+    </programlisting>
+    <para>Action scripts run synchronously in Geeqie's main thread. Long-running scripts can make the interface unresponsive; use external plugins for substantial processing. Only install scripts you trust: Lua's standard libraries permit filesystem access and running external commands. Placing a script in this directory does not execute it automatically.</para>
   </section>
   <section id="Warning">
     <title>Warning</title>
