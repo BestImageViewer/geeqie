@@ -10,12 +10,14 @@
 #include <glib/gstdio.h>
 
 #include "accelerators.h"
+#include "cache.h"
 #include "collect.h"
 #include "exif.h"
 #include "filedata.h"
 #include "glua.h"
 #include "layout.h"
 #include "metadata.h"
+#include "main-defines.h"
 #include "ui-fileops.h"
 #include "options.h"
 
@@ -33,7 +35,7 @@ protected:
 
 	void TearDown() override
 	{
-		g_autofree gchar *result = lua_callvalue(nullptr, "", "Image = nil; Selection = nil; Collection = nil; test_action_ran = nil; saved_image = nil; saved_exif = nil; weak_results = nil; collectgarbage('collect')");
+		g_autofree gchar *result = lua_callvalue(nullptr, "", "Image = nil; Selection = nil; Collection = nil; test_action_ran = nil; saved_image = nil; saved_setter = nil; saved_exif = nil; weak_results = nil; collectgarbage('collect')");
 	}
 };
 
@@ -80,7 +82,7 @@ TEST_F(Lua, RetainedObjectsOwnFileReferences)
 	EXPECT_EQ(file->ref, initial_refs + 2);
 	g_autofree gchar *retained = lua_callvalue(nullptr, "", "collectgarbage('collect'); return saved_image:get_path()");
 	EXPECT_STREQ(retained, file->path);
-	g_autofree gchar *released = lua_callvalue(nullptr, "", "saved_image = nil; saved_exif = nil; Image = nil; collectgarbage('collect')");
+	g_autofree gchar *released = lua_callvalue(nullptr, "", "saved_image = nil; saved_setter = nil; saved_exif = nil; Image = nil; collectgarbage('collect')");
 	EXPECT_EQ(file->ref, initial_refs);
 }
 
@@ -230,6 +232,141 @@ TEST_F(LuaActions, EmptyContextAndErrors)
 	g_clear_error(&error);
 	g_autofree gchar *invalid = lua_run_action(nullptr, "../escape.lua", nullptr, nullptr, &error);
 	EXPECT_NE(error, nullptr);
+}
+
+TEST_F(LuaActions, EditsUseNormalMetadataAndMarkPaths)
+{
+	auto image = FileData::new_simple("/tmp/geeqie-lua-edit.jpg");
+	struct Cleanup
+	{
+		FileData *image;
+		~Cleanup()
+		{
+			metadata_write_queue_remove(image);
+			file_data_set_mark(image, 0, FALSE);
+			file_data_set_mark(image, FILEDATA_MARKS_SIZE - 1, FALSE);
+		}
+	} cleanup{image};
+	ASSERT_TRUE(g_file_set_contents(path, "assert(Image:set_keywords({'Nature', 'Birds'})); assert(Image:set_rating(-1)); assert(Image:set_mark(1, true)); assert(Image:set_mark(10, true)); return table.concat(Image:get_keywords(), ',') .. ':' .. Image:get_rating() .. ':' .. math.floor(Image:get_marks())", -1, nullptr));
+	g_autoptr(GError) error = nullptr;
+	g_autofree gchar *result = lua_run_action(image, file, nullptr, nullptr, &error);
+	ASSERT_EQ(error, nullptr);
+	EXPECT_STREQ(result, "Nature,Birds:-1:513");
+	ASSERT_NE(image->modified_xmp, nullptr);
+	EXPECT_TRUE(g_hash_table_contains(image->modified_xmp, KEYWORD_KEY));
+	EXPECT_TRUE(g_hash_table_contains(image->modified_xmp, RATING_KEY));
+	EXPECT_TRUE(file_data_get_mark(image, 0));
+	EXPECT_TRUE(file_data_get_mark(image, FILEDATA_MARKS_SIZE - 1));
+	ASSERT_TRUE(g_file_set_contents(path, "Image:set_keywords({}); Image:set_rating(0); Image:set_mark(1, false); Image:set_mark(10, false); return #Image:get_keywords() .. ':' .. Image:get_rating() .. ':' .. math.floor(Image:get_marks())", -1, nullptr));
+	g_autofree gchar *cleared = lua_run_action(image, file, nullptr, nullptr, &error);
+	EXPECT_EQ(error, nullptr);
+	EXPECT_STREQ(cleared, "0:0:0");
+}
+
+TEST_F(LuaActions, ClearedKeywordsOverrideLegacyMetadata)
+{
+	g_autofree gchar *image_path = g_strconcat(path, ".jpg", nullptr);
+	auto image = FileData::new_simple(image_path);
+	g_autofree gchar *cache_directory = cache_create_location(CacheType::METADATA, image_path);
+	ASSERT_NE(cache_directory, nullptr);
+	g_autofree gchar *cache_path = cache_get_location(CacheType::METADATA, image_path);
+	struct Cleanup
+	{
+		FileData *image;
+		const char *cache_path;
+		~Cleanup() { metadata_write_queue_remove(image); g_unlink(cache_path); }
+	} cleanup{image, cache_path};
+	ASSERT_TRUE(g_file_set_contents(cache_path, "[keywords]\nOriginal\n", -1, nullptr));
+	g_autofree gchar *original = lua_callvalue(image, "", "return table.concat(Image:get_keywords(), ',')");
+	EXPECT_STREQ(original, "Original");
+	ASSERT_TRUE(g_file_set_contents(path, "Image:set_keywords({}); return #Image:get_keywords()", -1, nullptr));
+	g_autoptr(GError) error = nullptr;
+	g_autofree gchar *result = lua_run_action(image, file, nullptr, nullptr, &error);
+	EXPECT_EQ(error, nullptr);
+	EXPECT_STREQ(result, "0");
+}
+
+TEST_F(LuaActions, RejectsInvalidEditsWithoutChangingTheFile)
+{
+	auto image = FileData::new_simple("/tmp/geeqie-lua-invalid-edit.jpg");
+	const char *scripts[] = {
+		"Image:set_rating(0/0)", "Image:set_rating(math.huge)", "Image:set_rating(-2)", "Image:set_rating(6)", "Image:set_rating(2.5)", "Image:set_rating('3')",
+		"Image:set_mark(0, true)", "Image:set_mark(11, true)", "Image:set_mark(1.5, true)", "Image:set_mark(1, 'false')",
+		"Image:set_keywords('Nature')", "Image:set_keywords({'valid', 42})", "Image:set_keywords({[2]='hole'})",
+		"Image:set_keywords({name='keyword'})", "Image:set_keywords({''})", "Image:set_keywords({'bad' .. string.char(0)})",
+		"Image:set_keywords({string.char(255)})"
+	};
+	for (const char *script : scripts)
+		{
+		SCOPED_TRACE(script);
+		ASSERT_TRUE(g_file_set_contents(path, script, -1, nullptr));
+		g_autoptr(GError) error = nullptr;
+		g_autofree gchar *result = lua_run_action(image, file, nullptr, nullptr, &error);
+		EXPECT_NE(error, nullptr);
+		g_autofree gchar *readonly = lua_callvalue(image, "", "Image:set_rating(4)");
+		EXPECT_NE(g_strstr_len(readonly, -1, "only allowed in Lua script actions"), nullptr);
+		EXPECT_EQ(image->modified_xmp, nullptr);
+		EXPECT_EQ(image->marks, 0);
+		}
+}
+
+TEST_F(LuaActions, DisplayScriptsCannotEditRetainedObjectsOrReuseSetters)
+{
+	auto image = FileData::new_simple("/tmp/geeqie-lua-read-only.jpg");
+	ASSERT_TRUE(g_file_set_contents(path, "saved_image = Image; saved_setter = Image.set_rating", -1, nullptr));
+	g_autoptr(GError) error = nullptr;
+	g_autofree gchar *saved = lua_run_action(image, file, nullptr, nullptr, &error);
+	ASSERT_EQ(error, nullptr);
+	const char *scripts[] = {"Image:set_keywords({'forbidden'})", "Image:set_rating(5)", "Image:set_mark(1, true)", "saved_setter(saved_image, 5)"};
+	for (const char *script : scripts)
+		{
+		g_autofree gchar *result = lua_callvalue(image, "", script);
+		ASSERT_NE(result, nullptr);
+		EXPECT_NE(g_strstr_len(result, -1, "only allowed in Lua script actions"), nullptr);
+		EXPECT_EQ(image->modified_xmp, nullptr);
+		EXPECT_EQ(image->marks, 0);
+		}
+}
+
+TEST_F(LuaActions, NestedDisplayCallbacksStayReadOnlyAndRestoreActionContext)
+{
+	auto image = FileData::new_simple("/tmp/geeqie-lua-nested-edit.jpg");
+	struct State
+	{
+		FileData *image;
+		int callbacks = 0;
+		bool denied = true;
+	} state{image};
+	const auto notify = +[](FileData *fd, NotifyType type, gpointer data)
+		{
+		auto *state = static_cast<State *>(data);
+		if (fd != state->image || !(type & NOTIFY_METADATA)) return;
+		++state->callbacks;
+		g_autofree gchar *result = lua_callvalue(fd, "", "Image:set_mark(1, true)");
+		state->denied = state->denied && g_strstr_len(result, -1, "only allowed in Lua script actions");
+		};
+	ASSERT_TRUE(file_data_register_notify_func(notify, &state, NOTIFY_PRIORITY_LOW));
+	struct Cleanup
+	{
+		FileData::NotifyFunc notify;
+		State *state;
+		~Cleanup()
+		{
+			file_data_unregister_notify_func(notify, state);
+			metadata_write_queue_remove(state->image);
+		}
+	} cleanup{notify, &state};
+	g_autoptr(FileDataList) selection = g_list_append(nullptr, file_data_ref(image));
+	ASSERT_TRUE(g_file_set_contents(path, "Image:set_rating(2); assert(#Selection == 1); Selection[1]:set_keywords({'After callback'}); return 'ok'", -1, nullptr));
+	g_autoptr(GError) error = nullptr;
+	g_autofree gchar *result = lua_run_action(image, file, selection, nullptr, &error);
+	EXPECT_EQ(error, nullptr);
+	EXPECT_STREQ(result, "ok");
+	EXPECT_EQ(state.callbacks, 2);
+	EXPECT_TRUE(state.denied);
+	EXPECT_EQ(image->marks, 0);
+	g_autofree gchar *readonly = lua_callvalue(image, "", "Image:set_rating(5)");
+	EXPECT_NE(g_strstr_len(readonly, -1, "only allowed in Lua script actions"), nullptr);
 }
 
 TEST_F(LuaActions, ShortcutOverridesSurviveConfigurationReload)

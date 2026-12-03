@@ -157,7 +157,7 @@ return (Image:get_title() or Image:get_name()) .. " | " ..
       <listitem><para><code>Selection</code>: an array of image objects for the selected files, in Geeqie's selection-list order.</para></listitem>
       <listitem><para><code>Collection</code>: an array of all image objects in the collection shown by the file pane, or otherwise the current image's collection, in collection order. It is empty when there is no collection.</para></listitem>
     </itemizedlist>
-    <para>The arrays are snapshots taken when the action starts. Their objects support the same read-only methods as Image and can be retained by the script. Display scripts receive empty Selection and Collection arrays. An action can return a string or number for a result dialog, or return nil or no value to complete silently. Errors are shown in a dialog.</para>
+    <para>The arrays are snapshots taken when the action starts. Their objects support the same methods as Image and can be retained by the script. Display scripts receive empty Selection and Collection arrays. An action can return a string or number for a result dialog, or return nil or no value to complete silently. Errors are shown in a dialog.</para>
     <para>For example, save the following as <filename>Check titles.lua</filename>:</para>
     <programlisting xml:space="preserve">
 local missing = {}
@@ -171,6 +171,30 @@ if #missing == 0 then return "All selected files have titles." end
 return "Missing titles:\n" .. table.concat(missing, "\n")
     </programlisting>
     <para>Action scripts run synchronously in Geeqie's main thread. Long-running scripts can make the interface unresponsive; use external plugins for substantial processing. Only install scripts you trust: Lua's standard libraries permit filesystem access and running external commands. Placing a script in this directory does not execute it automatically.</para>
+  </section>
+  <section id="LuaScriptEdits">
+    <title>Editing from Lua Actions</title>
+    <para>The following methods are available only while an explicitly invoked Lua script action is running. Sidebar, overlay, and command-line display scripts cannot call them, even on image objects or setter functions retained from an earlier action. Display scripts evaluated during a metadata update also remain read-only.</para>
+    <informaltable>
+      <tgroup cols="2">
+        <tbody>
+          <row><entry>Method</entry><entry>Effect</entry></row>
+          <row><entry>image:set_keywords({"Nature", "Birds"})</entry><entry>Replace the keyword list. Pass an empty array to clear it. Values must be nonempty UTF-8 strings without embedded NUL bytes in a dense, one-based array.</entry></row>
+          <row><entry>image:set_rating(value)</entry><entry>Set an integer rating: -1 for rejected, 0 for unrated, or 1 to 5 stars.</entry></row>
+          <row><entry>image:set_mark(number, enabled)</entry><entry>Set or clear one mark. The number is an integer from 1 to 10; mark 10 is the mark shown with the digit 0 in the interface. The enabled argument must be a boolean.</entry></row>
+        </tbody>
+      </tgroup>
+    </informaltable>
+    <para>Successful calls return true. Keyword and rating changes enter Geeqie's normal metadata write queue and follow the configured saving and grouped-file synchronization settings. A true return value means the change was queued, not that it has been saved to disk. Marks use Geeqie's normal mark mechanism, including any keyword associations. Changes notify the interface through the usual update paths.</para>
+    <para>Invalid arguments raise a script error before that method changes the image. Earlier changes are not rolled back if a later call fails. Retaining an image object or setter does not grant permission to edit from a subsequent display script. These restrictions apply to Geeqie's editing methods; Lua scripts still have access to the standard libraries.</para>
+    <para>For example, save this as <filename>Rate selection.lua</filename> in the action directory:</para>
+    <programlisting xml:space="preserve">
+for _, image in ipairs(Selection) do
+    image:set_rating(3)
+    image:set_mark(1, true)
+end
+return "Updated " .. #Selection .. " selected files."
+    </programlisting>
   </section>
   <section id="Warning">
     <title>Warning</title>

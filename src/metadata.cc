@@ -770,8 +770,10 @@ GList *metadata_read_list(FileData *fd, const gchar *key, MetadataFormat format)
 	/* unwritten data override everything */
 	if (fd->modified_xmp && format == METADATA_PLAIN)
 		{
-		list = static_cast<GList *>(g_hash_table_lookup(fd->modified_xmp, key));
-		if (list) return string_list_copy(list);
+		gpointer pending = nullptr;
+		// A present key with a null list means the value was explicitly cleared.
+		if (g_hash_table_lookup_extended(fd->modified_xmp, key, nullptr, &pending))
+			return string_list_copy(static_cast<GList *>(pending));
 		}
 
 

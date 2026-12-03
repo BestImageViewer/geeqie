@@ -26,6 +26,7 @@
 
 #include <unistd.h>
 
+#include <cmath>
 #include <cstring>
 #include <ctime>
 #include <utility>
@@ -38,6 +39,7 @@
 #include "filedata.h"
 #include "geometry.h"
 #include "image-load.h"
+#include "main-defines.h"
 #include "main.h"
 #include "metadata.h"
 #include "ui-fileops.h"
@@ -58,6 +60,10 @@ struct ExifData;
 
 static lua_State *L; /** The LUA object needed for all operations (NOTE: That is
 		       * a upper-case variable to match the documentation!) */
+
+// Write access belongs to an invocation, never to a retained Lua object.
+static bool lua_action_writes_enabled = false;
+static unsigned lua_call_depth = 0;
 
 /* Taking that definition from lua 5.1 source */
 #if defined(LUA_VERSION_NUM) && LUA_VERSION_NUM >= 502
@@ -201,7 +207,7 @@ static int lua_image_get_marks(lua_State *L)
 	FileData *fd;
 
 	fd = lua_check_image(L, 1);
-	lua_pushnumber(L, fd->marks);
+	lua_pushnumber(L, file_data_get_marks(fd));
 	return 1;
 }
 
@@ -311,6 +317,90 @@ static int lua_image_get_format(lua_State *L)
 	return 1;
 }
 
+/** Require an explicitly invoked action before allowing a Geeqie edit. */
+static void lua_check_write_access(lua_State *state)
+{
+	if (!lua_action_writes_enabled)
+		luaL_error(state, "Geeqie edits are only allowed in Lua script actions"); // NOTRANSLATE: Lua API diagnostic.
+}
+
+static int lua_check_integer_range(lua_State *state, int index, int minimum, int maximum)
+{
+	luaL_checktype(state, index, LUA_TNUMBER);
+	const lua_Number number = lua_tonumber(state, index);
+	if (!std::isfinite(number) || number < minimum || number > maximum || number != static_cast<int>(number))
+		luaL_argerror(state, index, "integer out of range"); // NOTRANSLATE: Lua API diagnostic.
+	return static_cast<int>(number);
+}
+
+/** @brief Replace keywords through Geeqie's normal metadata write queue. */
+static int lua_image_set_keywords(lua_State *state)
+{
+	lua_check_write_access(state);
+	auto *fd = lua_check_image(state, 1);
+	luaL_checktype(state, 2, LUA_TTABLE);
+#if LUA_VERSION_NUM >= 502
+	const size_t count = lua_rawlen(state, 2);
+#else
+	const size_t count = lua_objlen(state, 2);
+#endif
+	if (count > G_MAXINT) return luaL_argerror(state, 2, "too many keywords"); // NOTRANSLATE: Lua API diagnostic.
+	// Validate the entire dense array before allocating a list or changing metadata.
+	size_t entries = 0;
+	lua_pushnil(state);
+	while (lua_next(state, 2))
+		{
+		if (lua_type(state, -2) != LUA_TNUMBER || lua_type(state, -1) != LUA_TSTRING)
+			return luaL_argerror(state, 2, "expected an array of keyword strings"); // NOTRANSLATE: Lua API diagnostic.
+		const lua_Number key = lua_tonumber(state, -2);
+		if (!std::isfinite(key) || key < 1 || key > count || key != static_cast<int>(key))
+			return luaL_argerror(state, 2, "expected a dense keyword array"); // NOTRANSLATE: Lua API diagnostic.
+		size_t length = 0;
+		const char *keyword = lua_tolstring(state, -1, &length);
+		if (!length || memchr(keyword, '\0', length) || !g_utf8_validate(keyword, length, nullptr))
+			return luaL_argerror(state, 2, "keywords must be nonempty UTF-8 strings without NUL bytes"); // NOTRANSLATE: Lua API diagnostic.
+		++entries;
+		lua_pop(state, 1);
+		}
+	if (entries != count) return luaL_argerror(state, 2, "expected a dense keyword array"); // NOTRANSLATE: Lua API diagnostic.
+	GList *keywords = nullptr;
+	for (size_t i = 1; i <= count; ++i)
+		{
+		lua_rawgeti(state, 2, i);
+		keywords = g_list_prepend(keywords, g_strdup(lua_tostring(state, -1)));
+		lua_pop(state, 1);
+		}
+	keywords = g_list_reverse(keywords);
+	const gboolean queued = metadata_write_list(fd, KEYWORD_KEY, keywords);
+	g_list_free_full(keywords, g_free);
+	lua_pushboolean(state, queued);
+	return 1;
+}
+
+/** @brief Queue a rating (-1 rejected, 0 unrated, 1 to 5 stars). */
+static int lua_image_set_rating(lua_State *state)
+{
+	lua_check_write_access(state);
+	auto *fd = lua_check_image(state, 1);
+	const int rating = lua_check_integer_range(state, 2, -1, 5);
+	// metadata_write_int() is unsigned; preserve the rejected rating as -1.
+	g_autofree gchar *value = g_strdup_printf("%d", rating);
+	lua_pushboolean(state, metadata_write_string(fd, RATING_KEY, value));
+	return 1;
+}
+
+/** @brief Set one mark using one-based mark numbers (1 to 10). */
+static int lua_image_set_mark(lua_State *state)
+{
+	lua_check_write_access(state);
+	auto *fd = lua_check_image(state, 1);
+	const int mark = lua_check_integer_range(state, 2, 1, FILEDATA_MARKS_SIZE);
+	luaL_checktype(state, 3, LUA_TBOOLEAN);
+	file_data_set_mark(fd, mark - 1, lua_toboolean(state, 3));
+	lua_pushboolean(state, TRUE);
+	return 1;
+}
+
 static ExifData *lua_check_exif(lua_State *L, int index)
 {
 	auto **fd = static_cast<FileData **>(luaL_checkudata(L, index, "Exif")); // NOTRANSLATE: Lua API identifier or diagnostic.
@@ -392,6 +482,9 @@ static const luaL_Reg image_methods[] = {
 		{"get_dimensions", lua_image_get_dimensions},
 		{"get_orientation", lua_image_get_orientation},
 		{"get_format", lua_image_get_format},
+		{"set_keywords", lua_image_set_keywords},
+		{"set_rating", lua_image_set_rating},
+		{"set_mark", lua_image_set_mark},
 		{nullptr, nullptr}
 };
 
@@ -479,7 +572,7 @@ static void lua_push_image(lua_State *state, FileData *fd)
 /**
  * @brief Call a lua function to get a single value.
  */
-static gchar *lua_execute(FileData *fd, const gchar *file, const gchar *function, GList *selection, CollectionData *collection, GError **error)
+static gchar *lua_execute(FileData *fd, const gchar *file, const gchar *function, GList *selection, CollectionData *collection, GError **error, bool allow_writes)
 {
 	if (!L || !file) return g_strdup("");
 	const int stack_top = lua_gettop(L);
@@ -487,8 +580,38 @@ static gchar *lua_execute(FileData *fd, const gchar *file, const gchar *function
 	{
 		lua_State *state;
 		int top;
-		~StackRestore() { lua_settop(state, top); }
-	} restore{L, stack_top};
+		bool previous_writes;
+		bool nested;
+		int globals[3];
+		~StackRestore()
+		{
+			lua_settop(state, top);
+			if (nested)
+				{
+				const char *names[] = {"Image", "Selection", "Collection"}; // NOTRANSLATE: Lua API identifiers.
+				for (int i = 0; i < 3; ++i)
+					{
+					if (globals[i] == LUA_REFNIL) lua_pushnil(state);
+					else lua_rawgeti(state, LUA_REGISTRYINDEX, globals[i]);
+					lua_setglobal(state, names[i]);
+					luaL_unref(state, LUA_REGISTRYINDEX, globals[i]);
+					}
+				}
+			lua_action_writes_enabled = previous_writes;
+			--lua_call_depth;
+		}
+	} restore{L, stack_top, lua_action_writes_enabled, lua_call_depth != 0, {LUA_NOREF, LUA_NOREF, LUA_NOREF}};
+	++lua_call_depth;
+	lua_action_writes_enabled = allow_writes;
+	if (restore.nested)
+		{
+		const char *names[] = {"Image", "Selection", "Collection"}; // NOTRANSLATE: Lua API identifiers.
+		for (int i = 0; i < 3; ++i)
+			{
+			lua_getglobal(L, names[i]);
+			restore.globals[i] = luaL_ref(L, LUA_REGISTRYINDEX);
+			}
+		}
 
 	g_autofree gchar *path = nullptr;
 	if (file[0] != '\0')
@@ -567,7 +690,7 @@ static gchar *lua_execute(FileData *fd, const gchar *file, const gchar *function
 
 gchar *lua_callvalue(FileData *fd, const gchar *file, const gchar *function)
 {
-	return lua_execute(fd, file, function, nullptr, nullptr, nullptr);
+	return lua_execute(fd, file, function, nullptr, nullptr, nullptr, false);
 }
 
 gchar *lua_run_action(FileData *fd, const gchar *file, GList *selection, CollectionData *collection, GError **error)
@@ -578,7 +701,7 @@ gchar *lua_run_action(FileData *fd, const gchar *file, GList *selection, Collect
 		return g_strdup("");
 		}
 	g_autofree gchar *path = g_build_filename("actions", file, nullptr); // NOTRANSLATE: User script directory.
-	gchar *result = lua_execute(fd, path, nullptr, selection, collection, error);
+	gchar *result = lua_execute(fd, path, nullptr, selection, collection, error, true);
 	// Keep snapshots only if the script explicitly retained them elsewhere.
 	if (L)
 		{
