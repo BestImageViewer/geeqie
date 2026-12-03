@@ -194,7 +194,7 @@
           <guimenu>Open With...</guimenu>
         </term>
         <listitem>
-          <para>Calls the standard GTK application chooser for a single file.</para>
+          <para>Opens an application chooser for a single file. Snap and Flatpak packages use the desktop portal to choose an application installed on the host system.</para>
         </listitem>
       </varlistentry>
       <varlistentry>

@@ -28,6 +28,7 @@
 #include <algorithm>
 #include <cstring>
 #include <future>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -951,14 +952,25 @@ static void open_with_application_activated_cb(GtkAppChooserWidget *, GAppInfo *
 	open_with_data_free(open_with_data);
 }
 
-static void open_with_portal_response_cb(GObject *source, GAsyncResult *result, gpointer)
+struct OpenWithPortalData
 {
+	GWeakRef parent;
+	explicit OpenWithPortalData(GtkWidget *window) { g_weak_ref_init(&parent, window); }
+	~OpenWithPortalData() { g_weak_ref_clear(&parent); }
+};
+
+static void open_with_portal_response_cb(GObject *source, GAsyncResult *result, gpointer data)
+{
+	std::unique_ptr<OpenWithPortalData> pending(static_cast<OpenWithPortalData *>(data));
 	g_autoptr(GError) error = nullptr;
 	if (!gtk_file_launcher_launch_finish(GTK_FILE_LAUNCHER(source), result, &error) &&
 	    !g_error_matches(error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_DISMISSED) &&
 	    !g_error_matches(error, GTK_DIALOG_ERROR, GTK_DIALOG_ERROR_CANCELLED))
 		{
 		log_printf("Error launching app: %s\n", error->message); // NOTRANSLATE: Diagnostic message.
+		g_autoptr(GtkWindow) parent = GTK_WINDOW(g_weak_ref_get(&pending->parent));
+		if (parent && gtk_widget_get_visible(GTK_WIDGET(parent)))
+			warning_dialog(_("Unable to open file"), error->message, GQ_ICON_DIALOG_ERROR, GTK_WIDGET(parent));
 		}
 }
 
@@ -972,25 +984,16 @@ static void layout_menu_open_with_cb(GSimpleAction *, GVariant *, gpointer)
 	g_autoptr(FileDataList) selection = layout_selection_list(lw);
 	if (selection)
 		{
-		if (g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS))
+		if (g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS) || g_getenv("SNAP"))
 			{
 			auto *source = static_cast<FileData *>(selection->data);
 			g_autoptr(GFile) file = g_file_new_for_path(source->path);
 			g_autoptr(GtkFileLauncher) launcher = gtk_file_launcher_new(file);
 			gtk_file_launcher_set_always_ask(launcher, TRUE);
 			gtk_file_launcher_set_writable(launcher, TRUE);
-			gtk_file_launcher_launch(launcher, GTK_WINDOW(lw->window), nullptr, open_with_portal_response_cb, nullptr);
-			}
-		else if (g_getenv("SNAP"))
-			{
-			/** FIXME The app chooser cannot be used within a sandbox as it does
-			 * not see system .desktop files. The correct way is to use XDG DESKTOP PORTAL,
-			 * but this method is far simpler.
-			 * The video player .desktop is used, rather than creating a new one with
-			 * the same function.
-			 * The .desktop calls xdg-open which works as required when called externally.
-			 */
-			file_util_start_editor_from_filelist("org.geeqie.video-player.desktop", g_steal_pointer(&selection), nullptr, nullptr);
+			// Sandboxed packages must use the host chooser, not bundled desktop files.
+			gtk_file_launcher_launch(launcher, GTK_WINDOW(lw->window), nullptr, open_with_portal_response_cb,
+			                         new OpenWithPortalData(lw->window));
 			}
 		else
 			{
