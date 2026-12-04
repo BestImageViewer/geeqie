@@ -51,11 +51,7 @@ constexpr guint GQ_COLLECTION_FAIL_MIN = 300;
 constexpr guint GQ_COLLECTION_FAIL_PERCENT = 98;
 constexpr size_t GQ_COLLECTION_READ_BUFSIZE = 4096;
 
-#define GQ_COLLECTION_MARKER "#" GQ_APPNAME
-const size_t GQ_COLLECTION_MARKER_LEN = strlen(GQ_COLLECTION_MARKER);
-
-constexpr gchar gqview_collection_marker[] = "#GQview collection";
-const size_t gqview_collection_marker_len = strlen(gqview_collection_marker);
+#define GQ_COLLECTION_MARKER "#" GQ_APPNAME " collection"
 
 enum CollectManagerType {
 	COLLECTION_MANAGER_UPDATE,
@@ -180,13 +176,15 @@ static gboolean collection_load_private(CollectionData *cd, const gchar *path, C
 					cd->relative_paths = TRUE;
 				if (!need_header) continue;
 
-				if (g_ascii_strncasecmp(p, GQ_COLLECTION_MARKER, GQ_COLLECTION_MARKER_LEN) == 0)
+				if (constexpr size_t gq_collection_marker_len = std::char_traits<char>::length(GQ_COLLECTION_MARKER);
+				    g_ascii_strncasecmp(p, GQ_COLLECTION_MARKER, gq_collection_marker_len) == 0)
 					{
 					/* Official collections do not abort after invalid entries. */
 					has_official_header = TRUE;
 					limit_failures = FALSE;
 					}
-				else if (g_ascii_strncasecmp(p, gqview_collection_marker, gqview_collection_marker_len) == 0)
+				else if (constexpr std::string_view gqview_collection_marker = "#GQview collection";
+				         g_ascii_strncasecmp(p, gqview_collection_marker.data(), gqview_collection_marker.size()) == 0)
 					{
 					/* As 2008/04/15 there is no difference between our collection file format
 					 * and GQview 2.1.5 collection file format so ignore failures as well. */
@@ -333,7 +331,7 @@ static gboolean collection_save_private(CollectionData *cd, const gchar *path)
 		}
 
 	g_autofree gchar *pathl = path_from_utf8(path);
-	g_autoptr(GString) gstring = g_string_new(GQ_COLLECTION_MARKER " collection\n#created with " GQ_APPNAME " version " VERSION "\n");
+	g_autoptr(GString) gstring = g_string_new(GQ_COLLECTION_MARKER "\n#created with " GQ_APPNAME " version " VERSION "\n");
 
 	g_autofree gchar *absolute_path = g_canonicalize_filename(path, nullptr);
 	g_autofree gchar *directory = g_path_get_dirname(absolute_path);
