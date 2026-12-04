@@ -80,6 +80,65 @@ protected:
 	gboolean saved_alternate;
 };
 
+/**
+ * @brief Loads a thumbnail of @a source at @a size x @a size with Geeqie's own loader
+ * @return The loaded thumbnail, or nullptr on failure
+ */
+GdkPixbuf *load_private_thumbnail(const gchar *source, gint size, gboolean reuse_cached_size)
+{
+	struct Completion
+	{
+		bool done = false;
+		bool failed = false;
+	};
+	Completion completion;
+	auto *loader = thumb_loader_new(size, size);
+	thumb_loader_set_reuse_cached_size(loader, reuse_cached_size);
+	thumb_loader_set_callbacks(loader,
+		[](ThumbLoader *, gpointer data) { static_cast<Completion *>(data)->done = true; },
+		[](ThumbLoader *, gpointer data)
+			{
+			auto *result = static_cast<Completion *>(data);
+			result->done = true;
+			result->failed = true;
+			}, nullptr, &completion);
+	auto *fd = file_data_new_no_grouping(source);
+	fd->format_class = FORMAT_CLASS_IMAGE;
+	const bool started = thumb_loader_start(loader, fd);
+	const gint64 deadline = g_get_monotonic_time() + 10 * G_TIME_SPAN_SECOND;
+	while (started && !completion.done && g_get_monotonic_time() < deadline)
+		{
+		g_main_context_iteration(nullptr, FALSE);
+		g_usleep(1000);
+		}
+	EXPECT_TRUE(started);
+	EXPECT_TRUE(completion.done);
+	EXPECT_FALSE(completion.failed);
+	GdkPixbuf *thumbnail = (completion.done && !completion.failed && fd->thumb_pixbuf) ?
+	                       GDK_PIXBUF(g_object_ref(fd->thumb_pixbuf)) : nullptr;
+	thumb_loader_free(loader);
+	file_data_unref(fd);
+	return thumbnail;
+}
+
+/** @brief Replaces a cached thumbnail with one of @a color, keeping it valid for @a source */
+void recolor_cached_thumbnail(const gchar *thumbnail_path, const gchar *source, guint32 color)
+{
+	g_autoptr(GdkPixbuf) cached = gdk_pixbuf_new_from_file(thumbnail_path, nullptr);
+	ASSERT_NE(cached, nullptr);
+	gdk_pixbuf_fill(cached, color);
+	ASSERT_TRUE(gdk_pixbuf_save(cached, thumbnail_path, "png", nullptr, nullptr));
+	ASSERT_TRUE(filetime_set(thumbnail_path, filetime(source)));
+}
+
+std::string file_contents(const gchar *path)
+{
+	g_autofree gchar *contents = nullptr;
+	gsize length = 0;
+	if (!g_file_get_contents(path, &contents, &length, nullptr)) return {};
+	return std::string(contents, length);
+}
+
 TEST_F(SimCache, PrivateThumbnailsAreCachedAtPreferenceSizeAndReusedForPanView)
 {
 	options->thumbnails.spec_standard = FALSE;
@@ -89,68 +148,67 @@ TEST_F(SimCache, PrivateThumbnailsAreCachedAtPreferenceSizeAndReusedForPanView)
 	ASSERT_TRUE(gdk_pixbuf_save(image, source, "png", nullptr, nullptr));
 	g_autofree gchar *thumbnail_path = cache_get_location(CacheType::THUMB, source);
 
-	struct Completion
-	{
-		bool done = false;
-		bool failed = false;
-	};
-	const auto load = [&](gint size)
-		{
-		Completion completion;
-		auto *loader = thumb_loader_new(size, size);
-		thumb_loader_set_reuse_cached_size(loader, TRUE);
-		thumb_loader_set_callbacks(loader,
-			[](ThumbLoader *, gpointer data) { static_cast<Completion *>(data)->done = true; },
-			[](ThumbLoader *, gpointer data)
-				{
-				auto *result = static_cast<Completion *>(data);
-				result->done = true;
-				result->failed = true;
-				}, nullptr, &completion);
-		auto *fd = file_data_new_no_grouping(source);
-		fd->format_class = FORMAT_CLASS_IMAGE;
-		const bool started = thumb_loader_start(loader, fd);
-		const gint64 deadline = g_get_monotonic_time() + 10 * G_TIME_SPAN_SECOND;
-		while (started && !completion.done && g_get_monotonic_time() < deadline)
-			{
-			g_main_context_iteration(nullptr, FALSE);
-			g_usleep(1000);
-			}
-		EXPECT_TRUE(started);
-		EXPECT_TRUE(completion.done);
-		EXPECT_FALSE(completion.failed);
-		if (completion.done && !completion.failed)
-			{
-			EXPECT_EQ(gdk_pixbuf_get_width(fd->thumb_pixbuf), size);
-			EXPECT_EQ(gdk_pixbuf_get_height(fd->thumb_pixbuf), size / 2);
-			if (size == 192)
-				{
-				const auto *pixel = gdk_pixbuf_read_pixels(fd->thumb_pixbuf);
-				EXPECT_LT(pixel[0], pixel[1]);
-				}
-			}
-		thumb_loader_free(loader);
-		file_data_unref(fd);
-		};
-
-	load(48);
+	g_autoptr(GdkPixbuf) small = load_private_thumbnail(source, 48, TRUE);
+	ASSERT_NE(small, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(small), 48);
+	EXPECT_EQ(gdk_pixbuf_get_height(small), 24);
 	g_autoptr(GdkPixbuf) cached = gdk_pixbuf_new_from_file(thumbnail_path, nullptr);
 	ASSERT_NE(cached, nullptr);
 	EXPECT_EQ(gdk_pixbuf_get_width(cached), 96);
 	EXPECT_EQ(gdk_pixbuf_get_height(cached), 48);
 	// Distinct cached pixels prove reuse without changing the source file.
-	gdk_pixbuf_fill(cached, 0x20a040ff);
-	ASSERT_TRUE(gdk_pixbuf_save(cached, thumbnail_path, "png", nullptr, nullptr));
-	ASSERT_TRUE(filetime_set(thumbnail_path, filetime(source)));
-	g_autofree gchar *contents = nullptr;
-	gsize length = 0;
-	ASSERT_TRUE(g_file_get_contents(thumbnail_path, &contents, &length, nullptr));
+	recolor_cached_thumbnail(thumbnail_path, source, 0x20a040ff);
+	const std::string contents = file_contents(thumbnail_path);
 
-	load(192);
-	g_autofree gchar *reloaded = nullptr;
-	gsize reloaded_length = 0;
-	ASSERT_TRUE(g_file_get_contents(thumbnail_path, &reloaded, &reloaded_length, nullptr));
-	EXPECT_EQ(std::string(contents, length), std::string(reloaded, reloaded_length));
+	g_autoptr(GdkPixbuf) large = load_private_thumbnail(source, 192, TRUE);
+	ASSERT_NE(large, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(large), 192);
+	EXPECT_EQ(gdk_pixbuf_get_height(large), 96);
+	const auto *pixel = gdk_pixbuf_read_pixels(large);
+	EXPECT_LT(pixel[0], pixel[1]);
+	EXPECT_EQ(file_contents(thumbnail_path), contents);
+	g_remove(thumbnail_path);
+}
+
+TEST_F(SimCache, PrivateThumbnailsKeepTheLargestCachedSize)
+{
+	options->thumbnails.spec_standard = FALSE;
+	g_autoptr(GdkPixbuf) image = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 640, 320);
+	gdk_pixbuf_fill(image, 0x804020ff);
+	ASSERT_TRUE(gdk_pixbuf_save(image, source, "png", nullptr, nullptr));
+	g_autofree gchar *thumbnail_path = cache_get_location(CacheType::THUMB, source);
+
+	// A thumbnail requested at a larger size is cached at that size.
+	g_autoptr(GdkPixbuf) high_resolution = load_private_thumbnail(source, 192, FALSE);
+	ASSERT_NE(high_resolution, nullptr);
+	g_autoptr(GdkPixbuf) cached = gdk_pixbuf_new_from_file(thumbnail_path, nullptr);
+	ASSERT_NE(cached, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(cached), 192);
+	EXPECT_EQ(gdk_pixbuf_get_height(cached), 96);
+	// Distinct cached pixels show whether the cache or the source was used.
+	recolor_cached_thumbnail(thumbnail_path, source, 0x20a040ff);
+	const std::string contents = file_contents(thumbnail_path);
+
+	// A smaller request scales the cached thumbnail down and keeps the file.
+	g_autoptr(GdkPixbuf) smaller = load_private_thumbnail(source, 96, FALSE);
+	ASSERT_NE(smaller, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(smaller), 96);
+	EXPECT_EQ(gdk_pixbuf_get_height(smaller), 48);
+	const auto *pixel = gdk_pixbuf_read_pixels(smaller);
+	EXPECT_LT(pixel[0], pixel[1]);
+	EXPECT_EQ(file_contents(thumbnail_path), contents);
+
+	// A larger request loads the source and caches the larger thumbnail.
+	g_autoptr(GdkPixbuf) larger = load_private_thumbnail(source, 384, FALSE);
+	ASSERT_NE(larger, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(larger), 384);
+	EXPECT_EQ(gdk_pixbuf_get_height(larger), 192);
+	pixel = gdk_pixbuf_read_pixels(larger);
+	EXPECT_GT(pixel[0], pixel[1]);
+	g_autoptr(GdkPixbuf) recached = gdk_pixbuf_new_from_file(thumbnail_path, nullptr);
+	ASSERT_NE(recached, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(recached), 384);
+	EXPECT_EQ(gdk_pixbuf_get_height(recached), 192);
 	g_remove(thumbnail_path);
 }
 
