@@ -39,25 +39,44 @@ namespace
 // One cache serves all file panes. Entries own their FileData; the index and LRU
 // contain exactly the same files. Visible files in any pane and active loads are
 // protected, so their memory may temporarily exceed the configured budget.
-std::list<FileDataRef> resident;
-std::unordered_map<FileData *, std::list<FileDataRef>::iterator> resident_index;
-std::vector<ViewFile *> views;
+struct ThumbnailCache
+{
+	ThumbnailCache()
+	{
+		// Establish the dependency before registering this cache's destructor.
+		GlobalFileDataContext::get_instance();
+	}
+
+	std::list<FileDataRef> resident;
+	std::unordered_map<FileData *, std::list<FileDataRef>::iterator> resident_index;
+	std::vector<ViewFile *> views;
+};
+
+ThumbnailCache &thumbnail_cache()
+{
+	// Construct on first use so cached file references are released before the
+	// GlobalFileDataContext owner's hash tables, regardless of translation-unit order.
+	static ThumbnailCache cache;
+	return cache;
+}
 
 void touch(FileData *fd)
 {
+	auto &cache = thumbnail_cache();
 	if (!fd->thumb_pixbuf) return;
-	const auto found = resident_index.find(fd);
-	if (found != resident_index.end())
+	const auto found = cache.resident_index.find(fd);
+	if (found != cache.resident_index.end())
 		{
-		resident.splice(resident.end(), resident, found->second);
+		cache.resident.splice(cache.resident.end(), cache.resident, found->second);
 		return;
 		}
-	resident.emplace_back(fd);
-	resident_index.emplace(fd, std::prev(resident.end()));
+	cache.resident.emplace_back(fd);
+	cache.resident_index.emplace(fd, std::prev(cache.resident.end()));
 }
 
 bool protected_file(FileData *fd)
 {
+	const auto &views = thumbnail_cache().views;
 	return std::any_of(views.begin(), views.end(), [fd](ViewFile *vf)
 		{
 		return vf->thumbs_filedata == fd || vf->thumbnails->visible.count(fd) != 0;
@@ -66,9 +85,10 @@ bool protected_file(FileData *fd)
 
 void trim()
 {
+	auto &cache = thumbnail_cache();
 	gsize bytes = vf_thumbnail_resident_bytes();
 	const guint64 budget = static_cast<guint64>(options->thumbnails.memory_cache_size) * 1024 * 1024;
-	for (auto it = resident.begin(); it != resident.end();)
+	for (auto it = cache.resident.begin(); it != cache.resident.end();)
 		{
 		auto *fd = static_cast<FileData *>(*it);
 		if (fd->thumb_pixbuf && (bytes <= budget || protected_file(fd)))
@@ -82,13 +102,13 @@ void trim()
 			bytes -= gdk_pixbuf_get_byte_length(fd->thumb_pixbuf);
 			g_clear_object(&fd->thumb_pixbuf);
 			// Drop model pixbufs and bound GtkPicture textures as well as FileData's reference.
-			for (auto *vf : views)
+			for (auto *vf : cache.views)
 				{
 				if (vf->thumbnails->positions.count(fd)) vf_set_thumb_fd(vf, fd);
 				}
 			}
-		resident_index.erase(fd);
-		it = resident.erase(it);
+		cache.resident_index.erase(fd);
+		it = cache.resident.erase(it);
 		}
 }
 
@@ -148,7 +168,7 @@ gboolean viewport_idle(gpointer data)
 gsize vf_thumbnail_resident_bytes()
 {
 	gsize bytes = 0;
-	for (const auto &fd : resident)
+	for (const auto &fd : thumbnail_cache().resident)
 		{
 		if (fd->thumb_pixbuf) bytes += gdk_pixbuf_get_byte_length(fd->thumb_pixbuf);
 		}
@@ -164,7 +184,7 @@ void vf_thumbnail_schedule(ViewFile *vf)
 void vf_thumbnail_init(ViewFile *vf)
 {
 	vf->thumbnails = new ViewFileThumbnails;
-	views.push_back(vf);
+	thumbnail_cache().views.push_back(vf);
 	GtkWidget *scrolled = vf->type == FILEVIEW_ICON ? vf->scrolled : VFLIST(vf)->name_scrolled;
 	for (auto *adjustment : {gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scrolled)),
 	                         gtk_scrolled_window_get_hadjustment(GTK_SCROLLED_WINDOW(scrolled))})
@@ -187,6 +207,7 @@ void vf_thumbnail_init(ViewFile *vf)
 void vf_thumbnail_destroy(ViewFile *vf)
 {
 	if (!vf->thumbnails) return;
+	auto &cache = thumbnail_cache();
 	g_clear_handle_id(&vf->thumbnails->idle_id, g_source_remove);
 	for (auto *adjustment : vf->thumbnails->adjustments)
 		{
@@ -199,13 +220,13 @@ void vf_thumbnail_destroy(ViewFile *vf)
 		g_signal_handler_disconnect(vf->listview, vf->thumbnails->unmap_handler);
 		g_signal_handler_disconnect(vf->listview, vf->thumbnails->scale_handler);
 		}
-	views.erase(std::remove(views.begin(), views.end(), vf), views.end());
+	cache.views.erase(std::remove(cache.views.begin(), cache.views.end(), vf), cache.views.end());
 	delete vf->thumbnails;
 	vf->thumbnails = nullptr;
-	if (views.empty())
+	if (cache.views.empty())
 		{
-		resident_index.clear();
-		resident.clear();
+		cache.resident_index.clear();
+		cache.resident.clear();
 		}
 }
 

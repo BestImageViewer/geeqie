@@ -73,6 +73,7 @@ unit_test_sources = files(
 'view-dir.cc',
 'view-file-icon.cc',
 'view-file-selection.cc',
+'view-file-thumbnail.cc',
 'view-file-list.cc')
 
 project_sources += unit_test_sources
