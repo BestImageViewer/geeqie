@@ -5,6 +5,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 
+#include <cstring>
 #include <initializer_list>
 #include <memory>
 #include <string>
@@ -70,7 +71,7 @@ protected:
 		ASSERT_TRUE(gdk_pixbuf_save(pixels, filename, "png", nullptr, nullptr));
 	}
 
-	void seed_cache(const gchar *size)
+	void seed_cache(const gchar *size, gint width = 128, gint height = 64)
 	{
 		struct stat st{};
 		ASSERT_EQ(g_stat(path, &st), 0);
@@ -78,7 +79,7 @@ protected:
 		const std::string mtime = std::to_string(st.st_mtime);
 		g_autofree gchar *parent = g_path_get_dirname(cache_path);
 		ASSERT_EQ(g_mkdir_with_parents(parent, 0700), 0);
-		g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 128, 64);
+		g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, width, height);
 		gdk_pixbuf_fill(pixels, 0xff0000ff);
 		ASSERT_TRUE(gdk_pixbuf_save(pixels, cache_path, "png", nullptr,
 		                           "tEXt::Thumb::URI", uri,
@@ -86,10 +87,36 @@ protected:
 		                           size ? "tEXt::Thumb::Size" : nullptr, size, nullptr));
 	}
 
-	static void load(FileData *fd)
+	void use_large_cache()
+	{
+		g_autofree gchar *name = g_path_get_basename(cache_path);
+		g_free(cache_path);
+		cache_path = g_build_filename(get_thumbnails_standard_cache_dir(), THUMB_FOLDER_LARGE, name, nullptr);
+	}
+
+	GdkPixbuf *write_detailed_image(const char *format = "png")
+	{
+		auto *pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 1152, 768);
+		const gint stride = gdk_pixbuf_get_rowstride(pixels);
+		auto *data = gdk_pixbuf_get_pixels(pixels);
+		for (gint y = 0; y < 768; ++y)
+			{
+			for (gint x = 0; x < 1152; ++x)
+				{
+				auto *pixel = data + y * stride + x * 3;
+				pixel[0] = (x / 3) % 2 ? 255 : 0;
+				pixel[1] = (y / 3) % 2 ? 255 : 0;
+				pixel[2] = 192;
+				}
+			}
+		EXPECT_TRUE(gdk_pixbuf_save(pixels, path, format, nullptr, nullptr));
+		return pixels;
+	}
+
+	static void load(FileData *fd, gint width = 128, gint height = 128)
 	{
 		struct Completion { bool done = false; bool failed = false; } result;
-		auto *loader = thumb_loader_std_new(128, 128);
+		auto *loader = thumb_loader_std_new(width, height);
 		thumb_loader_std_set_cache(loader, TRUE, FALSE, TRUE);
 		thumb_loader_std_set_callbacks(loader,
 			[](ThumbLoaderStd *, gpointer data) { static_cast<Completion *>(data)->done = true; },
@@ -139,6 +166,107 @@ TEST_F(ThumbnailReplacement, LegacyThumbnailWithoutSizeRemainsUsable)
 	load(fd);
 	ASSERT_NE(fd->thumb_pixbuf, nullptr);
 	EXPECT_EQ(gdk_pixbuf_read_pixels(fd->thumb_pixbuf)[0], 255);
+}
+
+TEST_F(ThumbnailReplacement, LargeDisplayThumbnailKeepsOriginalDetailWithAnEmptyCache)
+{
+	use_large_cache();
+	g_autoptr(GdkPixbuf) source = write_detailed_image();
+	auto fd = FileData::new_simple(path);
+	load(fd, 384, 288); // A 192 x 144 logical thumbnail on a 2x display.
+	ASSERT_NE(fd->thumb_pixbuf, nullptr);
+	ASSERT_EQ(gdk_pixbuf_get_width(fd->thumb_pixbuf), 384);
+	ASSERT_EQ(gdk_pixbuf_get_height(fd->thumb_pixbuf), 256);
+	g_autoptr(GdkPixbuf) expected = gdk_pixbuf_scale_simple(source, 384, 256, options->thumbnails.quality);
+	EXPECT_EQ(memcmp(gdk_pixbuf_read_pixels(fd->thumb_pixbuf), gdk_pixbuf_read_pixels(expected),
+	                 gdk_pixbuf_get_byte_length(expected)), 0);
+	EXPECT_TRUE(thumb_pixbuf_satisfies(fd->thumb_pixbuf, 384, 288));
+	g_autoptr(GdkPixbuf) cached = gdk_pixbuf_new_from_file(cache_path, nullptr);
+	ASSERT_NE(cached, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(cached), 256);
+}
+
+TEST_F(ThumbnailReplacement, LargeDisplayThumbnailReloadsOriginalAndPreservesValidCache)
+{
+	use_large_cache();
+	g_autoptr(GdkPixbuf) source = write_detailed_image();
+	auto fd = FileData::new_simple(path);
+	seed_cache(std::to_string(fd->size).c_str(), 256, 171);
+	g_autofree gchar *before = nullptr;
+	gsize length = 0;
+	ASSERT_TRUE(g_file_get_contents(cache_path, &before, &length, nullptr));
+	load(fd, 384, 288);
+	ASSERT_NE(fd->thumb_pixbuf, nullptr);
+	ASSERT_EQ(gdk_pixbuf_get_width(fd->thumb_pixbuf), 384);
+	ASSERT_EQ(gdk_pixbuf_get_height(fd->thumb_pixbuf), 256);
+	g_autoptr(GdkPixbuf) expected = gdk_pixbuf_scale_simple(source, 384, 256, options->thumbnails.quality);
+	EXPECT_EQ(memcmp(gdk_pixbuf_read_pixels(fd->thumb_pixbuf), gdk_pixbuf_read_pixels(expected),
+	                 gdk_pixbuf_get_byte_length(expected)), 0);
+	g_autofree gchar *after = nullptr;
+	gsize after_length = 0;
+	ASSERT_TRUE(g_file_get_contents(cache_path, &after, &after_length, nullptr));
+	EXPECT_EQ(std::string(before, length), std::string(after, after_length));
+}
+
+#if HAVE_JPEG
+TEST_F(ThumbnailReplacement, LargeJpegDecodeProvidesEnoughDisplayPixels)
+{
+	use_large_cache();
+	g_autoptr(GdkPixbuf) source = write_detailed_image("jpeg");
+	auto fd = FileData::new_simple(path);
+	load(fd, 384, 288);
+	ASSERT_NE(fd->thumb_pixbuf, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(fd->thumb_pixbuf), 384);
+	EXPECT_EQ(gdk_pixbuf_get_height(fd->thumb_pixbuf), 256);
+}
+#endif
+
+TEST_F(ThumbnailReplacement, LargeRequestKeepsSmallOriginalAtItsOwnSize)
+{
+	use_large_cache();
+	g_autoptr(GdkPixbuf) source = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 40, 30);
+	gdk_pixbuf_fill(source, 0x2040c0ff);
+	ASSERT_TRUE(gdk_pixbuf_save(source, path, "png", nullptr, nullptr));
+	auto fd = FileData::new_simple(path);
+	load(fd, 384, 288);
+	ASSERT_NE(fd->thumb_pixbuf, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(fd->thumb_pixbuf), 40);
+	EXPECT_EQ(gdk_pixbuf_get_height(fd->thumb_pixbuf), 30);
+	EXPECT_TRUE(thumb_pixbuf_satisfies(fd->thumb_pixbuf, 384, 288));
+}
+
+TEST_F(ThumbnailReplacement, LargeRequestFallsBackToValidCacheWhenOriginalCannotBeDecoded)
+{
+	use_large_cache();
+	ASSERT_TRUE(g_file_set_contents(path, "not an image", -1, nullptr));
+	auto fd = FileData::new_simple(path);
+	seed_cache(std::to_string(fd->size).c_str(), 256, 171);
+	load(fd, 384, 288);
+	ASSERT_NE(fd->thumb_pixbuf, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(fd->thumb_pixbuf), 256);
+	EXPECT_EQ(gdk_pixbuf_read_pixels(fd->thumb_pixbuf)[0], 255);
+}
+
+TEST_F(ThumbnailReplacement, LargeRequestPreservesCachedPreviewWhenOriginalIsMissing)
+{
+	use_large_cache();
+	auto fd = FileData::new_simple(path);
+	seed_cache(std::to_string(fd->size).c_str(), 256, 171);
+	ASSERT_EQ(g_unlink(path), 0);
+	load(fd, 384, 288);
+	ASSERT_NE(fd->thumb_pixbuf, nullptr);
+	EXPECT_EQ(gdk_pixbuf_get_width(fd->thumb_pixbuf), 256);
+	EXPECT_EQ(gdk_pixbuf_read_pixels(fd->thumb_pixbuf)[0], 255);
+}
+
+TEST_F(ThumbnailReplacement, FallbackIconSatisfiesLargeRequest)
+{
+	auto fd = FileData::new_simple(path);
+	fd->format_class = FORMAT_CLASS_UNKNOWN;
+	auto *loader = thumb_loader_std_new(384, 288);
+	EXPECT_FALSE(thumb_loader_std_start(loader, fd));
+	EXPECT_TRUE(thumb_pixbuf_satisfies(fd->thumb_pixbuf, 384, 288));
+	thumb_loader_std_free(loader);
 }
 
 TEST_F(ThumbnailReplacement, MovingCachedThumbnailsPreservesGroupingWithoutScanningDirectory)

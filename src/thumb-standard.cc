@@ -23,6 +23,7 @@
 
 #include <sys/stat.h>
 
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
@@ -119,6 +120,7 @@ void thumb_loader_std_set_callbacks(ThumbLoaderStd *tl,
 static void thumb_loader_std_reset(ThumbLoaderStd *tl)
 {
 	g_clear_object(&tl->il);
+	g_clear_object(&tl->cached_pixbuf);
 
 	file_data_unref(tl->fd);
 	tl->fd = nullptr;
@@ -505,13 +507,7 @@ static GdkPixbuf *thumb_loader_std_finish(ThumbLoaderStd *tl, GdkPixbuf *pixbuf,
 		gint thumb_w;
 		gint thumb_h;
 
-		if (pixbuf_thumb)
-			{
-			pixbuf = pixbuf_thumb;
-			sw = gdk_pixbuf_get_width(pixbuf);
-			sh = gdk_pixbuf_get_height(pixbuf);
-			}
-
+		// Scale the display thumbnail from the original, independently of the disk cache.
 		if (pixbuf_scale_aspect(tl->requested_width, tl->requested_height, sw, sh,
 		                        thumb_w, thumb_h))
 			{
@@ -574,6 +570,18 @@ static gboolean thumb_loader_std_next_source(ThumbLoaderStd *tl, gboolean remove
 	return FALSE;
 }
 
+static void thumb_loader_std_complete(ThumbLoaderStd *tl, GdkPixbuf *pixbuf, gboolean shrunk)
+{
+	if (tl->fd)
+		{
+		g_clear_object(&tl->fd->thumb_pixbuf);
+		tl->fd->thumb_pixbuf = thumb_loader_std_finish(tl, pixbuf, shrunk);
+		thumb_pixbuf_set_requested_size(tl->fd->thumb_pixbuf, tl->requested_width, tl->requested_height);
+		}
+
+	if (tl->func_done) tl->func_done(tl, tl->data);
+}
+
 static void thumb_loader_std_done_cb(ImageLoader *il, gpointer data)
 {
 	auto tl = static_cast<ThumbLoaderStd *>(data);
@@ -590,7 +598,7 @@ static void thumb_loader_std_done_cb(ImageLoader *il, gpointer data)
 		return;
 		}
 
-	if (tl->thumb_path && !thumb_loader_std_validate(tl, pixbuf))
+	if (tl->thumb_path && !tl->cached_pixbuf && !thumb_loader_std_validate(tl, pixbuf))
 		{
 		if (thumb_loader_std_next_source(tl, TRUE)) return;
 
@@ -598,16 +606,23 @@ static void thumb_loader_std_done_cb(ImageLoader *il, gpointer data)
 		return;
 		}
 
-	tl->cache_hit = (tl->thumb_path != nullptr);
+	tl->cache_hit = tl->thumb_path && !tl->cached_pixbuf;
 
-	if (tl->fd)
+	if (tl->cache_hit && !tl->source_missing &&
+	    (tl->requested_width > THUMB_SIZE_LARGE || tl->requested_height > THUMB_SIZE_LARGE) &&
+	    gdk_pixbuf_get_width(pixbuf) < tl->requested_width &&
+	    gdk_pixbuf_get_height(pixbuf) < tl->requested_height)
 		{
-		if (tl->fd->thumb_pixbuf) g_object_unref(tl->fd->thumb_pixbuf);
-		tl->fd->thumb_pixbuf = thumb_loader_std_finish(tl, pixbuf, image_loader_get_shrunk(il));
-		thumb_pixbuf_set_requested_size(tl->fd->thumb_pixbuf, tl->requested_width, tl->requested_height);
+		// Keep the valid disk cache and use it if the higher resolution load fails.
+		DEBUG_LOG(DebugCategory::THUMBNAILS, 2, "Cached thumbnail is smaller than %dx%d; loading original: %s", tl->requested_width, tl->requested_height, tl->fd->path); // NOTRANSLATE: Thumbnail loading diagnostic.
+		tl->cached_pixbuf = GDK_PIXBUF(g_object_ref(pixbuf));
+		g_clear_object(&tl->il);
+		if (thumb_loader_std_setup(tl, tl->fd)) return;
+		thumb_loader_std_complete(tl, tl->cached_pixbuf, FALSE);
+		return;
 		}
 
-	if (tl->func_done) tl->func_done(tl, tl->data);
+	thumb_loader_std_complete(tl, pixbuf, image_loader_get_shrunk(il));
 }
 
 static void thumb_loader_std_error_cb(ImageLoader *il, gpointer data)
@@ -623,6 +638,13 @@ static void thumb_loader_std_error_cb(ImageLoader *il, gpointer data)
 
 	DEBUG_LOG(DebugCategory::THUMBNAILS, 2, "thumb image error: %s", tl->fd->path);
 	DEBUG_LOG(DebugCategory::THUMBNAILS, 2, "             from: %s", image_loader_get_fd(tl->il)->path);
+
+	if (tl->cached_pixbuf)
+		{
+		tl->cache_hit = TRUE;
+		thumb_loader_std_complete(tl, tl->cached_pixbuf, FALSE);
+		return;
+		}
 
 	if (thumb_loader_std_next_source(tl, TRUE)) return;
 
@@ -645,16 +667,12 @@ static gboolean thumb_loader_std_setup(ThumbLoaderStd *tl, FileData *fd)
 	tl->il = image_loader_new(fd);
 	image_loader_set_priority(tl->il, G_PRIORITY_LOW);
 
-	/* this will speed up jpegs by up to 3x in some cases */
-	if (tl->requested_width <= THUMB_SIZE_NORMAL &&
-	    tl->requested_height <= THUMB_SIZE_NORMAL)
-		{
-		image_loader_set_requested_size(tl->il, THUMB_SIZE_NORMAL, THUMB_SIZE_NORMAL);
-		}
-	else
-		{
-		image_loader_set_requested_size(tl->il, THUMB_SIZE_LARGE, THUMB_SIZE_LARGE);
-		}
+	// Decode enough detail for both the display and the standard cache. A square
+	// bound also accommodates EXIF orientations that exchange width and height.
+	const gint cache_size = tl->requested_width <= THUMB_SIZE_NORMAL && tl->requested_height <= THUMB_SIZE_NORMAL ?
+	                        THUMB_SIZE_NORMAL : THUMB_SIZE_LARGE;
+	const gint decode_size = std::max({cache_size, tl->requested_width, tl->requested_height});
+	image_loader_set_requested_size(tl->il, decode_size, decode_size);
 
 	g_signal_connect(G_OBJECT(tl->il), "error", (GCallback)thumb_loader_std_error_cb, tl);
 	if (tl->func_progress)

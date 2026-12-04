@@ -3,12 +3,14 @@
 #include "gtest/gtest.h"
 
 #include <algorithm>
+#include <memory>
 #include <utility>
 #include <vector>
 
 #include <glib/gstdio.h>
 #include <gtk/gtk.h>
 
+#include "cache.h"
 #include "filedata.h"
 #include "filefilter.h"
 #include "options.h"
@@ -103,6 +105,82 @@ TEST(FileIconView, HighResolutionThumbnailsKeepTheirLogicalSize)
 	g_unlink(small_path);
 	g_rmdir(directory);
 	options->thumbnails.size = saved_size;
+}
+
+TEST(FileIconView, ScaleNotificationReloadsUndersizedThumbnailsWhileIdleAndLoading)
+{
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	if (!options) options = conf_options_new();
+	filter_add_defaults();
+	filter_rebuild();
+	struct RestoreOptions
+	{
+		decltype(options->thumbnails) saved = options->thumbnails;
+		~RestoreOptions() { options->thumbnails = saved; }
+	} restore_options;
+	options->thumbnails.size = {192, 144};
+	options->thumbnails.spec_standard = TRUE;
+	options->thumbnails.enable_caching = TRUE;
+	options->thumbnails.cache_into_dirs = FALSE;
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-icon-scale-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	g_autofree gchar *path = g_build_filename(directory, "image.png", nullptr);
+	g_autoptr(GdkPixbuf) source = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 1152, 768);
+	gdk_pixbuf_fill(source, 0x2040c0ff);
+	ASSERT_TRUE(gdk_pixbuf_save(source, path, "png", nullptr, nullptr));
+	auto fd = FileData::new_group(path);
+	auto dir_fd = FileData::new_dir(directory);
+	std::unique_ptr<GtkWidget, void (*)(GtkWidget *)> window(gtk_window_new(),
+		+[](GtkWidget *widget) { gtk_window_destroy(GTK_WINDOW(widget)); });
+	gtk_window_set_default_size(GTK_WINDOW(window.get()), 600, 400);
+	auto *vf = vf_new(FILEVIEW_ICON, nullptr);
+	gtk_window_set_child(GTK_WINDOW(window.get()), vf->widget);
+	ASSERT_TRUE(vf_set_fd(vf, dir_fd));
+	gtk_window_present(GTK_WINDOW(window.get()));
+	drain_events();
+	gint width;
+	gint height;
+	vf_thumb_request_size(vf, width, height);
+
+	for (bool loading : {false, true})
+		{
+		// Represent a thumbnail left over from a lower display scale.
+		g_clear_object(&fd->thumb_pixbuf);
+		fd->thumb_pixbuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 48, 32);
+		gdk_pixbuf_fill(fd->thumb_pixbuf, 0xff0000ff);
+		thumb_pixbuf_set_requested_size(fd->thumb_pixbuf, 48, 36);
+		vf_set_thumb_fd(vf, fd);
+		if (loading)
+			{
+			vf_thumb_update(vf);
+			EXPECT_TRUE(vf->thumbs_running);
+			}
+		// Exercise the monitor-scale notification, including during a pending load.
+		g_object_notify(G_OBJECT(vf->listview), "scale-factor");
+		const gint64 deadline = g_get_monotonic_time() + 5 * G_TIME_SPAN_SECOND;
+		do
+			{
+			g_main_context_iteration(nullptr, FALSE);
+			g_usleep(1000);
+			}
+		while ((!thumb_pixbuf_satisfies(fd->thumb_pixbuf, width, height) || vf->thumbs_running) &&
+		       g_get_monotonic_time() < deadline);
+		ASSERT_NE(fd->thumb_pixbuf, nullptr);
+		EXPECT_TRUE(thumb_pixbuf_satisfies(fd->thumb_pixbuf, width, height));
+		EXPECT_EQ(gdk_pixbuf_get_width(fd->thumb_pixbuf), width);
+		// Scaling an existing standard cache can round the aspect ratio by one pixel.
+		EXPECT_NEAR(gdk_pixbuf_get_height(fd->thumb_pixbuf), width * 2 / 3, 1);
+		EXPECT_FALSE(vf->thumbs_running);
+		std::vector<std::pair<int, int>> sizes;
+		collect_thumbnail_sizes(vf->widget, sizes);
+		ASSERT_EQ(sizes.size(), 1U);
+		EXPECT_EQ(sizes[0].first, 192);
+		EXPECT_NEAR(sizes[0].second, 128, 1);
+		}
+	window.reset();
+	cache_remove_thumbnails(path);
+	g_unlink(path);
+	g_rmdir(directory);
 }
 
 } // namespace

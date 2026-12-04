@@ -56,6 +56,7 @@ struct ThumbLoaderStd
 
 	ImageLoader *il;
 	FileData *fd;
+	GdkPixbuf *cached_pixbuf; /**< Owned fallback while loading a larger original. */
 
 	gboolean source_missing;
 	time_t source_mtime;
