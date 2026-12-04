@@ -32,7 +32,7 @@ class FileData;
 
 struct ViewFileInfoList
 {
-	FileData *select_fd;
+	FileData *select_fd; /**< Owned reference for deferred image selection. */
 	GtkTreeRowReference *selection_anchor;
 	gboolean range_selection;
 

@@ -2544,7 +2544,10 @@ static void vf_file_filter_class_set_all_cb(GSimpleAction *, GVariant *, gpointe
 		options->class_filter[i] = state;
 
 		g_autofree gchar *action_name = g_strdup_printf("class-%d", i);
-		g_action_group_change_action_state(G_ACTION_GROUP(menu_data->action_group), action_name, g_variant_new_boolean(state));
+		auto *class_action = g_action_map_lookup_action(G_ACTION_MAP(menu_data->action_group), action_name);
+		// Set the menu state directly; invoking each change handler refreshes the
+		// list with a partly updated filter and can select rows about to disappear.
+		g_simple_action_set_state(G_SIMPLE_ACTION(class_action), g_variant_new_boolean(state));
 		}
 
 	vf_refresh(menu_data->vf);

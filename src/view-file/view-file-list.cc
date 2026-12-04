@@ -112,6 +112,20 @@ static void vflist_populate_view(ViewFile *vf, gboolean force);
 static gboolean vflist_is_multiline(ViewFile *vf);
 static void vflist_selection_sync_cb(GtkTreeSelection *source, gpointer data);
 
+static void vflist_select_set(ViewFile *vf, FileData *fd)
+{
+	// Acquire first: replacing a pending selection with itself must keep it alive.
+	fd = file_data_ref(fd);
+	file_data_unref(VFLIST(vf)->select_fd);
+	VFLIST(vf)->select_fd = fd;
+}
+
+static void vflist_select_cancel(ViewFile *vf)
+{
+	g_clear_handle_id(&VFLIST(vf)->select_idle_id, g_source_remove);
+	vflist_select_set(vf, nullptr);
+}
+
 static gboolean vflist_thumb_size_changed(ViewFile *vf)
 {
 	auto *info = VFLIST(vf);
@@ -302,6 +316,7 @@ static void vflist_store_clear(ViewFile *vf, gboolean unlock_files)
 {
 	const FileListSelectionUpdate selection_update(vf);
 	GtkTreeModel *store;
+	vflist_select_cancel(vf);
 
 	if (unlock_files && vf->marks_enabled)
 		{
@@ -325,6 +340,7 @@ static void vflist_store_clear(ViewFile *vf, gboolean unlock_files)
 	store = gtk_tree_view_get_model(GTK_TREE_VIEW(vf->listview));
 	gtk_tree_model_foreach(store, vflist_store_clear_cb, nullptr);
 	gtk_tree_store_clear(GTK_TREE_STORE(store));
+	vflist_select_cancel(vf);
 }
 
 void vflist_color_set(ViewFile *vf, FileData *fd, gboolean color_set)
@@ -666,7 +682,7 @@ void vflist_press_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 				else gtk_tree_selection_select_range(selection, tpath, anchor);
 				VFLIST(vf)->syncing_selection = FALSE;
 				vflist_selection_sync_cb(selection, vf);
-				VFLIST(vf)->select_fd = fd;
+				vflist_select_set(vf, fd);
 				gtk_widget_grab_focus(event.widget);
 				VFLIST(vf)->range_selection = TRUE;
 				return;
@@ -805,19 +821,22 @@ static void vflist_select_image(ViewFile *vf, FileData *sel_fd)
 static gboolean vflist_select_idle_cb(gpointer data)
 {
 	auto vf = static_cast<ViewFile *>(data);
+	VFLIST(vf)->select_idle_id = 0;
+	FileDataRef selected(VFLIST(vf)->select_fd);
+	vflist_select_set(vf, nullptr);
 
 	if (vf->layout)
 		{
 		vf_send_update(vf);
 
-		if (VFLIST(vf)->select_fd)
+		// Updating status can refresh the model. Only display a surviving selection,
+		// keeping our reference separate from any selection queued by that refresh.
+		if (selected && vflist_is_selected(vf, selected))
 			{
-			vflist_select_image(vf, VFLIST(vf)->select_fd);
-			VFLIST(vf)->select_fd = nullptr;
+			vflist_select_image(vf, selected);
 			}
 		}
 
-	VFLIST(vf)->select_idle_id = 0;
 	return G_SOURCE_REMOVE;
 }
 
@@ -834,7 +853,9 @@ static gboolean vflist_select_cb(GtkTreeSelection *, GtkTreeModel *store, GtkTre
 
 	if (!path_currently_selected && gtk_tree_model_get_iter(store, &iter, tpath))
 		{
-		gtk_tree_model_get(store, &iter, FILE_COLUMN_POINTER, &VFLIST(vf)->select_fd, -1);
+		FileData *fd = nullptr;
+		gtk_tree_model_get(store, &iter, FILE_COLUMN_POINTER, &fd, -1);
+		vflist_select_set(vf, fd);
 		}
 
 	if (vf->layout &&
@@ -1606,7 +1627,7 @@ void vflist_select_all(ViewFile *vf)
 	selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(vf->listview));
 	gtk_tree_selection_select_all(selection);
 
-	VFLIST(vf)->select_fd = nullptr;
+	vflist_select_set(vf, nullptr);
 }
 
 void vflist_select_none(ViewFile *vf)
@@ -1615,6 +1636,7 @@ void vflist_select_none(ViewFile *vf)
 
 	selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(vf->listview));
 	gtk_tree_selection_unselect_all(selection);
+	vflist_select_set(vf, nullptr);
 }
 
 static gboolean tree_model_iter_prev(GtkTreeModel *store, GtkTreeIter *iter)
@@ -2030,6 +2052,10 @@ gboolean vflist_refresh(ViewFile *vf)
 	                               vf->sort.method == SORT_EXIFTIMEDIGITIZED ||
 	                               vf->sort.method == SORT_MEDIA_TIME;
 	vflist_populate_view(vf, metadata_date || vf->collection);
+	if (VFLIST(vf)->select_fd && !vflist_is_selected(vf, VFLIST(vf)->select_fd))
+		{
+		vflist_select_cancel(vf);
+		}
 
 	DEBUG_LOG(DebugCategory::UI, 2, "vflist_refresh: free filelist"); // NOTRANSLATE: Diagnostic message.
 
@@ -2171,8 +2197,7 @@ gboolean vflist_set_fd(ViewFile *vf, FileData *dir_fd)
 	file_data_unref(vf->dir_fd);
 	vf->dir_fd = file_data_ref(dir_fd);
 
-	g_clear_handle_id(&(VFLIST(vf)->select_idle_id), g_source_remove);
-	VFLIST(vf)->select_fd = nullptr;
+	vflist_select_cancel(vf);
 	g_clear_pointer(&VFLIST(vf)->selection_anchor, gtk_tree_row_reference_free);
 	vf->click_fd = nullptr;
 	gtk_tree_selection_unselect_all(gtk_tree_view_get_selection(GTK_TREE_VIEW(vf->listview)));
@@ -2193,7 +2218,7 @@ void vflist_destroy_cb(ViewFile *vf)
 	g_clear_pointer(&VFLIST(vf)->selection_anchor, gtk_tree_row_reference_free);
 	file_data_unregister_notify_func(vf_notify_cb, vf);
 
-	g_clear_handle_id(&(VFLIST(vf)->select_idle_id), g_source_remove);
+	vflist_select_cancel(vf);
 	vf_refresh_idle_cancel(vf);
 	vf_thumb_stop(vf);
 	vf_star_stop(vf);

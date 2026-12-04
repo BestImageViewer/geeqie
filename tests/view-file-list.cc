@@ -3,6 +3,7 @@
 #include "gtest/gtest.h"
 
 #include <algorithm>
+#include <array>
 #include <cstring>
 #include <functional>
 #include <map>
@@ -531,6 +532,172 @@ TEST_P(RepeatedDelete, StatusPositionTracksDisplayedImageWithinSelection)
 	EXPECT_EQ(layout_selection_count(layout), 2U);
 	EXPECT_NE(std::strstr(gtk_label_get_text(GTK_LABEL(layout->info_status)), "3 / 3 files"), nullptr);
 }
+
+class PendingListSelection : public RepeatedDelete
+{
+protected:
+	void SetUp() override
+	{
+		if (!options) options = conf_options_new();
+		std::copy_n(options->class_filter, FILE_FORMAT_CLASSES, saved_classes.begin());
+		std::fill_n(options->class_filter, FILE_FORMAT_CLASSES, TRUE);
+		RepeatedDelete::SetUp();
+		if (!layout) return;
+		vf_thumb_set(layout->vf, std::get<1>(GetParam()));
+		vf_file_filter_set(layout->vf, TRUE);
+		gtk_editable_set_text(GTK_EDITABLE(layout->vf->file_filter.entry), "");
+		layout_image_set_fd(layout, nullptr);
+		vf_select_none(layout->vf);
+	}
+
+	void TearDown() override
+	{
+		RepeatedDelete::TearDown();
+		std::copy(saved_classes.begin(), saved_classes.end(), options->class_filter);
+	}
+
+	void select_row(int row)
+	{
+		g_autoptr(GtkTreePath) path = gtk_tree_path_new_from_indices(row, -1);
+		gtk_tree_selection_select_path(gtk_tree_view_get_selection(GTK_TREE_VIEW(layout->vf->listview)), path);
+	}
+
+	static bool activate_filter_action(GtkWidget *widget, const char *action)
+	{
+		if (GTK_IS_MENU_BUTTON(widget))
+			{
+			auto *popover = gtk_menu_button_get_popover(GTK_MENU_BUTTON(widget));
+			if (popover && gtk_widget_activate_action(GTK_WIDGET(popover), action, nullptr)) return true;
+			}
+		for (auto *child = gtk_widget_get_first_child(widget); child; child = gtk_widget_get_next_sibling(child))
+			{
+			if (activate_filter_action(child, action)) return true;
+			}
+		return false;
+	}
+
+	std::array<gboolean, FILE_FORMAT_CLASSES> saved_classes{};
+};
+
+TEST_P(PendingListSelection, PendingTargetOwnsAReferenceUntilReplacedOrDeselected)
+{
+	auto *vf = layout->vf;
+	auto *first = vf_index_get_data(vf, 0);
+	auto *second = vf_index_get_data(vf, 1);
+	ASSERT_NE(first, nullptr);
+	ASSERT_NE(second, nullptr);
+	const gint first_refs = first->ref;
+	const gint second_refs = second->ref;
+	select_row(0);
+	EXPECT_EQ(VFLIST(vf)->select_fd, first);
+	EXPECT_EQ(first->ref, first_refs + 1);
+	select_row(1);
+	EXPECT_EQ(VFLIST(vf)->select_fd, second);
+	EXPECT_EQ(first->ref, first_refs);
+	EXPECT_EQ(second->ref, second_refs + 1);
+	vf_select_none(vf);
+	EXPECT_EQ(VFLIST(vf)->select_fd, nullptr);
+	EXPECT_EQ(second->ref, second_refs);
+}
+
+TEST_P(PendingListSelection, SelectingNoClassesCancelsPendingImageAndRefreshesOnce)
+{
+	auto *vf = layout->vf;
+	ASSERT_EQ(layout_image_get_fd(layout), nullptr);
+	select_row(0);
+	ASSERT_NE(VFLIST(vf)->select_fd, nullptr);
+	ASSERT_NE(VFLIST(vf)->select_idle_id, 0U);
+	struct StatusCounter
+	{
+		ViewFile *vf;
+		decltype(vf->func_status) original = vf->func_status;
+		gpointer data = vf->data_status;
+		int calls = 0;
+		~StatusCounter() { vf_set_status_func(vf, original, data); }
+	} counter{vf};
+	vf_set_status_func(vf, +[](ViewFile *vf, gpointer data)
+		{
+		auto *counter = static_cast<StatusCounter *>(data);
+		++counter->calls;
+		if (counter->original) counter->original(vf, counter->data);
+		}, &counter);
+	ASSERT_TRUE(activate_filter_action(vf->file_filter.frame, "file-filter.class-select-none"));
+	EXPECT_EQ(counter.calls, 1);
+	EXPECT_EQ(vf_count(vf), 0U);
+	EXPECT_EQ(VFLIST(vf)->select_fd, nullptr);
+	EXPECT_EQ(VFLIST(vf)->select_idle_id, 0U);
+	EXPECT_EQ(layout_image_get_fd(layout), nullptr);
+	for (const auto enabled : options->class_filter) EXPECT_FALSE(enabled);
+	for (int i = 0; i < 50; ++i) g_main_context_iteration(nullptr, FALSE);
+	EXPECT_EQ(layout_image_get_fd(layout), nullptr);
+	counter.calls = 0;
+	ASSERT_TRUE(activate_filter_action(vf->file_filter.frame, "file-filter.class-select-all"));
+	EXPECT_EQ(counter.calls, 1);
+	EXPECT_EQ(vf_count(vf), 3U);
+	for (const auto enabled : options->class_filter) EXPECT_TRUE(enabled);
+}
+
+TEST_P(PendingListSelection, FilteringPendingTargetOutKeepsTheReplacementSelection)
+{
+	auto *vf = layout->vf;
+	FileDataRef target(vf_index_get_data(vf, 0));
+	select_row(0);
+	ASSERT_EQ(VFLIST(vf)->select_fd, target);
+	gtk_editable_set_text(GTK_EDITABLE(vf->file_filter.entry), "2\\.jpg$");
+	ASSERT_EQ(vf_count(vf), 1U);
+	EXPECT_NE(VFLIST(vf)->select_fd, target);
+	const gint64 deadline = g_get_monotonic_time() + G_TIME_SPAN_SECOND;
+	while (VFLIST(vf)->select_idle_id && g_get_monotonic_time() < deadline)
+		{
+		g_main_context_iteration(nullptr, FALSE);
+		g_usleep(1000);
+		}
+	EXPECT_EQ(VFLIST(vf)->select_idle_id, 0U);
+	EXPECT_EQ(VFLIST(vf)->select_fd, nullptr);
+	EXPECT_EQ(layout_image_get_fd(layout), vf_index_get_data(vf, 0));
+	EXPECT_NE(layout_image_get_fd(layout), target);
+}
+
+TEST_P(PendingListSelection, StatusRefreshCannotDisplayAFileRemovedDuringTheSelectionIdle)
+{
+	auto *vf = layout->vf;
+	select_row(0);
+	ASSERT_NE(VFLIST(vf)->select_idle_id, 0U);
+	struct RefreshOnStatus
+	{
+		ViewFile *vf;
+		decltype(vf->func_status) original = vf->func_status;
+		gpointer data = vf->data_status;
+		bool refreshed = false;
+		~RefreshOnStatus() { vf_set_status_func(vf, original, data); }
+	} refresh{vf};
+	vf_set_status_func(vf, +[](ViewFile *vf, gpointer data)
+		{
+		auto *refresh = static_cast<RefreshOnStatus *>(data);
+		if (!refresh->refreshed)
+			{
+			refresh->refreshed = true;
+			std::fill_n(options->class_filter, FILE_FORMAT_CLASSES, FALSE);
+			vf_refresh(vf);
+			}
+		if (refresh->original) refresh->original(vf, refresh->data);
+		}, &refresh);
+	const gint64 deadline = g_get_monotonic_time() + G_TIME_SPAN_SECOND;
+	while (VFLIST(vf)->select_idle_id && g_get_monotonic_time() < deadline)
+		{
+		g_main_context_iteration(nullptr, FALSE);
+		g_usleep(1000);
+		}
+	EXPECT_TRUE(refresh.refreshed);
+	EXPECT_EQ(VFLIST(vf)->select_idle_id, 0U);
+	EXPECT_EQ(VFLIST(vf)->select_fd, nullptr);
+	EXPECT_EQ(vf_count(vf), 0U);
+	EXPECT_EQ(layout_image_get_fd(layout), nullptr);
+}
+
+INSTANTIATE_TEST_SUITE_P(FileViews, PendingListSelection,
+                        testing::Values(std::make_tuple(FILEVIEW_LIST, false),
+                                        std::make_tuple(FILEVIEW_LIST, true)));
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
 G_GNUC_END_IGNORE_DEPRECATIONS
 #endif
