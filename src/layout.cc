@@ -162,6 +162,7 @@ void layout_load_attributes(LayoutOptions &lop, const gchar **attribute_names, c
 		if (READ_INT_FULL("main_window.w", lop.main_window.rect.width)) continue;
 		if (READ_INT_FULL("main_window.h", lop.main_window.rect.height)) continue;
 		if (READ_BOOL(lop, main_window.maximized)) continue;
+		if (READ_BOOL(lop, main_window.fullscreen)) continue;
 		if (g_strcmp0(option, "main_window.preferred_monitor") == 0)
 			{
 			window_placements_set_preferred(lop.main_window.placements, value);
@@ -252,6 +253,7 @@ LayoutOptions init_layout_options(const gchar **attribute_names, const gchar **a
 	lop.home_path = nullptr;
 	lop.id = g_strdup("null");
 	lop.main_window.maximized = FALSE;
+	lop.main_window.fullscreen = FALSE;
 	lop.main_window.placements = {};
 	lop.main_window.rect = {0, 0, 1200, 800};
 	if (auto *display = gdk_display_get_default())
@@ -3050,8 +3052,8 @@ void layout_show_config_window(LayoutWindow *lw)
 /**
  * @brief Records the placement of a main window on the monitor it is on.
  *
- * The position of a maximized window is recorded too, so that it is
- * maximized again on the same monitor, but its unmaximized size is kept.
+ * The position of a maximized or fullscreen window is recorded too, so that
+ * it is restored on the same monitor, but its normal geometry is kept.
  */
 static void layout_record_placement(LayoutWindow *lw)
 {
@@ -3066,10 +3068,15 @@ static void layout_record_placement(LayoutWindow *lw)
 	placement.rect = {x, y, main_window.rect.width, main_window.rect.height};
 	placement.maximized = main_window.maximized;
 
-	if (main_window.maximized)
+	if (main_window.maximized || main_window.fullscreen)
 		{
 		const WindowPlacement *previous = window_placements_find(main_window.placements, placement.monitor);
-		if (previous) placement.rect = previous->rect;
+		if (previous)
+			{
+			placement.rect = previous->rect;
+			/* A fullscreen window does not reliably report whether it was maximized */
+			if (main_window.fullscreen) placement.maximized = previous->maximized;
+			}
 		}
 
 	window_placements_record(main_window.placements, placement, window_position_monitor_connected);
@@ -3079,10 +3086,15 @@ void layout_sync_options_with_current_state(LayoutWindow *lw)
 {
 	if (!layout_valid(&lw)) return;
 
-	lw->options.main_window.maximized =  window_maximized(lw->window);
-	if (!lw->options.main_window.maximized)
+	lw->options.main_window.fullscreen = options->save_window_fullscreen && gtk_window_is_fullscreen(GTK_WINDOW(lw->window));
+	/* The geometry of a fullscreen window is that of its monitor, so keep the previous one */
+	if (!lw->options.main_window.fullscreen)
 		{
-		layout_geometry_get(lw, lw->options.main_window.rect);
+		lw->options.main_window.maximized = window_maximized(lw->window);
+		if (!lw->options.main_window.maximized)
+			{
+			layout_geometry_get(lw, lw->options.main_window.rect);
+			}
 		}
 
 	if (options->save_window_monitor) layout_record_placement(lw);
@@ -3209,11 +3221,11 @@ static gboolean layout_delete_cb(GtkWidget *, gpointer data)
 }
 
 /**
- * @brief Moves a main window to its placement, then restores its maximized state.
+ * @brief Moves a main window to its placement, then restores its maximized and fullscreen state.
  *
  * Positions can only be set once the window has a native surface, and a
- * window is maximized on the monitor it is on, so maximizing waits until the
- * window has been moved.
+ * window is maximized or made fullscreen on the monitor it is on, so both wait
+ * until the window has been moved.
  */
 static void layout_window_restore_placement_cb(GtkWidget *widget, gpointer data)
 {
@@ -3225,6 +3237,7 @@ static void layout_window_restore_placement_cb(GtkWidget *widget, gpointer data)
 	window_position_set(GTK_WINDOW(widget), placement.monitor, placement.rect.x, placement.rect.y);
 
 	if (placement.maximized) gtk_window_maximize(GTK_WINDOW(widget));
+	if (lw->options.main_window.fullscreen) gtk_window_fullscreen(GTK_WINDOW(widget));
 }
 
 static gboolean move_window_to_workspace_cb(gpointer data)
@@ -3349,6 +3362,8 @@ static LayoutWindow *layout_new(const LayoutOptions &lop)
 
 	if (options->save_window_positions || isfile(default_path))
 		{
+		if (!options->save_window_fullscreen) lw->options.main_window.fullscreen = FALSE;
+
 		const WindowPlacement *placement = options->save_window_monitor ? window_placements_choose(lw->options.main_window.placements, window_position_monitor_connected) : nullptr;
 		if (placement)
 			{
@@ -3363,6 +3378,10 @@ static LayoutWindow *layout_new(const LayoutOptions &lop)
 		if (!placement && lw->options.main_window.maximized)
 			{
 			gtk_window_maximize(GTK_WINDOW(lw->window));
+			}
+		if (!placement && lw->options.main_window.fullscreen)
+			{
+			gtk_window_fullscreen(GTK_WINDOW(lw->window));
 			}
 
 		g_idle_add(move_window_to_workspace_cb, lw);
@@ -3464,6 +3483,7 @@ static void layout_write_attributes(const LayoutOptions &lop, RcString &rc)
 	WRITE_NL(); WRITE_INT_FULL("main_window.w", lop.main_window.rect.width);
 	WRITE_NL(); WRITE_INT_FULL("main_window.h", lop.main_window.rect.height);
 	WRITE_NL(); WRITE_BOOL(lop, main_window.maximized);
+	WRITE_NL(); WRITE_BOOL(lop, main_window.fullscreen);
 	WRITE_NL(); WRITE_CHAR_FULL("main_window.preferred_monitor", lop.main_window.placements.preferred);
 	WRITE_NL(); WRITE_CHAR_FULL("main_window.placements", window_placements_to_string(lop.main_window.placements).c_str());
 	WRITE_NL(); WRITE_INT(lop, main_window.hdivider_pos);

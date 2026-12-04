@@ -85,6 +85,7 @@ struct LayoutOptions
 	struct {
 		GdkRectangle rect;
 		gboolean maximized;
+		gboolean fullscreen;          /**< The window itself fills its monitor, independent of the image fullscreen window */
 		gint hdivider_pos;
 		gint vdivider_pos;
 		WindowPlacements placements; /**< Geometry on each monitor the window was used on */

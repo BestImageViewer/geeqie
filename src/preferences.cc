@@ -479,6 +479,7 @@ static void config_window_apply(const ConfOptions *c_options)
 	options->save_window_positions = c_options->save_window_positions;
 	options->save_window_workspace = c_options->save_window_workspace;
 	options->save_window_monitor = c_options->save_window_monitor;
+	options->save_window_fullscreen = c_options->save_window_fullscreen;
 	options->save_dialog_window_positions = c_options->save_dialog_window_positions;
 	options->hide_window_decorations = c_options->hide_window_decorations;
 	options->show_window_ids = c_options->show_window_ids;
@@ -2575,6 +2576,11 @@ static void config_tab_windows(GtkWidget *notebook, ConfOptions *c_options)
 		gtk_widget_set_tooltip_text(checkbox, _("Restore the main window on the monitor it was last used on, with the size it had there"));
 		pref_checkbox_link_sensitivity(ct_button, checkbox);
 		}
+
+	checkbox = pref_checkbox_new_int(group, _("Remember main window fullscreen"),
+	                                 options->save_window_fullscreen, &c_options->save_window_fullscreen);
+	gtk_widget_set_tooltip_text(checkbox, _("Open the main window in fullscreen when it was fullscreen at the end of the last session"));
+	pref_checkbox_link_sensitivity(ct_button, checkbox);
 
 	pref_checkbox_new_int(group, _("Remember tool state (float/hidden)"),
 			      options->tools_restore_state, &c_options->tools_restore_state);

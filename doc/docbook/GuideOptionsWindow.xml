@@ -41,6 +41,18 @@
     <variablelist>
       <varlistentry>
         <term>
+          <guilabel>Remember main window fullscreen</guilabel>
+        </term>
+        <listitem>
+          <para>
+            Opens the main window in fullscreen when it was fullscreen at the end of the last session. Its normal size is kept for when it leaves fullscreen. This is separate from the fullscreen image view.
+          </para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
+    <variablelist>
+      <varlistentry>
+        <term>
           <guilabel>Remember tool state</guilabel>
         </term>
         <listitem>
