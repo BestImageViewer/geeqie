@@ -183,9 +183,9 @@ static void thumb_loader_done_cb(ImageLoader *il, gpointer data)
 		return;
 		}
 
-	if (tl->cache_hit && pw != tl->max_w && ph != tl->max_h)
+	if (tl->cache_hit && pw < tl->max_w && ph < tl->max_h)
 		{
-		/* requested thumbnail size may have changed, load original */
+		/* cached thumbnail is smaller than requested, load original */
 		DEBUG_LOG(DebugCategory::THUMBNAILS, 2, "thumbnail size mismatch, regenerating: %s", tl->fd->path);
 		tl->cache_hit = FALSE;
 
@@ -216,7 +216,8 @@ static void thumb_loader_done_cb(ImageLoader *il, gpointer data)
 			if (tl->fd->thumb_pixbuf) g_object_unref(tl->fd->thumb_pixbuf);
 			tl->fd->thumb_pixbuf = gdk_pixbuf_scale_simple(pixbuf, w, h, options->thumbnails.quality);
 			}
-		save = TRUE;
+		/* keep a larger cached thumbnail, loaded for a larger request */
+		save = !tl->cache_hit;
 		}
 	else
 		{
