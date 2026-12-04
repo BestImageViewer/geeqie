@@ -199,6 +199,13 @@ void vf_refresh_idle_cancel(ViewFile *vf);
 void vf_notify_cb(FileData *fd, NotifyType type, gpointer data);
 
 void vf_thumb_update(ViewFile *vf);
+/**
+ * @brief Returns the thumbnail size to load, in pixels
+ *
+ * The icon view shows thumbnails at the configured size in logical pixels,
+ * so it loads them at the display scale to keep them sharp.
+ */
+void vf_thumb_request_size(ViewFile *vf, gint &width, gint &height);
 void vf_thumb_cleanup(ViewFile *vf);
 void vf_thumb_stop(ViewFile *vf);
 void vf_set_thumb_fd(ViewFile *vf, FileData *fd);

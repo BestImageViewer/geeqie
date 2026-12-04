@@ -3033,7 +3033,10 @@ static gboolean vf_thumb_next(ViewFile *vf)
 
 	thumb_loader_free(vf->thumbs_loader);
 
-	vf->thumbs_loader = thumb_loader_new(options->thumbnails.size.width, options->thumbnails.size.height);
+	gint request_width;
+	gint request_height;
+	vf_thumb_request_size(vf, request_width, request_height);
+	vf->thumbs_loader = thumb_loader_new(request_width, request_height);
 	thumb_loader_set_callbacks(vf->thumbs_loader,
 				   vf_thumb_done_cb,
 				   vf_thumb_error_cb,
@@ -3072,6 +3075,14 @@ void vf_thumb_continue(ViewFile *vf)
 	if (vf->thumbs_running || (vf->type == FILEVIEW_LIST && !VFLIST(vf)->thumbs_enabled)) return;
 	vf->thumbs_running = TRUE;
 	while (vf_thumb_next(vf));
+}
+
+void vf_thumb_request_size(ViewFile *vf, gint &width, gint &height)
+{
+	const gint scale = (vf->type == FILEVIEW_ICON && vf->listview) ? gtk_widget_get_scale_factor(vf->listview) : 1;
+
+	width = options->thumbnails.size.width * scale;
+	height = options->thumbnails.size.height * scale;
 }
 
 void vf_thumb_update(ViewFile *vf)

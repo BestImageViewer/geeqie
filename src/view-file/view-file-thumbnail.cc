@@ -12,6 +12,7 @@
 #include "color-label.h"
 #include "filedata.h"
 #include "options.h"
+#include "thumb.h"
 #include "view-file-icon.h"
 #include "view-file-list.h"
 #include "view-file.h"
@@ -28,6 +29,7 @@ struct ViewFileThumbnails
 	guint idle_id = 0;
 	gulong map_handler = 0;
 	gulong unmap_handler = 0;
+	gulong scale_handler = 0;
 	std::vector<GtkAdjustment *> adjustments;
 };
 
@@ -177,6 +179,9 @@ void vf_thumbnail_init(ViewFile *vf)
 		{ vf_thumbnail_schedule(static_cast<ViewFile *>(data)); }), vf);
 	vf->thumbnails->unmap_handler = g_signal_connect(vf->listview, "unmap", G_CALLBACK(+[](GtkWidget *, gpointer data)
 		{ vf_thumbnail_schedule(static_cast<ViewFile *>(data)); }), vf);
+	// Moving to a display with another scale needs thumbnails at another size.
+	vf->thumbnails->scale_handler = g_signal_connect(vf->listview, "notify::scale-factor", G_CALLBACK(+[](GObject *, GParamSpec *, gpointer data)
+		{ vf_thumbnail_schedule(static_cast<ViewFile *>(data)); }), vf);
 }
 
 void vf_thumbnail_destroy(ViewFile *vf)
@@ -192,6 +197,7 @@ void vf_thumbnail_destroy(ViewFile *vf)
 		{
 		g_signal_handler_disconnect(vf->listview, vf->thumbnails->map_handler);
 		g_signal_handler_disconnect(vf->listview, vf->thumbnails->unmap_handler);
+		g_signal_handler_disconnect(vf->listview, vf->thumbnails->scale_handler);
 		}
 	views.erase(std::remove(views.begin(), views.end(), vf), views.end());
 	delete vf->thumbnails;
@@ -238,10 +244,14 @@ FileData *vf_thumbnail_next(ViewFile *vf)
 {
 	if (!vf->thumbnails || vf->thumbnails->model_dirty) return nullptr;
 	auto &state = *vf->thumbnails;
+	gint request_width;
+	gint request_height;
+	vf_thumb_request_size(vf, request_width, request_height);
 	while (state.next < state.queue.size())
 		{
 		auto *fd = state.queue[state.next++];
-		if (!fd->thumb_pixbuf)
+		/* Also reload thumbnails loaded smaller, for example for another display scale */
+		if (!thumb_pixbuf_satisfies(fd->thumb_pixbuf, request_width, request_height))
 			{
 			DEBUG_LOG(DebugCategory::CACHE, 3, "Thumbnail memory miss: %s", fd->path); // NOTRANSLATE: Cache diagnostic.
 			return fd;

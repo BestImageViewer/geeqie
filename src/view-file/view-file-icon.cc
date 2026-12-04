@@ -1615,6 +1615,30 @@ static void vficon_mark_toggled_cb(GtkCheckButton *button, gpointer)
 	if (active != file_data_get_mark(fd, mark)) file_data_set_mark(fd, mark, active);
 }
 
+/**
+ * @brief Creates the paintable showing a thumbnail at its logical size
+ *
+ * Thumbnails loaded for a high resolution display have more pixels than
+ * the configured thumbnail size; they are shown fitted into that size
+ * instead of enlarged. Smaller images keep their size.
+ */
+static GdkPaintable *vficon_thumb_paintable(GdkPixbuf *pixbuf)
+{
+	if (!pixbuf) return nullptr;
+
+	const gint pixbuf_width = gdk_pixbuf_get_width(pixbuf);
+	const gint pixbuf_height = gdk_pixbuf_get_height(pixbuf);
+	gint width = pixbuf_width;
+	gint height = pixbuf_height;
+	if (pixbuf_width > options->thumbnails.size.width || pixbuf_height > options->thumbnails.size.height)
+		{
+		pixbuf_scale_aspect(options->thumbnails.size.width, options->thumbnails.size.height,
+		                    pixbuf_width, pixbuf_height, width, height);
+		}
+
+	return pixbuf_to_sized_paintable(pixbuf, width, height);
+}
+
 static void vficon_item_update(ViewFileIconItem *item, GtkWidget *child)
 {
 	auto *vf = static_cast<ViewFile *>(g_object_get_data(G_OBJECT(child), VIEW_FILE_ICON_DATA_KEY));
@@ -1626,8 +1650,8 @@ static void vficon_item_update(ViewFileIconItem *item, GtkWidget *child)
 	gtk_widget_set_tooltip_text(child, VFICON(vf)->show_text ? nullptr : fd->name);
 
 	auto *picture = static_cast<GtkWidget *>(g_object_get_data(G_OBJECT(child), "view-file-picture"));
-	g_autoptr(GdkTexture) texture = fd->thumb_pixbuf ? pixbuf_to_texture(fd->thumb_pixbuf) : nullptr;
-	gtk_picture_set_paintable(GTK_PICTURE(picture), GDK_PAINTABLE(texture));
+	g_autoptr(GdkPaintable) thumb = vficon_thumb_paintable(fd->thumb_pixbuf);
+	gtk_picture_set_paintable(GTK_PICTURE(picture), thumb);
 	gtk_widget_set_size_request(picture, vficon_get_icon_width(vf), options->thumbnails.size.height);
 
 	g_autoptr(GString) name_sidecars = g_string_new(nullptr);
