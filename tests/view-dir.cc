@@ -13,6 +13,7 @@
 #include "compat.h"
 #include "filedata.h"
 #include "filefilter.h"
+#include "intl.h"
 #include "layout.h"
 #include "options.h"
 #include "ui-fileops.h"
@@ -54,6 +55,26 @@ bool wait_for_drop(const std::function<bool()> &ready)
 		g_usleep(1000);
 		}
 	return false;
+}
+
+GtkWidget *find_menu_item(GtkWidget *widget, const char *label)
+{
+	if (GTK_IS_LABEL(widget) && g_strcmp0(gtk_label_get_label(GTK_LABEL(widget)), label) == 0)
+		return gtk_widget_get_ancestor(widget, g_type_from_name("GtkModelButton"));
+	for (auto *child = gtk_widget_get_first_child(widget); child; child = gtk_widget_get_next_sibling(child))
+		if (auto *item = find_menu_item(child, label)) return item;
+	return nullptr;
+}
+
+GtkWindow *find_folder_dialog()
+{
+	auto *windows = gtk_window_get_toplevels();
+	for (guint i = 0; i < g_list_model_get_n_items(windows); ++i)
+		{
+		g_autoptr(GtkWindow) window = GTK_WINDOW(g_list_model_get_item(windows, i));
+		if (g_object_get_data(G_OBJECT(window), "folder-contents-data")) return GTK_WINDOW(g_steal_pointer(&window));
+		}
+	return nullptr;
 }
 
 struct DropMenu
@@ -466,6 +487,95 @@ TEST_P(ViewDirNewFolder, RefreshPreservesOpenContextMenuAndTarget)
 	gtk_popover_popdown(GTK_POPOVER(popover));
 	drain_events();
 	g_object_unref(popover);
+}
+
+TEST_P(ViewDirNewFolder, FolderMenuActionSurvivesClosureAndRefresh)
+{
+	g_autofree gchar *path = g_build_filename(directory, "menu-target", nullptr);
+	ASSERT_EQ(g_mkdir(path, 0700), 0);
+	auto target = FileData::new_dir(path);
+	vd_refresh(vd);
+	vd_pop_menu(vd, target, vd->view, 10, 10);
+	drain_events();
+	auto *item = find_menu_item(vd->popup, _("Find _duplicates…"));
+	ASSERT_NE(item, nullptr);
+	vd_refresh(vd);
+	// Model refresh and pointer navigation can replace the transient click target.
+	vd->click_fd = nullptr;
+	ASSERT_TRUE(gtk_widget_activate(item));
+	g_autoptr(GtkWindow) dialog = nullptr;
+	EXPECT_TRUE(wait_for_drop([&dialog]() { dialog = find_folder_dialog(); return dialog != nullptr; }));
+	if (dialog) gtk_window_close(dialog);
+	drain_events();
+	EXPECT_EQ(vd->popup, nullptr);
+}
+
+TEST_P(ViewDirNewFolder, ReplacedFolderMenusKeepTheirOwnTargets)
+{
+	g_autofree gchar *first_path = g_build_filename(directory, "first", nullptr);
+	g_autofree gchar *second_path = g_build_filename(directory, "second", nullptr);
+	ASSERT_EQ(g_mkdir(first_path, 0700), 0);
+	ASSERT_EQ(g_mkdir(second_path, 0700), 0);
+	auto first = FileData::new_dir(first_path);
+	auto second = FileData::new_dir(second_path);
+	vd_refresh(vd);
+	const int first_refs = first->ref;
+	vd_pop_menu(vd, first, vd->view, 10, 10);
+	g_autoptr(GtkWidget) old_popup = GTK_WIDGET(g_object_ref(vd->popup));
+	EXPECT_GT(first->ref, first_refs);
+	vd->click_fd = second;
+	vd_pop_menu(vd, second, vd->view, 20, 20);
+	auto *current = vd->popup;
+	ASSERT_NE(current, old_popup);
+	EXPECT_EQ(vd->click_fd, second);
+	g_signal_emit_by_name(old_popup, "closed");
+	g_clear_object(&old_popup);
+	drain_events();
+	EXPECT_EQ(vd->popup, current);
+	EXPECT_EQ(vd->click_fd, second);
+	vd_pop_menu_close(vd);
+	EXPECT_EQ(vd->popup, nullptr);
+}
+
+TEST_P(ViewDirNewFolder, CancelledFolderMenuReleasesItsTarget)
+{
+	const int references = layout.dir_fd->ref;
+	vd_pop_menu(vd, layout.dir_fd, vd->view, 10, 10);
+	drain_events();
+	EXPECT_GT(layout.dir_fd->ref, references);
+	gtk_popover_popdown(GTK_POPOVER(vd->popup));
+	EXPECT_TRUE(wait_for_drop([this]() { return vd->popup == nullptr; }));
+	EXPECT_EQ(vd->click_fd, nullptr);
+	EXPECT_EQ(layout.dir_fd->ref, references);
+}
+
+TEST_P(ViewDirNewFolder, FolderMenuCleanupPreservesPendingDrop)
+{
+	vd_pop_menu(vd, layout.dir_fd, vd->view, 10, 10);
+	vd->drop_fd = layout.dir_fd;
+	vd->drop_fd_ref.reset(layout.dir_fd);
+	vd->drop_list = g_list_append(nullptr, file_data_ref(layout.dir_fd));
+	auto *pending = vd->drop_list;
+	vd_pop_menu_close(vd);
+	EXPECT_EQ(vd->drop_list, pending);
+	EXPECT_EQ(vd->drop_fd, layout.dir_fd);
+	drain_events();
+	EXPECT_EQ(vd->drop_list, pending);
+}
+
+TEST_P(ViewDirNewFolder, ClosingFolderMenuSurvivesViewDestruction)
+{
+	vd_pop_menu(vd, layout.dir_fd, vd->view, 10, 10);
+	g_autoptr(GtkWidget) popup = GTK_WIDGET(g_object_ref(vd->popup));
+	gtk_popover_popdown(GTK_POPOVER(popup));
+	gtk_window_set_child(GTK_WINDOW(layout.window), nullptr);
+	vd = nullptr;
+	drain_events();
+	EXPECT_EQ(gtk_widget_get_parent(popup), nullptr);
+	// No callback should retain a pointer to the destroyed ViewDir.
+	g_signal_emit_by_name(popup, "closed");
+	g_clear_object(&popup);
+	drain_events();
 }
 
 TEST_P(ViewDirNewFolder, EscapeCancelsWithoutCreatingDirectory)

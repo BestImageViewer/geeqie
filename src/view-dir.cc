@@ -253,6 +253,8 @@ void vd_pop_menu_close(ViewDir *vd)
 {
 	if (!vd || !vd->popup) return;
 	g_autoptr(GtkWidget) popup = GTK_WIDGET(g_object_ref(vd->popup));
+	g_signal_handlers_disconnect_by_data(popup, vd);
+	vd_popup_destroy_cb(popup, vd);
 	gtk_popover_popdown(GTK_POPOVER(popup));
 	if (gtk_widget_get_parent(popup)) gtk_widget_unparent(popup);
 }
@@ -266,13 +268,7 @@ static void vd_destroy_cb(GtkWidget *widget, gpointer data)
 	g_object_set_data(G_OBJECT(vd->view), VIEW_DIR_DATA_KEY, nullptr);
 	file_data_unregister_notify_func(vd_notify_cb, vd);
 
-	if (vd->popup)
-		{
-		g_signal_handlers_disconnect_matched(G_OBJECT(vd->popup), G_SIGNAL_MATCH_DATA,
-						     0, 0, nullptr, nullptr, vd);
-		gtk_popover_popdown(GTK_POPOVER(vd->popup));
-		gtk_widget_unparent(vd->popup);
-		}
+	vd_pop_menu_close(vd);
 
 	switch (vd->type)
 		{
@@ -503,19 +499,23 @@ void vd_color_set(ViewDir *vd, FileData *fd, gint color_set)
 G_GNUC_END_IGNORE_DEPRECATIONS
 #endif
 
-void vd_popup_destroy_cb(GtkWidget *, gpointer data)
+void vd_popup_destroy_cb(GtkWidget *widget, gpointer data)
 {
-	auto vd = static_cast<ViewDir *>(data);
-
-	vd_color_set(vd, vd->click_fd, FALSE);
-	vd->click_fd = nullptr;
+	auto *vd = static_cast<ViewDir *>(data);
+	if (vd->popup != widget) return;
+	auto *target = static_cast<FileData *>(g_object_get_data(G_OBJECT(widget), "directory-popup-target")); // NOTRANSLATE: Owned popup target.
+	vd_color_set(vd, target, FALSE);
+	if (vd->click_fd == target) vd->click_fd = nullptr;
+	g_signal_handlers_disconnect_by_data(widget, vd);
 	vd->popup = nullptr;
+	g_object_set_data(G_OBJECT(widget), "directory-popup-target", nullptr); // NOTRANSLATE: Release owned popup target.
+}
 
-	vd_color_set(vd, vd->drop_fd, FALSE);
-	file_data_list_free(vd->drop_list);
-	vd->drop_list = nullptr;
-	vd->drop_fd = nullptr;
-	vd->drop_fd_ref.reset(nullptr);
+static FileData *vd_pop_menu_target(ViewDir *vd)
+{
+	if (vd->popup)
+		return static_cast<FileData *>(g_object_get_data(G_OBJECT(vd->popup), "directory-popup-target")); // NOTRANSLATE: Owned popup target.
+	return vd->click_fd;
 }
 
 /*
@@ -677,15 +677,16 @@ static void vd_pop_menu_up_cb(GSimpleAction *, GVariant *, gpointer data)
 static void vd_pop_menu_slide_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto vd = static_cast<ViewDir *>(data);
+	FileDataRef target(vd_pop_menu_target(vd));
 
 	if (!vd->layout) return;
-	if (!vd->click_fd) return;
+	if (!target) return;
 
-	if (vd_is_collection(vd->click_fd))
+	if (vd_is_collection(target))
 		{
-		if (!layout_set_path(vd->layout, vd->click_fd->path)) return;
+		if (!layout_set_path(vd->layout, target->path)) return;
 		}
-	else if (!layout_set_fd(vd->layout, vd->click_fd)) return;
+	else if (!layout_set_fd(vd->layout, target)) return;
 	layout_select_none(vd->layout);
 	layout_image_slideshow_stop(vd->layout);
 	layout_image_slideshow_start(vd->layout);
@@ -694,29 +695,31 @@ static void vd_pop_menu_slide_cb(GSimpleAction *, GVariant *, gpointer data)
 static void vd_pop_menu_slide_rec_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto *vd = static_cast<ViewDir *>(data);
-	if (!vd->layout || !vd->click_fd) return;
+	FileDataRef target(vd_pop_menu_target(vd));
+	if (!vd->layout || !target) return;
 
-	GList *list = filelist_recursive_full(vd->click_fd, vd->layout->options.file_view_list_sort);
+	GList *list = filelist_recursive_full(target, vd->layout->options.file_view_list_sort);
 
 	layout_image_slideshow_stop(vd->layout);
-	layout_image_slideshow_start_from_list(vd->layout, list, vd->click_fd);
+	layout_image_slideshow_start_from_list(vd->layout, list, target);
 }
 
 template<gboolean recursive>
 static void vd_pop_menu_dupe_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto *vd = static_cast<ViewDir *>(data);
-	if (!vd->click_fd) return;
+	FileDataRef target(vd_pop_menu_target(vd));
+	if (!target) return;
 
 	g_autoptr(FileDataList) list = nullptr;
 
 	if (recursive)
 		{
-		list = g_list_append(list, file_data_ref(vd->click_fd));
+		list = g_list_append(list, file_data_ref(target));
 		}
 	else
 		{
-		filelist_read(vd->click_fd, &list, nullptr);
+		filelist_read(target, &list, nullptr);
 		list = filelist_filter(list, FALSE);
 		}
 
@@ -727,9 +730,10 @@ static void vd_pop_menu_dupe_cb(GSimpleAction *, GVariant *, gpointer data)
 static void vd_pop_menu_dupe_dialog_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto *vd = static_cast<ViewDir *>(data);
-	if (!vd->click_fd) return;
-	auto directory = std::make_shared<FileDataRef>(vd->click_fd);
-	folder_contents_dialog(vd->widget, _("Find duplicates"), vd->click_fd->path, _("Find duplicates"),
+	FileDataRef target(vd_pop_menu_target(vd));
+	if (!target) return;
+	auto directory = std::make_shared<FileDataRef>(static_cast<FileData *>(target));
+	folder_contents_dialog(vd->widget, _("Find duplicates"), target->path, _("Find duplicates"),
 		[directory](bool, bool recursive)
 			{
 			g_autoptr(FileDataList) list = g_list_append(nullptr, file_data_ref(*directory));
@@ -740,7 +744,7 @@ static void vd_pop_menu_dupe_dialog_cb(GSimpleAction *, GVariant *, gpointer dat
 static void vd_pop_menu_delete_default_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto *vd = static_cast<ViewDir *>(data);
-	FileDataRef fd(vd->click_fd);
+	FileDataRef fd(vd_pop_menu_target(vd));
 	if (!fd) return;
 	if (vd_is_collection(fd))
 		file_util_delete_single(fd, vd->widget, options->file_ops.safe_delete_enable && !options->file_ops.no_trash);
@@ -753,7 +757,7 @@ static void vd_pop_menu_delete_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto vd = static_cast<ViewDir *>(data);
 
-	FileDataRef fd(vd->click_fd);
+	FileDataRef fd(vd_pop_menu_target(vd));
 	if (!fd) return;
 	if (vd_is_collection(fd))
 		file_util_delete_single(fd, vd->widget, trash);
@@ -765,34 +769,38 @@ template<gboolean move>
 static void vd_pop_menu_restore_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto *vd = static_cast<ViewDir *>(data);
-	if (!vd->click_fd) return;
-	file_util_safe_trash_restore_async(vd->click_fd->path, move, vd->widget);
+	FileDataRef target(vd_pop_menu_target(vd));
+	if (!target) return;
+	file_util_safe_trash_restore_async(target->path, move, vd->widget);
 	vd_refresh(vd);
 }
 
 static void vd_pop_menu_restore_elsewhere_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto *vd = static_cast<ViewDir *>(data);
-	if (vd->click_fd) file_util_safe_trash_restore_choose(vd->click_fd->path, TRUE, vd->widget);
+	FileDataRef target(vd_pop_menu_target(vd));
+	if (target) file_util_safe_trash_restore_choose(target->path, TRUE, vd->widget);
 }
 
 template<gboolean quoted>
 static void vd_pop_menu_copy_path_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto vd = static_cast<ViewDir *>(data);
+	FileDataRef target(vd_pop_menu_target(vd));
 
-	if (!vd->click_fd) return;
+	if (!target) return;
 
-	file_util_copy_path_to_clipboard(vd->click_fd, quoted, ClipboardAction::COPY);
+	file_util_copy_path_to_clipboard(target, quoted, ClipboardAction::COPY);
 }
 
 static void vd_pop_menu_cut_path_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto vd = static_cast<ViewDir *>(data);
+	FileDataRef target(vd_pop_menu_target(vd));
 
-	if (!vd->click_fd) return;
+	if (!target) return;
 
-	file_util_copy_path_to_clipboard(vd->click_fd, FALSE, ClipboardAction::CUT);
+	file_util_copy_path_to_clipboard(target, FALSE, ClipboardAction::CUT);
 }
 
 static void vd_pop_submenu_dir_view_as_cb(GSimpleAction *, GVariant *parameter, gpointer data)
@@ -829,6 +837,7 @@ static void vd_toggle_show_hidden_files_cb(GSimpleAction *, GVariant *, gpointer
 static void vd_pop_menu_new_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto vd = static_cast<ViewDir *>(data);
+	FileDataRef target(vd_pop_menu_target(vd));
 	FileData *dir_fd = nullptr;
 
 	switch (vd->type)
@@ -841,8 +850,8 @@ static void vd_pop_menu_new_cb(GSimpleAction *, GVariant *, gpointer data)
 			break;
 		case DIRVIEW_TREE:
 			{
-			if (!vd->click_fd) return;
-			dir_fd = vd->click_fd;
+			if (!target) return;
+			dir_fd = target;
 			};
 			break;
 		}
@@ -853,8 +862,9 @@ static void vd_pop_menu_new_cb(GSimpleAction *, GVariant *, gpointer data)
 static void vd_pop_menu_rename_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto vd = static_cast<ViewDir *>(data);
+	FileDataRef target(vd_pop_menu_target(vd));
 
-	vd_rename_by_data(vd, vd->click_fd);
+	vd_rename_by_data(vd, target);
 }
 
 static void vd_pop_menu_sort_ascend_cb(GSimpleAction *, GVariant *state, gpointer data)
@@ -913,7 +923,11 @@ static void vd_pop_menu_sort_cb(GSimpleAction *, GVariant *parameter, gpointer d
 
 void vd_pop_menu(ViewDir *vd, FileData *fd, GtkWidget *parent, gdouble x, gdouble y)
 {
+	FileDataRef target(fd);
 	vd_pop_menu_close(vd);
+	fd = target;
+	vd->click_fd = fd;
+	vd_color_set(vd, fd, TRUE);
 
 	gboolean active;
 	gboolean rename_delete_active = FALSE;
@@ -1092,7 +1106,15 @@ void vd_pop_menu(ViewDir *vd, FileData *fd, GtkWidget *parent, gdouble x, gdoubl
 		{
 		vd->popup = popup_menu(menu_model, menu_window);
 		}
-	g_signal_connect(vd->popup, "closed", G_CALLBACK(vd_popup_destroy_cb), vd);
+	g_object_set_data_full(G_OBJECT(vd->popup), "directory-popup-target", file_data_ref(target), // NOTRANSLATE: Owned popup target.
+		+[](gpointer data) { file_data_unref(static_cast<FileData *>(data)); });
+	// GTK closes the menu before activating its action. The shared menu helper
+	// detaches it afterward, even if GTK or a caller keeps the popover alive.
+	g_signal_connect(vd->popup, "notify::parent", G_CALLBACK(+[](GtkWidget *popup, GParamSpec *, gpointer data)
+		{
+		if (!gtk_widget_get_parent(popup)) vd_popup_destroy_cb(popup, data);
+		}), vd);
+	g_signal_connect(vd->popup, "destroy", G_CALLBACK(vd_popup_destroy_cb), vd);
 }
 
 // Retained GtkTreeView APIs pending migration to GTK list models.
