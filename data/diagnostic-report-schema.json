@@ -86,6 +86,7 @@
     "src/layout.cc::layout_write_attributes::search_window.w": "appearance",
     "src/layout.cc::layout_write_attributes::search_window.x": "appearance",
     "src/layout.cc::layout_write_attributes::search_window.y": "appearance",
+    "src/layout.cc::layout_write_attributes::shortcuts_icon_size": "appearance",
     "src/layout.cc::layout_write_attributes::show_info_pixel": "not-collected",
     "src/layout.cc::layout_write_attributes::sort_manager_width": "appearance",
     "src/layout.cc::layout_write_attributes::startup_path": "not-collected",

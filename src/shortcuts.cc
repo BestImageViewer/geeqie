@@ -143,6 +143,8 @@ GtkWidget *shortcuts_new(LayoutWindow *lw)
 	bookmark_list_set_drop_func(bookmarks, shortcuts_drop_files);
 	bookmark_list_set_check_availability(bookmarks, TRUE);
 	bookmark_list_set_unavailable_last(bookmarks, true);
+	bookmark_list_set_icon_size(bookmarks, lw->options.shortcuts_icon_size);
+	bookmark_list_set_icon_size_func(bookmarks, [lw](gint size) { lw->options.shortcuts_icon_size = size; });
 	gtk_widget_set_hexpand(bookmarks, gtk_orientable_get_orientation(GTK_ORIENTABLE(GTK_BOX(vbox))) == GTK_ORIENTATION_HORIZONTAL ? TRUE : FALSE);
 	gtk_widget_set_vexpand(bookmarks, gtk_orientable_get_orientation(GTK_ORIENTABLE(GTK_BOX(vbox))) == GTK_ORIENTATION_VERTICAL ? TRUE : FALSE);
 	gtk_box_append(GTK_BOX(vbox), bookmarks);

@@ -218,6 +218,20 @@
         dialog and dragging a collection onto the list.
       </para>
       <para>
+        Select
+        <guimenuitem>Properties…</guimenuitem>
+        in the context menu to change the name, path, and icon of a shortcut. The icon may be an image file or an icon theme name. Select
+        <guilabel>Use last image viewed in this folder as icon</guilabel>
+        to show a thumbnail of the image most recently viewed in the shortcut folder; images in subfolders are not considered. The icon is updated as you view images, and the folder icon is shown until an image in the folder has been viewed. This requires
+        <guilabel>Recent folder-image list maximum size</guilabel>
+        in Preferences to be greater than zero. The icon comes from that list, and only its most recent entries are kept when Geeqie closes (10 folders by default). After a restart, a shortcut whose folder was not among them shows the folder icon until an image in it is viewed again; increase the maximum size to keep more folders.
+      </para>
+      <para>
+        The
+        <guisubmenu>Icon size</guisubmenu>
+        submenu of the context menu sets the size of the shortcut icons in this window: Small, Medium, Large, or Extra large. The size is saved with the window layout. Thumbnails larger than the thumbnail size set in Preferences are enlarged and may appear less sharp.
+      </para>
+      <para>
         To edit an item select
         <emphasis role="bold">Properties</emphasis>
         from its context menu. A dialog will appear allowing the Name, Path, and Icon for the item to be changed. Select OK to close the dialog and apply the changes, or Cancel to close the dialog and discard the changes.

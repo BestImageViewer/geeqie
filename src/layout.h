@@ -78,6 +78,7 @@ struct LayoutOptions
 	gboolean show_marks;
 	gboolean show_file_filter;
 	gboolean show_directory_date;
+	gint shortcuts_icon_size; /**< logical pixels */
 	gboolean show_info_pixel;
 	gboolean split_pane_sync;
 	gboolean ignore_alpha;
