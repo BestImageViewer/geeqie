@@ -2411,6 +2411,74 @@ TEST_P(MainWindowGeometry, ResizeThenChangeStatePreservesNormalSizeAcrossRestart
 	EXPECT_EQ(height, 700);
 }
 
+TEST_P(MainWindowGeometry, FullscreenPreservesLatestMaximizedStateAcrossRestart)
+{
+	const auto [maximized, remember_fullscreen] = GetParam();
+	struct RestoreOptions
+	{
+		gboolean positions = options->save_window_positions;
+		gboolean monitor = options->save_window_monitor;
+		gboolean fullscreen = options->save_window_fullscreen;
+		~RestoreOptions()
+		{
+			options->save_window_positions = positions;
+			options->save_window_monitor = monitor;
+			options->save_window_fullscreen = fullscreen;
+		}
+	} restore_options;
+	options->save_window_positions = TRUE;
+	options->save_window_monitor = FALSE;
+	options->save_window_fullscreen = remember_fullscreen;
+	auto *window = GTK_WINDOW(layout->window);
+	gtk_window_present(window);
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(GTK_WIDGET(window)); }));
+	// Change the state without saving configuration or opening Window Options.
+	// Both maximize -> fullscreen and maximize -> normal -> fullscreen must
+	// override an older session's maximized flag.
+	layout->options.main_window.maximized = !maximized;
+	gtk_window_maximize(window);
+	if (!wait_layout([&]() { return gtk_window_is_maximized(window); }))
+		{
+		GTEST_SKIP() << "Requires a window manager supporting maximization";
+		}
+	if (!maximized)
+		{
+		gtk_window_unmaximize(window);
+		ASSERT_TRUE(wait_layout([&]() { return !gtk_window_is_maximized(window); }));
+		}
+	gtk_window_fullscreen(window);
+	if (!wait_layout([&]() { return gtk_window_is_fullscreen(window); }))
+		{
+		GTEST_SKIP() << "Requires a window manager supporting fullscreen";
+		}
+	g_autoptr(GString) text = g_string_new("<gq>");
+	RcString rc{text, 0};
+	layout_write_config(layout, rc);
+	g_string_append(text, "</gq>");
+	EXPECT_EQ(layout->options.main_window.maximized, maximized);
+	EXPECT_EQ(layout->options.main_window.fullscreen, remember_fullscreen);
+	layout_free(layout);
+	layout = nullptr;
+	ASSERT_TRUE(load_config_from_buf(text->str, text->len, TRUE));
+	layout = layout_window_first();
+	ASSERT_NE(layout, nullptr);
+	window = GTK_WINDOW(layout->window);
+	gtk_window_present(window);
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return gtk_widget_get_mapped(GTK_WIDGET(window)) &&
+		       gtk_window_is_fullscreen(window) == remember_fullscreen &&
+		       (remember_fullscreen || gtk_window_is_maximized(window) == maximized);
+		}));
+	layout_sync_options_with_current_state(layout);
+	EXPECT_EQ(layout->options.main_window.maximized, maximized);
+	gtk_window_unfullscreen(window);
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return !gtk_window_is_fullscreen(window) && gtk_window_is_maximized(window) == maximized;
+		}));
+}
+
 INSTANTIATE_TEST_SUITE_P(WindowStates, MainWindowGeometry, testing::Combine(testing::Bool(), testing::Bool()));
 
 TEST_F(PartialLayoutConfig, SortManagerWidthIsSavedAndRestoredInWindowConfiguration)

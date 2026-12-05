@@ -157,7 +157,6 @@ void window_placement_preserve_normal_state(WindowPlacement &placement, const Wi
 
 	placement.rect.x = previous->rect.x;
 	placement.rect.y = previous->rect.y;
-	if (fullscreen) placement.maximized = previous->maximized;
 }
 
 /**

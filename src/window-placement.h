@@ -56,9 +56,8 @@ void window_placements_record(WindowPlacements &placements, const WindowPlacemen
 /**
  * @brief Keeps a maximized/fullscreen window's previous normal position.
  *
- * The current normal width and height are retained. For fullscreen windows,
- * the previous maximized state is also kept, independently of whether
- * fullscreen restoration is enabled.
+ * The current normal width, height, and tracked maximized state are retained,
+ * independently of whether fullscreen restoration is enabled.
  */
 void window_placement_preserve_normal_state(WindowPlacement &placement, const WindowPlacements &placements, gboolean fullscreen);
 

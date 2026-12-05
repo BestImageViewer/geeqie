@@ -92,7 +92,7 @@ TEST(WindowPlacement, RecordingReplacesPlacementOnSameMonitor)
 	EXPECT_STREQ(placements.entries[1].monitor, BUILT_IN);
 }
 
-TEST(WindowPlacement, MaximizedAndFullscreenPlacementsKeepNewNormalDimensions)
+TEST(WindowPlacement, MaximizedAndFullscreenPlacementsKeepCurrentNormalSizeAndState)
 {
 	for (const bool fullscreen : {false, true})
 		{
@@ -114,7 +114,7 @@ TEST(WindowPlacement, MaximizedAndFullscreenPlacementsKeepNewNormalDimensions)
 		EXPECT_EQ(restored->rect.y, 20);
 		EXPECT_EQ(restored->rect.width, 900);
 		EXPECT_EQ(restored->rect.height, 600);
-		EXPECT_TRUE(restored->maximized);
+		EXPECT_EQ(restored->maximized, !fullscreen);
 		}
 }
 

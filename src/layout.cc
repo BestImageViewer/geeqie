@@ -3076,8 +3076,9 @@ void layout_sync_options_with_current_state(LayoutWindow *lw)
 	                            &lw->options.main_window.rect.height);
 	if (!fullscreen)
 		{
-		lw->options.main_window.maximized = window_maximized(lw->window);
+		lw->main_window_was_maximized = window_maximized(lw->window);
 		}
+	lw->options.main_window.maximized = lw->main_window_was_maximized;
 
 	if (options->save_window_monitor) layout_record_placement(lw, fullscreen);
 
@@ -3200,6 +3201,34 @@ static gboolean layout_delete_cb(GtkWidget *, gpointer data)
 
 	layout_close(lw);
 	return TRUE;
+}
+
+static void layout_window_state_changed_cb(GObject *object, GParamSpec *, gpointer)
+{
+	auto *lw = static_cast<LayoutWindow *>(g_object_get_data(object, "layout-window"));
+	if (!lw) return;
+	auto *surface = gtk_native_get_surface(GTK_NATIVE(object));
+	if (!GDK_IS_TOPLEVEL(surface)) return;
+
+	// Read the combined surface state: GTK may notify the two window properties
+	// separately when entering fullscreen. Keep the last non-fullscreen state.
+	const auto state = gdk_toplevel_get_state(GDK_TOPLEVEL(surface));
+	const gboolean fullscreen = (state & GDK_TOPLEVEL_STATE_FULLSCREEN) != 0;
+	const gboolean maximized = (state & GDK_TOPLEVEL_STATE_MAXIMIZED) != 0;
+	const gboolean was_fullscreen = lw->main_window_was_fullscreen;
+	lw->main_window_was_fullscreen = fullscreen;
+	if (!fullscreen)
+		{
+		// A window restored directly into fullscreen may have no maximized state
+		// underneath it in the compositor. Reapply the remembered normal state.
+		if (was_fullscreen && maximized != lw->main_window_was_maximized)
+			{
+			if (lw->main_window_was_maximized) gtk_window_maximize(GTK_WINDOW(object));
+			else gtk_window_unmaximize(GTK_WINDOW(object));
+			return;
+			}
+		lw->main_window_was_maximized = maximized;
+		}
 }
 
 /**
@@ -3357,6 +3386,7 @@ static LayoutWindow *layout_new(const LayoutOptions &lop)
 			}
 
 		gtk_window_set_default_size(GTK_WINDOW(lw->window), lw->options.main_window.rect.width, lw->options.main_window.rect.height);
+		lw->main_window_was_maximized = lw->options.main_window.maximized;
 		if (!placement && lw->options.main_window.maximized)
 			{
 			gtk_window_maximize(GTK_WINDOW(lw->window));
@@ -3372,6 +3402,9 @@ static LayoutWindow *layout_new(const LayoutOptions &lop)
 		{
 		gtk_window_set_default_size(GTK_WINDOW(lw->window), MAINWINDOW_DEF_WIDTH, MAINWINDOW_DEF_HEIGHT);
 		}
+
+	g_signal_connect(lw->window, "notify::maximized", G_CALLBACK(layout_window_state_changed_cb), nullptr);
+	g_signal_connect(lw->window, "notify::fullscreened", G_CALLBACK(layout_window_state_changed_cb), nullptr);
 
 	g_signal_connect(lw->window, "close-request",
 			 G_CALLBACK(layout_delete_cb), lw);

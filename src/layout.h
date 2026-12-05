@@ -167,6 +167,8 @@ GtkBuilder *builder;
 	GtkWidget *h_pane;
 	GtkWidget *v_pane;
 	WindowPlacement restore_placement; /**< Placement applied when the window is mapped */
+	gboolean main_window_was_maximized; /**< Last observed maximized state outside main-window fullscreen */
+	gboolean main_window_was_fullscreen; /**< Last observed main-window fullscreen state */
 	GtkWidget *scrolled_window;
 
 	/* menus, path selector */
