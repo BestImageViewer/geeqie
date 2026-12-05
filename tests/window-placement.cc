@@ -92,6 +92,62 @@ TEST(WindowPlacement, RecordingReplacesPlacementOnSameMonitor)
 	EXPECT_STREQ(placements.entries[1].monitor, BUILT_IN);
 }
 
+TEST(WindowPlacement, MaximizedAndFullscreenPlacementsKeepNewNormalDimensions)
+{
+	for (const bool fullscreen : {false, true})
+		{
+		SCOPED_TRACE(fullscreen);
+		WindowPlacements placements{};
+		const auto connected = connected_monitors({EXTERNAL});
+		window_placements_record(placements, make_placement(EXTERNAL, 10, 20, fullscreen), connected);
+		auto current = make_placement(EXTERNAL, 0, 0, !fullscreen);
+		current.rect.width = 900;
+		current.rect.height = 600;
+		window_placement_preserve_normal_state(current, placements, fullscreen);
+		window_placements_record(placements, current, connected);
+
+		WindowPlacements loaded{};
+		window_placements_from_string(loaded, window_placements_to_string(placements).c_str());
+		const auto *restored = window_placements_choose(loaded, connected);
+		ASSERT_NE(restored, nullptr);
+		EXPECT_EQ(restored->rect.x, 10);
+		EXPECT_EQ(restored->rect.y, 20);
+		EXPECT_EQ(restored->rect.width, 900);
+		EXPECT_EQ(restored->rect.height, 600);
+		EXPECT_TRUE(restored->maximized);
+		}
+}
+
+TEST(WindowPlacement, NormalWindowCanReplacePreviousPositionAndMaximizedState)
+{
+	WindowPlacements placements{};
+	window_placements_record(placements, make_placement(EXTERNAL, 10, 20, TRUE), connected_monitors({EXTERNAL}));
+	auto current = make_placement(EXTERNAL, 30, 40);
+	current.rect.width = 900;
+	current.rect.height = 600;
+	window_placement_preserve_normal_state(current, placements, FALSE);
+	EXPECT_EQ(current.rect.x, 30);
+	EXPECT_EQ(current.rect.y, 40);
+	EXPECT_EQ(current.rect.width, 900);
+	EXPECT_EQ(current.rect.height, 600);
+	EXPECT_FALSE(current.maximized);
+}
+
+TEST(WindowPlacement, NewMonitorKeepsCurrentGeometryWithoutAPreviousPlacement)
+{
+	WindowPlacements placements{};
+	window_placements_record(placements, make_placement(BUILT_IN, 10, 20, TRUE), connected_monitors({BUILT_IN}));
+	auto current = make_placement(EXTERNAL, 30, 40);
+	current.rect.width = 900;
+	current.rect.height = 600;
+	window_placement_preserve_normal_state(current, placements, TRUE);
+	EXPECT_EQ(current.rect.x, 30);
+	EXPECT_EQ(current.rect.y, 40);
+	EXPECT_EQ(current.rect.width, 900);
+	EXPECT_EQ(current.rect.height, 600);
+	EXPECT_FALSE(current.maximized);
+}
+
 TEST(WindowPlacement, ChoosesMostRecentConnectedPlacementWithoutPreferredMonitor)
 {
 	WindowPlacements placements{};

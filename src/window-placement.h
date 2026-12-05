@@ -53,6 +53,15 @@ const WindowPlacement *window_placements_find(const WindowPlacements &placements
 const WindowPlacement *window_placements_choose(const WindowPlacements &placements, const WindowMonitorConnectedFunc &connected);
 void window_placements_record(WindowPlacements &placements, const WindowPlacement &placement, const WindowMonitorConnectedFunc &connected);
 
+/**
+ * @brief Keeps a maximized/fullscreen window's previous normal position.
+ *
+ * The current normal width and height are retained. For fullscreen windows,
+ * the previous maximized state is also kept, independently of whether
+ * fullscreen restoration is enabled.
+ */
+void window_placement_preserve_normal_state(WindowPlacement &placement, const WindowPlacements &placements, gboolean fullscreen);
+
 void window_placement_set_monitor(WindowPlacement &placement, const gchar *monitor);
 void window_placements_set_preferred(WindowPlacements &placements, const gchar *monitor);
 

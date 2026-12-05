@@ -2000,16 +2000,6 @@ gboolean layout_sort_get(LayoutWindow *lw, FileData::FileList::SortSettings &set
 	return TRUE;
 }
 
-static gboolean layout_geometry_get(LayoutWindow *lw, GdkRectangle &rect)
-{
-	if (!layout_valid(&lw)) return FALSE;
-
-	rect = widget_get_root_origin_geometry(lw->window);
-	return TRUE;
-
-	return FALSE;
-}
-
 gboolean layout_geometry_get_dividers(LayoutWindow *lw, gint *h, gint *v)
 {
 	gint h_size = -1;
@@ -3055,7 +3045,7 @@ void layout_show_config_window(LayoutWindow *lw)
  * The position of a maximized or fullscreen window is recorded too, so that
  * it is restored on the same monitor, but its normal geometry is kept.
  */
-static void layout_record_placement(LayoutWindow *lw)
+static void layout_record_placement(LayoutWindow *lw, gboolean fullscreen)
 {
 	std::string monitor;
 	gint x;
@@ -3068,16 +3058,7 @@ static void layout_record_placement(LayoutWindow *lw)
 	placement.rect = {x, y, main_window.rect.width, main_window.rect.height};
 	placement.maximized = main_window.maximized;
 
-	if (main_window.maximized || main_window.fullscreen)
-		{
-		const WindowPlacement *previous = window_placements_find(main_window.placements, placement.monitor);
-		if (previous)
-			{
-			placement.rect = previous->rect;
-			/* A fullscreen window does not reliably report whether it was maximized */
-			if (main_window.fullscreen) placement.maximized = previous->maximized;
-			}
-		}
+	window_placement_preserve_normal_state(placement, main_window.placements, fullscreen);
 
 	window_placements_record(main_window.placements, placement, window_position_monitor_connected);
 }
@@ -3086,18 +3067,19 @@ void layout_sync_options_with_current_state(LayoutWindow *lw)
 {
 	if (!layout_valid(&lw)) return;
 
-	lw->options.main_window.fullscreen = options->save_window_fullscreen && gtk_window_is_fullscreen(GTK_WINDOW(lw->window));
-	/* The geometry of a fullscreen window is that of its monitor, so keep the previous one */
-	if (!lw->options.main_window.fullscreen)
+	const gboolean fullscreen = gtk_window_is_fullscreen(GTK_WINDOW(lw->window));
+	lw->options.main_window.fullscreen = options->save_window_fullscreen && fullscreen;
+	// GTK keeps the normal size in default-width/default-height even when the
+	// window is maximized or fullscreen. Do not retain an older session's size.
+	gtk_window_get_default_size(GTK_WINDOW(lw->window),
+	                            &lw->options.main_window.rect.width,
+	                            &lw->options.main_window.rect.height);
+	if (!fullscreen)
 		{
 		lw->options.main_window.maximized = window_maximized(lw->window);
-		if (!lw->options.main_window.maximized)
-			{
-			layout_geometry_get(lw, lw->options.main_window.rect);
-			}
 		}
 
-	if (options->save_window_monitor) layout_record_placement(lw);
+	if (options->save_window_monitor) layout_record_placement(lw, fullscreen);
 
 	layout_geometry_get_dividers(lw, &lw->options.main_window.hdivider_pos, &lw->options.main_window.vdivider_pos);
 

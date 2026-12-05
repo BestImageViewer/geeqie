@@ -9,6 +9,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <config.h>
@@ -2335,6 +2336,82 @@ TEST_F(PartialLayoutConfig, SortManagerWidthSurvivesWindowResizeAndSidebarToggle
 	ASSERT_TRUE(wait_layout([&]() { return sort_width_settled() && gtk_widget_get_mapped(layout->bar); }));
 	EXPECT_EQ(gtk_widget_get_width(layout->bar_sort), sidebar_width);
 }
+
+class MainWindowGeometry : public PartialLayoutConfig, public testing::WithParamInterface<std::tuple<bool, bool>>
+{
+};
+
+TEST_P(MainWindowGeometry, ResizeThenChangeStatePreservesNormalSizeAcrossRestart)
+{
+	const auto [fullscreen, remember_fullscreen] = GetParam();
+	struct RestoreOptions
+	{
+		gboolean positions = options->save_window_positions;
+		gboolean monitor = options->save_window_monitor;
+		gboolean fullscreen = options->save_window_fullscreen;
+		~RestoreOptions()
+		{
+			options->save_window_positions = positions;
+			options->save_window_monitor = monitor;
+			options->save_window_fullscreen = fullscreen;
+		}
+	} restore_options;
+	options->save_window_positions = TRUE;
+	options->save_window_monitor = FALSE;
+	options->save_window_fullscreen = remember_fullscreen;
+	auto *window = GTK_WINDOW(layout->window);
+	gtk_window_present(window);
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(GTK_WIDGET(window)); }));
+	gtk_window_set_default_size(window, 1000, 700);
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		int width;
+		int height;
+		gtk_window_get_default_size(window, &width, &height);
+		return width == 1000 && height == 700 && gtk_widget_get_width(GTK_WIDGET(window)) == 1000;
+		}));
+	// The configuration still contains the previous session's dimensions.
+	layout->options.main_window.rect.width = 1200;
+	layout->options.main_window.rect.height = 800;
+	if (fullscreen) gtk_window_fullscreen(window);
+	else gtk_window_maximize(window);
+	if (!wait_layout([&]() { return fullscreen ? gtk_window_is_fullscreen(window) : gtk_window_is_maximized(window); }))
+		{
+		GTEST_SKIP() << "Requires a window manager supporting the requested state";
+		}
+
+	g_autoptr(GString) text = g_string_new("<gq>");
+	RcString rc{text, 0};
+	layout_write_config(layout, rc);
+	g_string_append(text, "</gq>");
+	EXPECT_EQ(layout->options.main_window.rect.width, 1000);
+	EXPECT_EQ(layout->options.main_window.rect.height, 700);
+	EXPECT_EQ(layout->options.main_window.fullscreen, fullscreen && remember_fullscreen);
+	EXPECT_EQ(layout->options.main_window.maximized, !fullscreen);
+	layout_free(layout);
+	layout = nullptr;
+	ASSERT_TRUE(load_config_from_buf(text->str, text->len, TRUE));
+	layout = layout_window_first();
+	ASSERT_NE(layout, nullptr);
+	window = GTK_WINDOW(layout->window);
+	gtk_window_present(window);
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return gtk_widget_get_mapped(GTK_WIDGET(window)) &&
+		       gtk_window_is_fullscreen(window) == (fullscreen && remember_fullscreen) &&
+		       gtk_window_is_maximized(window) == !fullscreen;
+		}));
+	gtk_window_unfullscreen(window);
+	gtk_window_unmaximize(window);
+	ASSERT_TRUE(wait_layout([&]() { return !gtk_window_is_fullscreen(window) && !gtk_window_is_maximized(window); }));
+	int width;
+	int height;
+	gtk_window_get_default_size(window, &width, &height);
+	EXPECT_EQ(width, 1000);
+	EXPECT_EQ(height, 700);
+}
+
+INSTANTIATE_TEST_SUITE_P(WindowStates, MainWindowGeometry, testing::Combine(testing::Bool(), testing::Bool()));
 
 TEST_F(PartialLayoutConfig, SortManagerWidthIsSavedAndRestoredInWindowConfiguration)
 {

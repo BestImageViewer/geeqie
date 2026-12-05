@@ -149,6 +149,17 @@ void window_placements_record(WindowPlacements &placements, const WindowPlacemen
 	placements.count = count;
 }
 
+void window_placement_preserve_normal_state(WindowPlacement &placement, const WindowPlacements &placements, gboolean fullscreen)
+{
+	if (!placement.maximized && !fullscreen) return;
+	const auto *previous = window_placements_find(placements, placement.monitor);
+	if (!previous) return;
+
+	placement.rect.x = previous->rect.x;
+	placement.rect.y = previous->rect.y;
+	if (fullscreen) placement.maximized = previous->maximized;
+}
+
 /**
  * @brief Sets the monitor of a placement.
  *
