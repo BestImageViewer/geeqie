@@ -93,7 +93,7 @@
       <guimenu>File</guimenu>
       <guimenuitem>Quit</guimenuitem>
     </menuchoice>
-    is pressed, all windows belonging to that application instance will be closed. Window restoration at the next startup depends on the <guilabel>Remember session</guilabel> setting in <link linkend="GuideOptionsWindow">Window Options</link>.
+    is pressed, all windows belonging to that application instance will be closed. Window restoration at the next startup depends on the <guilabel>Restore previous windows and layout</guilabel> setting in <link linkend="GuideOptionsWindow">Window Options</link>.
     <para />
     If
     <menuchoice>

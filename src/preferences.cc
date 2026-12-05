@@ -32,6 +32,9 @@
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gdk/gdk.h>
+#ifdef GDK_WINDOWING_X11
+#include <gdk/x11/gdkx.h>
+#endif
 #include <gio/gio.h>
 #include <glib-object.h>
 
@@ -473,7 +476,6 @@ static void config_window_apply(const ConfOptions *c_options)
 	options->file_ops.use_system_trash = c_options->file_ops.use_system_trash;
 	options->file_ops.no_trash = c_options->file_ops.no_trash;
 	options->file_ops.safe_delete_folder_maxsize = c_options->file_ops.safe_delete_folder_maxsize;
-	options->tools_restore_state = c_options->tools_restore_state;
 	const bool sidebar_location_changed = options->sidebars_with_tools != c_options->sidebars_with_tools;
 	options->sidebars_with_tools = c_options->sidebars_with_tools;
 	options->save_window_positions = c_options->save_window_positions;
@@ -2562,13 +2564,23 @@ static void config_tab_windows(GtkWidget *notebook, ConfOptions *c_options)
 
 	group = pref_group_new(vbox, FALSE, _("State"), GTK_ORIENTATION_VERTICAL);
 
-	ct_button = pref_checkbox_new_int(group, _("Remember session"),
+	ct_button = pref_checkbox_new_int(group, _("Restore previous windows and layout"),
 					  options->save_window_positions, &c_options->save_window_positions);
+	gtk_widget_set_tooltip_text(ct_button, _("Restore open windows, their normal sizes and maximized states, layouts, and floating or hidden tools at the next startup"));
 
-	checkbox = pref_checkbox_new_int(group, _("Remember window workspace"),
-			      options->save_window_workspace, &c_options->save_window_workspace);
-	pref_checkbox_link_sensitivity(ct_button, checkbox);
+	// Retain the setting on unsupported backends without presenting an ineffective control.
+	c_options->save_window_workspace = options->save_window_workspace;
+#ifdef GDK_WINDOWING_X11
+	if (GDK_IS_X11_DISPLAY(gdk_display_get_default()))
+		{
+		checkbox = pref_checkbox_new_int(group, _("Remember window workspace"),
+			                              options->save_window_workspace, &c_options->save_window_workspace);
+		gtk_widget_set_tooltip_text(checkbox, _("Restore each window on its previous workspace (X11 only)"));
+		pref_checkbox_link_sensitivity(ct_button, checkbox);
+		}
+#endif
 
+	c_options->save_window_monitor = options->save_window_monitor;
 	if (window_position_supported())
 		{
 		checkbox = pref_checkbox_new_int(group, _("Remember window monitor"),
@@ -2577,18 +2589,17 @@ static void config_tab_windows(GtkWidget *notebook, ConfOptions *c_options)
 		pref_checkbox_link_sensitivity(ct_button, checkbox);
 		}
 
-	checkbox = pref_checkbox_new_int(group, _("Remember main window fullscreen"),
+	checkbox = pref_checkbox_new_int(group, _("Restore main-window fullscreen state"),
 	                                 options->save_window_fullscreen, &c_options->save_window_fullscreen);
 	gtk_widget_set_tooltip_text(checkbox, _("Open the main window in fullscreen when it was fullscreen at the end of the last session"));
 	pref_checkbox_link_sensitivity(ct_button, checkbox);
 
-	pref_checkbox_new_int(group, _("Remember tool state (float/hidden)"),
-			      options->tools_restore_state, &c_options->tools_restore_state);
 	pref_checkbox_new_int(group, _("Keep sidebars with floating tools"),
 	                      options->sidebars_with_tools, &c_options->sidebars_with_tools);
 
-	pref_checkbox_new_int(group, _("Remember dialog window positions"),
+	checkbox = pref_checkbox_new_int(group, _("Remember dialog sizes"),
 			      options->save_dialog_window_positions, &c_options->save_dialog_window_positions);
+	gtk_widget_set_tooltip_text(checkbox, _("Remember dialog sizes independently of window restoration; dialog placement is controlled by the window manager"));
 
 	widget = pref_checkbox_new_int(group, _("Hide window decorations"),
 			      options->hide_window_decorations, &c_options->hide_window_decorations);
@@ -2622,7 +2633,7 @@ static void config_tab_windows(GtkWidget *notebook, ConfOptions *c_options)
 				 options->image.max_window_size, &c_options->image.max_window_size);
 	pref_checkbox_link_sensitivity(ct_button, spin);
 
-	group = pref_group_new(vbox, FALSE, _("Fullscreen"), GTK_ORIENTATION_VERTICAL);
+	group = pref_group_new(vbox, FALSE, _("Fullscreen image view"), GTK_ORIENTATION_VERTICAL);
 
 	c_options->fullscreen.screen = options->fullscreen.screen;
 	hbox = fullscreen_prefs_selection_new(_("Location:"), &c_options->fullscreen.screen);

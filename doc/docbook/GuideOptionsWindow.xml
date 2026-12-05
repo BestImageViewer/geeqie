@@ -7,10 +7,10 @@
     <variablelist>
       <varlistentry>
         <term>
-          <guilabel>Remember session</guilabel>
+          <guilabel>Restore previous windows and layout</guilabel>
         </term>
         <listitem>
-          <para>Restores saved window sizes and maximized states between Geeqie sessions. In GTK4, Geeqie does not restore window coordinates or monitor placement unless <guilabel>Remember window monitor</guilabel> is enabled; otherwise the window manager or compositor controls where windows appear.</para>
+          <para>Restores open windows, their normal sizes and maximized states, layouts, and floating or hidden tools at the next startup. The workspace, monitor, and main-window fullscreen options below depend on this setting. By default, the window manager or compositor controls placement; Geeqie restores monitor placement only when <guilabel>Remember window monitor</guilabel> is enabled on a supported platform.</para>
         </listitem>
       </varlistentry>
     </variablelist>
@@ -21,7 +21,7 @@
         </term>
         <listitem>
           <para>
-            Remember which workspace a window was displayed in. This is supported on X11 and is separate from monitor placement.
+            Restores each window on its previous workspace. This option is shown only when running under X11 and depends on <guilabel>Restore previous windows and layout</guilabel>. Workspace selection is separate from monitor placement.
           </para>
         </listitem>
       </varlistentry>
@@ -41,33 +41,11 @@
     <variablelist>
       <varlistentry>
         <term>
-          <guilabel>Remember main window fullscreen</guilabel>
+          <guilabel>Restore main-window fullscreen state</guilabel>
         </term>
         <listitem>
           <para>
-            Opens the main window in fullscreen when it was fullscreen at the end of the last session. Its normal size is kept for when it leaves fullscreen. This is separate from the fullscreen image view.
-          </para>
-        </listitem>
-      </varlistentry>
-    </variablelist>
-    <variablelist>
-      <varlistentry>
-        <term>
-          <guilabel>Remember tool state</guilabel>
-        </term>
-        <listitem>
-          <para>
-            Maintains the selection set by
-            <menuchoice>
-              <shortcut>
-                <keycombo>
-                  <keycap>L</keycap>
-                </keycombo>
-              </shortcut>
-              <guimenu>View</guimenu>
-              <guimenuitem>File and Folders</guimenuitem>
-              <guimenuitem>Float File List</guimenuitem>
-            </menuchoice>
+            Opens the main window in fullscreen when it was fullscreen at the end of the last session. Its normal size and maximized state are kept for when it leaves fullscreen. This option depends on <guilabel>Restore previous windows and layout</guilabel> and is separate from the fullscreen image view.
           </para>
         </listitem>
       </varlistentry>
@@ -83,10 +61,10 @@
       </varlistentry>
       <varlistentry>
         <term>
-          <guilabel>Remember dialog window positions</guilabel>
+          <guilabel>Remember dialog sizes</guilabel>
         </term>
         <listitem>
-          <para>Restores saved dialog window sizes between Geeqie sessions. The window manager or compositor controls dialog placement; Geeqie does not restore dialog coordinates or monitor placement.</para>
+          <para>Restores saved dialog sizes between Geeqie sessions, independently of <guilabel>Restore previous windows and layout</guilabel>. The window manager or compositor controls dialog placement; Geeqie does not restore dialog coordinates or monitor placement.</para>
         </listitem>
       </varlistentry>
     </variablelist>
@@ -124,7 +102,7 @@
         </term>
         <listitem>
           <para>
-            Press the <code>Set</code> button to store the current window layout for use as the default for all new windows.
+            Press the <guilabel>Apply</guilabel> button to store the current window layout for use as the default for all new windows.
           </para>
         </listitem>
       </varlistentry>
@@ -154,7 +132,8 @@
     </variablelist>
   </section>
   <section id="FullScreen">
-    <title>Full Screen</title>
+    <title>Fullscreen image view</title>
+    <para>These options control the separate fullscreen image view, not restoration of the main window's fullscreen state.</para>
     <variablelist>
       <varlistentry>
         <term>

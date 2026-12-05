@@ -63,6 +63,7 @@
 #include "ui-utildlg.h"
 #include "view-dir.h"
 #include "view-file.h"
+#include "window-position.h"
 
 #if HAVE_ARCHIVE
 #include <archive.h>
@@ -3397,6 +3398,86 @@ protected:
 	gchar *config_path = nullptr;
 	bool changed = false;
 };
+
+TEST_F(ColorSchemePreferences, WindowRestorationControlsPreserveHiddenSettingsAndPendingChoices)
+{
+	struct RestoreOptions
+	{
+		gboolean positions = options->save_window_positions;
+		gboolean workspace = options->save_window_workspace;
+		gboolean monitor = options->save_window_monitor;
+		gboolean fullscreen = options->save_window_fullscreen;
+		gboolean dialogs = options->save_dialog_window_positions;
+		gboolean tools = options->tools_restore_state;
+		~RestoreOptions()
+		{
+			options->save_window_positions = positions;
+			options->save_window_workspace = workspace;
+			options->save_window_monitor = monitor;
+			options->save_window_fullscreen = fullscreen;
+			options->save_dialog_window_positions = dialogs;
+			options->tools_restore_state = tools;
+		}
+	} restore_options;
+	options->save_window_positions = FALSE;
+	options->save_window_workspace = TRUE;
+	options->save_window_monitor = TRUE;
+	options->save_window_fullscreen = TRUE;
+	options->save_dialog_window_positions = TRUE;
+	options->tools_restore_state = FALSE;
+	const bool x11 = g_strcmp0(G_OBJECT_TYPE_NAME(gdk_display_get_default()), "GdkX11Display") == 0;
+	for (const bool apply : {false, true})
+		{
+		show_config_window(layout);
+		auto *dialog = get_config_window();
+		auto *session = find_widget(dialog, GTK_TYPE_CHECK_BUTTON, _("Restore previous windows and layout"));
+		auto *fullscreen = find_widget(dialog, GTK_TYPE_CHECK_BUTTON, _("Restore main-window fullscreen state"));
+		auto *workspace = find_widget(dialog, GTK_TYPE_CHECK_BUTTON, _("Remember window workspace"));
+		auto *monitor = find_widget(dialog, GTK_TYPE_CHECK_BUTTON, _("Remember window monitor"));
+		auto *dialogs = find_widget(dialog, GTK_TYPE_CHECK_BUTTON, _("Remember dialog sizes"));
+		ASSERT_NE(session, nullptr);
+		ASSERT_NE(fullscreen, nullptr);
+		ASSERT_NE(dialogs, nullptr);
+		EXPECT_EQ(workspace != nullptr, x11);
+		EXPECT_EQ(monitor != nullptr, window_position_supported());
+		EXPECT_FALSE(gtk_widget_get_sensitive(fullscreen));
+		if (workspace)
+			{
+			EXPECT_FALSE(gtk_widget_get_sensitive(workspace));
+			}
+		if (monitor)
+			{
+			EXPECT_FALSE(gtk_widget_get_sensitive(monitor));
+			}
+		EXPECT_TRUE(gtk_widget_get_sensitive(dialogs));
+		gtk_check_button_set_active(GTK_CHECK_BUTTON(session), TRUE);
+		EXPECT_TRUE(gtk_widget_get_sensitive(fullscreen));
+		if (workspace)
+			{
+			EXPECT_TRUE(gtk_widget_get_sensitive(workspace));
+			}
+		if (monitor)
+			{
+			EXPECT_TRUE(gtk_widget_get_sensitive(monitor));
+			}
+		gtk_check_button_set_active(GTK_CHECK_BUTTON(fullscreen), FALSE);
+		EXPECT_FALSE(options->save_window_positions);
+		EXPECT_TRUE(options->save_window_fullscreen);
+		auto *button = find_widget(dialog, GTK_TYPE_BUTTON, apply ? "OK" : _("Cancel")); // NOTRANSLATE: Existing OK button label under the test locale.
+		ASSERT_NE(button, nullptr);
+		g_signal_emit_by_name(button, "clicked");
+		EXPECT_EQ(get_config_window(), nullptr);
+		EXPECT_EQ(options->save_window_positions, apply);
+		EXPECT_EQ(options->save_window_fullscreen, !apply);
+		EXPECT_TRUE(options->save_window_workspace);
+		EXPECT_TRUE(options->save_window_monitor);
+		EXPECT_TRUE(options->save_dialog_window_positions);
+		EXPECT_FALSE(options->tools_restore_state);
+		}
+	g_autofree gchar *contents = nullptr;
+	ASSERT_TRUE(g_file_get_contents(config_path, &contents, nullptr, nullptr));
+	EXPECT_NE(std::string(contents).find("tools_restore_state = \"false\""), std::string::npos);
+}
 
 TEST_F(ColorSchemePreferences, DateFormatPreviewCancelAndSave)
 {

@@ -150,7 +150,7 @@ struct ConfOptions
 	gboolean save_window_workspace;
 	gboolean save_window_monitor;
 	gboolean save_window_fullscreen;
-	gboolean tools_restore_state;
+	gboolean tools_restore_state; /**< Legacy configuration key retained for compatibility. */
 	gboolean sidebars_with_tools;
 	gboolean save_dialog_window_positions;
 	gboolean hide_window_decorations;
