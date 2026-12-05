@@ -33,6 +33,7 @@ unit_test_sources = files(
 'histogram.cc',
 'image-load.cc',
 'image-load-ora.cc',
+'image.cc',
 'image-load-external.cc',
 'image-load-svg.cc',
 'image-load-heif.cc',

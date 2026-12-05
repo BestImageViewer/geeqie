@@ -2547,7 +2547,13 @@ static void image_free(ImageWindow *imd)
 {
 	if (imd->top_window) g_object_remove_weak_pointer(G_OBJECT(imd->top_window), reinterpret_cast<gpointer *>(&imd->top_window));
 	g_clear_handle_id(&imd->transition_source, g_source_remove);
-	g_signal_handlers_disconnect_by_data(imd->view, imd);
+	/* The view can be finalized before the renderer, for example when an
+	 * event still holds the renderer while its window is destroyed. */
+	if (imd->view)
+		{
+		g_signal_handlers_disconnect_by_data(imd->view, imd);
+		g_object_remove_weak_pointer(G_OBJECT(imd->view), reinterpret_cast<gpointer *>(&imd->view));
+		}
 	image_rectangle_clear(imd);
 	image_list = g_list_remove(image_list, imd);
 
@@ -2642,6 +2648,7 @@ ImageWindow *image_new(gboolean frame)
 	gtk_box_append(GTK_BOX(imd->widget), imd->overlay);
 
 	imd->view = gtk_stack_new();
+	g_object_add_weak_pointer(G_OBJECT(imd->view), reinterpret_cast<gpointer *>(&imd->view));
 	gtk_widget_set_hexpand(imd->view, TRUE);
 	gtk_widget_set_vexpand(imd->view, TRUE);
 	gtk_stack_set_transition_type(GTK_STACK(imd->view), GTK_STACK_TRANSITION_TYPE_NONE);
