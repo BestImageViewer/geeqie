@@ -244,7 +244,7 @@
           <guilabel>Recent folder-image list maximum size</guilabel>
         </term>
         <listitem>
-          <para>The last image viewed in a folder is stored in a list. This value is the maximum number of entries in the list. When a folder is subsequently re-opened, focus moves to the last image viewed in that folder.</para>
+          <para>The last image viewed in a folder is stored in a list. This value is the maximum number of entries in the list. When a folder is subsequently re-opened, focus moves to the last image viewed in that folder. Shortcuts set to use the last image viewed in their folder as icon also read this list. The entries beyond this size are dropped when Geeqie closes.</para>
         </listitem>
       </varlistentry>
       <varlistentry>

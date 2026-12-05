@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 
 #include <functional>
+#include <vector>
 
 #include <glib/gstdio.h>
 #include <gtk/gtk.h>
@@ -8,7 +9,9 @@
 #include "gtest/gtest.h"
 
 #include "compat.h"
+#include "filedata.h"
 #include "history-list.h"
+#include "options.h"
 #include "path-availability.h"
 #include "ui-bookmark.h"
 
@@ -25,6 +28,17 @@ bool wait_availability(const std::function<bool()> &ready)
 		g_usleep(1000);
 		}
 	return false;
+}
+
+/* Dispatches pending events for @a duration microseconds */
+void run_main_loop(gint64 duration)
+{
+	const auto deadline = g_get_monotonic_time() + duration;
+	while (g_get_monotonic_time() < deadline)
+		{
+		while (g_main_context_iteration(nullptr, FALSE)) {}
+		g_usleep(1000);
+		}
 }
 
 TEST(PathAvailability, ReplacedAndDestroyedTargetsDoNotReceiveCallbacks)
@@ -290,6 +304,182 @@ TEST(BookmarkDestination, CtrlClickSelectsWithoutActivating)
 	EXPECT_EQ(activations, 2U);
 	gtk_window_destroy(GTK_WINDOW(window));
 	history_list_free_key(key);
+}
+
+/* Returns the widget currently shown as icon of the first bookmark button */
+GtkWidget *first_bookmark_icon(GtkWidget *bookmarks)
+{
+	auto *box = gtk_scrolled_window_get_child(GTK_SCROLLED_WINDOW(bookmarks));
+	if (GTK_IS_VIEWPORT(box)) box = gtk_viewport_get_child(GTK_VIEWPORT(box));
+	auto *button = gtk_widget_get_first_child(box);
+	if (!button) return nullptr;
+	auto *icon_box = gtk_widget_get_first_child(gtk_button_get_child(GTK_BUTTON(button)));
+	return icon_box ? gtk_widget_get_first_child(icon_box) : nullptr;
+}
+
+/* Creates an empty image file whose thumbnail is already loaded */
+FileData *image_with_thumbnail(const gchar *path, gint width, gint height)
+{
+	EXPECT_TRUE(g_file_set_contents(path, "", 0, nullptr));
+	FileData *fd = file_data_new_group(path);
+	g_clear_object(&fd->thumb_pixbuf);
+	fd->thumb_pixbuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, width, height);
+	gdk_pixbuf_fill(fd->thumb_pixbuf, 0xff0000ff);
+	return fd;
+}
+
+/* Folder icons come from the icon theme, at the requested size */
+bool is_folder_icon(GtkWidget *icon, gint size)
+{
+	return GTK_IS_IMAGE(icon)
+	    && gtk_image_get_storage_type(GTK_IMAGE(icon)) == GTK_IMAGE_GICON
+	    && gtk_image_get_pixel_size(GTK_IMAGE(icon)) == size;
+}
+
+/* Image icons are textures, unlike theme icons */
+bool shows_image(GtkWidget *icon)
+{
+	return GTK_IS_IMAGE(icon) && gtk_image_get_storage_type(GTK_IMAGE(icon)) == GTK_IMAGE_PAINTABLE;
+}
+
+/* Checks that a red thumbnail is shown in a square texture rendered at the display scale,
+ * with transparent bands on the short sides */
+void expect_fitted_icon(GtkWidget *icon, gint size, bool wide)
+{
+	ASSERT_TRUE(GTK_IS_IMAGE(icon));
+	ASSERT_EQ(gtk_image_get_storage_type(GTK_IMAGE(icon)), GTK_IMAGE_PAINTABLE);
+	EXPECT_EQ(gtk_image_get_pixel_size(GTK_IMAGE(icon)), size);
+
+	auto *texture = GDK_TEXTURE(gtk_image_get_paintable(GTK_IMAGE(icon)));
+	const gint side = gdk_texture_get_width(texture);
+	ASSERT_EQ(gdk_texture_get_height(texture), side);
+	ASSERT_GE(side, size);
+	EXPECT_EQ(side % size, 0);
+
+	std::vector<guchar> pixels(static_cast<size_t>(side) * side * 4);
+	gdk_texture_download(texture, pixels.data(), side * 4);
+	const auto alpha = [&](gint x, gint y) { return pixels[((y * side) + x) * 4 + 3]; };
+
+	const gint center = side / 2;
+	EXPECT_EQ(alpha(center, center), 255);
+	EXPECT_EQ(wide ? alpha(center, 0) : alpha(0, center), 0);
+	EXPECT_EQ(wide ? alpha(0, center) : alpha(center, 0), 255);
+}
+
+TEST(BookmarkIcon, LastViewedImageIconFitsAndFollowsViewing)
+{
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	if (!options) options = conf_options_new();
+	const gint image_limit = options->recent_folder_image_list_maxsize;
+	options->recent_folder_image_list_maxsize = 10;
+	HistoryList saved_images;
+	if (auto *items = history_list_find_by_key("image_list")) saved_images = *items;
+	history_list_free_key("image_list");
+
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-bookmark-icon-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	g_autofree gchar *wide_path = g_build_filename(directory, "wide.jpg", nullptr);
+	g_autofree gchar *tall_path = g_build_filename(directory, "tall.jpg", nullptr);
+	FileData *wide = image_with_thumbnail(wide_path, 40, 20);
+	FileData *tall = image_with_thumbnail(tall_path, 20, 40);
+
+	constexpr const gchar *key = "test_last_image_icon";
+	history_list_free_key(key);
+	g_autofree gchar *entry = g_strdup_printf("Folder[path]%s[icon][last-image]", directory);
+	history_list_add_to_key(key, entry, 0);
+	g_autoptr(GtkWidget) bookmarks = bookmark_list_new(key, nullptr);
+	g_object_ref_sink(bookmarks);
+	bookmark_list_set_no_defaults(bookmarks, TRUE);
+
+	// Unknown last image keeps the folder icon.
+	EXPECT_TRUE(is_folder_icon(first_bookmark_icon(bookmarks), 16));
+
+	// Viewing an image updates the icon, fitted into the square with transparent bands.
+	image_chain_append_end(wide_path);
+	expect_fitted_icon(first_bookmark_icon(bookmarks), 16, true);
+
+	image_chain_append_end(tall_path);
+	expect_fitted_icon(first_bookmark_icon(bookmarks), 16, false);
+
+	// Changing the icon size re-renders the icons at the new size.
+	bookmark_list_set_icon_size(bookmarks, 48);
+	EXPECT_EQ(bookmark_list_get_icon_size(bookmarks), 48);
+	ASSERT_TRUE(wait_availability([&]() { return shows_image(first_bookmark_icon(bookmarks)); }));
+	expect_fitted_icon(first_bookmark_icon(bookmarks), 48, false);
+
+	// Rebuilding the list keeps the size and shows the remembered image when idle.
+	bookmark_list_set_key(bookmarks, key);
+	EXPECT_TRUE(is_folder_icon(first_bookmark_icon(bookmarks), 48));
+	ASSERT_TRUE(wait_availability([&]() { return shows_image(first_bookmark_icon(bookmarks)); }));
+	expect_fitted_icon(first_bookmark_icon(bookmarks), 48, false);
+
+	// A deleted last image falls back to the folder icon.
+	g_unlink(tall_path);
+	bookmark_list_set_key(bookmarks, key);
+	run_main_loop(G_TIME_SPAN_MILLISECOND * 100);
+	EXPECT_TRUE(is_folder_icon(first_bookmark_icon(bookmarks), 48));
+
+	history_list_free_key(key);
+	file_data_unref(wide);
+	file_data_unref(tall);
+	options->recent_folder_image_list_maxsize = image_limit;
+	history_list_free_key("image_list");
+	for (auto work = saved_images.crbegin(); work != saved_images.crend(); ++work)
+		{
+		history_list_add_to_key("image_list", work->c_str(), 0);
+		}
+	g_unlink(wide_path);
+	g_rmdir(directory);
+}
+
+TEST(BookmarkIcon, LastViewedImageWaitsForAvailableDestination)
+{
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	if (!options) options = conf_options_new();
+	const gint image_limit = options->recent_folder_image_list_maxsize;
+	options->recent_folder_image_list_maxsize = 10;
+	HistoryList saved_images;
+	if (auto *items = history_list_find_by_key("image_list")) saved_images = *items;
+	history_list_free_key("image_list");
+
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-bookmark-icon-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	g_autofree gchar *image_path = g_build_filename(directory, "image.jpg", nullptr);
+	FileData *image = image_with_thumbnail(image_path, 40, 20);
+	image_chain_append_end(image_path);
+
+	constexpr const gchar *key = "test_last_image_availability";
+	history_list_free_key(key);
+	g_autofree gchar *entry = g_strdup_printf("Folder[path]%s[icon][last-image]", directory);
+	history_list_add_to_key(key, entry, 0);
+
+	// Building the list does not access the destination, which may be an unresponsive mount.
+	g_autoptr(GtkWidget) bookmarks = bookmark_list_new(key, nullptr);
+	g_object_ref_sink(bookmarks);
+	EXPECT_TRUE(is_folder_icon(first_bookmark_icon(bookmarks), 16));
+	bookmark_list_set_no_defaults(bookmarks, TRUE);
+	bookmark_list_set_check_availability(bookmarks, TRUE);
+	EXPECT_TRUE(is_folder_icon(first_bookmark_icon(bookmarks), 16));
+
+	// The image is shown once the destination is known to be available.
+	ASSERT_TRUE(wait_availability([&]() { return shows_image(first_bookmark_icon(bookmarks)); }));
+	expect_fitted_icon(first_bookmark_icon(bookmarks), 16, true);
+
+	// Later checks of an available destination keep the image.
+	bookmark_list_refresh_availability(bookmarks);
+	run_main_loop(G_TIME_SPAN_MILLISECOND * 200);
+	expect_fitted_icon(first_bookmark_icon(bookmarks), 16, true);
+
+	history_list_free_key(key);
+	file_data_unref(image);
+	options->recent_folder_image_list_maxsize = image_limit;
+	history_list_free_key("image_list");
+	for (auto work = saved_images.crbegin(); work != saved_images.crend(); ++work)
+		{
+		history_list_add_to_key("image_list", work->c_str(), 0);
+		}
+	g_unlink(image_path);
+	g_rmdir(directory);
 }
 
 } // namespace

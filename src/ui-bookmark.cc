@@ -25,7 +25,9 @@
 #include <array>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
@@ -36,13 +38,16 @@
 #include "actions.h"
 #include "compat.h"
 #include "dnd.h"
+#include "filedata.h"
 #include "history-list.h"
 #include "intl.h"
 #include "layout.h"
 #include "main-defines.h"
 #include "misc.h"
+#include "options.h"
 #include "path-availability.h"
 #include "pixbuf-util.h"
+#include "thumb.h"
 #include "ui-file-chooser.h"
 #include "ui-fileops.h"
 #include "ui-menu.h"
@@ -63,6 +68,24 @@
 namespace
 {
 
+/** Icon value meaning "use the last image viewed in the bookmark folder" */
+constexpr const gchar *icon_last_image = "[last-image]";
+
+constexpr gint bookmark_icon_size_default = 16;
+
+/** Icon sizes offered in the context menu, in logical pixels */
+constexpr std::array<std::pair<const gchar *, gint>, 4> bookmark_icon_sizes{{
+	{N_("Small"), 16},
+	{N_("Medium"), 32},
+	{N_("Large"), 48},
+	{N_("Extra large"), 64},
+}};
+
+struct ThumbLoaderDeleter
+{
+	void operator()(ThumbLoader *tl) const { thumb_loader_free(tl); }
+};
+
 struct BookButtonData
 {
 	std::string text;
@@ -71,6 +94,15 @@ struct BookButtonData
 	std::string icon;
 	gboolean suppress_activation = FALSE;
 	guint saved_position = 0;
+
+	GtkWidget *icon_box = nullptr; /**< not owned, holds the icon widget */
+	gint icon_size = bookmark_icon_size_default; /**< logical pixels */
+	gint icon_scale = 1; /**< display scale factor */
+	std::unique_ptr<ThumbLoader, ThumbLoaderDeleter> thumb_loader;
+	bool destination_available = false; /**< the destination may be read without blocking */
+	bool last_image_pending = false; /**< the last image icon waits to be loaded */
+
+	[[nodiscard]] bool uses_last_image() const { return icon == icon_last_image; }
 };
 
 struct BookMarkData
@@ -93,10 +125,15 @@ struct BookMarkData
 	gboolean check_availability = FALSE;
 	bool unavailable_last = false;
 	guint order_idle_id = 0;
+	guint icon_idle_id = 0; /**< loads pending last image icons */
 	PathAvailabilityKind availability_kind = PathAvailabilityKind::ANY;
 	bool check_activation = true;
 	GWeakRef availability_root;
 	gulong availability_handler = 0;
+
+	gint icon_size = bookmark_icon_size_default; /**< logical pixels */
+	gint icon_scale = 1; /**< display scale factor icons are rendered at */
+	BookmarkIconSizeFunc icon_size_func;
 
 	GtkWidget *active_button;
 };
@@ -113,6 +150,7 @@ struct BookPropData
 	GtkWidget *name_entry;
 	GtkWidget *path_entry;
 	GtkWidget *icon_entry;
+	GtkWidget *last_image_check;
 
 	std::string key;
 	std::string text;
@@ -140,6 +178,7 @@ const gchar *bookmark_icon(const gchar *path)
 
 static void bookmark_populate_all(const std::string &key);
 static void bookmark_availability_map_cb(GtkWidget *list, gpointer);
+static void bookmark_button_load_last_image(BookButtonData *b);
 
 static bool bookmark_unavailable(GtkWidget *button)
 {
@@ -173,6 +212,20 @@ static void bookmark_availability_changed(GtkWidget *button, bool available)
 	if (auto *child = gtk_button_get_child(GTK_BUTTON(button)))
 		gtk_widget_set_opacity(child, available ? 1.0 : 0.5);
 	g_object_set_data(G_OBJECT(button), "destination-unavailable", GINT_TO_POINTER(!available)); // NOTRANSLATE: Object data key.
+	if (auto *b = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(button), "bookbuttondata")))
+		{
+		const bool was_available = b->destination_available;
+		b->destination_available = available;
+		if (!available && b->thumb_loader)
+			{
+			b->thumb_loader.reset();
+			b->last_image_pending = true;
+			}
+		else if (available && !was_available && b->last_image_pending)
+			{
+			bookmark_button_load_last_image(b);
+			}
+		}
 	auto *box = gtk_widget_get_parent(button);
 	if (!box) return;
 	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(box), BOOKMARK_DATA_KEY));
@@ -369,7 +422,8 @@ static void bookmark_edit_ok_cb(GenericDialog *, gpointer data)
 
 	const char *name = gtk_editable_get_text(GTK_EDITABLE(p->name_entry));
 	g_autofree gchar *path = remove_trailing_slash(gtk_editable_get_text(GTK_EDITABLE(p->path_entry)));
-	const char *icon = gtk_editable_get_text(GTK_EDITABLE(p->icon_entry));
+	const gboolean use_last_image = gtk_check_button_get_active(GTK_CHECK_BUTTON(p->last_image_check));
+	const char *icon = use_last_image ? icon_last_image : gtk_editable_get_text(GTK_EDITABLE(p->icon_entry));
 
 	g_autofree gchar *new_string = bookmark_string(name, path, icon);
 
@@ -383,7 +437,7 @@ static void bookmark_edit_ok_cb(GenericDialog *, gpointer data)
 		}
 
 	if (path && path[0] != '\0') tab_completion_append_to_history(p->path_entry, path);
-	if (icon && icon[0] != '\0') tab_completion_append_to_history(p->icon_entry, icon);
+	if (!use_last_image && icon && icon[0] != '\0') tab_completion_append_to_history(p->icon_entry, icon);
 
 	bookmark_populate_all(p->key);
 }
@@ -406,7 +460,7 @@ static void bookmark_edit(const std::string &key, const BookButtonData *bb, GtkW
 	generic_dialog_add_button(gd, GQ_ICON_OK, "OK",
 				  bookmark_edit_ok_cb, TRUE);
 
-	table = pref_table_new(gd->vbox, 3, 2, FALSE, TRUE);
+	table = pref_table_new(gd->vbox, 4, 2, FALSE, TRUE);
 	pref_table_label(table, 0, 0, _("Name:"), GTK_ALIGN_END);
 
 	p->name_entry = gtk_entry_new();
@@ -424,10 +478,20 @@ static void bookmark_edit(const std::string &key, const BookButtonData *bb, GtkW
 
 	pref_table_label(table, 0, 2, _("Icon:"), GTK_ALIGN_END);
 
-	p->icon_entry = tab_completion_new_with_history(nullptr, bb->icon.c_str(), "bookmark_icons", -1);
+	p->icon_entry = tab_completion_new_with_history(nullptr, bb->uses_last_image() ? "" : bb->icon.c_str(), "bookmark_icons", -1);
 	tab_completion_add_select_button(p->icon_entry, _("Select icon"), FALSE, nullptr, nullptr, nullptr);
-	gtk_grid_attach(GTK_GRID(table), tab_completion_get_box(p->icon_entry), 1, 2, 1, 1);
+	GtkWidget *icon_box = tab_completion_get_box(p->icon_entry);
+	gtk_grid_attach(GTK_GRID(table), icon_box, 1, 2, 1, 1);
 	generic_dialog_attach_default(gd, p->icon_entry);
+
+	p->last_image_check = gtk_check_button_new_with_label(_("Use last image viewed in this folder as icon"));
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(p->last_image_check), bb->uses_last_image());
+	gtk_widget_set_sensitive(icon_box, !bb->uses_last_image());
+	g_signal_connect(p->last_image_check, "toggled", G_CALLBACK(+[](GtkCheckButton *button, gpointer data)
+		{
+		gtk_widget_set_sensitive(GTK_WIDGET(data), !gtk_check_button_get_active(button));
+		}), icon_box);
+	gtk_grid_attach(GTK_GRID(table), p->last_image_check, 1, 3, 1, 1);
 
 	gtk_window_present(GTK_WINDOW(gd->dialog));
 }
@@ -541,6 +605,16 @@ static void bookmark_menu_append_item(GMenu *menu, const gchar *label, const gch
 	g_menu_append_item(menu, item);
 }
 
+static void bookmark_menu_icon_size_cb(GSimpleAction *action, GVariant *value, gpointer data)
+{
+	auto *bm = static_cast<BookMarkData *>(data);
+	const gint size = g_variant_get_int32(value);
+
+	g_simple_action_set_state(action, value);
+	bookmark_list_set_icon_size(bm->widget, size);
+	if (bm->icon_size_func) bm->icon_size_func(size);
+}
+
 static void bookmark_menu_popup(BookMarkData *bm, GtkWidget *button)
 {
 	g_autoptr(GSimpleActionGroup) action_group = g_simple_action_group_new();
@@ -578,6 +652,26 @@ static void bookmark_menu_popup(BookMarkData *bm, GtkWidget *button)
 	bookmark_menu_append_item(menu, _("Move _up"), GQ_ICON_GO_UP, "bookmark.move-up");
 	bookmark_menu_append_item(menu, _("Move _down"), GQ_ICON_GO_DOWN, "bookmark.move-down");
 	bookmark_menu_append_item(menu, _("_Remove"), GQ_ICON_REMOVE, "bookmark.remove");
+
+	if (bm->icon_size_func)
+		{
+		g_autoptr(GSimpleAction) icon_size_action = g_simple_action_new_stateful("icon-size", G_VARIANT_TYPE_INT32,
+		                                                                         g_variant_new_int32(bm->icon_size));
+		g_signal_connect(icon_size_action, "change-state", G_CALLBACK(bookmark_menu_icon_size_cb), bm);
+		g_action_map_add_action(G_ACTION_MAP(action_group), G_ACTION(icon_size_action));
+
+		g_autoptr(GMenu) size_menu = g_menu_new();
+		for (const auto &[label, size] : bookmark_icon_sizes)
+			{
+			g_autoptr(GMenuItem) item = g_menu_item_new(_(label), nullptr);
+			g_menu_item_set_action_and_target_value(item, "bookmark.icon-size", g_variant_new_int32(size));
+			g_menu_append_item(size_menu, item);
+			}
+
+		g_autoptr(GMenu) section = g_menu_new();
+		g_menu_append_submenu(section, _("Icon _size"), G_MENU_MODEL(size_menu));
+		g_menu_append_section(menu, nullptr, G_MENU_MODEL(section));
+		}
 
 	GtkWidget *popover = gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
 	gtk_widget_insert_action_group(popover, "bookmark", G_ACTION_GROUP(action_group));
@@ -659,6 +753,234 @@ static gboolean bookmark_tooltip_cb(GtkWidget *button, gint, gint, gboolean,
 	return TRUE;
 }
 
+static void bookmark_button_set_icon_widget(BookButtonData *b, GtkWidget *image)
+{
+	while (GtkWidget *child = gtk_widget_get_first_child(b->icon_box))
+		{
+		gtk_box_remove(GTK_BOX(b->icon_box), child);
+		}
+
+	gtk_box_append(GTK_BOX(b->icon_box), image);
+}
+
+static GtkWidget *bookmark_image_new_from_icon_name(const BookButtonData *b, const gchar *icon_name)
+{
+	GtkWidget *image = ui_image_new_from_icon_name(icon_name);
+	gtk_image_set_pixel_size(GTK_IMAGE(image), b->icon_size);
+
+	return image;
+}
+
+/**
+ * @brief Creates a square icon showing @a pixbuf scaled to fit,
+ * with transparent bands to preserve the aspect ratio
+ *
+ * The texture is rendered at the display scale, so it is shown without
+ * upscaling on high resolution displays.
+ */
+static GtkWidget *bookmark_image_new_fit(const BookButtonData *b, GdkPixbuf *pixbuf)
+{
+	const gint side = b->icon_size * b->icon_scale;
+	const gint w = gdk_pixbuf_get_width(pixbuf);
+	const gint h = gdk_pixbuf_get_height(pixbuf);
+	const gint scaled_w = (w >= h) ? side : std::max(1, (w * side) / h);
+	const gint scaled_h = (w >= h) ? std::max(1, (h * side) / w) : side;
+
+	g_autoptr(GdkPixbuf) square = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, side, side);
+	gdk_pixbuf_fill(square, 0);
+	gdk_pixbuf_scale(pixbuf, square,
+	                 (side - scaled_w) / 2, (side - scaled_h) / 2, scaled_w, scaled_h,
+	                 (side - scaled_w) / 2.0, (side - scaled_h) / 2.0,
+	                 static_cast<gdouble>(scaled_w) / w, static_cast<gdouble>(scaled_h) / h,
+	                 GDK_INTERP_BILINEAR);
+
+	g_autoptr(GdkTexture) texture = pixbuf_to_texture(square);
+	GtkWidget *image = gtk_image_new_from_paintable(GDK_PAINTABLE(texture));
+	gtk_image_set_pixel_size(GTK_IMAGE(image), b->icon_size);
+
+	return image;
+}
+
+static void bookmark_thumb_done_cb(ThumbLoader *tl, gpointer data)
+{
+	auto *b = static_cast<BookButtonData *>(data);
+
+	g_autoptr(GdkPixbuf) pixbuf = thumb_loader_get_pixbuf(tl);
+	if (pixbuf) bookmark_button_set_icon_widget(b, bookmark_image_new_fit(b, pixbuf));
+
+	b->thumb_loader.reset();
+}
+
+static void bookmark_thumb_error_cb(ThumbLoader *, gpointer data)
+{
+	auto *b = static_cast<BookButtonData *>(data);
+
+	b->thumb_loader.reset();
+}
+
+/**
+ * @brief Shows the last image viewed in the bookmark folder as icon
+ *
+ * The current icon is kept while the thumbnail loads. If no image is
+ * known, the default folder icon is shown.
+ */
+static void bookmark_button_load_last_image(BookButtonData *b)
+{
+	b->thumb_loader.reset();
+	b->last_image_pending = false;
+
+	g_autofree gchar *image_path = get_recent_viewed_folder_image(b->path.c_str());
+	if (!image_path)
+		{
+		bookmark_button_set_icon_widget(b, bookmark_image_new_from_icon_name(b, GQ_ICON_DIRECTORY));
+		return;
+		}
+
+	FileData *fd = file_data_new_group(image_path);
+
+	if (fd->thumb_pixbuf)
+		{
+		bookmark_button_set_icon_widget(b, bookmark_image_new_fit(b, fd->thumb_pixbuf));
+		file_data_unref(fd);
+		return;
+		}
+
+	/* Use the file list thumbnail size, the loader stores its result in the shared FileData */
+	b->thumb_loader.reset(thumb_loader_new(options->thumbnails.size.width, options->thumbnails.size.height));
+	thumb_loader_set_callbacks(b->thumb_loader.get(),
+	                           bookmark_thumb_done_cb,
+	                           bookmark_thumb_error_cb,
+	                           nullptr,
+	                           b);
+
+	if (!thumb_loader_start(b->thumb_loader.get(), fd))
+		{
+		b->thumb_loader.reset();
+		}
+
+	file_data_unref(fd);
+}
+
+static void bookmark_button_set_icon(BookButtonData *b)
+{
+	if (b->uses_last_image())
+		{
+		if (!gtk_widget_get_first_child(b->icon_box))
+			{
+			bookmark_button_set_icon_widget(b, bookmark_image_new_from_icon_name(b, GQ_ICON_DIRECTORY));
+			}
+		/* Reading the folder may block, see bookmark_schedule_icon_load() */
+		b->last_image_pending = true;
+		return;
+		}
+
+	if (b->icon.empty())
+		{
+		bookmark_button_set_icon_widget(b, bookmark_image_new_from_icon_name(b, GQ_ICON_DIRECTORY));
+		return;
+		}
+
+	if (isfile(b->icon.c_str()))
+		{
+		g_autofree gchar *iconl = path_from_utf8(b->icon.c_str());
+		g_autoptr(GdkPixbuf) pixbuf = gdk_pixbuf_new_from_file(iconl, nullptr);
+		bookmark_button_set_icon_widget(b, pixbuf ? bookmark_image_new_fit(b, pixbuf)
+		                                          : bookmark_image_new_from_icon_name(b, GQ_ICON_DIRECTORY));
+		return;
+		}
+
+	/* Theme icons are rendered by GTK at the display scale */
+	const gboolean known = gtk_icon_theme_has_icon(gtk_icon_theme_get_for_display(gdk_display_get_default()), b->icon.c_str());
+	bookmark_button_set_icon_widget(b, bookmark_image_new_from_icon_name(b, known ? b->icon.c_str() : GQ_ICON_DIRECTORY));
+}
+
+/**
+ * @brief Returns the scale factor icons of @a widget are rendered at
+ *
+ * Before the widget is shown, the largest scale of all monitors is used.
+ */
+static gint bookmark_icon_scale(GtkWidget *widget)
+{
+	if (gtk_widget_get_root(widget)) return gtk_widget_get_scale_factor(widget);
+
+	gint scale = 1;
+	GListModel *monitors = gdk_display_get_monitors(gdk_display_get_default());
+	for (guint i = 0; i < g_list_model_get_n_items(monitors); ++i)
+		{
+		g_autoptr(GdkMonitor) monitor = GDK_MONITOR(g_list_model_get_item(monitors, i));
+		scale = std::max(scale, gdk_monitor_get_scale_factor(monitor));
+		}
+
+	return scale;
+}
+
+/**
+ * @brief Loads the pending last image icons of buttons with an available destination
+ *
+ * Finding the last image reads the destination folder, which blocks on an
+ * unresponsive mount. It is therefore never done while the buttons are built:
+ * lists checking availability load the icon once the destination is known to
+ * be available, other lists load it when idle.
+ */
+static void bookmark_schedule_icon_load(BookMarkData *bm)
+{
+	if (bm->icon_idle_id) return;
+
+	bm->icon_idle_id = g_idle_add(+[](gpointer data) -> gboolean
+		{
+		auto *bm = static_cast<BookMarkData *>(data);
+		bm->icon_idle_id = 0;
+
+		for (GtkWidget *button = gtk_widget_get_first_child(bm->box); button; button = gtk_widget_get_next_sibling(button))
+			{
+			auto *b = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(button), "bookbuttondata"));
+			if (b && b->last_image_pending && b->destination_available) bookmark_button_load_last_image(b);
+			}
+
+		return G_SOURCE_REMOVE;
+		}, bm);
+}
+
+/**
+ * @brief Re-renders the icons of all buttons, after a size or scale change
+ */
+static void bookmark_refresh_icons(BookMarkData *bm)
+{
+	bm->icon_scale = bookmark_icon_scale(bm->box);
+
+	for (GtkWidget *button = gtk_widget_get_first_child(bm->box); button; button = gtk_widget_get_next_sibling(button))
+		{
+		auto *b = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(button), "bookbuttondata"));
+		if (!b) continue;
+
+		b->icon_size = bm->icon_size;
+		b->icon_scale = bm->icon_scale;
+		bookmark_button_set_icon_widget(b, bookmark_image_new_from_icon_name(b, GQ_ICON_DIRECTORY));
+		bookmark_button_set_icon(b);
+		}
+
+	bookmark_schedule_icon_load(bm);
+}
+
+/**
+ * @brief Refreshes the icons of bookmarks showing the last image viewed in the folder of @a image_path
+ */
+static void bookmark_recent_image_changed_cb(const gchar *image_path, gpointer)
+{
+	g_autofree gchar *dir = g_path_get_dirname(image_path);
+
+	for (BookMarkData *bm : bookmark_widget_list)
+		{
+		for (GtkWidget *button = gtk_widget_get_first_child(bm->box); button; button = gtk_widget_get_next_sibling(button))
+			{
+			auto *b = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(button), "bookbuttondata"));
+			if (!b || !b->uses_last_image() || b->path != dir) continue;
+
+			bookmark_button_load_last_image(b);
+			}
+		}
+}
+
 static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &position)
 {
 	BookButtonData *b = bookmark_from_string(text);
@@ -689,42 +1011,13 @@ static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &posi
 	GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, PREF_PAD_BUTTON_GAP);
 	gtk_button_set_child(GTK_BUTTON(button), box);
 
-	GtkWidget *image;
-	if (!b->icon.empty())
-		{
-		g_autoptr(GdkPixbuf) pixbuf = nullptr;
-
-		if (isfile(b->icon.c_str()))
-			{
-			g_autofree gchar *iconl = path_from_utf8(b->icon.c_str());
-			pixbuf = gdk_pixbuf_new_from_file(iconl, nullptr);
-			}
-		else
-			{
-			constexpr gint size = 16;
-
-			pixbuf = icon_theme_load_pixbuf_copy(gtk_icon_theme_get_for_display(gdk_display_get_default()), b->icon.c_str(), size, GTK_ICON_LOOKUP_NONE);
-			}
-
-		if (pixbuf)
-			{
-			constexpr gint w = 16;
-			constexpr gint h = 16;
-
-			g_autoptr(GdkPixbuf) scaled = gdk_pixbuf_scale_simple(pixbuf, w, h, GDK_INTERP_BILINEAR);
-			g_autoptr(GdkTexture) texture = pixbuf_to_texture(scaled);
-			image = gtk_picture_new_for_paintable(GDK_PAINTABLE(texture));
-			}
-		else
-			{
-			image = ui_image_new_from_icon_name(GQ_ICON_DIRECTORY);
-			}
-		}
-	else
-		{
-		image = ui_image_new_from_icon_name(GQ_ICON_DIRECTORY);
-		}
-	gtk_box_append(GTK_BOX(box), image);
+	b->icon_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+	gtk_box_append(GTK_BOX(box), b->icon_box);
+	b->icon_size = bm->icon_size;
+	b->icon_scale = bm->icon_scale;
+	b->destination_available = !bm->check_availability;
+	bookmark_button_set_icon(b);
+	if (b->last_image_pending) bookmark_schedule_icon_load(bm);
 
 	if (bm->numbered && position <= 9)
 		{
@@ -764,6 +1057,8 @@ static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &posi
 
 static void bookmark_populate(BookMarkData *bm)
 {
+	bm->icon_scale = bookmark_icon_scale(bm->box);
+
 	/* The context menu target is one of the removed buttons */
 	bm->active_button = nullptr;
 
@@ -888,6 +1183,7 @@ static void bookmark_data_destroy(gpointer data)
 	auto *bm = static_cast<BookMarkData *>(data);
 
 	if (bm->order_idle_id) g_source_remove(bm->order_idle_id);
+	if (bm->icon_idle_id) g_source_remove(bm->icon_idle_id);
 
 	if (auto it = std::find(bookmark_widget_list.cbegin(), bookmark_widget_list.cend(), bm);
 	    it != bookmark_widget_list.cend())
@@ -940,6 +1236,19 @@ GtkWidget *bookmark_list_new(const gchar *key, const BookmarkSelectFunc &select_
 	bookmark_list_dnd_init(bm);
 
 	bookmark_widget_list.push_back(bm);
+
+	g_signal_connect(bm->box, "notify::scale-factor", G_CALLBACK(+[](GObject *, GParamSpec *, gpointer data)
+		{
+		auto *bm = static_cast<BookMarkData *>(data);
+		if (bookmark_icon_scale(bm->box) != bm->icon_scale) bookmark_refresh_icons(bm);
+		}), bm);
+
+	static bool recent_image_notify_registered = false;
+	if (!recent_image_notify_registered)
+		{
+		recent_viewed_folder_image_notify_add(bookmark_recent_image_changed_cb, nullptr);
+		recent_image_notify_registered = true;
+		}
 
 	return scrolled;
 }
@@ -1001,6 +1310,30 @@ void bookmark_list_set_numbered(GtkWidget *list, gboolean numbered)
 	if (!bm || bm->numbered == numbered) return;
 	bm->numbered = numbered;
 	bookmark_populate(bm);
+}
+
+void bookmark_list_set_icon_size(GtkWidget *list, gint size)
+{
+	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+	if (!bm || size <= 0 || size == bm->icon_size) return;
+
+	bm->icon_size = size;
+	bookmark_refresh_icons(bm);
+}
+
+gint bookmark_list_get_icon_size(GtkWidget *list)
+{
+	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+
+	return bm ? bm->icon_size : bookmark_icon_size_default;
+}
+
+void bookmark_list_set_icon_size_func(GtkWidget *list, const BookmarkIconSizeFunc &icon_size_func)
+{
+	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+	if (!bm) return;
+
+	bm->icon_size_func = icon_size_func;
 }
 
 const gchar *bookmark_list_get_path_at_index(GtkWidget *list, guint index)
