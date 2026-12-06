@@ -63,6 +63,7 @@
 #include "ui-utildlg.h"
 #include "view-dir.h"
 #include "view-file.h"
+#include "window-fullscreen.h"
 #include "window-position.h"
 
 #if HAVE_ARCHIVE
@@ -1074,6 +1075,67 @@ TEST_F(PartialLayoutConfig, FocusImagePreservesTheViewAndEnablesKeyboardPanning)
 	EXPECT_TRUE(layout->options.tools_hidden);
 	layout_tools_float_set(layout, FALSE, FALSE);
 	layout_split_change(layout, SPLIT_NONE);
+}
+
+TEST_F(PartialLayoutConfig, FullscreenCoversTheMonitorOnlyWhenEnabled)
+{
+	struct Restore
+	{
+		gboolean cover = options->fullscreen.cover_monitor;
+		gboolean saver = options->fullscreen.disable_saver;
+		~Restore()
+			{
+			options->fullscreen.cover_monitor = cover;
+			options->fullscreen.disable_saver = saver;
+			}
+	} restore;
+	options->fullscreen.disable_saver = FALSE;
+	for (bool cover : {false, true})
+		{
+		SCOPED_TRACE(cover);
+		options->fullscreen.cover_monitor = cover;
+		layout_image_full_screen_start(layout);
+		ASSERT_NE(layout->full_screen, nullptr);
+		EXPECT_EQ(static_cast<bool>(layout->full_screen->cover), cover && window_fullscreen_cover_supported(layout->window));
+		layout_image_full_screen_stop(layout);
+		}
+}
+
+TEST_F(PartialLayoutConfig, UncoveredWindowCanBecomeFullscreen)
+{
+	if (!window_fullscreen_cover_supported(layout->window)) GTEST_SKIP() << "Covering a monitor is not supported";
+
+	auto *window = GTK_WINDOW(gtk_window_new());
+	gtk_widget_realize(GTK_WIDGET(window));
+	window_fullscreen_cover_prepare(window);
+	gtk_window_present(window);
+
+	/* As after a failed window_fullscreen_cover() */
+	window_fullscreen_uncover(window);
+
+	/* macOS ignores requests while the space animation of an earlier
+	 * fullscreen window runs, so repeat them until one is accepted */
+	const auto set_fullscreen = [window](bool fullscreen)
+		{
+		const auto deadline = g_get_monotonic_time() + (10 * G_TIME_SPAN_SECOND);
+		auto next_request = g_get_monotonic_time();
+		while (g_get_monotonic_time() < deadline)
+			{
+			if (g_get_monotonic_time() >= next_request)
+				{
+				if (fullscreen) gtk_window_fullscreen(window);
+				else gtk_window_unfullscreen(window);
+				next_request = g_get_monotonic_time() + (G_TIME_SPAN_SECOND / 2);
+				}
+			while (g_main_context_iteration(nullptr, FALSE)) {}
+			if (static_cast<bool>(gtk_window_is_fullscreen(window)) == fullscreen) return true;
+			g_usleep(1000);
+			}
+		return false;
+		};
+	EXPECT_TRUE(set_fullscreen(true));
+	EXPECT_TRUE(set_fullscreen(false));
+	gtk_window_destroy(window);
 }
 
 TEST_F(PartialLayoutConfig, ImageArrowKeysPanOnlyWithImageFocus)

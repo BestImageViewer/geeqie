@@ -278,6 +278,7 @@ struct ConfOptions
 		gint screen;
 		gboolean clean_flip;
 		gboolean disable_saver;
+		gboolean cover_monitor; /**< cover the monitor in the current space instead of using a fullscreen space (macOS) */
 	} fullscreen;
 
 	/* image overlay */

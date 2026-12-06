@@ -290,6 +290,7 @@
     "src/rcfile.cc::write_global_attributes::file_ops.use_system_trash": "global.file_ops.use_system_trash",
     "src/rcfile.cc::write_global_attributes::file_sort.case_sensitive": "global.file_sort.case_sensitive",
     "src/rcfile.cc::write_global_attributes::fullscreen.clean_flip": "global.fullscreen.clean_flip",
+    "src/rcfile.cc::write_global_attributes::fullscreen.cover_monitor": "global.fullscreen.cover_monitor",
     "src/rcfile.cc::write_global_attributes::fullscreen.disable_saver": "global.fullscreen.disable_saver",
     "src/rcfile.cc::write_global_attributes::fullscreen.screen": "global.fullscreen.screen",
     "src/rcfile.cc::write_global_attributes::hamburger_menu": "global.hamburger_menu",

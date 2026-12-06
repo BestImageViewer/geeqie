@@ -89,6 +89,7 @@
 #include "ui-utildlg.h"
 #include "utilops.h"
 #include "video-player.h"
+#include "window-fullscreen.h"
 #include "window-position.h"
 #include "window.h"
 
@@ -2612,6 +2613,15 @@ static void config_tab_windows(GtkWidget *notebook, ConfOptions *c_options)
 			      options->fullscreen.clean_flip, &c_options->fullscreen.clean_flip);
 	pref_checkbox_new_int(group, _("Disable screen saver"),
 			      options->fullscreen.disable_saver, &c_options->fullscreen.disable_saver);
+
+	// Retain the setting on unsupported backends without presenting an ineffective control.
+	c_options->fullscreen.cover_monitor = options->fullscreen.cover_monitor;
+	if (window_fullscreen_cover_supported(vbox))
+		{
+		GtkWidget *checkbox = pref_checkbox_new_int(group, _("Show in the current space"),
+		                                            options->fullscreen.cover_monitor, &c_options->fullscreen.cover_monitor);
+		gtk_widget_set_tooltip_text(checkbox, _("Cover the monitor in the current space instead of opening a separate fullscreen space, which avoids the macOS space animations"));
+		}
 }
 
 static GtkWidget *osd_profiles(gint i, ConfOptions *c_options)

@@ -393,6 +393,7 @@ std::string diagnostic_report_create(const LayoutWindow *layout, bool include_ge
 		out << "fullscreen.screen=" << static_cast<long long>(options->fullscreen.screen) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "fullscreen.clean_flip=" << static_cast<long long>(options->fullscreen.clean_flip) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "fullscreen.disable_saver=" << static_cast<long long>(options->fullscreen.disable_saver) << '\n'; // NOTRANSLATE: Diagnostic field.
+		out << "fullscreen.cover_monitor=" << static_cast<long long>(options->fullscreen.cover_monitor) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "metadata.save_in_image_file=" << static_cast<long long>(options->metadata.save_in_image_file) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "metadata.save_legacy_IPTC=" << static_cast<long long>(options->metadata.save_legacy_IPTC) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "metadata.sync_grouped_files=" << static_cast<long long>(options->metadata.sync_grouped_files) << '\n'; // NOTRANSLATE: Diagnostic field.

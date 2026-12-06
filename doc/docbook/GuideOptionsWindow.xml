@@ -168,5 +168,15 @@
         </listitem>
       </varlistentry>
     </variablelist>
+    <variablelist>
+      <varlistentry>
+        <term>
+          <guilabel>Show in the current space</guilabel>
+        </term>
+        <listitem>
+          <para>On macOS only. Instead of opening the full screen window in a separate space, this option makes it cover the monitor in the current space, hiding the menu bar and the Dock. This avoids the animations between spaces, and leaving full screen returns to the main window also when the main window is itself full screen. This option is off by default.</para>
+        </listitem>
+      </varlistentry>
+    </variablelist>
   </section>
 </section>

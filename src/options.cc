@@ -112,6 +112,7 @@ ConfOptions *conf_options_new()
 
 	options->fullscreen.clean_flip = FALSE;
 	options->fullscreen.disable_saver = TRUE;
+	options->fullscreen.cover_monitor = FALSE;
 	options->fullscreen.screen = -1;
 
 	options->marks_save = TRUE;
