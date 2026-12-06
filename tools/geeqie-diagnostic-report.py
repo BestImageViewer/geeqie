@@ -101,6 +101,7 @@ PREFERENCES = (
     'fullscreen.screen',
     'fullscreen.clean_flip',
     'fullscreen.disable_saver',
+    'fullscreen.cover_monitor',
     'metadata.save_in_image_file',
     'metadata.save_legacy_IPTC',
     'metadata.sync_grouped_files',

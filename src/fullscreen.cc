@@ -47,8 +47,8 @@ void fullscreen_hide_normal_window(FullScreenData *fs)
 
 	/* On macOS a fullscreen window has a space of its own, which is left
 	 * when the window is hidden and not returned to when it is shown again.
-	 * The fullscreen image window covers it anyway. */
-	if (gtk_window_is_fullscreen(GTK_WINDOW(fs->normal_window))) return;
+	 * A covering fullscreen image window covers it anyway. */
+	if (fs->cover && gtk_window_is_fullscreen(GTK_WINDOW(fs->normal_window))) return;
 
 	fs->normal_window_was_visible = gtk_widget_get_visible(fs->normal_window);
 	if (!fs->normal_window_was_visible) return;
@@ -541,9 +541,9 @@ FullScreenData *fullscreen_start(GtkWidget *window, ImageWindow *imd,
 	g_signal_connect(G_OBJECT(fs->window), "close-request",
 			 G_CALLBACK(fullscreen_close_request_cb), fs);
 
-	/* On macOS cover the monitor instead, so that the image is shown in the
-	 * current space rather than in a fullscreen space of its own. */
-	fs->cover = window_fullscreen_cover_supported(window);
+	/* On macOS, optionally cover the monitor instead, so that the image is
+	 * shown in the current space rather than in a fullscreen space of its own. */
+	fs->cover = options->fullscreen.cover_monitor && window_fullscreen_cover_supported(window);
 	if (fs->cover)
 		{
 		gtk_widget_realize(fs->window);
