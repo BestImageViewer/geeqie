@@ -889,6 +889,9 @@ if release_test_git.found()
     test('Release preparation', release_test_python,
          args : [join_paths(buildauxdir, 'new-release-test.py'), meson.current_source_dir()],
          timeout : 100, suite : 'functional')
+    test('AppImage release preparation', release_test_python,
+         args : [join_paths(buildauxdir, 'new-release-appimages-test.py'), meson.current_source_dir()],
+         timeout : 100, suite : 'functional')
     test('Doxygen generation', release_test_python,
          args : [join_paths(buildauxdir, 'test-doxygen.py')],
          timeout : 100, suite : 'functional')

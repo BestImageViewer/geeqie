@@ -21,7 +21,7 @@ jobs:
           bind_mount_repository: false
           import_github_env: true
           export_github_env: true
-          copy_artifact_path: "*.AppImage;*.AppImage.zsync;build/meson-logs/*.txt"
+          copy_artifact_path: "*.AppImage;*.AppImage.zsync;*.AppImage.build-info.txt;build/meson-logs/*.txt"
           commands: |
             yes | sudo apt-get update
             yes | sudo apt-get install build-essential
@@ -90,6 +90,7 @@ jobs:
               --appdir $GITHUB_WORKSPACE/AppDir \
               --plugin gtk \
               --output appimage
+            sh packaging/appimage-build-info.sh Geeqie-minimal-latest-aarch64.AppImage debugoptimized
 
       - uses: ncipollo/release-action@v1
         with:

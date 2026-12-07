@@ -110,6 +110,9 @@ jobs:
             --plugin gtk \
             --output appimage
 
+      - name: Record AppImage source and checksum
+        run: sh packaging/appimage-build-info.sh Geeqie-minimal-latest-x86_64.AppImage debugoptimized
+
       - name: Create Release
         uses: ncipollo/release-action@v1
         with:

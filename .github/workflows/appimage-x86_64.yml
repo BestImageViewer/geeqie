@@ -154,7 +154,9 @@ jobs:
           xvfb-run --auto-servernum dbus-run-session -- env GDK_BACKEND=x11 GSK_RENDERER=cairo \
             python3 build-aux/check-debug-appimage.py "$APPIMAGE_FILENAME" \
               --output-dir build/debug-appimage-check
-          sha256sum "$APPIMAGE_FILENAME" >> "$APPIMAGE_FILENAME.build-info.txt"
+
+      - name: Record AppImage source and checksum
+        run: sh packaging/appimage-build-info.sh "$APPIMAGE_FILENAME" "$BUILD_TYPE"
 
       - name: Create Release
         uses: ncipollo/release-action@v1

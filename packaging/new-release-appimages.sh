@@ -2,39 +2,63 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 ## @file
-## @brief Prepare full and minimal AppImages for uploading to the Latest release on GitHub.
+## @brief Prepare verified stable AppImages, optionally uploading them to GitHub.
 ##
-## This script should be run after a new release of Geeqie has been made, and after
-## new AppImages have been created in Continuous Build on GitHub.
+## Run from the repository after the release tag and its continuous AppImage
+## builds are available. All five variants must match the release tag's commit.
+## Stable images have their update information cleared and have no zsync files.
+## Files are retained in a unique temporary directory for review.
+## Without -r, nothing is uploaded. Renaming does not change the embedded version.
 ##
-## Download AppImages from Continuous Build, remove "latest" from the file name
-## and replace the text with the version number.
-## The Continuous Build update information is also removed, so release AppImages
-## are not updated to the Continuous Build release by AppImageUpdate.
-##
-## The renamed files may then be uploaded to the Latest Release section on GitHub.
-##
-## @FIXME If the latest version is a patch version, the AppImage will only show
-## the major/minor version plus git commit and not the patch version.
-##
+## -v &lt;version&gt; Release version, without v (defaults to the newest version tag).
+## -r Upload prepared files to the existing GitHub release.
+## -h Print help.
 
-set -e
+set -eu
 
-# readelf supports foreign architectures without rewriting the AppImage payload.
-for tool in readelf dd wget
+fail()
+{
+	printf '%s\n' "$*" >&2
+	exit 1
+}
+
+version=
+upload=false
+while getopts "v:rh" option
 do
-	if ! command -v "$tool" > /dev/null
-	then
-		printf '%s was not found\n' "$tool" >&2
-		exit 1
-	fi
+	case $option in
+		v) version=$OPTARG ;;
+		r) upload=true ;;
+		h)
+			printf '%s\n' 'Usage: packaging/new-release-appimages.sh [-v version] [-r]' \
+				'Without -r, prepare locally; nothing is uploaded.'
+			exit 0 ;;
+		*) exit 1 ;;
+	esac
 done
+shift "$((OPTIND - 1))"
+[ "$#" -eq 0 ] || fail 'Unexpected positional arguments'
 
-tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/geeqie.XXXXXXXXXX")
-tmp_file=$(mktemp  "$tmp_dir/geeqie.XXXXXXXXXX")
+for tool in git readelf dd wget awk sha256sum mktemp chmod mv rm
+do
+	command -v "$tool" > /dev/null || fail "Required tool not found: $tool"
+done
+if [ "$upload" = true ]
+then
+	command -v gh > /dev/null || fail 'Required tool not found: gh'
+fi
+if [ -z "$version" ]
+then
+	latest_tag=$(git tag --list --sort=-version:refname | LC_ALL=C awk '/^v[0-9]+\.[0-9]+(\.[0-9]+)?$/ {print; exit}')
+	version=${latest_tag#v}
+fi
+printf '%s\n' "$version" | LC_ALL=C awk '/^[0-9]+\.[0-9]+(\.[0-9]+)?$/ {valid=1} END {exit !valid}' || fail 'Specify a release version with -v, for example -v 3.5'
+latest_tag=v$version
+release_commit=$(git rev-parse --verify "$latest_tag^{commit}") || fail "Release tag not found: $latest_tag"
 
-latest_tag=$(git tag | tail -1)
-latest_version="${latest_tag#?}"
+tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/geeqie-appimages.XXXXXXXXXX")
+trap 'printf "AppImage work directory: %s\n" "$tmp_dir" >&2' EXIT
+printf 'Preparing %s from commit %s\n' "$latest_tag" "$release_commit"
 
 strip_appimage_update_information()
 {
@@ -59,42 +83,62 @@ strip_appimage_update_information()
 	dd if=/dev/zero of="$appimage" bs=1 seek="$update_offset" count="$update_size" conv=notrunc status=none
 }
 
-cd "$tmp_dir" || exit
+cd "$tmp_dir"
+# Download and verify everything before modifying files or attempting an upload.
+for variant in x86_64 minimal-x86_64 aarch64 minimal-aarch64 x86_64-debug
+do
+	case $variant in
+		minimal-*) source_name="Geeqie-minimal-latest-${variant#minimal-}.AppImage" ;;
+		*) source_name="Geeqie-latest-$variant.AppImage" ;;
+	esac
+	wget --no-verbose -O "$source_name" "https://github.com/BestImageViewer/geeqie/releases/download/continuous/$source_name"
+	wget --no-verbose -O "$source_name.build-info.txt" "https://github.com/BestImageViewer/geeqie/releases/download/continuous/$source_name.build-info.txt"
+	commit=$(awk '/^Commit: / {print $2}' "$source_name.build-info.txt")
+	[ "$commit" = "$release_commit" ] || fail "Source commit mismatch for $source_name: expected $release_commit, found $commit"
+	build_type=$(awk '/^Build type: / {print $3}' "$source_name.build-info.txt")
+	case $variant in
+		x86_64-debug) expected_type=debug ;;
+		*) expected_type=debugoptimized ;;
+	esac
+	[ "$build_type" = "$expected_type" ] || fail "Unexpected build type for $source_name: $build_type"
+	expected_hash=$(awk -v name="$source_name" '$2 == name {print $1}' "$source_name.build-info.txt")
+	actual_hash=$(sha256sum "$source_name")
+	[ "$expected_hash" = "${actual_hash%% *}" ] || fail "Checksum mismatch for $source_name"
+done
 
-minimal=""
-architecture="x86_64"
-wget --no-verbose --show-progress --output-file="$tmp_file" "https://github.com/BestImageViewer/geeqie/releases/download/continuous/Geeqie$minimal-latest-$architecture.AppImage"
-new_name="Geeqie-$latest_version$minimal-$architecture.AppImage"
-mv "Geeqie$minimal-latest-$architecture.AppImage" "$new_name"
-strip_appimage_update_information "$new_name"
+set --
+for variant in x86_64 minimal-x86_64 aarch64 minimal-aarch64 x86_64-debug
+do
+	case $variant in
+		minimal-*) source_name="Geeqie-minimal-latest-${variant#minimal-}.AppImage" ;;
+		*) source_name="Geeqie-latest-$variant.AppImage" ;;
+	esac
+	new_name="Geeqie-$version-$variant.AppImage"
+	mv "$source_name" "$new_name"
+	strip_appimage_update_information "$new_name"
+	chmod +x "$new_name"
+	# The old checksum covers the continuous image, before clearing update data.
+	# Replace it with a record describing the actual stable release asset.
+	{
+		printf 'Geeqie stable AppImage\nCommit: %s\n' "$release_commit"
+		awk '/^Build type: /' "$source_name.build-info.txt"
+		printf 'Release tag: %s\nAutomatic updates: disabled\n' "$latest_tag"
+		sha256sum "$new_name"
+	} > "$new_name.build-info.txt"
+	rm "$source_name.build-info.txt"
+	set -- "$@" "$tmp_dir/$new_name" "$tmp_dir/$new_name.build-info.txt"
+done
 
-minimal="-minimal"
-architecture="x86_64"
-wget --no-verbose --show-progress --output-file="$tmp_file" "https://github.com/BestImageViewer/geeqie/releases/download/continuous/Geeqie$minimal-latest-$architecture.AppImage"
-new_name="Geeqie-$latest_version$minimal-$architecture.AppImage"
-mv "Geeqie$minimal-latest-$architecture.AppImage" "$new_name"
-strip_appimage_update_information "$new_name"
-
-minimal=""
-architecture="aarch64"
-wget --no-verbose --show-progress --output-file="$tmp_file" "https://github.com/BestImageViewer/geeqie/releases/download/continuous/Geeqie$minimal-latest-$architecture.AppImage"
-new_name="Geeqie-$latest_version$minimal-$architecture.AppImage"
-mv "Geeqie$minimal-latest-$architecture.AppImage" "$new_name"
-strip_appimage_update_information "$new_name"
-
-minimal="-minimal"
-architecture="aarch64"
-wget --no-verbose --show-progress --output-file="$tmp_file" "https://github.com/BestImageViewer/geeqie/releases/download/continuous/Geeqie$minimal-latest-$architecture.AppImage"
-new_name="Geeqie-$latest_version$minimal-$architecture.AppImage"
-mv "Geeqie$minimal-latest-$architecture.AppImage" "$new_name"
-strip_appimage_update_information "$new_name"
-
-rm "$tmp_file"
-
-printf '%s\n' "$tmp_dir"
-
-gh release upload "$latest_tag" --repo BestImageViewer/geeqie \
-    "$tmp_dir"/Geeqie-"$latest_version"-x86_64.AppImage \
-    "$tmp_dir"/Geeqie-"$latest_version"-minimal-x86_64.AppImage \
-    "$tmp_dir"/Geeqie-"$latest_version"-aarch64.AppImage \
-    "$tmp_dir"/Geeqie-"$latest_version"-minimal-aarch64.AppImage
+printf '\nPrepared AppImages in %s\n' "$tmp_dir"
+if [ "$upload" = true ]
+then
+	gh release upload "$latest_tag" --repo BestImageViewer/geeqie "$@"
+else
+	printf 'Nothing uploaded. After reviewing, upload these exact files with:\n'
+	printf "gh release upload '%s' --repo BestImageViewer/geeqie" "$latest_tag"
+	for asset in "$@"
+	do
+		printf " '%s'" "$asset"
+	done
+	printf '\n'
+fi
