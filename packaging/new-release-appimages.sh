@@ -5,7 +5,7 @@
 ## @brief Prepare verified stable AppImages, optionally uploading them to GitHub.
 ##
 ## Run from the repository after the release tag and its continuous AppImage
-## builds are available. All five variants must match the release tag's commit.
+## builds are available. All five variants must match the release tag's source tree.
 ## Stable images have their update information cleared and have no zsync files.
 ## Files are retained in a unique temporary directory for review.
 ## Without -r, nothing is uploaded. Renaming does not change the embedded version.
@@ -54,7 +54,9 @@ then
 fi
 printf '%s\n' "$version" | LC_ALL=C awk '/^[0-9]+\.[0-9]+(\.[0-9]+)?$/ {valid=1} END {exit !valid}' || fail 'Specify a release version with -v, for example -v 3.5'
 latest_tag=v$version
+orig_dir=$PWD
 release_commit=$(git rev-parse --verify "$latest_tag^{commit}") || fail "Release tag not found: $latest_tag"
+release_tree=$(git rev-parse --verify "$release_commit^{tree}")
 
 tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/geeqie-appimages.XXXXXXXXXX")
 trap 'printf "AppImage work directory: %s\n" "$tmp_dir" >&2' EXIT
@@ -94,7 +96,11 @@ do
 	wget --no-verbose -O "$source_name" "https://github.com/BestImageViewer/geeqie/releases/download/continuous/$source_name"
 	wget --no-verbose -O "$source_name.build-info.txt" "https://github.com/BestImageViewer/geeqie/releases/download/continuous/$source_name.build-info.txt"
 	commit=$(awk '/^Commit: / {print $2}' "$source_name.build-info.txt")
-	[ "$commit" = "$release_commit" ] || fail "Source commit mismatch for $source_name: expected $release_commit, found $commit"
+	printf '%s\n' "$commit" | LC_ALL=C awk '/^[0-9a-f]+$/ && length($0) == 40 {valid=1} END {exit !valid}' || fail "Invalid source commit for $source_name"
+	# Release preparation creates separate stable and master commits with the
+	# same files. Accept either, but reject any actual source difference.
+	build_tree=$(git -C "$orig_dir" rev-parse --verify "$commit^{tree}") || fail "Build commit $commit is unavailable locally; fetch the build branch and retry"
+	[ "$build_tree" = "$release_tree" ] || fail "Source commit mismatch for $source_name: $commit has different files from $latest_tag ($release_commit)"
 	build_type=$(awk '/^Build type: / {print $3}' "$source_name.build-info.txt")
 	case $variant in
 		x86_64-debug) expected_type=debug ;;
@@ -120,9 +126,10 @@ do
 	# The old checksum covers the continuous image, before clearing update data.
 	# Replace it with a record describing the actual stable release asset.
 	{
-		printf 'Geeqie stable AppImage\nCommit: %s\n' "$release_commit"
+		printf 'Geeqie stable AppImage\n'
+		awk '/^Commit: /' "$source_name.build-info.txt"
 		awk '/^Build type: /' "$source_name.build-info.txt"
-		printf 'Release tag: %s\nAutomatic updates: disabled\n' "$latest_tag"
+		printf 'Release tag: %s\nRelease commit: %s\nAutomatic updates: disabled\n' "$latest_tag" "$release_commit"
 		sha256sum "$new_name"
 	} > "$new_name.build-info.txt"
 	rm "$source_name.build-info.txt"

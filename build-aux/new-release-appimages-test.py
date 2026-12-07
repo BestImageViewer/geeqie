@@ -28,7 +28,14 @@ import sys
 name = Path(sys.argv[0]).name
 args = sys.argv[1:]
 if name == 'git':
-    print('v3.10\\nv3.9' if args[0] == 'tag' else 'a' * 40)
+    if args[0] == '-C':
+        args = args[2:]
+    if args[0] == 'tag':
+        print('v3.10\\nv3.9')
+    elif args[-1].endswith('^{tree}'):
+        print(('e' if args[-1].startswith('b' * 40) else 'd') * 40)
+    else:
+        print('a' * 40)
 elif name == 'wget':
     output = Path(args[args.index('-O') + 1])
     fixture = Path(os.environ['FIXTURE']) / output.name
@@ -115,6 +122,17 @@ class AppImageReleaseTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Source commit mismatch', result.stderr)
         self.assertFalse(self.upload_log.exists())
+
+    def test_accept_identical_tree_with_different_commit(self):
+        commit = 'c' * 40
+        for path in self.fixture.glob('*.build-info.txt'):
+            path.write_text(path.read_text().replace(COMMIT, commit))
+        result = self.run_script('-v', '3.5')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for path in self.output_dir().glob('*.build-info.txt'):
+            text = path.read_text()
+            self.assertIn(f'Commit: {commit}\n', text)
+            self.assertIn(f'Release commit: {COMMIT}\n', text)
 
     def test_reject_corrupt_download(self):
         (self.fixture / self.images[0]).write_bytes(b'corrupt')
