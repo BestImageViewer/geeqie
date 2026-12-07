@@ -1,3 +1,19 @@
+Geeqie 3.5
+============
+
+- Image display: sharper icon-view thumbnails on high-DPI displays, corrected thumbnail cache sizing, display-scaled fill zoom, preservation of the viewed region when changing zoomed images, reduced image and animation flashing, and restored color correction for static images.
+- Navigation and selection: restored the optional current-folder (.) entry in the directory pane, added visited collections to navigation history, improved history removal and keyboard navigation, and indicated unavailable history, bookmark, shortcut, and Sort Manager destinations.
+- Menus and drag-and-drop: restored cascading submenu hover navigation, corrected context-menu placement in file and duplicate views and floating tools, preserved menu targets during activation and rebuilding, and fixed directory-pane drops from file browsers, including on macOS.
+- Keyboard shortcuts: revised defaults to follow GNOME conventions, added an option to restore v2.x shortcuts, and provided an upgrade choice that preserves existing custom bindings.
+- Window restoration: corrected normal-size and maximized-state saving across fullscreen sessions, added optional main-window fullscreen restoration and per-monitor placement on macOS, and clarified platform support and restoration preferences.
+- Image handling and slideshow: added OpenRaster support, optional preloading until the image-cache budget is reached, reverse slideshow playback, and revised slideshow speed shortcuts.
+- Clipboard, plugins, and Lua: added Save Clipboard Image, opt-in file-group expansion for plugins, user-invoked Lua script actions, expanded read-only image information, and controlled metadata and mark editing.
+- Metadata and interface: added digital zoom to the default Exif sidebar with a manual update option for existing users, wrapped long OSD text to the image viewport, kept narrow sidebar controls accessible, and corrected histogram coordinates and EXIF/MPO signature parsing.
+- Stability and performance: fixed crashes during class filtering, shutdown, context-menu rebuilding, and archive opening; batched file-list selection synchronization; reduced unnecessary updates on network file systems; and corrected printing and collection-handling problems.
+- Diagnostics: added unique crash reports with next-launch notification, privacy-filtered settings reports, recent action history, structured subsystem logging, bounded log capture, and tools for collecting hang reports and recreating settings from diagnostic reports.
+- Packaging and compatibility: added a debug x86_64 AppImage, Bash completion export for portable installations, Snap Open With portal support, and automatic publishing of successful Snap builds to edge. Regular builds now default to debugoptimized. Corrected HTML help installation, ARM64 AppImage help inclusion, and documentation build dependencies; expanded GTK 4.18 compatibility testing.
+- Maintenance: completed the Swedish translation, updated Japanese and Spanish translations, improved developer documentation and automated tests, and simplified collection, image-loading, metadata, and memory-management code.
+
 Geeqie 3.4
 ============
 
