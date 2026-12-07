@@ -478,7 +478,7 @@ static GtkWidget *bookmark_move_target(BookMarkData *bm, GtkWidget *button, gint
 	const auto it = std::find(buttons.cbegin(), buttons.cend(), button);
 	if (it == buttons.cend()) return nullptr;
 	const auto index = std::distance(buttons.cbegin(), it) + direction;
-	if (index < 0 || index >= static_cast<decltype(index)>(buttons.size())) return nullptr;
+	if (index < 0 || index >= static_cast<std::remove_const_t<decltype(index)>>(buttons.size())) return nullptr;
 	auto *target = buttons[index];
 	if (bm->unavailable_last && bookmark_unavailable(button) != bookmark_unavailable(target)) return nullptr;
 	return target;
