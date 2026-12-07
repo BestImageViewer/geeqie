@@ -58,6 +58,7 @@
 #include "ui-misc.h"
 #include "ui-utildlg.h"
 #include "utilops.h"
+#include "video-player.h"
 #include "window.h"
 
 namespace
@@ -479,9 +480,9 @@ static void button_cb(ImageWindow *imd, GqMouseButtonEvent *event, gpointer data
 				{
 				layout_open_archive(imd->image_fd);
 				}
-			else if (options->image_l_click_video && options->image_l_click_video_editor && imd->image_fd->format_class == FORMAT_CLASS_VIDEO)
+			else if (options->image_l_click_video && imd->image_fd->format_class == FORMAT_CLASS_VIDEO)
 				{
-				start_editor_from_file(options->image_l_click_video_editor, imd->image_fd);
+				video_player_launch(imd->image_fd, imd->widget);
 				}
 			else if (options->image_lm_click_nav)
 				view_step_next(vw);

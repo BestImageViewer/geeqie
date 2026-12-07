@@ -66,6 +66,7 @@
 #include "ui-menu.h"
 #include "ui-utildlg.h"
 #include "utilops.h"
+#include "video-player.h"
 #include "view-file.h"
 
 namespace
@@ -2046,9 +2047,9 @@ static void layout_image_button_cb(ImageWindow *imd, GqMouseButtonEvent *event, 
 				{
 				layout_open_archive(imd->image_fd);
 				}
-			else if (options->image_l_click_video && options->image_l_click_video_editor && imd-> image_fd && imd->image_fd->format_class == FORMAT_CLASS_VIDEO)
+			else if (options->image_l_click_video && imd-> image_fd && imd->image_fd->format_class == FORMAT_CLASS_VIDEO)
 				{
-				start_editor_from_file(options->image_l_click_video_editor, imd->image_fd);
+				video_player_launch(imd->image_fd, imd->widget);
 				}
 			else if (options->image_lm_click_nav && lw->split_mode == SPLIT_NONE)
 				layout_image_next(lw);

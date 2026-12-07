@@ -71,6 +71,7 @@ unit_test_sources = files(
 'ui-menu.cc',
 'ui-tree-edit.cc',
 'video-metadata.cc',
+'video-player.cc',
 'view-dir.cc',
 'view-file-icon.cc',
 'view-file-selection.cc',

@@ -54,6 +54,7 @@
 #include "slideshow.h"
 #include "ui-fileops.h"
 #include "ui-utildlg.h"
+#include "video-player.h"
 
 namespace
 {
@@ -1153,6 +1154,12 @@ static gboolean load_global_params(const gchar **attribute_names, const gchar **
 
 		/* Unknown options */
 		config_file_error((std::string("Unknown attribute: ") + option + " = " + value).c_str()); // NOTRANSLATE: Diagnostic message.
+		}
+
+	if (video_player_is_system_default(options->image_l_click_video_editor))
+		{
+		g_free(options->image_l_click_video_editor);
+		options->image_l_click_video_editor = g_strdup("");
 		}
 
 	return TRUE;

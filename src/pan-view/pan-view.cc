@@ -76,6 +76,7 @@
 #include "ui-tabcomp.h"
 #include "ui-utildlg.h"
 #include "utilops.h"
+#include "video-player.h"
 #include "window.h"
 
 struct PanCacheData {
@@ -1695,7 +1696,7 @@ static void pan_play_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto pw = static_cast<PanWindow *>(data);
 
-	start_editor_from_file(options->image_l_click_video_editor, pw->click_pi->fd);
+	video_player_launch(pw->click_pi->fd, pw->window);
 }
 
 static void pan_search_bar_visible_cb(GSimpleAction *, GVariant *, gpointer data)

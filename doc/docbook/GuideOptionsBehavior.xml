@@ -363,11 +363,15 @@
         </listitem>
       </varlistentry>
       <varlistentry>
-        <term>
-          <guilabel>Play video by left click on image</guilabel>
-        </term>
+        <term><guilabel>Play video by left click on image</guilabel></term>
         <listitem>
-          <para>If selected, mouse left-click on an image belonging to the video class will start a program chosen in a box below.</para>
+          <para>If selected, a left click on a video plays it with the selected video player.</para>
+        </listitem>
+      </varlistentry>
+      <varlistentry>
+        <term><guilabel>Video player</guilabel></term>
+        <listitem>
+          <para>Select the application used to play videos. The default is <guilabel>System default</guilabel>, which follows the application associated with each video file type. Click the button to choose an installed video application or <guilabel>Ask each time</guilabel>. This preference applies to video playback by left click and playback commands in Search and Pan View. Choosing a player here does not change system file associations. Snap and Flatpak use the desktop portal: choose <guilabel>System default</guilabel> or <guilabel>Ask each time</guilabel>, then select a host application when opening a video. Existing custom plugin selections are preserved until you replace them.</para>
         </listitem>
       </varlistentry>
       <varlistentry>

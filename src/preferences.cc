@@ -88,6 +88,7 @@
 #include "ui-tabcomp.h"
 #include "ui-utildlg.h"
 #include "utilops.h"
+#include "video-player.h"
 #include "window-position.h"
 #include "window.h"
 
@@ -543,7 +544,9 @@ static void config_window_apply(const ConfOptions *c_options)
 	options->image_lm_click_nav = c_options->image_lm_click_nav;
 	options->image_l_click_archive = c_options->image_l_click_archive;
 	options->image_l_click_video = c_options->image_l_click_video;
-	options->image_l_click_video_editor = c_options->image_l_click_video_editor;
+	g_autofree gchar *video_player = g_strdup(c_options->image_l_click_video_editor);
+	g_free(options->image_l_click_video_editor);
+	options->image_l_click_video_editor = g_steal_pointer(&video_player);
 
 	options->file_ops.enable_in_place_rename = c_options->file_ops.enable_in_place_rename;
 
@@ -1212,47 +1215,13 @@ static void add_stereo_mode_options(GtkWidget *parent_box, gint mode,
 	                      mode & PR_STEREO_TEMP_DISABLE, &mode_options.temp_disable);
 }
 
-static void video_menu_cb(GtkDropDown *drop_down, GParamSpec *, gpointer data)
-{
-	auto option = static_cast<gchar **>(data);
-
-	EditorsList eds = editor_list_get();
-	guint index = gtk_drop_down_get_selected(drop_down);
-	*option = eds[index]->key;
-}
-
 static void add_video_menu(GtkWidget *table, gint column, gint row, const gchar *text,
-			     gchar *option, gchar **option_c)
+                           const gchar *option, gchar **option_c)
 {
-	/* use lists since they are sorted */
-	EditorsList eds = editor_list_get();
-
 	pref_table_label(table, column, row, text, GTK_ALIGN_START);
-
-	GtkStringList *string_list = gtk_string_list_new(nullptr);
-	for (const EditorDescription *ed : eds)
-		{
-		gtk_string_list_append(string_list, ed->name);
-		}
-
-	guint current = GTK_INVALID_LIST_POSITION;
-	if (option)
-		{
-		auto it = std::find(eds.cbegin(), eds.cend(), get_editor_by_command(option));
-		if (it != eds.cend())
-			{
-			current = std::distance(eds.cbegin(), it);
-			}
-		}
-
-	GtkWidget *drop_down = gtk_drop_down_new(G_LIST_MODEL(string_list), nullptr);
-	gtk_drop_down_set_selected(GTK_DROP_DOWN(drop_down), current);
-
-	*option_c = option;
-	g_signal_connect(G_OBJECT(drop_down), "notify::selected",
-	                 G_CALLBACK(video_menu_cb), option_c);
-
-	gtk_grid_attach(GTK_GRID(table), drop_down, column + 1, row, 1, 1);
+	auto *button = video_player_button_new(option, option_c);
+	gtk_widget_set_halign(button, GTK_ALIGN_START);
+	gtk_grid_attach(GTK_GRID(table), button, column + 1, row, 1, 1);
 }
 
 static void filter_store_populate()
@@ -3757,7 +3726,7 @@ static void config_tab_behavior(GtkWidget *notebook, ConfOptions *c_options)
 	pref_checkbox_new_int(group, _("Play video by left click on image"),
 			      options->image_l_click_video, &c_options->image_l_click_video);
 	table = pref_table_new(group, 2, 1, FALSE, FALSE);
-	add_video_menu(table, 0, 0, _("Play with:"), options->image_l_click_video_editor, &c_options->image_l_click_video_editor);
+	add_video_menu(table, 0, 0, _("Video player:"), options->image_l_click_video_editor, &c_options->image_l_click_video_editor);
 
 	table = pref_table_new(group, 2, 1, FALSE, FALSE);
 	table = pref_table_new(group, 2, 1, FALSE, FALSE);

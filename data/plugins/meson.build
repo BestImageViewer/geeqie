@@ -12,7 +12,6 @@ subdir('resize-image')
 subdir('rotate')
 subdir('symlink')
 subdir('tethered-photography')
-subdir('video-player')
 
 i18n.merge_file(
     input : 'org.geeqie.template.desktop.in',

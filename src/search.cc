@@ -68,6 +68,7 @@
 #include "ui-misc.h"
 #include "ui-tabcomp.h"
 #include "utilops.h"
+#include "video-player.h"
 #include "window.h"
 
 namespace {
@@ -1065,7 +1066,7 @@ static void sr_menu_play_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto sd = static_cast<SearchData *>(data);
 
-	start_editor_from_file(options->image_l_click_video_editor, sd->click_fd);
+	video_player_launch(sd->click_fd, sd->ui.window);
 }
 
 /**
