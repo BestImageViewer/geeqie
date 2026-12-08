@@ -45,10 +45,6 @@ struct CollectInfo
 	gchar *infotext;
 };
 
-GList *collection_list_sort(GList *list, SortType method);
-CollectInfo *collection_list_find_fd(GList *list, FileData *fd);
-void collection_list_clear(GList **list);
-
 struct CollectionData
 {
 	gchar *path;
@@ -65,6 +61,10 @@ struct CollectionData
 	GList *change_listeners;
 
 };
+
+void collection_list_sort(CollectionData *cd, SortType method);
+CollectInfo *collection_list_find_fd(const CollectionData *cd, const FileData *fd);
+void collection_list_clear(CollectionData *cd);
 
 using CollectionChangedFunc = void (*)(CollectionData *, gpointer);
 void collection_add_listener(CollectionData *cd, CollectionChangedFunc func, gpointer data);
