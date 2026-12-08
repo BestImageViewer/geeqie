@@ -7,6 +7,7 @@
 #include <list>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 #include "color-label.h"
@@ -31,6 +32,8 @@ struct ViewFileThumbnails
 	gulong unmap_handler = 0;
 	gulong scale_handler = 0;
 	std::vector<GtkAdjustment *> adjustments;
+	// Thumbnails loading in parallel, with the file each one loads.
+	std::vector<std::pair<ThumbLoader *, FileData *>> loads;
 };
 
 namespace
@@ -74,12 +77,17 @@ void touch(FileData *fd)
 	cache.resident_index.emplace(fd, std::prev(cache.resident.end()));
 }
 
+bool loading(const ViewFileThumbnails &state, FileData *fd)
+{
+	return std::any_of(state.loads.begin(), state.loads.end(), [fd](const auto &load) { return load.second == fd; });
+}
+
 bool protected_file(FileData *fd)
 {
 	const auto &views = thumbnail_cache().views;
 	return std::any_of(views.begin(), views.end(), [fd](ViewFile *vf)
 		{
-		return vf->thumbs_filedata == fd || vf->thumbnails->visible.count(fd) != 0;
+		return vf->thumbnails->visible.count(fd) != 0 || loading(*vf->thumbnails, fd);
 		});
 }
 
@@ -208,6 +216,7 @@ void vf_thumbnail_destroy(ViewFile *vf)
 {
 	if (!vf->thumbnails) return;
 	auto &cache = thumbnail_cache();
+	vf_thumbnail_cancel_loads(vf);
 	g_clear_handle_id(&vf->thumbnails->idle_id, g_source_remove);
 	for (auto *adjustment : vf->thumbnails->adjustments)
 		{
@@ -271,6 +280,8 @@ FileData *vf_thumbnail_next(ViewFile *vf)
 	while (state.next < state.queue.size())
 		{
 		auto *fd = state.queue[state.next++];
+		/* The queue is rebuilt while thumbnails load; do not load one twice */
+		if (loading(state, fd)) continue;
 		/* Also reload thumbnails loaded smaller, for example for another display scale */
 		if (!thumb_pixbuf_satisfies(fd->thumb_pixbuf, request_width, request_height))
 			{
@@ -282,6 +293,45 @@ FileData *vf_thumbnail_next(ViewFile *vf)
 		}
 	trim();
 	return nullptr;
+}
+
+gsize vf_thumbnail_max_loads()
+{
+	// Thumbnails decode in the image loader thread pool. Generating them yields
+	// to the main image, and cached thumbnails need little CPU, so leave just
+	// two cores for the main image and the interface.
+	static const gsize max_loads = std::clamp<gint>(static_cast<gint>(g_get_num_processors()) - 2, 2, 8);
+	return max_loads;
+}
+
+void vf_thumbnail_load_started(ViewFile *vf, ThumbLoader *tl, FileData *fd)
+{
+	if (!vf->thumbnails) return;
+	vf->thumbnails->loads.emplace_back(tl, fd);
+}
+
+FileData *vf_thumbnail_load_finished(ViewFile *vf, ThumbLoader *tl)
+{
+	if (!vf->thumbnails) return nullptr;
+	auto &loads = vf->thumbnails->loads;
+	const auto found = std::find_if(loads.begin(), loads.end(), [tl](const auto &load) { return load.first == tl; });
+	if (found == loads.end()) return nullptr;
+	FileData *fd = found->second;
+	loads.erase(found);
+	return fd;
+}
+
+gsize vf_thumbnail_loads(ViewFile *vf)
+{
+	return vf->thumbnails ? vf->thumbnails->loads.size() : 0;
+}
+
+void vf_thumbnail_cancel_loads(ViewFile *vf)
+{
+	if (!vf->thumbnails) return;
+	auto loads = std::move(vf->thumbnails->loads);
+	vf->thumbnails->loads.clear();
+	for (const auto &load : loads) thumb_loader_free(load.first);
 }
 
 void vf_thumbnail_model_changed(ViewFile *vf)
