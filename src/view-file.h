@@ -95,8 +95,6 @@ struct ViewFile
 
 	/* thumbs updates*/
 	gboolean thumbs_running;
-	ThumbLoader *thumbs_loader;
-	FileData *thumbs_filedata;
 	ViewFileThumbnails *thumbnails;
 
 	/* marks */

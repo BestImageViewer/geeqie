@@ -2979,10 +2979,7 @@ void vf_thumb_cleanup(ViewFile *vf)
 
 	vf->thumbs_running = FALSE;
 
-	thumb_loader_free(vf->thumbs_loader);
-	vf->thumbs_loader = nullptr;
-
-	vf->thumbs_filedata = nullptr;
+	vf_thumbnail_cancel_loads(vf);
 	vf_thumbnail_trim();
 }
 
@@ -2991,16 +2988,23 @@ void vf_thumb_stop(ViewFile *vf)
 	if (vf->thumbs_running) vf_thumb_cleanup(vf);
 }
 
+/**
+ * @brief Starts thumbnail loads until enough run in parallel or none are left
+ */
+static void vf_thumb_fill(ViewFile *vf)
+{
+	while (vf_thumbnail_loads(vf) < vf_thumbnail_max_loads() && vf_thumb_next(vf));
+}
+
 static void vf_thumb_common_cb(ThumbLoader *tl, gpointer data)
 {
 	auto vf = static_cast<ViewFile *>(data);
 
-	if (vf->thumbs_filedata && vf->thumbs_loader == tl)
-		{
-		vf_thumb_do(vf, vf->thumbs_filedata);
-		}
+	FileData *fd = vf_thumbnail_load_finished(vf, tl);
+	if (fd) vf_thumb_do(vf, fd);
+	thumb_loader_free(tl);
 
-	while (vf_thumb_next(vf));
+	vf_thumb_fill(vf);
 }
 
 static void vf_thumb_error_cb(ThumbLoader *tl, gpointer data)
@@ -3027,35 +3031,32 @@ static gboolean vf_thumb_next(ViewFile *vf)
 
 	if (!fd)
 		{
-		/* done */
-		vf_thumb_cleanup(vf);
+		/* done when the last running load finishes */
+		if (vf_thumbnail_loads(vf) == 0) vf_thumb_cleanup(vf);
 		return FALSE;
 		}
-
-	vf->thumbs_filedata = fd;
-
-	thumb_loader_free(vf->thumbs_loader);
 
 	gint request_width;
 	gint request_height;
 	vf_thumb_request_size(vf, request_width, request_height);
-	vf->thumbs_loader = thumb_loader_new(request_width, request_height);
-	thumb_loader_set_callbacks(vf->thumbs_loader,
+	ThumbLoader *tl = thumb_loader_new(request_width, request_height);
+	thumb_loader_set_callbacks(tl,
 				   vf_thumb_done_cb,
 				   vf_thumb_error_cb,
 				   nullptr,
 				   vf);
+	vf_thumbnail_load_started(vf, tl, fd);
 
-	if (!thumb_loader_start(vf->thumbs_loader, fd))
+	if (!thumb_loader_start(tl, fd))
 		{
 		/* set icon to unknown, continue */
 		DEBUG_LOG(DebugCategory::THUMBNAILS, 1, "thumb loader start failed %s", fd->path);
+		vf_thumbnail_load_finished(vf, tl);
+		thumb_loader_free(tl);
 		vf_thumb_do(vf, fd);
-
-		return TRUE;
 		}
 
-	return FALSE;
+	return TRUE;
 }
 
 static void vf_thumb_reset_all(ViewFile *vf)
@@ -3077,7 +3078,7 @@ void vf_thumb_continue(ViewFile *vf)
 {
 	if (vf->thumbs_running || (vf->type == FILEVIEW_LIST && !VFLIST(vf)->thumbs_enabled)) return;
 	vf->thumbs_running = TRUE;
-	while (vf_thumb_next(vf));
+	vf_thumb_fill(vf);
 }
 
 void vf_thumb_request_size(ViewFile *vf, gint &width, gint &height)
@@ -3104,7 +3105,7 @@ void vf_thumb_update(ViewFile *vf)
 		thumb_format_changed = FALSE;
 		}
 
-	while (vf_thumb_next(vf));
+	vf_thumb_fill(vf);
 }
 
 void vf_star_cleanup(ViewFile *vf)

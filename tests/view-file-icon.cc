@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -16,6 +17,7 @@
 #include "options.h"
 #include "thumb.h"
 #include "view-file.h"
+#include "view-file/view-file-thumbnail.h"
 
 namespace
 {
@@ -180,6 +182,76 @@ TEST(FileIconView, ScaleNotificationReloadsUndersizedThumbnailsWhileIdleAndLoadi
 	window.reset();
 	cache_remove_thumbnails(path);
 	g_unlink(path);
+	g_rmdir(directory);
+}
+
+TEST(FileIconView, ThumbnailsLoadInParallel)
+{
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	if (!options) options = conf_options_new();
+	setup_default_options(options);
+	filter_add_defaults();
+	filter_rebuild();
+	ASSERT_GE(vf_thumbnail_max_loads(), 2U);
+
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-icon-parallel-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	std::vector<std::string> paths;
+	for (gint i = 0; i < 8; ++i)
+		{
+		g_autofree gchar *name = g_strdup_printf("image-%d.png", i);
+		g_autofree gchar *path = g_build_filename(directory, name, nullptr);
+		g_autoptr(GdkPixbuf) pixbuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 900, 600);
+		gdk_pixbuf_fill(pixbuf, 0x204080ff + (i << 8));
+		ASSERT_TRUE(gdk_pixbuf_save(pixbuf, path, "png", nullptr, nullptr));
+		paths.emplace_back(path);
+		}
+
+	auto *window = gtk_window_new();
+	gtk_window_set_default_size(GTK_WINDOW(window), 1200, 900);
+	auto *vf = vf_new(FILEVIEW_ICON, nullptr);
+	gtk_window_set_child(GTK_WINDOW(window), vf->widget);
+	gtk_window_present(GTK_WINDOW(window));
+	FileData *dir_fd = file_data_new_dir(directory);
+	ASSERT_TRUE(vf_set_fd(vf, dir_fd));
+
+	// Several new thumbnails are generated at once, within the limit.
+	gsize most_loads = 0;
+	const gint64 deadline = g_get_monotonic_time() + (20 * G_TIME_SPAN_SECOND);
+	gint request_width = 0;
+	gint request_height = 0;
+	const auto all_loaded = [&]()
+	{
+		vf_thumb_request_size(vf, request_width, request_height);
+		if (vf_count(vf) != paths.size()) return false;
+		for (GList *work = vf->list; work; work = work->next)
+			{
+			auto *fd = static_cast<FileData *>(work->data);
+			if (!thumb_pixbuf_satisfies(fd->thumb_pixbuf, request_width, request_height)) return false;
+			}
+		return true;
+	};
+	while (g_get_monotonic_time() < deadline && !all_loaded())
+		{
+		g_main_context_iteration(nullptr, FALSE);
+		most_loads = std::max(most_loads, vf_thumbnail_loads(vf));
+		g_usleep(500);
+		}
+	EXPECT_TRUE(all_loaded());
+	EXPECT_GT(most_loads, 1U);
+	EXPECT_LE(most_loads, vf_thumbnail_max_loads());
+
+	// Stopping cancels every running load.
+	vf_thumb_stop(vf);
+	EXPECT_EQ(vf_thumbnail_loads(vf), 0U);
+
+	gtk_window_destroy(GTK_WINDOW(window));
+	file_data_unref(dir_fd);
+	for (const auto &path : paths)
+		{
+		cache_remove_thumbnails(path.c_str());
+		g_unlink(path.c_str());
+		}
 	g_rmdir(directory);
 }
 
