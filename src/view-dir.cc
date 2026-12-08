@@ -601,50 +601,7 @@ GtkWidget *vd_drop_menu(ViewDir *vd, gboolean writable, GdkDragAction allowed_ac
 			g_object_set_data(G_OBJECT(data), "directory-drop-popup", nullptr);
 		}), root, G_CONNECT_DEFAULT);
 
-	auto *clicks = gtk_gesture_click_new();
-	gtk_event_controller_set_name(GTK_EVENT_CONTROLLER(clicks), "directory-drop-clicks");
-	gtk_event_controller_set_propagation_phase(GTK_EVENT_CONTROLLER(clicks), GTK_PHASE_CAPTURE);
-	g_signal_connect_object(clicks, "pressed", G_CALLBACK(+[](GtkGestureClick *gesture, gint, gdouble, gdouble, gpointer data)
-		{
-		auto *controller = GTK_EVENT_CONTROLLER(gesture);
-		auto *event = gtk_event_controller_get_current_event(controller);
-		auto *root = gtk_event_controller_get_widget(controller);
-		if (event && gdk_event_get_surface(event) == gtk_native_get_surface(GTK_NATIVE(root)))
-			gtk_popover_popdown(GTK_POPOVER(data));
-		}), popover, G_CONNECT_DEFAULT);
-	gtk_widget_add_controller(root, GTK_EVENT_CONTROLLER(clicks));
-	auto *keys = gtk_event_controller_key_new();
-	gtk_event_controller_set_name(keys, "directory-drop-keys");
-	gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
-	gtk_event_controller_set_propagation_limit(keys, GTK_LIMIT_NONE);
-	g_signal_connect_object(keys, "key-pressed", G_CALLBACK(+[](GtkEventControllerKey *, guint key, guint, GdkModifierType, gpointer data) -> gboolean
-		{
-		if (key != GDK_KEY_Escape) return FALSE;
-		gtk_popover_popdown(GTK_POPOVER(data));
-		return TRUE;
-		}), popover, G_CONNECT_DEFAULT);
-	gtk_widget_add_controller(root, keys);
-	for (auto *controller : {GTK_EVENT_CONTROLLER(clicks), keys})
-		g_signal_connect_object(popover, "closed", G_CALLBACK(+[](GtkPopover *, gpointer data)
-			{
-			auto *controller = GTK_EVENT_CONTROLLER(data);
-			if (auto *widget = gtk_event_controller_get_widget(controller)) gtk_widget_remove_controller(widget, controller);
-			}), controller, G_CONNECT_DEFAULT);
-	g_object_set_data(G_OBJECT(popover), "directory-drop-was-active", GINT_TO_POINTER(gtk_window_is_active(GTK_WINDOW(root))));
-	g_signal_connect_object(root, "notify::is-active", G_CALLBACK(+[](GObject *root, GParamSpec *, gpointer data)
-		{
-		auto *popover = GTK_WIDGET(data);
-		if (gtk_window_is_active(GTK_WINDOW(root))) g_object_set_data(G_OBJECT(popover), "directory-drop-was-active", GINT_TO_POINTER(TRUE));
-		else if (gtk_widget_get_visible(popover) && g_object_get_data(G_OBJECT(popover), "directory-drop-was-active"))
-			gtk_popover_popdown(GTK_POPOVER(popover));
-		}), popover, G_CONNECT_DEFAULT);
-
-	g_signal_connect_object(root, "unmap", G_CALLBACK(+[](GtkWidget *, gpointer data)
-		{
-		auto *popover = GTK_WIDGET(data);
-		gtk_popover_popdown(GTK_POPOVER(popover));
-		if (gtk_widget_get_parent(popover)) gtk_widget_unparent(popover);
-		}), popover, G_CONNECT_DEFAULT);
+	popover_setup_nonmodal(popover, root);
 
 	vd_color_set(vd, vd->drop_fd, FALSE);
 	vd->drop_fd = nullptr;

@@ -41,10 +41,13 @@ struct BookmarkDropInfo
 	GdkDragAction action; /**< Requested Copy/Move, or NONE to ask. */
 	GdkDragAction allowed_actions;
 	graphene_point_t position;
+	GtkWidget *icon_target = nullptr; /**< Borrowed editable shortcut button when dropped on its icon; valid during the callback. */
 };
 using BookmarkDropFunc = std::function<GdkDragAction(const gchar *path, GList *list, const BookmarkDropInfo &info)>;
 /** Deliver borrowed files only while the bookmark destination is still mapped. */
 GdkDragAction bookmark_list_receive_drop(const gchar *path, GList *list, const BookmarkDropInfo &info);
+/** Set the icon of a mapped, editable bookmark from one borrowed image file. */
+GdkDragAction bookmark_receive_icon_drop(GtkWidget *button, GList *files);
 GtkWidget *bookmark_list_new(const gchar *key, const BookmarkSelectFunc &select_func);
 /**
  * @brief Check destination availability without disabling editing or reordering.

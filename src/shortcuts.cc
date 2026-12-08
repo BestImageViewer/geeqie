@@ -25,6 +25,7 @@
 
 #include <unistd.h>
 
+#include <gdk-pixbuf/gdk-pixbuf.h>
 #include <glib-object.h>
 #include <glib.h>
 
@@ -50,20 +51,46 @@ struct ShortcutDrop
 	std::string path;
 	GList *files;
 	GtkWidget *parent;
-	~ShortcutDrop() { file_data_list_free(files); }
+	GtkWidget *popover;
+	GWeakRef icon_target;
+	ShortcutDrop(const gchar *destination, GList *list, GtkWidget *root, GtkWidget *menu, GtkWidget *target)
+		: path(destination), files(filelist_copy(list)), parent(root), popover(menu)
+		{
+		g_weak_ref_init(&icon_target, target);
+		}
+	~ShortcutDrop() { file_data_list_free(files); g_weak_ref_clear(&icon_target); }
 };
 
 void shortcuts_transfer_cb(GSimpleAction *action, GVariant *, gpointer data)
 {
 	auto *pending = static_cast<ShortcutDrop *>(data);
+	if (g_str_equal(g_action_get_name(G_ACTION(action)), "cancel"))
+		{
+		gtk_popover_popdown(GTK_POPOVER(pending->popover));
+		return;
+		}
 	// File operations can change the widget tree and dismiss the menu.
 	const auto path = pending->path;
 	auto *parent = pending->parent;
-	auto *files = filelist_copy(pending->files);
-	if (g_str_equal(g_action_get_name(G_ACTION(action)), "move"))
-		file_util_move_simple(files, path.c_str(), parent);
+	g_autoptr(FileDataList) files = filelist_copy(pending->files);
+	g_autoptr(GtkWidget) icon_target = GTK_WIDGET(g_weak_ref_get(&pending->icon_target));
+	gtk_popover_popdown(GTK_POPOVER(pending->popover));
+	if (g_str_equal(g_action_get_name(G_ACTION(action)), "icon"))
+		{
+		if (icon_target) bookmark_receive_icon_drop(icon_target, files);
+		}
+	else if (g_str_equal(g_action_get_name(G_ACTION(action)), "move"))
+		file_util_move_simple(g_steal_pointer(&files), path.c_str(), parent);
+	else if (isfile(path.c_str()) && file_extension_match(path.c_str(), GQ_COLLECTION_EXT))
+		{
+		for (auto *work = files; work; work = work->next)
+			{
+			auto *fd = static_cast<FileData *>(work->data);
+			if (isfile(fd->path)) collect_manager_add(fd, path.c_str());
+			}
+		}
 	else
-		file_util_copy_simple(files, path.c_str(), parent);
+		file_util_copy_simple(g_steal_pointer(&files), path.c_str(), parent);
 }
 
 void shortcuts_add_cb(GtkWidget *, gpointer data)
@@ -78,7 +105,16 @@ void shortcuts_add_cb(GtkWidget *, gpointer data)
 GdkDragAction shortcuts_drop_files(const gchar *path, GList *list, const BookmarkDropInfo &info)
 {
 	if (!path || !list || !gtk_widget_get_mapped(info.widget)) return GDK_ACTION_NONE;
-	if (isfile(path) && file_extension_match(path, GQ_COLLECTION_EXT))
+	bool offer_icon = info.icon_target && !list->next && (info.allowed_actions & GDK_ACTION_COPY);
+	if (offer_icon)
+		{
+		auto *fd = static_cast<FileData *>(list->data);
+		g_autofree gchar *file_path = path_from_utf8(fd->path);
+		offer_icon = gdk_pixbuf_get_file_info(file_path, nullptr, nullptr) != nullptr;
+		}
+	const bool collection = isfile(path) && file_extension_match(path, GQ_COLLECTION_EXT);
+	const bool choose_icon = offer_icon;
+	if (collection && !choose_icon)
 		{
 		if (!(info.allowed_actions & GDK_ACTION_COPY) || !access_file(path, R_OK | W_OK)) return GDK_ACTION_NONE;
 		bool added = false;
@@ -91,13 +127,14 @@ GdkDragAction shortcuts_drop_files(const gchar *path, GList *list, const Bookmar
 			}
 		return added ? GDK_ACTION_COPY : GDK_ACTION_NONE;
 		}
-	if (!isdir(path) || !access_file(path, W_OK | X_OK)) return GDK_ACTION_NONE;
-	if (info.action == GDK_ACTION_COPY && (info.allowed_actions & GDK_ACTION_COPY))
+	const bool folder = isdir(path) && access_file(path, W_OK | X_OK);
+	if (!folder && !choose_icon) return GDK_ACTION_NONE;
+	if (!choose_icon && info.action == GDK_ACTION_COPY && (info.allowed_actions & GDK_ACTION_COPY))
 		{
 		file_util_copy_simple(filelist_copy(list), path, info.widget);
 		return GDK_ACTION_COPY;
 		}
-	if (info.action == GDK_ACTION_MOVE && (info.allowed_actions & GDK_ACTION_MOVE))
+	if (!choose_icon && info.action == GDK_ACTION_MOVE && (info.allowed_actions & GDK_ACTION_MOVE))
 		{
 		file_util_move_simple(filelist_copy(list), path, info.widget);
 		return GDK_ACTION_MOVE;
@@ -105,29 +142,43 @@ GdkDragAction shortcuts_drop_files(const gchar *path, GList *list, const Bookmar
 	// Finish deferred menu drops as COPY so the source never removes its files.
 	if (!(info.allowed_actions & GDK_ACTION_COPY)) return GDK_ACTION_NONE;
 	auto *parent = GTK_WIDGET(gtk_widget_get_root(info.widget));
+	if (auto *old = static_cast<GtkWidget *>(g_object_get_data(G_OBJECT(parent), "shortcut-drop-popup")))
+		gtk_popover_popdown(GTK_POPOVER(old));
 	g_autoptr(GMenu) menu = g_menu_new();
-	g_menu_append(menu, _("_Copy"), "shortcut-drop.copy");
-	g_menu_append(menu, _("_Move"), "shortcut-drop.move");
-	g_menu_append(menu, _("Cancel"), nullptr);
+	const bool can_copy = folder || (collection && access_file(path, R_OK | W_OK));
+	if (can_copy) g_menu_append(menu, collection ? _("_Add to collection") : _("_Copy"), "shortcut-drop.copy");
+	if (folder) g_menu_append(menu, _("_Move"), "shortcut-drop.move");
+	if (offer_icon) g_menu_append(menu, _("Use as shortcut _icon"), "shortcut-drop.icon");
+	g_menu_append(menu, _("Cancel"), "shortcut-drop.cancel");
 	auto *popover = gtk_popover_menu_new_from_model(G_MENU_MODEL(menu));
 	g_object_set_data_full(G_OBJECT(popover), "shortcut-drop-data",
-	                       new ShortcutDrop{path, filelist_copy(list), parent},
+	                       new ShortcutDrop(path, list, parent, popover, info.icon_target),
 	                       +[](gpointer data) { delete static_cast<ShortcutDrop *>(data); });
 	auto *pending = g_object_get_data(G_OBJECT(popover), "shortcut-drop-data");
 	g_autoptr(GSimpleActionGroup) group = g_simple_action_group_new();
-	for (const auto *name : {"copy", "move"})
+	for (const auto *name : {"copy", "move", "cancel", "icon"})
 		{
 		g_autoptr(GSimpleAction) action = g_simple_action_new(name, nullptr);
-		g_simple_action_set_enabled(action, g_str_equal(name, "copy") || (info.allowed_actions & GDK_ACTION_MOVE));
+		const bool enabled = g_str_equal(name, "icon") ? offer_icon :
+		                     g_str_equal(name, "copy") ? can_copy :
+		                     g_str_equal(name, "move") ? folder && (info.allowed_actions & GDK_ACTION_MOVE) : true;
+		g_simple_action_set_enabled(action, enabled);
 		g_signal_connect(action, "activate", G_CALLBACK(shortcuts_transfer_cb), pending);
 		g_action_map_add_action(G_ACTION_MAP(group), G_ACTION(action));
 		}
 	gtk_widget_insert_action_group(popover, "shortcut-drop", G_ACTION_GROUP(group));
 	popover_set_parent(popover, parent);
+	g_object_set_data(G_OBJECT(parent), "shortcut-drop-popup", popover);
+	g_signal_connect_object(popover, "closed", G_CALLBACK(+[](GtkPopover *popover, gpointer data)
+		{
+		if (g_object_get_data(G_OBJECT(data), "shortcut-drop-popup") == popover)
+			g_object_set_data(G_OBJECT(data), "shortcut-drop-popup", nullptr);
+		}), parent, G_CONNECT_DEFAULT);
 	graphene_point_t point{};
 	if (!gtk_widget_compute_point(info.widget, parent, &info.position, &point)) point = info.position;
 	GdkRectangle anchor{static_cast<int>(point.x), static_cast<int>(point.y), 1, 1};
 	gtk_popover_set_pointing_to(GTK_POPOVER(popover), &anchor);
+	popover_setup_nonmodal(popover, parent);
 	popover_popup(popover);
 	return GDK_ACTION_COPY;
 }

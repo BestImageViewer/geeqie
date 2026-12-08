@@ -52,6 +52,8 @@ GtkWidget *popover_box_new(GtkWidget *parent = nullptr, gdouble x = -1, gdouble 
 void popover_box_popup(GtkWidget *menu);
 GtkWidget *popover_parent_new(GtkWidget *child);
 void popover_set_parent(GtkWidget *popover, GtkWidget *parent);
+/** Use no input grab; dismiss on Escape, outside clicks, or window deactivation. */
+void popover_setup_nonmodal(GtkWidget *popover, GtkWidget *root);
 void popover_popup(GtkWidget *popover);
 /** Preserve parent menus and keyboard focus when returning from nested submenus. */
 void menu_nested_submenus_setup(GtkWidget *widget);

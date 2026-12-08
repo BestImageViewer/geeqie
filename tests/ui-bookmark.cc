@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 
 #include <functional>
+#include <memory>
+#include <string>
 #include <vector>
 
 #include <glib/gstdio.h>
@@ -9,10 +11,12 @@
 #include "gtest/gtest.h"
 
 #include "compat.h"
+#include "dnd.h"
 #include "filedata.h"
 #include "history-list.h"
 #include "options.h"
 #include "path-availability.h"
+#include "shortcuts.h"
 #include "ui-bookmark.h"
 #include "ui-menu.h"
 
@@ -706,6 +710,120 @@ TEST(BookmarkGrid, MenuOnRebuiltButtonClosesSafely)
 
 	gtk_window_destroy(GTK_WINDOW(window));
 	history_list_free_key(key);
+}
+
+TEST(BookmarkDestination, ImageIconDropsPreserveDestinationAndSourceFiles)
+{
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	if (!options) options = conf_options_new();
+	constexpr const char *key = "test_bookmark_icon_drop";
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-icon-drop-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	g_autofree gchar *image_path = g_build_filename(directory, "icon with spaces.png", nullptr);
+	g_autofree gchar *replacement_path = g_build_filename(directory, "replacement.png", nullptr);
+	g_autofree gchar *text_path = g_build_filename(directory, "not-an-image.txt", nullptr);
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, TRUE, 8, 24, 16);
+	gdk_pixbuf_fill(pixels, 0x40a0ffff);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, image_path, "png", nullptr, nullptr));
+	gdk_pixbuf_fill(pixels, 0xff8030ff);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, replacement_path, "png", nullptr, nullptr));
+	ASSERT_TRUE(g_file_set_contents(text_path, "plain text", -1, nullptr));
+	history_list_free_key(key);
+	const std::string original = std::string("Destination[path]") + directory + "[icon][last-image]";
+	history_list_add_to_key(key, original.c_str(), 0);
+	auto *bookmarks = bookmark_list_new(key, nullptr);
+	bookmark_list_set_no_defaults(bookmarks, TRUE);
+	std::unique_ptr<GtkWindow, decltype(&gtk_window_destroy)> window(GTK_WINDOW(gtk_window_new()), gtk_window_destroy);
+	gtk_window_set_child(window.get(), bookmarks);
+	gtk_window_present(window.get());
+	ASSERT_TRUE(wait_availability([&]() { return gtk_widget_get_mapped(bookmarks); }));
+
+	g_autofree gchar *uri = g_filename_to_uri(image_path, nullptr, nullptr);
+	g_autoptr(FileDataList) files = dnd_file_list_from_uri_text(uri);
+	ASSERT_NE(files, nullptr);
+	auto *button = bookmark_buttons(bookmarks).front();
+	EXPECT_EQ(bookmark_receive_icon_drop(button, files), GDK_ACTION_COPY);
+	const std::string expected = std::string("Destination[path]") + directory + "[icon]" + image_path;
+	ASSERT_NE(history_list_find_by_key(key), nullptr);
+	EXPECT_EQ(history_list_find_by_key(key)->front(), expected);
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 0), directory);
+	EXPECT_TRUE(g_file_test(image_path, G_FILE_TEST_IS_REGULAR));
+
+	// Geeqie supplies a typed file list; browsers also supply text/uri-list.
+	g_autoptr(GFile) file = g_file_new_for_path(image_path);
+	GFile *array[] = {file};
+	auto *file_list = gdk_file_list_new_from_array(array, G_N_ELEMENTS(array));
+	g_autoptr(FileDataList) typed = dnd_file_list_from_files(file_list);
+	g_boxed_free(GDK_TYPE_FILE_LIST, file_list);
+	button = bookmark_buttons(bookmarks).front();
+	EXPECT_EQ(bookmark_receive_icon_drop(button, typed), GDK_ACTION_COPY);
+
+	// An icon drop asks even when the configured transfer action is Copy.
+	history_list_item_change(key, expected.c_str(), original.c_str());
+	bookmark_list_set_key(bookmarks, key);
+	button = bookmark_buttons(bookmarks).front();
+	BookmarkDropInfo info{bookmarks, GDK_ACTION_COPY, GDK_ACTION_COPY, {20, 20}, button};
+	ASSERT_EQ(shortcuts_drop_files(directory, files, info), GDK_ACTION_COPY);
+	GtkWidget *menu = nullptr;
+	for (auto *child = gtk_widget_get_first_child(GTK_WIDGET(window.get())); child; child = gtk_widget_get_next_sibling(child))
+		if (g_object_get_data(G_OBJECT(child), "shortcut-drop-data")) menu = child;
+	ASSERT_NE(menu, nullptr);
+	EXPECT_FALSE(gtk_popover_get_autohide(GTK_POPOVER(menu)));
+	ASSERT_TRUE(gtk_widget_activate_action(menu, "shortcut-drop.icon", nullptr));
+	EXPECT_EQ(history_list_find_by_key(key)->front(), expected);
+	EXPECT_TRUE(g_file_test(image_path, G_FILE_TEST_IS_REGULAR));
+
+	// An existing image icon must remain replaceable through the drop menu.
+	g_autofree gchar *replacement_uri = g_filename_to_uri(replacement_path, nullptr, nullptr);
+	g_autoptr(FileDataList) replacement = dnd_file_list_from_uri_text(replacement_uri);
+	ASSERT_TRUE(wait_availability([&]()
+		{
+		for (auto *child = gtk_widget_get_first_child(GTK_WIDGET(window.get())); child; child = gtk_widget_get_next_sibling(child))
+			if (g_object_get_data(G_OBJECT(child), "shortcut-drop-data")) return false;
+		return true;
+		}));
+	info.icon_target = bookmark_buttons(bookmarks).front();
+	info.action = GDK_ACTION_MOVE;
+	info.allowed_actions = static_cast<GdkDragAction>(GDK_ACTION_COPY | GDK_ACTION_MOVE);
+	ASSERT_EQ(shortcuts_drop_files(directory, replacement, info), GDK_ACTION_COPY);
+	menu = nullptr;
+	for (auto *child = gtk_widget_get_first_child(GTK_WIDGET(window.get())); child; child = gtk_widget_get_next_sibling(child))
+		if (g_object_get_data(G_OBJECT(child), "shortcut-drop-data")) menu = child;
+	ASSERT_NE(menu, nullptr);
+	ASSERT_TRUE(gtk_widget_activate_action(menu, "shortcut-drop.icon", nullptr));
+	const std::string replacement_entry = std::string("Destination[path]") + directory + "[icon]" + replacement_path;
+	EXPECT_EQ(history_list_find_by_key(key)->front(), replacement_entry);
+	EXPECT_STREQ(bookmark_list_get_path_at_index(bookmarks, 0), directory);
+	EXPECT_TRUE(g_file_test(replacement_path, G_FILE_TEST_IS_REGULAR));
+	// Restore the first icon for the rejection checks below.
+	button = bookmark_buttons(bookmarks).front();
+	EXPECT_EQ(bookmark_receive_icon_drop(button, files), GDK_ACTION_COPY);
+
+	// Invalid, multiple, read-only and no-longer-visible targets cannot change the icon.
+	g_autofree gchar *text_uri = g_filename_to_uri(text_path, nullptr, nullptr);
+	g_autoptr(FileDataList) text_files = dnd_file_list_from_uri_text(text_uri);
+	button = bookmark_buttons(bookmarks).front();
+	EXPECT_EQ(bookmark_receive_icon_drop(button, text_files), GDK_ACTION_NONE);
+	EXPECT_EQ(bookmark_receive_icon_drop(button, nullptr), GDK_ACTION_NONE);
+	g_autofree gchar *multiple_uris = g_strconcat(uri, "\r\n", uri, "\r\n", nullptr);
+	g_autoptr(FileDataList) multiple = dnd_file_list_from_uri_text(multiple_uris);
+	EXPECT_EQ(bookmark_receive_icon_drop(button, multiple), GDK_ACTION_NONE);
+	g_autofree gchar *directory_uri = g_filename_to_uri(directory, nullptr, nullptr);
+	g_autoptr(FileDataList) folders = dnd_file_list_from_uri_text(directory_uri);
+	EXPECT_EQ(bookmark_receive_icon_drop(button, folders), GDK_ACTION_NONE);
+	bookmark_list_set_editable(bookmarks, FALSE);
+	EXPECT_EQ(bookmark_receive_icon_drop(button, files), GDK_ACTION_NONE);
+	bookmark_list_set_editable(bookmarks, TRUE);
+	gtk_widget_set_visible(GTK_WIDGET(window.get()), FALSE);
+	EXPECT_EQ(bookmark_receive_icon_drop(button, files), GDK_ACTION_NONE);
+	EXPECT_EQ(history_list_find_by_key(key)->front(), expected);
+
+	window.reset();
+	history_list_free_key(key);
+	g_unlink(image_path);
+	g_unlink(replacement_path);
+	g_unlink(text_path);
+	g_rmdir(directory);
 }
 
 } // namespace

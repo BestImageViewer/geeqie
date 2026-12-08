@@ -113,3 +113,8 @@ button.tab-completion-selected {
 .pane-select-button:focus-within {
 	opacity: 1;
 }
+
+.shortcut-icon-drop-active {
+	outline: 2px solid @theme_selected_bg_color;
+	outline-offset: 2px;
+}

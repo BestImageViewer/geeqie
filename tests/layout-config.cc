@@ -3948,7 +3948,8 @@ TEST_F(PartialLayoutConfig, ShortcutsAcceptFolderAndCollectionDrops)
 		};
 	ASSERT_EQ(shortcuts_drop_files(cleanup.folder.c_str(), &files, info), GDK_ACTION_COPY);
 	ASSERT_NE(menu(), nullptr);
-	gtk_popover_popdown(GTK_POPOVER(menu()));
+	EXPECT_FALSE(gtk_popover_get_autohide(GTK_POPOVER(menu())));
+	ASSERT_TRUE(gtk_widget_activate_action(menu(), "shortcut-drop.cancel", nullptr));
 	ASSERT_TRUE(wait_layout([&]() { return menu() == nullptr; }));
 	EXPECT_FALSE(isfile(target.c_str()));
 	ASSERT_EQ(shortcuts_drop_files(cleanup.folder.c_str(), &files, info), GDK_ACTION_COPY);

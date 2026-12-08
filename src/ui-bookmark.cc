@@ -146,6 +146,8 @@ struct BookmarkDropData
 	GtkWidget *list;
 	gchar *path;
 	BookmarkDropInfo info;
+	GList *files;
+	GtkWidget *icon_button;
 };
 
 struct BookPropData
@@ -608,16 +610,70 @@ static void bookmark_drop_data_free(BookmarkDropData *drop_data)
 {
 	g_object_unref(drop_data->list);
 	g_free(drop_data->path);
+	file_data_list_free(drop_data->files);
+	g_clear_object(&drop_data->icon_button);
 	g_free(drop_data);
 }
 
 static void bookmark_dnd_file_received(GdkDrop *drop, GList *list, gpointer data)
 {
 	auto *drop_data = static_cast<BookmarkDropData *>(data);
+	if (list && (drop_data->info.allowed_actions & GDK_ACTION_COPY))
+		{
+		drop_data->files = filelist_copy(list);
+		// Release the foreign drag before opening menus or changing widgets.
+		// COPY completion prevents the source from deleting files; the queued
+		// operation still honors the user's Copy/Move choice.
+		gdk_drop_finish(drop, GDK_ACTION_COPY);
+		g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, +[](gpointer data) -> gboolean
+			{
+			auto *pending = static_cast<BookmarkDropData *>(data);
+			bookmark_list_receive_drop(pending->path, pending->files, pending->info);
+			return G_SOURCE_REMOVE;
+			}, drop_data, +[](gpointer data) { bookmark_drop_data_free(static_cast<BookmarkDropData *>(data)); });
+		return;
+		}
 	const auto action = bookmark_list_receive_drop(drop_data->path, list, drop_data->info);
 
 	gdk_drop_finish(drop, action);
 	bookmark_drop_data_free(drop_data);
+}
+
+/** Check the icon bounds rather than treating the shortcut label as an icon drop. */
+static bool bookmark_drop_over_icon(GtkWidget *button, gdouble x, gdouble y)
+{
+	auto *b = bookmark_button_data(button);
+	graphene_rect_t bounds;
+	graphene_point_t point{static_cast<float>(x), static_cast<float>(y)};
+	return b && gtk_widget_compute_bounds(b->icon_box, button, &bounds) && graphene_rect_contains_point(&bounds, &point);
+}
+
+/** Preserve source capabilities before Wayland narrows them to the preferred action. */
+static GdkDragAction bookmark_dnd_actions(GtkDropTargetAsync *target, GdkDrop *drop)
+{
+	const auto saved = static_cast<GdkDragAction>(GPOINTER_TO_UINT(g_object_get_data(G_OBJECT(target), "bookmark-drop-actions")));
+	if (saved) return saved;
+	const auto actions = gdk_drop_get_actions(drop);
+	g_object_set_data(G_OBJECT(target), "bookmark-drop-actions", GUINT_TO_POINTER(actions));
+	return actions;
+}
+
+static GdkDragAction bookmark_dnd_motion(GtkDropTargetAsync *target, GdkDrop *drop, gdouble x, gdouble y, gpointer data)
+{
+	auto *bm = static_cast<BookMarkData *>(data);
+	auto *button = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(target));
+	const auto actions = bookmark_dnd_actions(target, drop);
+	auto *b = bookmark_button_data(button);
+	const bool icon_drop = bm->key == "shortcuts" && bm->editable &&
+	                       bookmark_drop_over_icon(button, x, y) && (actions & GDK_ACTION_COPY);
+	if (icon_drop) gtk_widget_add_css_class(b->icon_box, "shortcut-icon-drop-active");
+	else if (b) gtk_widget_remove_css_class(b->icon_box, "shortcut-icon-drop-active");
+	if (icon_drop) return GDK_ACTION_COPY;
+	if (!bm->drop_func) return GDK_ACTION_NONE;
+	const auto requested = dnd_requested_action(target, drop);
+	if (actions & requested) return requested;
+	if (actions & GDK_ACTION_COPY) return GDK_ACTION_COPY;
+	return actions & GDK_ACTION_MOVE ? GDK_ACTION_MOVE : GDK_ACTION_NONE;
 }
 
 static gboolean bookmark_dnd_drop(GtkDropTargetAsync *target, GdkDrop *drop, gdouble x, gdouble y, gpointer data)
@@ -626,12 +682,19 @@ static gboolean bookmark_dnd_drop(GtkDropTargetAsync *target, GdkDrop *drop, gdo
 	GtkWidget *button = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(target));
 	auto *b = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(button), "bookbuttondata"));
 
-	if (!bm || !bm->drop_func || !b) return FALSE;
+	if (!bm || !b) return FALSE;
+	gtk_widget_remove_css_class(b->icon_box, "shortcut-icon-drop-active");
+	if (!bm->drop_func) return FALSE;
 
-	auto *drop_data = g_new(BookmarkDropData, 1);
+	auto *drop_data = g_new0(BookmarkDropData, 1);
 	drop_data->list = GTK_WIDGET(g_object_ref(bm->widget));
 	drop_data->path = g_strdup(b->path.c_str());
-	drop_data->info = {bm->widget, dnd_requested_action(target, drop), gdk_drop_get_actions(drop), {0, 0}};
+	drop_data->info = {bm->widget, dnd_requested_action(target, drop), bookmark_dnd_actions(target, drop), {0, 0}};
+	if (bm->key == "shortcuts" && bm->editable && bookmark_drop_over_icon(button, x, y))
+		{
+		drop_data->icon_button = GTK_WIDGET(g_object_ref(button));
+		drop_data->info.icon_target = drop_data->icon_button;
+		}
 	graphene_point_t point{static_cast<float>(x), static_cast<float>(y)};
 	if (!gtk_widget_compute_point(button, bm->widget, &point, &drop_data->info.position))
 		{
@@ -645,10 +708,16 @@ static gboolean bookmark_dnd_drop(GtkDropTargetAsync *target, GdkDrop *drop, gdo
 
 static void bookmark_dnd_init(BookMarkData *bm, GtkWidget *button)
 {
-	if (!bm->drop_func) return;
-
 	GdkContentFormats *formats = dnd_file_drop_formats();
 	GtkDropTargetAsync *drop_target = gtk_drop_target_async_new(formats, static_cast<GdkDragAction>(GDK_ACTION_COPY | GDK_ACTION_MOVE));
+	g_signal_connect(drop_target, "drag-enter", G_CALLBACK(bookmark_dnd_motion), bm);
+	g_signal_connect(drop_target, "drag-motion", G_CALLBACK(bookmark_dnd_motion), bm);
+	g_signal_connect(drop_target, "drag-leave", G_CALLBACK(+[](GtkDropTargetAsync *target, GdkDrop *, gpointer)
+		{
+		g_object_set_data(G_OBJECT(target), "bookmark-drop-actions", nullptr);
+		auto *button = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(target));
+		if (auto *b = bookmark_button_data(button)) gtk_widget_remove_css_class(b->icon_box, "shortcut-icon-drop-active");
+		}), nullptr);
 	g_signal_connect(drop_target, "drop", G_CALLBACK(bookmark_dnd_drop), bm);
 	gtk_widget_add_controller(button, GTK_EVENT_CONTROLLER(drop_target));
 }
@@ -1021,6 +1090,8 @@ static void bookmark_button_set_icon_widget(BookButtonData *b, GtkWidget *image)
 		gtk_box_remove(GTK_BOX(b->icon_box), child);
 		}
 
+	gtk_widget_set_size_request(b->icon_box, b->icon_size, b->icon_size);
+	gtk_widget_set_valign(b->icon_box, GTK_ALIGN_CENTER);
 	gtk_box_append(GTK_BOX(b->icon_box), image);
 }
 
@@ -1274,6 +1345,7 @@ static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &posi
 	gtk_button_set_child(GTK_BUTTON(button), box);
 
 	b->icon_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+	if (bm->key == "shortcuts") gtk_widget_set_tooltip_text(b->icon_box, _("Drop one image here to choose whether to use it as the shortcut icon or transfer the file."));
 	if (bm->grid) gtk_widget_set_halign(b->icon_box, GTK_ALIGN_CENTER);
 	gtk_box_append(GTK_BOX(box), b->icon_box);
 	b->icon_size = bm->icon_size;
@@ -1749,6 +1821,26 @@ GdkDragAction bookmark_list_receive_drop(const gchar *path, GList *list, const B
 	// A transfer can rebuild the bookmark list while the callback is running.
 	const auto drop_func = bm->drop_func;
 	return drop_func(path, list, info);
+}
+
+GdkDragAction bookmark_receive_icon_drop(GtkWidget *button, GList *files)
+{
+	if (!button || !files || files->next || !gtk_widget_get_mapped(button)) return GDK_ACTION_NONE;
+	auto *bm = bookmark_data_for_button(button);
+	auto *b = bookmark_button_data(button);
+	if (!bm || !bm->editable || !b) return GDK_ACTION_NONE;
+	auto *fd = static_cast<FileData *>(files->data);
+	g_autofree gchar *path = path_from_utf8(fd->path);
+	if (!g_file_test(path, G_FILE_TEST_IS_REGULAR)) return GDK_ACTION_NONE;
+	g_autoptr(GdkPixbuf) image = gdk_pixbuf_new_from_file_at_scale(path, bookmark_icon_size_default,
+	                                                           bookmark_icon_size_default, TRUE, nullptr);
+	if (!image) return GDK_ACTION_NONE;
+	g_autofree gchar *entry = bookmark_string(b->name.c_str(), b->path.c_str(), fd->path);
+	history_list_item_change(bm->key.c_str(), b->text.c_str(), entry);
+	// Rebuilding destroys the target button and its data.
+	const std::string key = bm->key;
+	bookmark_populate_all(key);
+	return GDK_ACTION_COPY;
 }
 
 void bookmark_list_add(GtkWidget *list, const gchar *name, const gchar *path)

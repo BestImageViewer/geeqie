@@ -679,7 +679,7 @@ TEST_P(ViewDirNewFolder, DropPopupEscapeAndUnmapReleaseDismissalHandlers)
 	for (guint i = 0; i < g_list_model_get_n_items(controllers); ++i)
 		{
 		g_autoptr(GObject) controller = G_OBJECT(g_list_model_get_item(controllers, i));
-		if (g_strcmp0(gtk_event_controller_get_name(GTK_EVENT_CONTROLLER(controller)), "directory-drop-keys") != 0) continue;
+		if (g_strcmp0(gtk_event_controller_get_name(GTK_EVENT_CONTROLLER(controller)), "nonmodal-popover-keys") != 0) continue;
 		g_signal_emit_by_name(controller, "key-pressed", GDK_KEY_Escape, 0, GDK_NO_MODIFIER_MASK, &handled);
 		break;
 		}
