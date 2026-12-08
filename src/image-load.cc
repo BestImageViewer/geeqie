@@ -1140,11 +1140,6 @@ static void image_loader_thread_run(gpointer data, gpointer user_data)
 		/* low prio, wait until high prio tasks finishes */
 		image_loader_thread_wait_high(il, prio);
 		}
-	else
-		{
-		/* high prio */
-		image_loader_thread_enter_high(prio);
-		}
 
 	const gboolean err = g_cancellable_is_cancelled(il->cancellable) || !image_loader_begin(il);
 
@@ -1199,6 +1194,11 @@ static gboolean image_loader_start_thread(ImageLoader *il)
 	static GThreadPool *image_loader_thread_pool = g_thread_pool_new(image_loader_thread_run, &prio, -1, FALSE, nullptr);
 
 	il->can_destroy = FALSE; /* ImageLoader can't be freed until image_loader_thread_run finishes */
+
+	/* Count a high prio task once it is queued, so that low prio tasks
+	 * queued after it wait for it even if their thread starts first.
+	 */
+	if (il->idle_priority <= G_PRIORITY_DEFAULT_IDLE) image_loader_thread_enter_high(&prio);
 
 	g_thread_pool_push(image_loader_thread_pool, il, nullptr);
 	DEBUG_LOG(DebugCategory::IMAGE, 3, "Thread pool num threads: %u", g_thread_pool_get_num_threads(image_loader_thread_pool)); // NOTRANSLATE: Diagnostic message.

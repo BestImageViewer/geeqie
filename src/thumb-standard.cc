@@ -762,7 +762,10 @@ static gboolean thumb_loader_std_setup(ThumbLoaderStd *tl, FileData *fd)
 		}
 	g_signal_connect(G_OBJECT(tl->il), "done", (GCallback)thumb_loader_std_done_cb, tl);
 
-	if (image_loader_start(tl->il))
+	/* Start generating from an idle callback, after a main image selected at
+	 * the same time has started, so that generating waits for it.
+	 */
+	if (fd == tl->fd ? image_loader_start_deferred(tl->il) : image_loader_start(tl->il))
 		{
 		return TRUE;
 		}
