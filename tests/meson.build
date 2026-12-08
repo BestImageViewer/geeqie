@@ -61,6 +61,7 @@ unit_test_sources = files(
 'signal-handler.cc',
 'similar.cc',
 'slideshow.cc',
+'thumbnail-benchmark.cc',
 'thumbnail-replacement.cc',
 'trash.cc',
 'ui-bookmark.cc',
