@@ -37,6 +37,7 @@ Destination selection is performed by FileData change verification in
 Warnings about an unwritable image or sidecar depend on the metadata warning
 preference. Falling back to private metadata does not guarantee a successful write.
 
+@if geeqie_plantuml
 @startuml
 start
 :Verify queued metadata change;
@@ -80,6 +81,7 @@ else (no)
 endif
 stop
 @enduml
+@endif
 
 Private metadata lookup and creation use cache_find_location() and
 cache_create_location(). A legacy .meta file cannot represent an XMP color label;
@@ -91,6 +93,7 @@ that write fails rather than silently discarding the label.
 Window creation can also affect global options when a configuration is loaded
 with its global section enabled.
 
+@if geeqie_plantuml
 @startuml
 object "ConfOptions (options.h)" as global_options
 object "LayoutWindow" as window
@@ -101,6 +104,7 @@ layout_options : One per layout window
 layout_options : Saved in that window's XML layout section
 window *-- layout_options : options
 @enduml
+@endif
 
 @section options_diagrams_main Options - application startup
 
@@ -108,6 +112,7 @@ The normal GUI startup path uses GtkApplication. A second invocation forwards
 its command line to the primary instance; GQ_NEW_INSTANCE requests an independent
 instance. Cache-maintenance startup has a separate application path.
 
+@if geeqie_plantuml
 @startuml
 start
 :Create GtkApplication and register handlers;\ng_application_run();
@@ -126,6 +131,7 @@ else (no)
 endif
 stop
 @enduml
+@endif
 
 Configuration paths are resolved by get_rc_dir(); the diagram deliberately does
 not prescribe a separate legacy HOME/.geeqie configuration load.
@@ -135,6 +141,7 @@ not prescribe a separate legacy HOME/.geeqie configuration load.
 @ref command-line-handling.cc implements gq_new_window(). The primary instance
 handles a forwarded request in the same way as a locally delivered command line.
 
+@if geeqie_plantuml
 @startuml
 start
 :gq_new_window();
@@ -152,6 +159,7 @@ else (no)
 endif
 stop
 @enduml
+@endif
 
 @section options_diagrams_menu Options - new window from menu
 
@@ -159,6 +167,7 @@ The three choices are alternatives, not concurrent operations. See
 layout_new_from_default(), @ref layout_menu_window_from_current_cb(), and
 @ref layout_menu_window_layout_cb().
 
+@if geeqie_plantuml
 @startuml
 start
 switch (Window creation choice)
@@ -175,6 +184,7 @@ case (Named layout)
 endswitch
 stop
 @enduml
+@endif
 
 @section image_load_overview Image load overview
 
@@ -182,6 +192,7 @@ This sequence follows static-image display. Source preparation occurs before the
 worker is queued; decoding and main-context notifications are distinct stages.
 See @ref image_display_lifecycle for progressive updates, errors, and cancellation.
 
+@if geeqie_plantuml
 @startuml
 participant "Layout / ImageWindow\n(main context)" as image
 participant "ImageLoader\n(main context)" as loader
@@ -217,6 +228,7 @@ Decoder completion and render completion do not measure
 compositor presentation. Delayed flipping may retain the old image.
 end note
 @enduml
+@endif
 
 @section duplicates_data_layout Duplicates data layout
 
@@ -225,6 +237,7 @@ FileData reference and has a list of DupeMatch records pointing to matching item
 These match pointers describe relationships; they do not form an ownership tree.
 The second input set is omitted below. group_rank is the average match rank.
 
+@if geeqie_plantuml
 @startuml
 object DupeWindow
 object DupeItem
@@ -242,4 +255,5 @@ DupeWindow --> DupeItem : input / result lists
 DupeItem --> DupeMatch : group
 DupeMatch --> matching : di (match reference)
 @enduml
+@endif
 */

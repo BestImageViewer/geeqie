@@ -22,6 +22,32 @@ import tempfile
 STATE_FILE = '.geeqie-doxygen-state.json'
 
 
+def plantuml_jar(environment, checking):
+    """Use an explicit JAR or a locally installed one; checks never render diagrams."""
+    if checking:
+        return ''
+    explicit = environment.get('PLANTUML_JAR_PATH')
+    if explicit is not None:
+        if not explicit:
+            return ''
+        path = Path(explicit).expanduser()
+        if path.is_dir():
+            path /= 'plantuml.jar'
+        if not path.is_file():
+            raise RuntimeError('PLANTUML_JAR_PATH does not contain a PlantUML JAR: ' + explicit)
+        return str(path.resolve())
+    for path in (Path('/usr/share/plantuml/plantuml.jar'),
+                 Path('/usr/share/java/plantuml.jar'),
+                 Path('/usr/local/share/plantuml/plantuml.jar'),
+                 Path('/usr/local/share/java/plantuml.jar'),
+                 Path('/opt/homebrew/opt/plantuml/libexec/plantuml.jar'),
+                 Path('/usr/local/opt/plantuml/libexec/plantuml.jar'),
+                 Path.home() / 'bin/plantuml.jar'):
+        if path.is_file():
+            return str(path.resolve())
+    return ''
+
+
 def quoted(path):
     """Quote a path for Doxygen's configuration syntax."""
     return '"' + str(path).replace('\\', '\\\\').replace('"', '\\"') + '"'
@@ -115,6 +141,8 @@ def generate(root, output, files, environment, html_only, check=False):
                   ' \\\n'.join(quoted(path) for path in inputs) + '\n' +
                   'IMAGE_PATH = ' + quoted(root / 'doc/images') + '\n' +
                   'HTML_EXTRA_STYLESHEET = ' + quoted(root / 'doc/image-style.css') + '\n')
+        if not check and environment.get('PLANTUML_JAR_PATH') and shutil.which('java'):
+            common += 'ENABLED_SECTIONS += geeqie_plantuml\n'
         formats = ('LATEX', 'RTF', 'MAN', 'XML', 'DOCBOOK', 'AUTOGEN_DEF',
                    'SQLITE3', 'PERLMOD', 'HTMLHELP', 'CHI', 'DOCSET', 'QHP', 'ECLIPSEHELP')
         if check:
@@ -165,7 +193,9 @@ def main():
     environment.update(DOCDIR=str(output), SRCDIR=str(root), PROJECT='Geeqie', GENERATE_HTML='YES')
     tags = subprocess.check_output(['git', 'tag', '--list', 'v[1-9]*'], text=True).splitlines()
     environment['VERSION'] = tags[-1] if tags else ''
-    environment.setdefault('PLANTUML_JAR_PATH', str(Path.home() / 'bin/plantuml.jar'))
+    environment['PLANTUML_JAR_PATH'] = plantuml_jar(environment, args.check)
+    if not args.check and not (environment['PLANTUML_JAR_PATH'] and shutil.which('java')):
+        print('PlantUML diagrams omitted: install Java and PlantUML, or set PLANTUML_JAR_PATH to an installed JAR.')
     environment.setdefault('INLINE_SOURCES', 'YES')
     environment.setdefault('STRIP_CODE_COMMENTS', 'NO')
     lock = output / '.geeqie-doxygen-lock'

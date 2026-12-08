@@ -73,14 +73,14 @@ enum DupeSelectType : guint
 
 struct DupeItem
 {
-	CollectionData *collection;	/**< NULL if from #DupeWindow->files */
+	CollectionData *collection;	/**< Source collection, or nullptr for items without a collection */
 	CollectInfo *info;
 
 	FileData *fd;
 
 	std::optional<std::string> md5sum;
 	GqSize dimensions;
-	gint dimensions_sum; /**< Computed as (#DupeItem->dimensions.width << 16) + #DupeItem->dimensions.height */
+	gint dimensions_sum; /**< Computed as `(dimensions.width << 16) + dimensions.height` */
 
 	std::unique_ptr<ImageSimilarityData> simd;
 
@@ -101,7 +101,7 @@ struct DupeMatch
 struct DupeWindow
 {
 	GList *list;	/**< one entry for each dropped file in 1st set window (#DupeItem) */
-	GList *dupes;			/**< list of dupes (#DupeItem, grouping the #DupeMatch-es) */
+	GList *dupes;			/**< list of dupes (#DupeItem, grouping the #DupeMatch objects) */
 	DupeMatchType match_mask;	/**< mask of things to check for match */
 
 	GtkWidget *window;
@@ -117,8 +117,8 @@ struct DupeWindow
 	GtkWidget *custom_threshold;
 	GList *add_files_queue;
 	guint add_files_queue_id;
-	GHashTable *list_cache; /**< Caches the #DupeItem-s of all items in list. Used when ensuring #FileData-s are unique */
-	GHashTable *second_list_cache; /**< Caches the #DupeItem-s of all items in second_list. Used when ensuring #FileData-s are unique */
+	GHashTable *list_cache; /**< Caches the #DupeItem objects of all items in list. Used when ensuring #FileData objects are unique */
+	GHashTable *second_list_cache; /**< Caches the #DupeItem objects of all items in second_list. Used when ensuring #FileData objects are unique */
 	GtkWidget *controls_box;
 
 	gboolean show_thumbs;

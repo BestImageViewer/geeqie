@@ -993,7 +993,7 @@ static DupeItem *dupe_match_find_parent(DupeWindow *dw, DupeItem *child)
  * @brief
  * @param work (#DupeItem) dw->list or dw->second_list
  *
- * Unlink all #DupeItem-s in \a work.
+ * Unlink all #DupeItem objects in \a work.
  * Do not unlink children.
  */
 static void dupe_match_reset_list(GList *work)
@@ -1197,7 +1197,7 @@ static gint dupe_match_sort_groups_cb(gconstpointer a, gconstpointer b)
  * @brief Sorts the children of each #DupeItem in \a list
  * @param list #DupeItem
  *
- * Sorts the #DupeItem->group children on rank
+ * Sorts the #DupeItem::group children on rank
  */
 static void dupe_match_sort_groups(GList *list)
 {
@@ -1251,7 +1251,7 @@ static gint dupe_match_rank_sort_cb(gconstpointer a, gconstpointer b)
  *
  * Computes group_rank for each #DupeItem. \n
  * Items with no group list are ignored.
- * Returns allocated GList of #DupeItem-s sorted by group_rank
+ * Returns allocated GList of #DupeItem objects sorted by group_rank
  */
 static GList *dupe_match_rank_sort(GList *source_list)
 {

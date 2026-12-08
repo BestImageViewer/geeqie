@@ -643,6 +643,8 @@ descriptions are not required. Temporary XML output is discarded; the existing
 HTML, editor index, and generation cache marker are not replaced. Without the
 optional `doxygen-bash.sed` filter, shell/Perl/AWK inputs are skipped with a message;
 install the filter to include their documentation.
+PlantUML blocks are excluded from this check; Java and PlantUML are not required.
+References and prose outside the diagram blocks are still checked.
 
 When Doxygen is available during Meson configuration, this check is also available
 as `meson test -C build 'Doxygen comments'` in the analysis suite. The generator's
@@ -678,6 +680,14 @@ chmod +x doxygen-bash.sed
 ```
 
 To include diagrams in the Doxygen output, the following are required to be installed. The installation process will vary between distributions:
+
+The generator searches common system locations for `plantuml.jar`, then
+`~/bin/plantuml.jar`. To use another installation, set `PLANTUML_JAR_PATH` to
+the JAR file or its containing directory. An explicitly empty value disables
+PlantUML. If Java or PlantUML is unavailable, the manual is generated without
+PlantUML diagrams. The JAR is an external dependency, not a Geeqie build output.
+When invoking Doxygen directly, enable the `geeqie_plantuml` section with
+`ENABLED_SECTIONS` to include these diagrams.
 
 [The PlantUML jar](https://plantuml.com/download)
 

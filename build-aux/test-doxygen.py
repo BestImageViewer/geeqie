@@ -4,15 +4,41 @@
 ## @file
 ## @brief Test Doxygen build caching and failure recovery without generating a full manual.
 
+import importlib.util
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 
 SOURCE = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location('geeqie_doxygen', SOURCE / 'tools/doxygen.py')
+DOXYGEN = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(DOXYGEN)
+
+
+class PlantumlDiscovery(unittest.TestCase):
+    def test_explicit_file_directory_and_disabled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'plantuml.jar'
+            path.write_bytes(b'fixture')
+            for value in (str(path), directory):
+                self.assertEqual(DOXYGEN.plantuml_jar({'PLANTUML_JAR_PATH': value}, False), str(path))
+            self.assertEqual(DOXYGEN.plantuml_jar({'PLANTUML_JAR_PATH': ''}, False), '')
+            with self.assertRaises(RuntimeError):
+                DOXYGEN.plantuml_jar({'PLANTUML_JAR_PATH': str(path / 'missing')}, False)
+
+    def test_discover_system_jar_and_allow_missing_installation(self):
+        with mock.patch.object(Path, 'is_file', lambda path: str(path) == '/usr/share/plantuml/plantuml.jar'):
+            self.assertEqual(DOXYGEN.plantuml_jar({}, False), '/usr/share/plantuml/plantuml.jar')
+        with mock.patch.object(Path, 'is_file', return_value=False):
+            self.assertEqual(DOXYGEN.plantuml_jar({}, False), '')
+
+    def test_checks_ignore_explicit_diagram_dependency(self):
+        self.assertEqual(DOXYGEN.plantuml_jar({'PLANTUML_JAR_PATH': '/missing.jar'}, True), '')
 
 
 class DoxygenBuild(unittest.TestCase):
@@ -28,7 +54,7 @@ class DoxygenBuild(unittest.TestCase):
             path.mkdir(parents=True)
         for name in ('doxygen.sh', 'doxygen.py'):
             shutil.copyfile(SOURCE / 'tools' / name, self.root / 'tools' / name)
-        (self.root / 'doc/doxygen.conf').write_text('FILE_PATTERNS = *.cc *.md *.dox\nINLINE_SOURCES = $(INLINE_SOURCES)\n')
+        (self.root / 'doc/doxygen.conf').write_text('FILE_PATTERNS = *.cc *.md *.dox\nINLINE_SOURCES = $(INLINE_SOURCES)\nPLANTUML_JAR_PATH = $(PLANTUML_JAR_PATH)\n')
         (self.root / 'doc/image-style.css').write_text('/* Test stylesheet */\n')
         (self.root / '.gitignore').write_text('build*/\n')
         (self.root / 'src/sample.cc').write_text('/** Original comment. */\n')
@@ -43,6 +69,8 @@ if sys.argv[1] == '--version':
     print(os.environ.get('FAKE_DOXYGEN_VERSION', 'test-1'))
     sys.exit(0)
 config = Path(sys.argv[1]).read_text()
+if os.environ.get('FAKE_EXPECT_DIAGRAMS'):
+    assert 'ENABLED_SECTIONS += geeqie_plantuml' in config
 index = 'SERVER_BASED_SEARCH = YES' in config
 checking = 'WARN_AS_ERROR = FAIL_ON_WARNINGS' in config
 warning_file = re.search(r'^WARN_LOGFILE = "(.*)"$', config, re.M).group(1)
@@ -63,7 +91,7 @@ if index:
 ''')
         fake.chmod(0o755)
         self.env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ['PATH'],
-                        FAKE_DOXYGEN_LOG=str(self.log))
+                        FAKE_DOXYGEN_LOG=str(self.log), PLANTUML_JAR_PATH='')
 
     def run_build(self, *arguments, success=True):
         result = subprocess.run(['sh', 'tools/doxygen.sh', *arguments, str(self.output)],
@@ -154,6 +182,31 @@ if index:
         self.assertEqual((self.output / 'html/index.html').stat().st_mtime_ns, html)
         self.assertFalse((self.output / '.geeqie-doxygen-lock').exists())
 
+    def test_manual_without_plantuml(self):
+        result = self.run_build()
+        self.assertIn('PlantUML diagrams omitted', result.stdout)
+        self.assertTrue((self.output / 'html/index.html').is_file())
+
+    def test_invalid_explicit_jar_reports_error(self):
+        self.env['PLANTUML_JAR_PATH'] = str(self.root / 'missing.jar')
+        result = self.run_build(success=False)
+        self.assertIn('PLANTUML_JAR_PATH does not contain', result.stderr)
+        self.assertFalse(self.calls())
+
+    def test_explicit_jar_enables_diagrams_and_invalidates_cache(self):
+        jar = self.root / 'plantuml.jar'
+        jar.write_bytes(b'first version')
+        java = self.bin / 'java'
+        java.write_text('#!/bin/sh\nexit 1\n')
+        java.chmod(0o755)
+        self.env.update(PLANTUML_JAR_PATH=str(jar.parent), FAKE_EXPECT_DIAGRAMS='1')
+        self.run_build()
+        self.run_build()
+        self.assertEqual(len(self.calls()), 2)
+        jar.write_bytes(b'second version')
+        self.run_build()
+        self.assertEqual(len(self.calls()), 4)
+
     @unittest.skipUnless(shutil.which('doxygen'), 'Requires Doxygen')
     def test_real_check_accepts_undocumented_code_and_rejects_bad_comments(self):
         real = shutil.which('doxygen')
@@ -162,6 +215,16 @@ if index:
         fake.symlink_to(real)
         source = self.root / 'src/sample.cc'
         source.write_text('void sample(int actual) {}\n')
+        # A check must not need a JAR or attempt to interpret diagram contents.
+        self.env['PLANTUML_JAR_PATH'] = str(self.root / 'missing.jar')
+        java = self.bin / 'java'
+        java.write_text('#!/bin/sh\nprintf invoked > "$JAVA_LOG"\nexit 1\n')
+        java.chmod(0o755)
+        java_log = self.root / 'java-called'
+        self.env['JAVA_LOG'] = str(java_log)
+        (self.root / 'doc/diagrams.dox').write_text(
+            '/** @page diagrams Diagrams\n@if geeqie_plantuml\n'
+            '@startuml\nA -> B\n@enduml\n@endif\n*/\n')
         self.run_build('--check')
         for comment in ('/** @not_a_doxygen_command Invalid. */',
                         '/** @param missing Not a parameter. */',
@@ -170,6 +233,7 @@ if index:
                 source.write_text(comment + '\nvoid sample(int actual) {}\n')
                 self.run_build('--check', success=False)
                 self.assertTrue((self.output / 'doxygen-check-warnings.log').read_text().strip())
+        self.assertFalse(java_log.exists())
 
 
     def test_output_inside_checkout_does_not_invalidate_itself(self):
