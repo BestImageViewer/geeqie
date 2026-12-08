@@ -136,7 +136,7 @@ static gboolean collection_load_private(CollectionData *cd, const gchar *path, C
 
 	if (!append)
 		{
-		collection_list_clear(&cd->list);
+		collection_list_clear(cd);
 		g_hash_table_remove_all(cd->existence);
 		}
 
@@ -305,7 +305,7 @@ static gboolean collection_load_private(CollectionData *cd, const gchar *path, C
 			}
 		}
 
-	cd->list = collection_list_sort(cd->list, cd->sort_method);
+	collection_list_sort(cd, cd->sort_method);
 
 	if (entry)
 		{
@@ -671,7 +671,7 @@ void collect_manager_add(FileData *fd, const gchar *collection)
 
 	if (CollectionData *cd = collection_find(collection); cd)
 		{
-		if (collection_list_find_fd(cd->list, fd) == nullptr)
+		if (collection_list_find_fd(cd, fd) == nullptr)
 			{
 			collection_add(cd, fd, FALSE);
 			}

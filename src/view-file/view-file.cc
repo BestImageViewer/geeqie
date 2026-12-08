@@ -581,14 +581,14 @@ void vf_collection_move(ViewFile *vf, const FileDataList *files, FileData *befor
 {
 	if (!vf->collection || !files) return;
 	CollectionData *cd = vf->collection;
-	GList *position = before ? g_list_find(cd->list, collection_list_find_fd(cd->list, before)) : nullptr;
+	GList *position = before ? g_list_find(cd->list, collection_list_find_fd(cd, before)) : nullptr;
 	while (position && g_list_find(const_cast<FileDataList *>(files), static_cast<CollectInfo *>(position->data)->fd))
 		position = position->next;
 
 	GList *moving = nullptr;
 	for (const GList *work = files; work; work = work->next)
 		{
-		CollectInfo *info = collection_list_find_fd(cd->list, static_cast<FileData *>(work->data));
+		CollectInfo *info = collection_list_find_fd(cd, static_cast<FileData *>(work->data));
 		if (!info) continue;
 		cd->list = g_list_remove(cd->list, info);
 		moving = g_list_prepend(moving, info);
@@ -719,7 +719,7 @@ static gboolean vf_collection_insert_files(CollectionData *collection, GList *fi
 		{
 		auto *fd = static_cast<FileData *>(work->data);
 		if (isdir(fd->path)) continue;
-		CollectInfo *insert_before = collection_list_find_fd(collection->list, before);
+		CollectInfo *insert_before = collection_list_find_fd(collection, before);
 		if (collection_insert(collection, fd, insert_before, FALSE)) added = TRUE;
 		}
 	return added;

@@ -154,11 +154,11 @@ static gint collection_list_sort_cb(gconstpointer a, gconstpointer b,
 	return strcmp(cia->fd->collate_key_name_nocase, cib->fd->collate_key_name_nocase);
 }
 
-GList *collection_list_sort(GList *list, SortType method)
+void collection_list_sort(CollectionData *cd, SortType method)
 {
-	if (method == SORT_NONE) return list;
+	if (method == SORT_NONE) return;
 
-	return g_list_sort_with_data(list, collection_list_sort_cb, GINT_TO_POINTER(method));
+	cd->list = g_list_sort_with_data(cd->list, collection_list_sort_cb, GINT_TO_POINTER(method));
 }
 
 static GList *collection_list_randomize(GList *list)
@@ -216,23 +216,20 @@ static GList *collection_list_insert(GList *list, CollectInfo *ci, CollectInfo *
 	return list;
 }
 
-CollectInfo *collection_list_find_fd(GList *list, FileData *fd)
+CollectInfo *collection_list_find_fd(const CollectionData *cd, const FileData *fd)
 {
-	GList *work = list;
-
-	while (work)
+	for (GList *work = cd->list; work; work = work->next)
 		{
-		auto ci = static_cast<CollectInfo *>(work->data);
+		auto *ci = static_cast<CollectInfo *>(work->data);
 		if (ci->fd == fd) return ci;
-		work = work->next;
 		}
 
 	return nullptr;
 }
 
-void collection_list_clear(GList **list)
+void collection_list_clear(CollectionData *cd)
 {
-	g_clear_list(list, reinterpret_cast<GDestroyNotify>(collection_info_free));
+	g_clear_list(&cd->list, reinterpret_cast<GDestroyNotify>(collection_info_free));
 }
 
 /**
@@ -463,7 +460,7 @@ static void collection_free(CollectionData *cd)
 
 	DEBUG_LOG(DebugCategory::COLLECTIONS, 4, "collection \"%s\" freed", cd->name); // NOTRANSLATE: Diagnostic message.
 
-	collection_list_clear(&cd->list);
+	collection_list_clear(cd);
 
 	file_data_unregister_notify_func(collection_notify_cb, cd);
 
@@ -568,7 +565,7 @@ const gchar *collection_get_info_text(CollectionData *cd, FileData *fd)
 {
 	if (!cd || !fd) return nullptr;
 
-	CollectInfo *ci = collection_list_find_fd(cd->list, fd);
+	CollectInfo *ci = collection_list_find_fd(cd, fd);
 	if (!ci) return nullptr;
 
 	return ci->infotext;
@@ -578,7 +575,7 @@ gboolean collection_set_info_text(CollectionData *cd, FileData *fd, const gchar 
 {
 	if (!cd || !fd) return FALSE;
 
-	CollectInfo *ci = collection_list_find_fd(cd->list, fd);
+	CollectInfo *ci = collection_list_find_fd(cd, fd);
 	if (!ci) return FALSE;
 
 	const gchar *new_infotext = (infotext && *infotext) ? infotext : nullptr;
@@ -600,7 +597,7 @@ void collection_set_sort_method(CollectionData *cd, SortType method)
 	if (cd->sort_method == method) return;
 
 	cd->sort_method = method;
-	cd->list = collection_list_sort(cd->list, cd->sort_method);
+	collection_list_sort(cd, cd->sort_method);
 	if (cd->list) cd->changed = TRUE;
 
 	collection_changed(cd);
@@ -688,10 +685,7 @@ gboolean collection_insert(CollectionData *cd, FileData *fd, CollectInfo *insert
 
 gboolean collection_remove(CollectionData *cd, FileData *fd)
 {
-	CollectInfo *ci;
-
-	ci = collection_list_find_fd(cd->list, fd);
-
+	CollectInfo *ci = collection_list_find_fd(cd, fd);
 	if (!ci) return FALSE;
 
 	g_hash_table_remove(cd->existence, fd->path);
@@ -707,9 +701,7 @@ gboolean collection_remove(CollectionData *cd, FileData *fd)
 
 static gboolean collection_rename(CollectionData *cd, FileData *fd)
 {
-	CollectInfo *ci;
-	ci = collection_list_find_fd(cd->list, fd);
-
+	CollectInfo *ci = collection_list_find_fd(cd, fd);
 	if (!ci) return FALSE;
 
 	cd->changed = TRUE;
