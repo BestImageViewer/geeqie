@@ -699,6 +699,33 @@ gboolean collection_remove(CollectionData *cd, FileData *fd)
 	return TRUE;
 }
 
+bool collection_move(CollectionData *cd, const GList *files, const FileData *before)
+{
+	GList *position = before ? g_list_find(cd->list, collection_list_find_fd(cd, before)) : nullptr;
+	while (position && g_list_find(const_cast<FileDataList *>(files), static_cast<CollectInfo *>(position->data)->fd))
+		position = position->next;
+
+	std::list<CollectInfo *> moving;
+	for (const GList *work = files; work; work = work->next)
+		{
+		CollectInfo *info = collection_list_find_fd(cd, static_cast<FileData *>(work->data));
+		if (!info) continue;
+		cd->list = g_list_remove(cd->list, info);
+		moving.push_back(info);
+		}
+
+	if (moving.empty()) return false;
+
+	for (CollectInfo *info : moving)
+		cd->list = g_list_insert_before(cd->list, position, info);
+
+	cd->sort_method = SORT_NONE;
+	cd->changed = TRUE;
+	collection_changed(cd);
+
+	return true;
+}
+
 static gboolean collection_rename(CollectionData *cd, FileData *fd)
 {
 	CollectInfo *ci = collection_list_find_fd(cd, fd);

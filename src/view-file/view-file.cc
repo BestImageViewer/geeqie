@@ -580,27 +580,8 @@ static gboolean vf_dnd_collection_reorder(ViewFile *vf, GdkDrop *drop)
 void vf_collection_move(ViewFile *vf, const FileDataList *files, FileData *before)
 {
 	if (!vf->collection || !files) return;
-	CollectionData *cd = vf->collection;
-	GList *position = before ? g_list_find(cd->list, collection_list_find_fd(cd, before)) : nullptr;
-	while (position && g_list_find(const_cast<FileDataList *>(files), static_cast<CollectInfo *>(position->data)->fd))
-		position = position->next;
 
-	GList *moving = nullptr;
-	for (const GList *work = files; work; work = work->next)
-		{
-		CollectInfo *info = collection_list_find_fd(cd, static_cast<FileData *>(work->data));
-		if (!info) continue;
-		cd->list = g_list_remove(cd->list, info);
-		moving = g_list_prepend(moving, info);
-		}
-	if (!moving) return;
-	moving = g_list_reverse(moving);
-	for (GList *work = moving; work; work = work->next)
-		cd->list = g_list_insert_before(cd->list, position, work->data);
-	g_list_free(moving);
-	cd->sort_method = SORT_NONE;
-	cd->changed = TRUE;
-	collection_changed(cd);
+	if (!collection_move(vf->collection, files, before)) return;
 
 	auto sort = vf->sort;
 	sort.method = SORT_NONE;
