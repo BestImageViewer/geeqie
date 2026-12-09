@@ -70,6 +70,15 @@ button.tab-completion-selected {
 	color: @theme_selected_fg_color;
 }
 
+/* The shortcut of the open folder or collection, styled like the selected files */
+button.shortcut-current {
+	background-color: @theme_selected_bg_color;
+	background-image: none;
+	color: @theme_selected_fg_color;
+	border-radius: 0;
+	box-shadow: none;
+}
+
 .view-file-grid-item.view-file-grid-prelight {
 	background-color: alpha(@theme_selected_bg_color, 0.35);
 }

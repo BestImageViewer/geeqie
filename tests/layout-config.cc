@@ -3986,6 +3986,67 @@ TEST_F(PartialLayoutConfig, ShortcutsAcceptFolderAndCollectionDrops)
 	EXPECT_EQ(shortcuts_drop_files(cleanup.folder.c_str(), &files, info), GDK_ACTION_NONE);
 }
 
+TEST_F(PartialLayoutConfig, ShortcutOfTheOpenFolderOrCollectionIsHighlighted)
+{
+	struct Cleanup
+	{
+		std::string directory;
+		HistoryList saved;
+		bool had_shortcuts;
+		~Cleanup()
+			{
+			history_list_free_key("shortcuts");
+			if (had_shortcuts)
+				for (auto item = saved.crbegin(); item != saved.crend(); ++item) history_list_add_to_key("shortcuts", item->c_str(), 0);
+			g_unlink((directory + "/marked.gqv").c_str());
+			for (const char *name : {"marked", "unmarked"}) g_rmdir((directory + "/" + name).c_str());
+			}
+	} cleanup{directory, {}, history_list_find_by_key("shortcuts") != nullptr};
+	if (cleanup.had_shortcuts) cleanup.saved = *history_list_find_by_key("shortcuts");
+	ASSERT_NE(layout->shortcuts, nullptr);
+	const std::string marked = std::string(directory) + "/marked";
+	const std::string unmarked = std::string(directory) + "/unmarked";
+	const std::string collection = std::string(directory) + "/marked.gqv";
+	ASSERT_EQ(g_mkdir(marked.c_str(), 0700), 0);
+	ASSERT_EQ(g_mkdir(unmarked.c_str(), 0700), 0);
+	{
+		g_autoptr(CollectionData) cd = collection_new(nullptr);
+		ASSERT_TRUE(collection_save(cd, collection.c_str()));
+	}
+	history_list_free_key("shortcuts");
+	bookmark_list_add(layout->shortcuts, "home", directory);
+	bookmark_list_add(layout->shortcuts, "marked", marked.c_str());
+	bookmark_list_add(layout->shortcuts, "collection", collection.c_str());
+	const auto highlighted = [&]()
+		{
+		std::vector<std::string> paths;
+		const auto buttons = bookmark_buttons(layout->shortcuts);
+		for (guint i = 0; i < buttons.size(); i++)
+			{
+			// The highlight matches the selected files, not the Sort Manager destination.
+			EXPECT_FALSE(gtk_widget_has_css_class(buttons[i], "suggested-action"));
+			if (gtk_widget_has_css_class(buttons[i], "shortcut-current"))
+				paths.emplace_back(bookmark_list_get_path_at_index(layout->shortcuts, i));
+			}
+		return paths;
+		};
+
+	ASSERT_TRUE(layout_set_path(layout, directory));
+	EXPECT_EQ(highlighted(), std::vector<std::string>{directory});
+	ASSERT_TRUE(layout_set_path(layout, marked.c_str()));
+	EXPECT_EQ(highlighted(), std::vector<std::string>{marked});
+	ASSERT_TRUE(layout_set_path(layout, unmarked.c_str()));
+	EXPECT_TRUE(highlighted().empty());
+	ASSERT_TRUE(layout_set_path(layout, collection.c_str()));
+	EXPECT_EQ(highlighted(), std::vector<std::string>{collection});
+	// Leaving the collection for its own folder highlights the folder again.
+	ASSERT_TRUE(layout_set_path(layout, directory));
+	EXPECT_EQ(highlighted(), std::vector<std::string>{directory});
+	// The highlight survives the list being rebuilt.
+	bookmark_list_add(layout->shortcuts, "unmarked", unmarked.c_str());
+	EXPECT_EQ(highlighted(), std::vector<std::string>{directory});
+}
+
 TEST_F(PartialLayoutConfig, OpenArchiveRejectsMissingAndNonArchiveImages)
 {
 	ASSERT_EQ(layout_image_get_fd(layout), nullptr);

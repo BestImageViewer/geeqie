@@ -196,6 +196,7 @@ GtkWidget *shortcuts_new(LayoutWindow *lw)
 	bookmark_list_set_unavailable_last(bookmarks, true);
 	bookmark_list_set_icon_size(bookmarks, lw->options.shortcuts_icon_size);
 	bookmark_list_set_grid(bookmarks, lw->options.shortcuts_grid);
+	bookmark_list_set_selected_style(bookmarks, "shortcut-current");
 	bookmark_list_set_view_func(bookmarks, [lw](gint icon_size, gboolean grid)
 		{
 		lw->options.shortcuts_icon_size = icon_size;
@@ -204,6 +205,7 @@ GtkWidget *shortcuts_new(LayoutWindow *lw)
 	gtk_widget_set_hexpand(bookmarks, gtk_orientable_get_orientation(GTK_ORIENTABLE(GTK_BOX(vbox))) == GTK_ORIENTATION_HORIZONTAL ? TRUE : FALSE);
 	gtk_widget_set_vexpand(bookmarks, gtk_orientable_get_orientation(GTK_ORIENTABLE(GTK_BOX(vbox))) == GTK_ORIENTATION_VERTICAL ? TRUE : FALSE);
 	gtk_box_append(GTK_BOX(vbox), bookmarks);
+	g_set_weak_pointer(&lw->shortcuts, bookmarks);
 
 	GtkWidget *tbar = pref_toolbar_new(vbox);
 

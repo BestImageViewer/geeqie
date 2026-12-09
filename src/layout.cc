@@ -67,6 +67,7 @@
 #include "preferences.h"
 #include "rcfile.h"
 #include "shortcuts.h"
+#include "ui-bookmark.h"
 #include "ui-fileops.h"
 #include "ui-menu.h"
 #include "ui-misc.h"
@@ -460,6 +461,17 @@ gchar *layout_get_window_list()
  *-----------------------------------------------------------------------------
  */
 
+/** Highlight the shortcuts of the open collection, or else of the open folder. */
+static void layout_sync_shortcuts(LayoutWindow *lw)
+{
+	if (!lw->shortcuts) return;
+
+	const gchar *path = nullptr;
+	if (lw->vf && lw->vf->collection) path = lw->vf->collection->path;
+	else if (lw->dir_fd) path = lw->dir_fd->path;
+	bookmark_list_set_selected_path(lw->shortcuts, path);
+}
+
 static void layout_path_entry_history_cb(LayoutWindow *lw, const gchar *path)
 {
 	if ((lw->vf && lw->vf->collection) || !lw->dir_fd || strcmp(path, lw->dir_fd->path) != 0)
@@ -806,6 +818,7 @@ static GtkWidget *layout_tool_setup(LayoutWindow *lw)
 	DEBUG_NAME(scd);
 
 	gtk_paned_set_start_child(GTK_PANED(box_folders), scd);
+	layout_sync_shortcuts(lw);
 
 	g_set_weak_pointer(&lw->folder_pane, box_folders);
 
@@ -1740,6 +1753,7 @@ static void layout_sync_path(LayoutWindow *lw)
 		}
 	if (lw->vf) vf_set_fd(lw->vf, lw->dir_fd);
 	bar_sort_update(lw->bar_sort);
+	layout_sync_shortcuts(lw);
 }
 
 gboolean layout_set_path(LayoutWindow *lw, const gchar *path)
@@ -1788,6 +1802,7 @@ gboolean layout_set_collection(LayoutWindow *lw, CollectionData *cd)
 	const gboolean in_collection_parent = lw->dir_fd && parent && g_strcmp0(lw->dir_fd->path, parent) == 0;
 	if (lw->vd) vd_set_collection(lw->vd, in_collection_parent ? cd->path : nullptr);
 	if (lw->path_entry) entry_set_text(GTK_ENTRY(lw->path_entry), cd->path ? cd->path : cd->name);
+	layout_sync_shortcuts(lw);
 	if (cd->path && isfile(cd->path) && lw->path_entry)
 		{
 		history_chain_append_end(cd->path);
@@ -1825,6 +1840,7 @@ static gboolean layout_set_fd_internal(LayoutWindow *lw, FileData *fd, bool reco
 			if (lw->vd) vd_set_collection(lw->vd, nullptr);
 			if (lw->path_entry) entry_set_text(GTK_ENTRY(lw->path_entry), lw->dir_fd->path);
 			vf_set_fd(lw->vf, lw->dir_fd);
+			layout_sync_shortcuts(lw);
 			layout_image_set_index(lw, 0);
 			if (lw->info_sort) gtk_menu_button_set_popover(GTK_MENU_BUTTON(lw->info_sort), layout_sort_popover_new(lw));
 			if (record_history && lw->path_entry)
@@ -3253,6 +3269,7 @@ void layout_free(LayoutWindow *lw)
 	g_object_set_data(G_OBJECT(lw->window), "layout-window", nullptr);
 	layout_stop_restoring_dividers(lw);
 	g_clear_weak_pointer(&lw->folder_pane);
+	g_clear_weak_pointer(&lw->shortcuts);
 	gtk_window_destroy(GTK_WINDOW(lw->window));
 
 	if (lw->split_image_sizegroup) g_object_unref(lw->split_image_sizegroup);

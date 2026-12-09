@@ -114,6 +114,7 @@ struct BookMarkData
 	std::string key;
 	std::string selected_key;
 	std::string selected_path;
+	std::string selected_style = "suggested-action"; /**< CSS class replacing "flat" on the selected entries */
 
 	BookmarkSelectFunc select_func;
 	BookmarkDropFunc drop_func;
@@ -1313,6 +1314,12 @@ static void bookmark_recent_image_changed_cb(const gchar *image_path, gpointer)
 		}
 }
 
+static void bookmark_button_set_selected(const BookMarkData *bm, GtkWidget *button, bool selected)
+{
+	gtk_widget_remove_css_class(button, selected ? "flat" : bm->selected_style.c_str());
+	gtk_widget_add_css_class(button, selected ? bm->selected_style.c_str() : "flat");
+}
+
 static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &position)
 {
 	BookButtonData *b = bookmark_from_string(text);
@@ -1330,12 +1337,7 @@ static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &posi
 		}
 
 	GtkWidget *button = gtk_button_new();
-	gtk_widget_add_css_class(button, "flat");
-	if (bm->key == bm->selected_key && b->path == bm->selected_path)
-		{
-		gtk_widget_remove_css_class(button, "flat");
-		gtk_widget_add_css_class(button, "suggested-action");
-		}
+	bookmark_button_set_selected(bm, button, bm->key == bm->selected_key && b->path == bm->selected_path);
 	/* Attach the data first: a grid sorts its buttons by it when they are added */
 	g_object_set_data_full(G_OBJECT(button), "bookbuttondata", b, delete_cb<BookButtonData>);
 	bookmark_items_append(bm, button);
@@ -1733,16 +1735,22 @@ void bookmark_list_set_selected_path(GtkWidget *list, const gchar *path)
 	for (GtkWidget *child : bookmark_buttons(bm))
 		{
 		auto *b = bookmark_button_data(child);
-		if (b && b->path == bm->selected_path)
-			{
-			gtk_widget_remove_css_class(child, "flat");
-			gtk_widget_add_css_class(child, "suggested-action");
-			}
-		else
-			{
-			gtk_widget_remove_css_class(child, "suggested-action");
-			gtk_widget_add_css_class(child, "flat");
-			}
+		bookmark_button_set_selected(bm, child, b && b->path == bm->selected_path);
+		}
+}
+
+void bookmark_list_set_selected_style(GtkWidget *list, const gchar *css_class)
+{
+	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+	if (!bm || !css_class || bm->selected_style == css_class) return;
+
+	const std::string previous = bm->selected_style;
+	bm->selected_style = css_class;
+	for (GtkWidget *child : bookmark_buttons(bm))
+		{
+		if (!gtk_widget_has_css_class(child, previous.c_str())) continue;
+		gtk_widget_remove_css_class(child, previous.c_str());
+		gtk_widget_add_css_class(child, css_class);
 		}
 }
 

@@ -73,6 +73,8 @@ void bookmark_list_set_view_func(GtkWidget *list, const BookmarkViewFunc &view_f
 const gchar *bookmark_list_get_path_at_index(GtkWidget *list, guint index);
 void bookmark_list_set_key(GtkWidget *list, const gchar *key);
 void bookmark_list_set_selected_path(GtkWidget *list, const gchar *path);
+/** Set the CSS class that highlights the selected entries instead of the default "suggested-action". */
+void bookmark_list_set_selected_style(GtkWidget *list, const gchar *css_class);
 void bookmark_list_set_select_only_on_ctrl(GtkWidget *list, gboolean enabled);
 /** @return Borrowed path of the highlighted entry, or nullptr if it is absent. */
 const gchar *bookmark_list_get_selected_path(GtkWidget *list);

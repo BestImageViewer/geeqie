@@ -220,6 +220,18 @@ TEST(BookmarkDestination, HighlightSurvivesRefreshAndModeChanges)
 	EXPECT_EQ(highlighted, 1U);
 	EXPECT_STREQ(bookmark_list_get_selected_path(bookmarks), "/tmp/first.gqv");
 
+	// Changing the highlight style restyles the highlighted entry only.
+	bookmark_list_set_selected_style(bookmarks, "test-current");
+	const auto buttons = bookmark_buttons(bookmarks);
+	for (guint i = 0; i < buttons.size(); i++)
+		{
+		const bool first = g_strcmp0(bookmark_list_get_path_at_index(bookmarks, i), "/tmp/first.gqv") == 0;
+		EXPECT_EQ(gtk_widget_has_css_class(buttons[i], "test-current"), first);
+		EXPECT_EQ(gtk_widget_has_css_class(buttons[i], "flat"), !first);
+		EXPECT_FALSE(gtk_widget_has_css_class(buttons[i], "suggested-action"));
+		}
+	bookmark_list_set_selected_style(bookmarks, "suggested-action");
+
 	bookmark_list_set_selected_path(bookmarks, "/tmp/second.gqv");
 	bookmark_list_set_key(bookmarks, folders_key);
 	EXPECT_EQ(bookmark_list_get_selected_path(bookmarks), nullptr);
