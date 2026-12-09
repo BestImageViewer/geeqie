@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: geeqie-2.6.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 12:22+0000\n"
+"POT-Creation-Date: 2026-12-09 17:34+0000\n"
 "PO-Revision-Date: 2025-06-19 12:18+0200\n"
 "Last-Translator: Marcel Pol <marcel@timelord.nl>\n"
 "Language-Team: Dutch <vertaling@vrijschrift.org>\n"
@@ -114,88 +114,88 @@ msgid ""
 msgstr ""
 
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:36
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:37
 msgid "Graphics"
 msgstr ""
 
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:37
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:38
 #, fuzzy
 msgid "Photography"
 msgstr "Foto"
 
 # normale vertaling zou Beeld zijn, maar dit is in de preferences.
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:38
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:39
 #, fuzzy
 msgid "Viewer"
 msgstr "Weergeven"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:41
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:42
 #, fuzzy
 msgid "image"
 msgstr "Afbeelding"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:42
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:43
 #, fuzzy
 msgid "photo"
 msgstr "Foto"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:43
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:44
 msgid "photography"
 msgstr ""
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:44
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:45
 msgid "viewer"
 msgstr ""
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:45
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:46
 #, fuzzy
 msgid "manager"
 msgstr "Sorteermanager"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:46
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:47
 msgid "gallery"
 msgstr ""
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:47
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:48
 msgid "EXIF"
 msgstr ""
 
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:50
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:51
 msgid "image/jpeg"
 msgstr ""
 
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:51
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:52
 msgid "image/png"
 msgstr ""
 
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:52
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:53
 msgid "image/gif"
 msgstr ""
 
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:53
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:54
 msgid "image/tiff"
 msgstr ""
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:55
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:56
 msgid "https://www.geeqie.org"
 msgstr ""
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:56
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:57
 #, fuzzy
 msgid "https://github.com/BestImageViewer/geeqie/issues"
 msgstr ""
@@ -203,7 +203,7 @@ msgstr ""
 "https://github.com/BestImageViewer/geeqie/issues"
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:57
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:58
 #, fuzzy
 msgid "https://github.com/BestImageViewer/geeqie"
 msgstr ""
@@ -211,12 +211,12 @@ msgstr ""
 "https://github.com/BestImageViewer/geeqie/issues"
 
 #. (itstool) path: component/update_contact
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:58
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:59
 msgid "geeqie@freelists.org"
 msgstr ""
 
 #. (itstool) path: component/translation
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:59
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:60
 msgid "geeqie"
 msgstr ""
 
@@ -315,14 +315,6 @@ msgstr ""
 msgid "Tethered photography"
 msgstr ""
 
-#: ../data/plugins/video-player/org.geeqie.video-player.desktop.in:4
-msgid "Video player"
-msgstr ""
-
-#: ../data/plugins/video-player/org.geeqie.video-player.desktop.in:5
-msgid "Display videos in Geeqie"
-msgstr ""
-
 #: ../data/ui/menu-bar-exif.ui:7
 #, fuzzy
 msgid "Configure "
@@ -389,7 +381,7 @@ msgid "_Rename…"
 msgstr "_Hernoemen"
 
 # kort houden
-#: ../data/ui/menu-dir-popup.ui:48 ../src/view-dir.cc:985
+#: ../data/ui/menu-dir-popup.ui:48 ../src/view-dir.cc:942
 #, fuzzy
 msgid "_Move to Trash…"
 msgstr "Verplaatsen naar prullenbak"
@@ -425,12 +417,12 @@ msgid "Sort by date"
 msgstr "Op datum sorteren"
 
 #: ../data/ui/menu-dir-popup.ui:89 ../data/ui/menu-view-file.ui:96
-#: ../src/layout.cc:899 ../src/view-file-actions.inc:410
+#: ../src/layout.cc:906 ../src/view-file-actions.inc:410
 msgid "Ascending"
 msgstr "Oplopend"
 
 #: ../data/ui/menu-dir-popup.ui:93 ../data/ui/menu-view-file.ui:100
-#: ../src/layout.cc:900 ../src/view-file-actions.inc:423
+#: ../src/layout.cc:907 ../src/view-file-actions.inc:423
 #: ../src/view-file/view-file.cc:2816
 msgid "Case"
 msgstr "Hoofletters"
@@ -459,7 +451,7 @@ msgstr "Nieuwe map"
 #: ../data/ui/menu-search.ui:13 ../data/ui/menu-view-file.ui:105
 #: ../src/dupe-actions.inc:424 ../src/dupe-actions.inc:437
 #: ../src/dupe-actions.inc:531 ../src/layout-util.cc:2146
-#: ../src/preferences.cc:3668 ../src/search-actions.inc:268
+#: ../src/preferences.cc:3647 ../src/search-actions.inc:268
 msgid "View"
 msgstr "Weergeven"
 
@@ -606,13 +598,13 @@ msgstr "Verwijderen van bestand bevestigen"
 
 #: ../data/ui/menu-dupe-main.ui:120 ../data/ui/menu-dupe-second.ui:37
 #: ../data/ui/menu-popup.ui:25 ../src/bar-exif-actions.inc:21
-#: ../src/dupe-actions.inc:294 ../src/preferences.cc:2986
+#: ../src/dupe-actions.inc:294 ../src/preferences.cc:2965
 msgid "Remove"
 msgstr "Verwijderen"
 
 #: ../data/ui/menu-dupe-main.ui:124 ../data/ui/menu-dupe-second.ui:41
 #: ../src/dupe-actions.inc:47 ../src/metadata-template.cc:170
-#: ../src/preferences.cc:2090 ../src/preferences.cc:2406
+#: ../src/preferences.cc:2060 ../src/preferences.cc:2376
 #: ../src/view-file/view-file.cc:2289 ../src/view-file/view-file.cc:2784
 #: ../src/window.cc:235
 msgid "Clear"
@@ -778,7 +770,7 @@ msgstr "Bestandslijst verbergen"
 
 #: ../data/ui/menu-layout-image.ui:128 ../data/ui/menu-main.ui:1071
 #: ../src/layout-image-actions.inc:177 ../src/layout-util-main-actions.inc:1523
-#: ../src/preferences.cc:2347
+#: ../src/preferences.cc:2317
 msgid "Hide Selectable Bars"
 msgstr "Verberg selecteerbare balken"
 
@@ -1233,7 +1225,7 @@ msgstr "Bestandsfilter weergeven"
 msgid "Show _Marks"
 msgstr "M_arkeringen weergeven"
 
-#: ../data/ui/menu-main.ui:742 ../src/osd.cc:66 ../src/preferences.cc:2428
+#: ../data/ui/menu-main.ui:742 ../src/osd.cc:66 ../src/preferences.cc:2398
 msgid "Zoom"
 msgstr "Zoomen"
 
@@ -1382,7 +1374,7 @@ msgstr "Stere_o"
 msgid "Auto"
 msgstr "_Automatisch"
 
-#: ../data/ui/menu-main.ui:909 ../src/preferences.cc:1144
+#: ../data/ui/menu-main.ui:909 ../src/preferences.cc:1148
 msgid "Side by Side"
 msgstr "Naast elkaar"
 
@@ -1682,16 +1674,16 @@ msgid "Show image"
 msgstr "_Afbeelding weergeven"
 
 #: ../data/ui/menu-pan-view.ui:100 ../src/logwindow.cc:493
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "None"
 msgstr "_Geen"
 
-#: ../data/ui/menu-pan-view.ui:105 ../src/fullscreen.cc:318
+#: ../data/ui/menu-pan-view.ui:105 ../src/fullscreen.cc:328
 msgid "Full size"
 msgstr "Volledige grootte"
 
-#: ../data/ui/menu-pan-view.ui:110 ../src/pan-view/pan-view.cc:1883
+#: ../data/ui/menu-pan-view.ui:110 ../src/pan-view/pan-view.cc:1884
 msgid "1:2 (50%)"
 msgstr "1:2 (50%)"
 
@@ -1700,11 +1692,11 @@ msgstr "1:2 (50%)"
 msgid "1:3 (30%)"
 msgstr "1:3 (33%)"
 
-#: ../data/ui/menu-pan-view.ui:120 ../src/pan-view/pan-view.cc:1881
+#: ../data/ui/menu-pan-view.ui:120 ../src/pan-view/pan-view.cc:1882
 msgid "1:4 (25%)"
 msgstr "1:4 (25%)"
 
-#: ../data/ui/menu-pan-view.ui:125 ../src/pan-view/pan-view.cc:1880
+#: ../data/ui/menu-pan-view.ui:125 ../src/pan-view/pan-view.cc:1881
 msgid "1:10 (10%)"
 msgstr "1:10 (10%)"
 
@@ -1800,9 +1792,9 @@ msgstr "Zoek opdracht op steekwoord en voer het uit"
 #: ../src/cache-maint.cc:1138 ../src/cache-maint.cc:1609
 #: ../src/cache-maint.cc:1730 ../src/cache-maint.cc:1786
 #: ../src/desktop-file.cc:276 ../src/desktop-file.cc:581
-#: ../src/diagnostic-report.cc:506 ../src/dupe.cc:3030 ../src/dupe.cc:4926
-#: ../src/editors.cc:622 ../src/preferences.cc:1805 ../src/preferences.cc:3310
-#: ../src/search.cc:3558 ../src/ui-fileops.cc:104 ../src/utilops.cc:907
+#: ../src/diagnostic-report.cc:507 ../src/dupe.cc:3030 ../src/dupe.cc:4926
+#: ../src/editors.cc:622 ../src/preferences.cc:1775 ../src/preferences.cc:3289
+#: ../src/search.cc:3559 ../src/ui-fileops.cc:104 ../src/utilops.cc:907
 #: ../src/utilops.cc:2287 ../src/utilops.cc:2330 ../src/utilops.cc:3255
 msgid "Close"
 msgstr "Sluiten"
@@ -1812,8 +1804,8 @@ msgid "Context help"
 msgstr ""
 
 #: ../src/advanced-exif.cc:600 ../src/cache-maint.cc:1849
-#: ../src/filefilter.cc:91 ../src/logwindow.cc:506 ../src/preferences.cc:3013
-#: ../src/search.cc:2473 ../src/search.cc:3426
+#: ../src/filefilter.cc:91 ../src/logwindow.cc:506 ../src/preferences.cc:2992
+#: ../src/search.cc:2474 ../src/search.cc:3427
 msgid "Metadata"
 msgstr "Metagegevens"
 
@@ -1826,30 +1818,30 @@ msgstr "Bron"
 msgid "Choose the file whose raw metadata is displayed"
 msgstr ""
 
-#: ../src/advanced-exif.cc:650 ../src/preferences.cc:3384
+#: ../src/advanced-exif.cc:650 ../src/preferences.cc:3363
 msgid "Search"
 msgstr "Zoeken"
 
 #: ../src/advanced-exif.cc:677 ../src/bar.cc:223 ../src/metadata-template.cc:37
-#: ../src/osd.cc:72 ../src/preferences.cc:2970 ../src/preferences.cc:3984
-#: ../src/search.cc:3316
+#: ../src/osd.cc:72 ../src/preferences.cc:2949 ../src/preferences.cc:3963
+#: ../src/search.cc:3317
 msgid "Description"
 msgstr "Beschrijving"
 
-#: ../src/advanced-exif.cc:678 ../src/search.cc:3357
+#: ../src/advanced-exif.cc:678 ../src/search.cc:3358
 msgid "Value"
 msgstr "Waarde"
 
 #: ../src/advanced-exif.cc:679 ../src/desktop-file.cc:606 ../src/dupe.cc:3948
 #: ../src/dupe.cc:4380 ../src/dupe.cc:4713 ../src/osd.cc:62
-#: ../src/search.cc:3483 ../src/utilops.cc:781
+#: ../src/search.cc:3484 ../src/utilops.cc:781
 #: ../src/view-file/view-file-list.cc:2345
 #: ../src/view-file/view-file-list.cc:2349
 msgid "Name"
 msgstr "Naam"
 
 # goede vertaling voor tag?
-#: ../src/advanced-exif.cc:680 ../src/search.cc:3342
+#: ../src/advanced-exif.cc:680 ../src/search.cc:3343
 msgid "Tag"
 msgstr "Tag"
 
@@ -1864,10 +1856,10 @@ msgstr "Elementen"
 #: ../src/advanced-exif.cc:703 ../src/bar.cc:324 ../src/bar-sort.cc:535
 #: ../src/bar-sort.cc:831 ../src/cache-maint.cc:1788 ../src/desktop-file.cc:567
 #: ../src/dupe-actions.inc:216 ../src/dupe.cc:4920
-#: ../src/img-view-actions.inc:579 ../src/layout.cc:2981
+#: ../src/img-view-actions.inc:579 ../src/layout.cc:2991
 #: ../src/layout-util.cc:404 ../src/pan-view/pan-view-actions.inc:412
-#: ../src/preferences.cc:2707 ../src/preferences.cc:4179
-#: ../src/search-actions.inc:99 ../src/search.cc:3544 ../src/trash.cc:551
+#: ../src/preferences.cc:2686 ../src/preferences.cc:4158
+#: ../src/search-actions.inc:99 ../src/search.cc:3545 ../src/trash.cc:551
 #: ../src/view-file/view-file.cc:2269 ../src/window.cc:189
 msgid "Help"
 msgstr "Help"
@@ -1901,12 +1893,12 @@ msgid "Title"
 msgstr "Titel"
 
 #: ../src/bar.cc:222 ../src/metadata-template.cc:39 ../src/osd.cc:73
-#: ../src/preferences.cc:3380 ../src/search.cc:3299
+#: ../src/preferences.cc:3359 ../src/search.cc:3300
 msgid "Keywords"
 msgstr "Steekwoorden"
 
 # kolomkop voor de filters
-#: ../src/bar.cc:224 ../src/preferences.cc:2213
+#: ../src/bar.cc:224 ../src/preferences.cc:2183
 msgid "Star Rating"
 msgstr "Sterrenwaardering"
 
@@ -1914,7 +1906,7 @@ msgstr "Sterrenwaardering"
 msgid "Headline"
 msgstr "Koptekst"
 
-#: ../src/bar.cc:226 ../src/search.cc:3337
+#: ../src/bar.cc:226 ../src/search.cc:3338
 msgid "Exif"
 msgstr "Exif"
 
@@ -1967,7 +1959,7 @@ msgid "Automatic"
 msgstr ""
 
 #: ../src/bar.cc:429 ../src/bar-sort.cc:629 ../src/bar-sort.cc:825
-#: ../src/dupe.cc:3444 ../src/preferences.cc:2985 ../src/shortcuts.cc:152
+#: ../src/dupe.cc:3444 ../src/preferences.cc:2964 ../src/shortcuts.cc:210
 #: ../src/toolbar.cc:374
 msgid "Add"
 msgstr "Toevoegen"
@@ -2003,7 +1995,7 @@ msgid "Configure"
 msgstr "Configureer \"%s\""
 
 #: ../src/bar-exif-actions.inc:34 ../src/bar-sort.cc:724
-#: ../src/preferences.cc:897 ../src/utilops.cc:1890 ../src/utilops.cc:2608
+#: ../src/preferences.cc:901 ../src/utilops.cc:1890 ../src/utilops.cc:2608
 msgid "Copy"
 msgstr "Kopiëren"
 
@@ -2090,7 +2082,7 @@ msgstr "Hoogte- en breedtegraad wegschrijven naar metagegevens?"
 
 #: ../src/bar-gps.cc:232 ../src/clipboard-image.cc:145 ../src/collect-dlg.cc:98
 #: ../src/desktop-file.cc:279 ../src/dupe.cc:4566 ../src/image-crop.cc:109
-#: ../src/layout.cc:1717 ../src/view-file/view-file.cc:1389
+#: ../src/layout.cc:1724 ../src/view-file/view-file.cc:1389
 msgid "Save"
 msgstr "Opslaan"
 
@@ -2123,7 +2115,7 @@ msgid "Map Centering"
 msgstr "Kaartcentrering"
 
 #: ../src/bar-gps.cc:814 ../src/layout-util.cc:2964 ../src/layout-util.cc:3046
-#: ../src/ui-bookmark.cc:1200
+#: ../src/ui-bookmark.cc:1911
 msgid "OK"
 msgstr "Oke"
 
@@ -2315,7 +2307,7 @@ msgstr "Afgewezen"
 msgid "Unrated"
 msgstr "Niet gewaardeerd"
 
-#: ../src/bar-sort.cc:235 ../src/bar-sort.cc:826 ../src/ui-bookmark.cc:1196
+#: ../src/bar-sort.cc:235 ../src/bar-sort.cc:826 ../src/ui-bookmark.cc:1907
 msgid "Add Bookmark"
 msgstr "Favoriet toevoegen"
 
@@ -2358,7 +2350,7 @@ msgstr ""
 msgid "Add Bookmark - Geeqie"
 msgstr "Favoriet toevoegen - Geeqie"
 
-#: ../src/bar-sort.cc:635 ../src/collect-dlg.cc:103 ../src/search.cc:3075
+#: ../src/bar-sort.cc:635 ../src/collect-dlg.cc:103 ../src/search.cc:3076
 #, fuzzy
 msgid "Collection files"
 msgstr "Collectie-bestanden"
@@ -2371,12 +2363,12 @@ msgstr "Naamloos.gqv"
 msgid "Sort Manager"
 msgstr "Sorteermanager"
 
-#: ../src/bar-sort.cc:702 ../src/pan-view/pan-view.cc:1862
+#: ../src/bar-sort.cc:702 ../src/pan-view/pan-view.cc:1863
 msgid "Folders"
 msgstr "Mappen"
 
 #: ../src/bar-sort.cc:702 ../src/img-view-actions.inc:189
-#: ../src/logwindow.cc:506 ../src/ui-bookmark.cc:1164
+#: ../src/logwindow.cc:506 ../src/ui-bookmark.cc:1875
 msgid "Collections"
 msgstr "Collecties"
 
@@ -2389,7 +2381,7 @@ msgstr "Zie het help-bestand voor extra functies"
 msgid "Use destinations for this folder"
 msgstr "Selecteer de doelmap."
 
-#: ../src/bar-sort.cc:730 ../src/preferences.cc:897 ../src/utilops.cc:1890
+#: ../src/bar-sort.cc:730 ../src/preferences.cc:901 ../src/utilops.cc:1890
 #: ../src/utilops.cc:2560
 msgid "Move"
 msgstr "Verplaatsen"
@@ -2490,7 +2482,7 @@ msgstr "De miniaturen worden opgeschoond..."
 
 #: ../src/cache-maint.cc:293 ../src/cache-maint.cc:666
 #: ../src/cache-maint.cc:775 ../src/cache-maint.cc:967
-#: ../src/cache-maint.cc:1533 ../src/editors.cc:1273 ../src/preferences.cc:3199
+#: ../src/cache-maint.cc:1533 ../src/editors.cc:1273 ../src/preferences.cc:3178
 msgid "done"
 msgstr "klaar"
 
@@ -2515,7 +2507,7 @@ msgstr "Onderhoud"
 
 #: ../src/cache-maint.cc:485 ../src/cache-maint.cc:877
 #: ../src/cache-maint.cc:1142 ../src/cache-maint.cc:1613 ../src/dupe.cc:4924
-#: ../src/preferences.cc:3314 ../src/search.cc:3553 ../src/utilops.cc:903
+#: ../src/preferences.cc:3293 ../src/search.cc:3554 ../src/utilops.cc:903
 msgid "Stop"
 msgstr "Stoppen"
 
@@ -2524,12 +2516,12 @@ msgid "stopped"
 msgstr "afgebroken"
 
 #: ../src/cache-maint.cc:804 ../src/cache-maint.cc:1563
-#: ../src/cache-maint.cc:1688 ../src/preferences.cc:3276
+#: ../src/cache-maint.cc:1688 ../src/preferences.cc:3255
 msgid "Invalid folder"
 msgstr "Ongeldige map"
 
 #: ../src/cache-maint.cc:805 ../src/cache-maint.cc:1564
-#: ../src/cache-maint.cc:1689 ../src/preferences.cc:3277
+#: ../src/cache-maint.cc:1689 ../src/preferences.cc:3256
 msgid "The specified folder can not be found."
 msgstr "De opgegeven map is niet gevonden."
 
@@ -2540,22 +2532,22 @@ msgstr "Miniaturen aanmaken"
 
 #: ../src/cache-maint.cc:875 ../src/cache-maint.cc:1140
 #: ../src/cache-maint.cc:1611 ../src/cache-maint.cc:1732
-#: ../src/preferences.cc:3312
+#: ../src/preferences.cc:3291
 msgid "S_tart"
 msgstr "S_tart"
 
 #: ../src/cache-maint.cc:888 ../src/cache-maint.cc:1624
-#: ../src/cache-maint.cc:1742 ../src/preferences.cc:3325
-#: ../src/preferences.cc:3650
+#: ../src/cache-maint.cc:1742 ../src/preferences.cc:3304
+#: ../src/preferences.cc:3629
 msgid "Folder:"
 msgstr "Map:"
 
 #: ../src/cache-maint.cc:891 ../src/cache-maint.cc:1627
-#: ../src/cache-maint.cc:1745 ../src/preferences.cc:3328
+#: ../src/cache-maint.cc:1745 ../src/preferences.cc:3307
 msgid "Select folder"
 msgstr "Map selecteren"
 
-#: ../src/cache-maint.cc:893 ../src/dupe.cc:3446 ../src/preferences.cc:3330
+#: ../src/cache-maint.cc:893 ../src/dupe.cc:3446 ../src/preferences.cc:3309
 #: ../src/ui-utildlg.cc:420
 msgid "Include subfolders"
 msgstr "Inclusief submappen"
@@ -2565,7 +2557,7 @@ msgid "Store thumbnails local to source images"
 msgstr "Miniaturen locaal bij de afbeeldingen opslaan"
 
 #: ../src/cache-maint.cc:903 ../src/cache-maint.cc:1149
-#: ../src/cache-maint.cc:1635 ../src/preferences.cc:3338
+#: ../src/cache-maint.cc:1635 ../src/preferences.cc:3317
 msgid "click start to begin"
 msgstr "klik start om te beginnen"
 
@@ -2714,7 +2706,7 @@ msgstr "Sim-bestanden recursief aanmaken."
 msgid "Remove orphaned keywords and descriptions."
 msgstr "Steekwoorden en opmerkingen zonder bron verwijderen."
 
-#: ../src/cache-maint.cc:1864
+#: ../src/cache-maint.cc:1864 ../src/video-player.cc:138
 msgid "Select"
 msgstr "Selecteren"
 
@@ -2770,17 +2762,17 @@ msgstr "Afbeelding herladen"
 msgid "PNG images"
 msgstr "Geen afbeeldingen"
 
-#: ../src/collect.cc:443 ../src/image.cc:639 ../src/image-overlay.cc:274
+#: ../src/collect.cc:440 ../src/image.cc:639 ../src/image-overlay.cc:274
 #: ../src/image-overlay.cc:352
 msgid "Untitled"
 msgstr "Naamloos"
 
-#: ../src/collect.cc:447
+#: ../src/collect.cc:444
 #, c-format
 msgid "Untitled (%d)"
 msgstr "Naamloos (%d)"
 
-#: ../src/collect-dlg.cc:46 ../src/collect-dlg.cc:69 ../src/layout.cc:1684
+#: ../src/collect-dlg.cc:46 ../src/collect-dlg.cc:69 ../src/layout.cc:1691
 #: ../src/view-file/view-file.cc:1220 ../src/view-file/view-file.cc:1316
 #, c-format
 msgid ""
@@ -2790,7 +2782,7 @@ msgstr ""
 "Opslaan van collectie mislukt:\n"
 "%s"
 
-#: ../src/collect-dlg.cc:47 ../src/collect-dlg.cc:70 ../src/layout.cc:1685
+#: ../src/collect-dlg.cc:47 ../src/collect-dlg.cc:70 ../src/layout.cc:1692
 #: ../src/view-file/view-file.cc:1221
 msgid "Save Failed"
 msgstr "Opslaan mislukt"
@@ -3037,8 +3029,8 @@ msgid ""
 "The operation cannot be completed."
 msgstr ""
 
-#: ../src/desktop-file.cc:145 ../src/preferences.cc:1915
-#: ../src/preferences.cc:1918
+#: ../src/desktop-file.cc:145 ../src/preferences.cc:1885
+#: ../src/preferences.cc:1888
 #, fuzzy
 msgid "Shortcut conflict"
 msgstr "Sneltoets toevoegen"
@@ -3070,7 +3062,7 @@ msgid "Delete file"
 msgstr "Bestand verwijderen"
 
 #: ../src/desktop-file.cc:382 ../src/desktop-file.cc:577
-#: ../src/dupe-actions.inc:125 ../src/preferences.cc:3623
+#: ../src/dupe-actions.inc:125 ../src/preferences.cc:3602
 #: ../src/search-actions.inc:73
 msgid "Delete"
 msgstr "Verwijderen"
@@ -3105,7 +3097,7 @@ msgid "Hidden"
 msgstr "Verborgen"
 
 #: ../src/desktop-file.cc:619 ../src/dupe.cc:3954 ../src/dupe.cc:4380
-#: ../src/dupe.cc:4717 ../src/osd.cc:63 ../src/search.cc:3487
+#: ../src/dupe.cc:4717 ../src/osd.cc:63 ../src/search.cc:3488
 #: ../src/utilops.cc:777
 msgid "Path"
 msgstr "Pad"
@@ -3115,15 +3107,15 @@ msgstr "Pad"
 msgid "Unable to save diagnostic report"
 msgstr "Kan collectie niet openen"
 
-#: ../src/diagnostic-report.cc:481
+#: ../src/diagnostic-report.cc:482
 msgid "Diagnostic report"
 msgstr ""
 
-#: ../src/diagnostic-report.cc:485 ../src/diagnostic-report.cc:499
+#: ../src/diagnostic-report.cc:486 ../src/diagnostic-report.cc:500
 msgid "Save diagnostic report"
 msgstr ""
 
-#: ../src/diagnostic-report.cc:486
+#: ../src/diagnostic-report.cc:487
 msgid ""
 "Review the technical settings and recent action names below before saving a "
 "report to attach to an issue. Filenames, folders, browsing history, "
@@ -3131,7 +3123,7 @@ msgid ""
 "variable contents are excluded. Nothing is uploaded automatically."
 msgstr ""
 
-#: ../src/diagnostic-report.cc:495 ../src/signal-handler.cc:340
+#: ../src/diagnostic-report.cc:496 ../src/signal-handler.cc:340
 #, fuzzy
 msgid "Save a copy…"
 msgstr "Collectie opslaan als"
@@ -3173,8 +3165,8 @@ msgid "Remove selection"
 msgstr "Verwijder selectie"
 
 #: ../src/dupe-actions.inc:411 ../src/dupe.cc:4791 ../src/logwindow.cc:506
-#: ../src/preferences.cc:2129 ../src/search-actions.inc:255
-#: ../src/search.cc:3507
+#: ../src/preferences.cc:2099 ../src/search-actions.inc:255
+#: ../src/search.cc:3508
 msgid "Thumbnails"
 msgstr "Miniaturen"
 
@@ -3196,7 +3188,7 @@ msgstr "%d overeenkomsten gevonden in %d bestanden"
 msgid "[set 1]"
 msgstr "[set 1]"
 
-#: ../src/dupe.cc:2034 ../src/search.cc:576 ../src/view-file/view-file.cc:2973
+#: ../src/dupe.cc:2034 ../src/search.cc:577 ../src/view-file/view-file.cc:2973
 #: ../src/view-file/view-file.cc:3098
 #, fuzzy
 msgid "Loading thumbs…"
@@ -3259,7 +3251,7 @@ msgid "Name case-insensitive"
 msgstr "Hoofdletter-ongevoelig"
 
 #: ../src/dupe.cc:3950 ../src/dupe.cc:4380 ../src/dupe.cc:4714 ../src/osd.cc:65
-#: ../src/preferences.cc:2623 ../src/search.cc:3484
+#: ../src/preferences.cc:2593 ../src/search.cc:3485
 #: ../src/view-file/view-file-list.cc:2357
 #: ../src/view-file/view-file-list.cc:2365
 msgid "Size"
@@ -3267,12 +3259,12 @@ msgstr "Grootte"
 
 #: ../src/dupe.cc:3951 ../src/dupe.cc:4380 ../src/dupe.cc:4715
 #: ../src/exif.cc:337 ../src/exif-common.cc:814 ../src/osd.cc:64
-#: ../src/search.cc:3485 ../src/view-file/view-file-list.cc:2361
+#: ../src/search.cc:3486 ../src/view-file/view-file-list.cc:2361
 msgid "Date"
 msgstr "Datum"
 
 #: ../src/dupe.cc:3952 ../src/dupe.cc:4716 ../src/osd.cc:67
-#: ../src/search.cc:3486
+#: ../src/search.cc:3487
 msgid "Dimensions"
 msgstr "Afmetingen"
 
@@ -3304,11 +3296,11 @@ msgstr "Naam ≠ inhoud"
 msgid "Name case-insensitive ≠ content"
 msgstr "Hoofdletter-ongevoelig ≠ inhoud"
 
-#: ../src/dupe.cc:4138 ../src/preferences.cc:3458 ../src/search.cc:2851
+#: ../src/dupe.cc:4138 ../src/preferences.cc:3437 ../src/search.cc:2852
 msgid "Perceptual"
 msgstr "Perceptie"
 
-#: ../src/dupe.cc:4138 ../src/search.cc:2851
+#: ../src/dupe.cc:4138 ../src/search.cc:2852
 #, fuzzy
 msgid "Standard"
 msgstr "standaard"
@@ -3333,11 +3325,11 @@ msgstr "Set"
 msgid "Thumbnail"
 msgstr "Miniatuur"
 
-#: ../src/dupe.cc:4380 ../src/exif.cc:376 ../src/preferences.cc:4111
+#: ../src/dupe.cc:4380 ../src/exif.cc:376 ../src/preferences.cc:4090
 msgid "Width"
 msgstr "Breedte"
 
-#: ../src/dupe.cc:4380 ../src/exif.cc:377 ../src/preferences.cc:4113
+#: ../src/dupe.cc:4380 ../src/exif.cc:377 ../src/preferences.cc:4092
 msgid "Height"
 msgstr "Hoogte"
 
@@ -3412,15 +3404,15 @@ msgid "Run"
 msgstr "Zon"
 
 #: ../src/dupe.cc:4650 ../src/dupe.cc:5000 ../src/dupe.cc:5082
-#: ../src/view-dir.cc:736
+#: ../src/view-dir.cc:693
 msgid "Find duplicates"
 msgstr "Dubbele zoeken"
 
-#: ../src/dupe.cc:4711 ../src/search.cc:3481
+#: ../src/dupe.cc:4711 ../src/search.cc:3482
 msgid "Rank"
 msgstr "Rang"
 
-#: ../src/dupe.cc:4712 ../src/search.cc:3482
+#: ../src/dupe.cc:4712 ../src/search.cc:3483
 msgid "Thumb"
 msgstr "Miniatuur"
 
@@ -3432,16 +3424,16 @@ msgstr "Vergelijken met:"
 msgid "Compare by:"
 msgstr "Vergelijken via:"
 
-#: ../src/dupe.cc:4822 ../src/search.cc:3280
+#: ../src/dupe.cc:4822 ../src/search.cc:3281
 #, fuzzy
 msgid "Standard similarity algorithm"
 msgstr "Alternatieve algoritme voor gelijkheid"
 
-#: ../src/dupe.cc:4822 ../src/search.cc:3280
+#: ../src/dupe.cc:4822 ../src/search.cc:3281
 msgid "Perceptual hash algorithm"
 msgstr ""
 
-#: ../src/dupe.cc:4836 ../src/search.cc:3294
+#: ../src/dupe.cc:4836 ../src/search.cc:3295
 msgid ""
 "Perceptual hash can be significantly faster than the standard algorithm. "
 "Similarity percentages differ between algorithms; verify the threshold with "
@@ -3489,7 +3481,7 @@ msgstr "Twee verzamelingen vergelijken"
 msgid "Dropped list includes folders"
 msgstr "De lijst bevat mappen."
 
-#: ../src/dupe.cc:5000 ../src/img-view.cc:1316
+#: ../src/dupe.cc:5000 ../src/img-view.cc:1317
 #: ../src/view-file/view-file.cc:752
 msgid "_Add contents"
 msgstr "Inhoud _toevoegen"
@@ -4153,7 +4145,7 @@ msgstr "Gain instellen"
 msgid "Contrast"
 msgstr "Contrast"
 
-#: ../src/exif.cc:400 ../src/preferences.cc:3460
+#: ../src/exif.cc:400 ../src/preferences.cc:3439
 msgid "Saturation"
 msgstr "Verzadiging"
 
@@ -4384,12 +4376,12 @@ msgstr "er zijn niet-opgeslagen wijzigingen in de metagegevens van het bestand"
 msgid "another destination file has the same filename"
 msgstr "ander doelbestand heeft al dezelfde naam"
 
-#: ../src/filefilter.cc:88 ../src/search.cc:2481 ../src/search.cc:3428
+#: ../src/filefilter.cc:88 ../src/search.cc:2482 ../src/search.cc:3429
 msgid "Unknown"
 msgstr "Onbekend"
 
 #: ../src/filefilter.cc:89 ../src/layout-config.cc:85
-#: ../src/preferences.cc:2426 ../src/search.cc:2457 ../src/search.cc:3422
+#: ../src/preferences.cc:2396 ../src/search.cc:2458 ../src/search.cc:3423
 msgid "Image"
 msgstr "Afbeelding"
 
@@ -4397,15 +4389,15 @@ msgstr "Afbeelding"
 msgid "RAW Image"
 msgstr "RAW-afbeelding"
 
-#: ../src/filefilter.cc:92 ../src/search.cc:2465 ../src/search.cc:3424
+#: ../src/filefilter.cc:92 ../src/search.cc:2466 ../src/search.cc:3425
 msgid "Video"
 msgstr "Video"
 
-#: ../src/filefilter.cc:94 ../src/search.cc:2469 ../src/search.cc:3425
+#: ../src/filefilter.cc:94 ../src/search.cc:2470 ../src/search.cc:3426
 msgid "Document"
 msgstr "Document"
 
-#: ../src/filefilter.cc:95 ../src/search.cc:2477 ../src/search.cc:3427
+#: ../src/filefilter.cc:95 ../src/search.cc:2478 ../src/search.cc:3428
 msgid "Archive"
 msgstr "Archief"
 
@@ -4524,28 +4516,28 @@ msgstr "Verwijderen van bestand mislukt"
 msgid "Preparing…"
 msgstr "Vergelijken"
 
-#: ../src/fullscreen.cc:324
+#: ../src/fullscreen.cc:334
 #, fuzzy, c-format
 msgid "Monitor %d"
 msgstr "Monitor"
 
-#: ../src/fullscreen.cc:329
+#: ../src/fullscreen.cc:339
 msgid "Screen"
 msgstr "Scherm"
 
-#: ../src/fullscreen.cc:526
+#: ../src/fullscreen.cc:536
 msgid "Full screen"
 msgstr "Volledig scherm"
 
-#: ../src/fullscreen.cc:668
+#: ../src/fullscreen.cc:715
 msgid "Determined by Window Manager"
 msgstr "Bepaald door vensterbeheer"
 
-#: ../src/fullscreen.cc:669
+#: ../src/fullscreen.cc:716
 msgid "Active screen"
 msgstr "Actieve scherm"
 
-#: ../src/fullscreen.cc:670
+#: ../src/fullscreen.cc:717
 msgid "Active monitor"
 msgstr "Actieve monitor"
 
@@ -4880,15 +4872,15 @@ msgstr "Verplaatsen naar prullenbak"
 msgid "Toggle fullscreen/Close window"
 msgstr ""
 
-#: ../src/img-view-actions.inc:293 ../src/layout-image.cc:928
+#: ../src/img-view-actions.inc:293 ../src/layout-image.cc:929
 msgid "Flip"
 msgstr "Draaien"
 
-#: ../src/img-view-actions.inc:332 ../src/layout-image.cc:927
+#: ../src/img-view-actions.inc:332 ../src/layout-image.cc:928
 msgid "Mirror"
 msgstr "Spiegelen"
 
-#: ../src/img-view-actions.inc:358 ../src/layout-image.cc:929
+#: ../src/img-view-actions.inc:358 ../src/layout-image.cc:930
 msgid "Original state"
 msgstr "Oorspronkelijke staat"
 
@@ -4905,16 +4897,16 @@ msgstr "Plugins"
 msgid "Image reload"
 msgstr "Totaal aantal afbeeldingen"
 
-#: ../src/img-view-actions.inc:436 ../src/layout-image.cc:926
+#: ../src/img-view-actions.inc:436 ../src/layout-image.cc:927
 msgid "Rotate 180°"
 msgstr "180° draaien"
 
-#: ../src/img-view-actions.inc:449 ../src/layout-image.cc:925
+#: ../src/img-view-actions.inc:449 ../src/layout-image.cc:926
 #: ../src/layout-util-main-actions.inc:2342
 msgid "Rotate counterclockwise 90°"
 msgstr "Antiklokgewijs draaien 90°"
 
-#: ../src/img-view-actions.inc:462 ../src/layout-image.cc:924
+#: ../src/img-view-actions.inc:462 ../src/layout-image.cc:925
 msgid "Rotate clockwise 90°"
 msgstr "Klokgewijs draaien 90°"
 
@@ -4960,32 +4952,32 @@ msgstr "_Horizontaal passend maken"
 msgid "Zoom fill vertical"
 msgstr "_Verticaal passend maken"
 
-#: ../src/img-view.cc:1316 ../src/view-file/view-file.cc:752
+#: ../src/img-view.cc:1317 ../src/view-file/view-file.cc:752
 #, fuzzy
 msgid "Add folder contents"
 msgstr "Inhoud _toevoegen"
 
-#: ../src/img-view.cc:1316 ../src/view-file/view-file.cc:752
+#: ../src/img-view.cc:1317 ../src/view-file/view-file.cc:752
 msgid "Select whether subfolders should be included."
 msgstr ""
 
-#: ../src/img-view.cc:1378
+#: ../src/img-view.cc:1379
 msgid "Dropped list includes folders."
 msgstr "De lijst bevat mappen."
 
-#: ../src/img-view.cc:1381 ../src/view-file/view-file.cc:809
+#: ../src/img-view.cc:1382 ../src/view-file/view-file.cc:809
 #, fuzzy
 msgid "_Add contents…"
 msgstr "Inhoud _toevoegen"
 
-#: ../src/img-view.cc:1382 ../src/ui-utildlg.cc:433
+#: ../src/img-view.cc:1383 ../src/ui-utildlg.cc:433
 #: ../src/view-file/view-file.cc:810
 msgid "_Skip folders"
 msgstr "Mappen _overslaan"
 
-#: ../src/img-view.cc:1385 ../src/layout.cc:2987
-#: ../src/pan-view/pan-view.cc:1971 ../src/preferences.cc:4182
-#: ../src/shortcuts.cc:111 ../src/shortcut-upgrade.cc:143
+#: ../src/img-view.cc:1386 ../src/layout.cc:2997
+#: ../src/pan-view/pan-view.cc:1972 ../src/preferences.cc:4161
+#: ../src/shortcuts.cc:152 ../src/shortcut-upgrade.cc:143
 #: ../src/ui-utildlg.cc:383 ../src/view-dir.cc:556
 #: ../src/view-file/view-file.cc:811 ../src/view-file/view-file.cc:839
 msgid "Cancel"
@@ -5059,93 +5051,93 @@ msgstr ""
 msgid "Location History"
 msgstr "Locatie: %s"
 
-#: ../src/layout.cc:520
+#: ../src/layout.cc:525
 #, fuzzy
 msgid "Unable to open collection"
 msgstr "Kan collectie niet openen"
 
-#: ../src/layout.cc:893 ../src/view-file/view-file.cc:1847
+#: ../src/layout.cc:900 ../src/view-file/view-file.cc:1847
 #, fuzzy
 msgid "Collection order"
 msgstr "Collectie"
 
-#: ../src/layout.cc:992
+#: ../src/layout.cc:999
 msgid "Zoom to original size"
 msgstr "Op oorspronkelijke grootte tonen"
 
-#: ../src/layout.cc:993 ../src/preferences.cc:2456
+#: ../src/layout.cc:1000 ../src/preferences.cc:2426
 msgid "Fit image to window"
 msgstr "Afbeelding passend maken"
 
-#: ../src/layout.cc:994
+#: ../src/layout.cc:1001
 msgid "Leave Zoom at previous setting"
 msgstr "Zoom-waarde niet veranderen"
 
-#: ../src/layout.cc:997
+#: ../src/layout.cc:1004
 msgid "Scroll to top left corner"
 msgstr "Schuif naar hoek linksboven"
 
-#: ../src/layout.cc:998
+#: ../src/layout.cc:1005
 msgid "Scroll to image center"
 msgstr "Schuif naar midden van afbeelding"
 
-#: ../src/layout.cc:999
+#: ../src/layout.cc:1006
 msgid "Keep the region from previous image"
 msgstr "Houd de regio aan van de vorige afbeelding"
 
-#: ../src/layout.cc:1091
+#: ../src/layout.cc:1098
 msgid " Slideshow ["
 msgstr " Diavoorstelling ["
 
-#: ../src/layout.cc:1095
+#: ../src/layout.cc:1102
 msgid " Paused ["
 msgstr " Gepauzeerd ["
 
-#: ../src/layout.cc:1130
+#: ../src/layout.cc:1137
 #, fuzzy, c-format
 msgid "%s, %d / %u files (%s, %u)%s"
 msgstr "%s, %d bestanden (%s, %d)%s"
 
-#: ../src/layout.cc:1134
+#: ../src/layout.cc:1141
 #, fuzzy, c-format
 msgid "%s, %d / %u files%s"
 msgstr "%s, %d bestanden%s"
 
-#: ../src/layout.cc:1139
+#: ../src/layout.cc:1146
 #, fuzzy, c-format
 msgid "%s, %u files (%s, %u)%s"
 msgstr "%s, %d bestanden (%s, %d)%s"
 
-#: ../src/layout.cc:1143
+#: ../src/layout.cc:1150
 #, fuzzy, c-format
 msgid "%s, %u files%s"
 msgstr "%s, %d bestanden%s"
 
-#: ../src/layout.cc:1213
+#: ../src/layout.cc:1220
 #, c-format
 msgid "(no read permission) %s bytes"
 msgstr "(geen leespermissie) %s byte"
 
-#: ../src/layout.cc:1217
+#: ../src/layout.cc:1224
 #, c-format
 msgid "( ? x ? ) %s bytes"
 msgstr "( ? x ? ) %s byte"
 
-#: ../src/layout.cc:1231
+#: ../src/layout.cc:1238
 #, c-format
 msgid "( %d x %d ) %s bytes [%d/%d]"
 msgstr "( %d x %d ) %s bytes [%d/%d]"
 
-#: ../src/layout.cc:1235
+#: ../src/layout.cc:1242
 #, c-format
 msgid "( %d x %d ) %s bytes"
 msgstr "( %d x %d ) %s byte"
 
-#: ../src/layout.cc:1324
+#: ../src/layout.cc:1331
 msgid "Select sort order"
 msgstr "Sorteervolgorde selecteren"
 
-#: ../src/layout.cc:1328
+#: ../src/layout.cc:1335
 msgid ""
 "Folder contents (files selected)\n"
 "Slideshow [time interval]"
@@ -5153,89 +5145,89 @@ msgstr ""
 "Mapinhoud (geselecteerde bestanden)\n"
 "Diavoorstelling [tijdsinterval]"
 
-#: ../src/layout.cc:1338
+#: ../src/layout.cc:1345
 msgid "(Image dimensions) Image size [page n of m]"
 msgstr "(afmetingen) afbeeldingsgrootte [pagina n van m]"
 
-#: ../src/layout.cc:1363
+#: ../src/layout.cc:1370
 msgid "Select zoom and scroll mode"
 msgstr "Zoommodus en schuifmodus selecteren"
 
-#: ../src/layout.cc:1385
+#: ../src/layout.cc:1392
 msgid "[Pixel x,y coord]: (Pixel R,G,B value)"
 msgstr "[Pixel x,y coord]: (Pixel R,G,B waarde)"
 
-#: ../src/layout.cc:1713
+#: ../src/layout.cc:1720
 msgid "Close collection"
 msgstr "Collectie sluiten"
 
-#: ../src/layout.cc:1715
+#: ../src/layout.cc:1722
 #, fuzzy, c-format
 msgid "Save changes to collection %s?"
 msgstr "Collectie opslaan als"
 
-#: ../src/layout.cc:1716
+#: ../src/layout.cc:1723
 #, fuzzy
 msgid "Collection has been modified"
 msgstr "Collecties zijn gewijzigd.\n"
 
-#: ../src/layout.cc:1718
+#: ../src/layout.cc:1725
 msgid "_Discard"
 msgstr "_Verwerpen"
 
-#: ../src/layout.cc:2242 ../src/layout-config.cc:85
+#: ../src/layout.cc:2249 ../src/layout-config.cc:85
 msgid "Tools"
 msgstr "Gereedschap"
 
-#: ../src/layout.cc:2958
+#: ../src/layout.cc:2968
 msgid "Window options and layout"
 msgstr "Venster instellingen en indeling"
 
-#: ../src/layout.cc:2984 ../src/preferences.cc:2099 ../src/preferences.cc:2614
+#: ../src/layout.cc:2994 ../src/preferences.cc:2069 ../src/preferences.cc:2584
 msgid "Apply"
 msgstr "Toepassen"
 
-#: ../src/layout.cc:2998
+#: ../src/layout.cc:3008
 msgid "General options"
 msgstr "Algemen instellingen"
 
-#: ../src/layout.cc:3000
+#: ../src/layout.cc:3010
 msgid "Home path (empty to use your home directory)"
 msgstr "Thuismap (leeg om je thuismap te gebruiken"
 
-#: ../src/layout.cc:3006
+#: ../src/layout.cc:3016
 msgid "Use current"
 msgstr "Huidige gebruiken"
 
-#: ../src/layout.cc:3009
+#: ../src/layout.cc:3019
 msgid "Show date in directories list view"
 msgstr "Geef datum weer in mappenlijst"
 
-#: ../src/layout.cc:3012
+#: ../src/layout.cc:3022
 msgid "Start-up directory:"
 msgstr "Startmap:"
 
-#: ../src/layout.cc:3014
+#: ../src/layout.cc:3024
 msgid "No change"
 msgstr "Geen verandering"
 
-#: ../src/layout.cc:3017
+#: ../src/layout.cc:3027
 msgid "Restore last path"
 msgstr "Terug naar laatste pad"
 
-#: ../src/layout.cc:3020
+#: ../src/layout.cc:3030
 msgid "Home path"
 msgstr "Thuismap"
 
-#: ../src/layout.cc:3024 ../src/print.cc:608
+#: ../src/layout.cc:3034 ../src/print.cc:608
 msgid "Layout"
 msgstr "Indeling"
 
-#: ../src/layout.cc:3694
+#: ../src/layout.cc:3836
 msgid "Cannot open archive file"
 msgstr "Kon archiefbestand niet openen"
 
-#: ../src/layout.cc:3694 ../src/preferences.cc:4341 ../src/preferences.cc:4348
+#: ../src/layout.cc:3836 ../src/preferences.cc:4320 ../src/preferences.cc:4327
 msgid "See the Log Window"
 msgstr "Zie het logvenster"
 
@@ -5260,27 +5252,27 @@ msgid ""
 "buttons."
 msgstr ""
 
-#: ../src/layout-image.cc:2271
+#: ../src/layout-image.cc:2272
 #, c-format
 msgid "[%*d,%*d]: RGBA(%3d,%3d,%3d,%3d)"
 msgstr "[%*d,%*d]: RGBA(%3d,%3d,%3d,%3d)"
 
-#: ../src/layout-image.cc:2278
+#: ../src/layout-image.cc:2279
 #, c-format
 msgid "[%*d,%*d]: RGB(%3d,%3d,%3d)"
 msgstr "[%*d,%*d]: RGB(%3d,%3d,%3d)"
 
-#: ../src/layout-image.cc:2286
+#: ../src/layout-image.cc:2287
 #, fuzzy, c-format
 msgid "[%*d,%*d]: RGB(---,---,---)"
 msgstr "[%*s,%*s]: RGB(---,---,---)"
 
-#: ../src/layout-image.cc:2293
+#: ../src/layout-image.cc:2294
 #, c-format
 msgid "[%*s,%*s]: RGB(---,---,---)"
 msgstr "[%*s,%*s]: RGB(---,---,---)"
 
-#: ../src/layout-image.cc:2419 ../src/layout-image.cc:2421
+#: ../src/layout-image.cc:2420 ../src/layout-image.cc:2422
 msgid "Select this image for file operations"
 msgstr ""
 
@@ -5315,7 +5307,7 @@ msgstr "Handleiding"
 msgid "On-line help search"
 msgstr "Zoeken in online help"
 
-#: ../src/layout-util-app-actions.inc:112 ../src/preferences.cc:4043
+#: ../src/layout-util-app-actions.inc:112 ../src/preferences.cc:4022
 #, fuzzy
 msgid "Keyboard shortcuts"
 msgstr "_Sneltoetsen"
@@ -5395,7 +5387,7 @@ msgstr "Afbeeldingsoriëntatie"
 msgid "Unable to open file"
 msgstr "Fout bij verwijderen van bestand"
 
-#: ../src/layout-util.cc:1210 ../src/search.cc:3069 ../src/ui-bookmark.cc:1229
+#: ../src/layout-util.cc:1210 ../src/search.cc:3070 ../src/ui-bookmark.cc:1940
 #: ../src/ui-file-chooser.cc:939 ../src/ui-tabcomp.cc:1102
 #, fuzzy
 msgid "Open"
@@ -5728,7 +5720,7 @@ msgstr "volgende afbeelding"
 msgid "Crop rectangle"
 msgstr "Rechthoek bijsnijden"
 
-#: ../src/layout-util-main-actions.inc:925 ../src/preferences.cc:2447
+#: ../src/layout-util-main-actions.inc:925 ../src/preferences.cc:2417
 #, no-c-format
 msgid "Use nearest-neighbor sampling above 200% zoom"
 msgstr ""
@@ -5896,8 +5888,8 @@ msgstr "Doorloop histogram-kanalen"
 msgid "Cycle through histogram modes"
 msgstr "Doorloop histogram-modes"
 
-#: ../src/layout-util-main-actions.inc:1601 ../src/ui-bookmark.cc:779
-#: ../src/ui-bookmark.cc:1162
+#: ../src/layout-util-main-actions.inc:1601 ../src/ui-bookmark.cc:1418
+#: ../src/ui-bookmark.cc:1873
 msgid "Home"
 msgstr "Persoonlijke map"
 
@@ -6022,7 +6014,7 @@ msgstr "Nieuwe pagina van afbeelding met meerdere pagina's"
 msgid "Image rotate Original state"
 msgstr "Draaien naar oorspronkelijke staat"
 
-#: ../src/layout-util-main-actions.inc:2056 ../src/preferences.cc:2727
+#: ../src/layout-util-main-actions.inc:2056 ../src/preferences.cc:2706
 msgid "Overlay Screen Display"
 msgstr "Overlay scherm-weergave (OSD)"
 
@@ -6306,7 +6298,7 @@ msgstr "Vorige gesplitste paneel"
 msgid "Up Split Pane"
 msgstr "Gesplit paneel naar boven"
 
-#: ../src/layout-util-main-actions.inc:3083 ../src/preferences.cc:4092
+#: ../src/layout-util-main-actions.inc:3083 ../src/preferences.cc:4071
 msgid "Stereo"
 msgstr "Stereo"
 
@@ -6488,7 +6480,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#: ../src/logwindow.cc:506 ../src/preferences.cc:2127
+#: ../src/logwindow.cc:506 ../src/preferences.cc:2097
 msgid "General"
 msgstr "Algemeen"
 
@@ -7326,8 +7318,8 @@ msgstr ""
 msgid "Leave unchanged"
 msgstr ""
 
-#: ../src/metadata-template.cc:170 ../src/preferences.cc:1919
-#: ../src/preferences.cc:1947
+#: ../src/metadata-template.cc:170 ../src/preferences.cc:1889
+#: ../src/preferences.cc:1917
 #, fuzzy
 msgid "Replace"
 msgstr "Paleis"
@@ -7524,7 +7516,7 @@ msgstr ""
 msgid "Apply to selection"
 msgstr "Selectie toevoegen"
 
-#: ../src/options.cc:307 ../src/search.cc:490
+#: ../src/options.cc:308 ../src/search.cc:491
 #: ../src/view-file/view-file.cc:2274
 msgid "Mark "
 msgstr "Markering "
@@ -7665,141 +7657,141 @@ msgstr "_Exif-informatie weergeven"
 msgid "Image zoom"
 msgstr "Afbeelding spiegelen"
 
-#: ../src/pan-view/pan-view.cc:394
+#: ../src/pan-view/pan-view.cc:395
 #, c-format
 msgid "The pan view does not support the folder \"%s\"."
 msgstr "De panorama-weergave ondersteunt de map \"%s\" niet."
 
-#: ../src/pan-view/pan-view.cc:396
+#: ../src/pan-view/pan-view.cc:397
 msgid "Folder not supported"
 msgstr "Map niet ondersteund"
 
-#: ../src/pan-view/pan-view.cc:803
+#: ../src/pan-view/pan-view.cc:804
 #, fuzzy, c-format
 msgid "Reading image data… %d / %d"
 msgstr "Lezen van afbeeldingsgegevens..."
 
-#: ../src/pan-view/pan-view.cc:816
+#: ../src/pan-view/pan-view.cc:817
 msgid "Building layout…"
 msgstr ""
 
-#: ../src/pan-view/pan-view.cc:837
+#: ../src/pan-view/pan-view.cc:838
 #, fuzzy
 msgid "Building image index…"
 msgstr "Lezen van afbeeldingsgegevens..."
 
-#: ../src/pan-view/pan-view.cc:900
+#: ../src/pan-view/pan-view.cc:901
 #, c-format
 msgid "%d images, %s"
 msgstr "%d afbeeldingen, %s"
 
-#: ../src/pan-view/pan-view.cc:931
+#: ../src/pan-view/pan-view.cc:932
 #, fuzzy
 msgid "Indexing canceled"
 msgstr "Handeling mislukt:\n"
 
-#: ../src/pan-view/pan-view.cc:944
+#: ../src/pan-view/pan-view.cc:945
 #, fuzzy
 msgid "Scanning folders…"
 msgstr "Mappen _overslaan"
 
-#: ../src/pan-view/pan-view.cc:1021
+#: ../src/pan-view/pan-view.cc:1022
 msgid "Filename:"
 msgstr "Bestandsnaam:"
 
-#: ../src/pan-view/pan-view.cc:1024 ../src/pan-view/pan-view.cc:1853
-#: ../src/preferences.cc:2639
+#: ../src/pan-view/pan-view.cc:1025 ../src/pan-view/pan-view.cc:1854
+#: ../src/preferences.cc:2609
 msgid "Location:"
 msgstr "Locatie:"
 
-#: ../src/pan-view/pan-view.cc:1026 ../src/pan-view/pan-view-search.cc:326
+#: ../src/pan-view/pan-view.cc:1027 ../src/pan-view/pan-view-search.cc:326
 msgid "Date:"
 msgstr "Datum:"
 
-#: ../src/pan-view/pan-view.cc:1029 ../src/preferences.cc:2132
+#: ../src/pan-view/pan-view.cc:1030 ../src/preferences.cc:2102
 msgid "Size:"
 msgstr "Grootte:"
 
-#: ../src/pan-view/pan-view.cc:1391 ../src/search.cc:2542
+#: ../src/pan-view/pan-view.cc:1392 ../src/search.cc:2543
 msgid "Folder not found"
 msgstr "Map niet gevonden"
 
-#: ../src/pan-view/pan-view.cc:1392
+#: ../src/pan-view/pan-view.cc:1393
 msgid "The entered path is not a folder"
 msgstr "Het ingevoerde pad is geen map"
 
-#: ../src/pan-view/pan-view.cc:1485
+#: ../src/pan-view/pan-view.cc:1486
 msgid "Pan View Performance"
 msgstr "Panorama-weergave performance"
 
-#: ../src/pan-view/pan-view.cc:1492
+#: ../src/pan-view/pan-view.cc:1493
 msgid "Pan view performance may be poor."
 msgstr "Panorama-weergave performance kan traag zijn."
 
-#: ../src/pan-view/pan-view.cc:1493
+#: ../src/pan-view/pan-view.cc:1494
 msgid ""
 "Enable thumbnail caching to reuse thumbnails in Pan View.\n"
 "Either Geeqie's own cache or the shared thumbnail cache can be used.\n"
 "The first visit may still take time while thumbnails are created."
 msgstr ""
 
-#: ../src/pan-view/pan-view.cc:1499
+#: ../src/pan-view/pan-view.cc:1500
 msgid "Cache thumbnails"
 msgstr "Cache aanhouden van miniaturen"
 
-#: ../src/pan-view/pan-view.cc:1501
+#: ../src/pan-view/pan-view.cc:1502
 msgid "Use shared thumbnail cache"
 msgstr "Cache aanhouden van gedeelde miniaturen-cache"
 
-#: ../src/pan-view/pan-view.cc:1507
+#: ../src/pan-view/pan-view.cc:1508
 msgid "Do not show this dialog again"
 msgstr "Toon dit dialoogvenster niet nogmaals"
 
-#: ../src/pan-view/pan-view.cc:1834
+#: ../src/pan-view/pan-view.cc:1835
 msgid "Pan View"
 msgstr "Panorama-weergave"
 
-#: ../src/pan-view/pan-view.cc:1860
+#: ../src/pan-view/pan-view.cc:1861
 msgid "Timeline"
 msgstr "Tijdslijn"
 
-#: ../src/pan-view/pan-view.cc:1861
+#: ../src/pan-view/pan-view.cc:1862
 msgid "Calendar"
 msgstr "Kalendar"
 
-#: ../src/pan-view/pan-view.cc:1863
+#: ../src/pan-view/pan-view.cc:1864
 msgid "Folders (flower)"
 msgstr "Mappen (bloem)"
 
-#: ../src/pan-view/pan-view.cc:1864
+#: ../src/pan-view/pan-view.cc:1865
 msgid "Grid"
 msgstr "Raster"
 
-#: ../src/pan-view/pan-view.cc:1875
+#: ../src/pan-view/pan-view.cc:1876
 msgid "Dots"
 msgstr "Punten"
 
-#: ../src/pan-view/pan-view.cc:1876
+#: ../src/pan-view/pan-view.cc:1877
 msgid "No Images"
 msgstr "Geen afbeeldingen"
 
-#: ../src/pan-view/pan-view.cc:1877
+#: ../src/pan-view/pan-view.cc:1878
 msgid "Small Thumbnails"
 msgstr "Kleine miniaturen"
 
-#: ../src/pan-view/pan-view.cc:1878
+#: ../src/pan-view/pan-view.cc:1879
 msgid "Normal Thumbnails"
 msgstr "Normale miniaturen"
 
-#: ../src/pan-view/pan-view.cc:1879
+#: ../src/pan-view/pan-view.cc:1880
 msgid "Large Thumbnails"
 msgstr "Grote miniaturen"
 
-#: ../src/pan-view/pan-view.cc:1882
+#: ../src/pan-view/pan-view.cc:1883
 msgid "1:3 (33%)"
 msgstr "1:3 (33%)"
 
-#: ../src/pan-view/pan-view.cc:1884
+#: ../src/pan-view/pan-view.cc:1885
 msgid "1:1 (100%)"
 msgstr "1:1 (100%)"
 
@@ -7840,7 +7832,7 @@ msgid "Keyword Filter:"
 msgstr "Steekwoord-filter:"
 
 # kolomkop voor de filters
-#: ../src/pan-view/pan-view-filter.cc:273 ../src/preferences.cc:2969
+#: ../src/pan-view/pan-view-filter.cc:273 ../src/preferences.cc:2948
 msgid "Filter"
 msgstr "Filter"
 
@@ -7848,7 +7840,7 @@ msgstr "Filter"
 msgid "Find:"
 msgstr "Vinden:"
 
-#: ../src/pan-view/pan-view-search.cc:77 ../src/search.cc:3549
+#: ../src/pan-view/pan-view-search.cc:77 ../src/search.cc:3550
 msgid "Find"
 msgstr "Vinden"
 
@@ -7869,163 +7861,163 @@ msgstr "gedeeltelijke overeenkomst"
 msgid "no match"
 msgstr "geen overeenkomst"
 
-#: ../src/preferences.cc:771 ../src/preferences.cc:3581
+#: ../src/preferences.cc:775 ../src/preferences.cc:3560
 #, fuzzy
 msgid "Invalid date and time format"
 msgstr "Ongeldig editor commando"
 
-#: ../src/preferences.cc:772
+#: ../src/preferences.cc:776
 msgid ""
 "Use supported strftime conversions, or leave the format empty to use the "
 "locale default."
 msgstr ""
 
-#: ../src/preferences.cc:780
+#: ../src/preferences.cc:784
 #, fuzzy
 msgid "Choose a cache parent folder"
 msgstr "Selecteer de doelmap."
 
-#: ../src/preferences.cc:780
+#: ../src/preferences.cc:784
 #, fuzzy
 msgid "Please select a parent folder for the custom Geeqie cache."
 msgstr "Selecteer een bestaande map om te doorzoeken."
 
-#: ../src/preferences.cc:790
+#: ../src/preferences.cc:794
 #, fuzzy
 msgid "Unable to use cache folder"
 msgstr "Fout bij verwijderen van bestand"
 
-#: ../src/preferences.cc:791
+#: ../src/preferences.cc:795
 msgid ""
 "Geeqie could not create its cache folder, or an existing geeqie-cache folder "
 "is not identified as a Geeqie cache. Choose another parent folder."
 msgstr ""
 
-#: ../src/preferences.cc:872
+#: ../src/preferences.cc:876
 msgid "Nearest (worst, but fastest)"
 msgstr "Meest gelijkend (meest beroerd, maar snelst)"
 
-#: ../src/preferences.cc:873
+#: ../src/preferences.cc:877
 msgid "Tiles"
 msgstr "Tegels"
 
-#: ../src/preferences.cc:874
+#: ../src/preferences.cc:878
 msgid "Bilinear (best, but slowest)"
 msgstr "Bilineair (beste, maar langzaamste)"
 
-#: ../src/preferences.cc:897
+#: ../src/preferences.cc:901
 msgid "Ask"
 msgstr "Vragen"
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Primary"
 msgstr "Primair"
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Clipboard"
 msgstr "Klembord"
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Both"
 msgstr "Beide"
 
-#: ../src/preferences.cc:957
+#: ../src/preferences.cc:961
 msgid "Geometric"
 msgstr "Geometrisch"
 
-#: ../src/preferences.cc:957
+#: ../src/preferences.cc:961
 msgid "Arithmetic"
 msgstr "Rekenen"
 
-#: ../src/preferences.cc:1055
+#: ../src/preferences.cc:1059
 msgid "Custom"
 msgstr "Aangepast"
 
-#: ../src/preferences.cc:1134
+#: ../src/preferences.cc:1138
 msgid "Single image"
 msgstr "Enkele afbeelding"
 
-#: ../src/preferences.cc:1135
+#: ../src/preferences.cc:1139
 msgid "Anaglyph Red-Cyan"
 msgstr "Anaglyph rood-cyaan"
 
-#: ../src/preferences.cc:1136
+#: ../src/preferences.cc:1140
 msgid "Anaglyph Green-Magenta"
 msgstr "Anaglyph groen-magenta"
 
-#: ../src/preferences.cc:1137
+#: ../src/preferences.cc:1141
 msgid "Anaglyph Yellow-Blue"
 msgstr "Anaglyph geel-blauw"
 
-#: ../src/preferences.cc:1138
+#: ../src/preferences.cc:1142
 msgid "Anaglyph Gray Red-Cyan"
 msgstr "Anaglyph grijs rood-cyaan"
 
-#: ../src/preferences.cc:1139
+#: ../src/preferences.cc:1143
 msgid "Anaglyph Gray Green-Magenta"
 msgstr "Anaglyph grijs groen-magenta"
 
-#: ../src/preferences.cc:1140
+#: ../src/preferences.cc:1144
 msgid "Anaglyph Gray Yellow-Blue"
 msgstr "Anaglyph grijs geel-blauw"
 
-#: ../src/preferences.cc:1141
+#: ../src/preferences.cc:1145
 msgid "Anaglyph Dubois Red-Cyan"
 msgstr "Anaglyph Dubois rood-cyaan"
 
-#: ../src/preferences.cc:1142
+#: ../src/preferences.cc:1146
 msgid "Anaglyph Dubois Green-Magenta"
 msgstr "Anaglyph Dubois groen-magenta"
 
-#: ../src/preferences.cc:1143
+#: ../src/preferences.cc:1147
 msgid "Anaglyph Dubois Yellow-Blue"
 msgstr "Anaglyph Dubois geel-blauw"
 
-#: ../src/preferences.cc:1145
+#: ../src/preferences.cc:1149
 msgid "Side by Side Half size"
 msgstr "Naast elkaar op halve grootte"
 
-#: ../src/preferences.cc:1146
+#: ../src/preferences.cc:1150
 msgid "Top - Bottom"
 msgstr "Boven - onder"
 
-#: ../src/preferences.cc:1147
+#: ../src/preferences.cc:1151
 msgid "Top - Bottom Half size"
 msgstr "Boven elkaar op halve grootte"
 
-#: ../src/preferences.cc:1177 ../src/preferences.cc:4109
+#: ../src/preferences.cc:1181 ../src/preferences.cc:4088
 msgid "Fixed position"
 msgstr "Vaste positie"
 
-#: ../src/preferences.cc:1198
+#: ../src/preferences.cc:1202
 msgid "Mirror left image"
 msgstr "Spiegel linker afbeelding"
 
-#: ../src/preferences.cc:1201
+#: ../src/preferences.cc:1205
 msgid "Flip left image"
 msgstr "Draai linker afbeelding"
 
-#: ../src/preferences.cc:1204
+#: ../src/preferences.cc:1208
 msgid "Mirror right image"
 msgstr "Spiegel rechter afbeelding"
 
-#: ../src/preferences.cc:1207
+#: ../src/preferences.cc:1211
 msgid "Flip right image"
 msgstr "Draai rechter afbeelding"
 
-#: ../src/preferences.cc:1209
+#: ../src/preferences.cc:1213
 msgid "Swap left and right images"
 msgstr "Wissel linker en rechter afbeelding"
 
-#: ../src/preferences.cc:1211
+#: ../src/preferences.cc:1215
 msgid "Disable stereo mode on single image source"
 msgstr "Stereomodus uitschakelen bij enkele afbeeldingsbron"
 
-#: ../src/preferences.cc:1334 ../src/preferences.cc:1337
+#: ../src/preferences.cc:1304 ../src/preferences.cc:1307
 msgid "Reset filters"
 msgstr "Filters terugzetten"
 
-#: ../src/preferences.cc:1338
+#: ../src/preferences.cc:1308
 msgid ""
 "This will reset the file filters to the defaults.\n"
 "Continue?"
@@ -8033,19 +8025,19 @@ msgstr ""
 "Dit zal de standaard waarden voor bestandsfilters terugzetten.\n"
 "Doorgaan?"
 
-#: ../src/preferences.cc:1365 ../src/preferences.cc:1368 ../src/trash.cc:260
+#: ../src/preferences.cc:1335 ../src/preferences.cc:1338 ../src/trash.cc:260
 msgid "Clear trash"
 msgstr "Prullenbak legen"
 
-#: ../src/preferences.cc:1369
+#: ../src/preferences.cc:1339
 msgid "This will remove the trash contents."
 msgstr "Hiermee zal de inhoud van de prullenbak verwijderd worden."
 
-#: ../src/preferences.cc:1403 ../src/preferences.cc:1406
+#: ../src/preferences.cc:1373 ../src/preferences.cc:1376
 msgid "Reset image overlay template string"
 msgstr "Herstel de template-string van de overlay"
 
-#: ../src/preferences.cc:1407
+#: ../src/preferences.cc:1377
 msgid ""
 "This will reset the image overlay template string to the default.\n"
 "Continue?"
@@ -8053,43 +8045,43 @@ msgstr ""
 "Dit zal de oude waarden van de template-string van de overlay terugzetten.\n"
 "Doorgaan?"
 
-#: ../src/preferences.cc:1436
+#: ../src/preferences.cc:1406
 msgid "Image Overlay Font"
 msgstr "Afbeeldings-overlay lettertype"
 
-#: ../src/preferences.cc:1483
+#: ../src/preferences.cc:1453
 msgid "Image Overlay Text Color"
 msgstr "Afbeeldings-overlay tekstkleur"
 
-#: ../src/preferences.cc:1500
+#: ../src/preferences.cc:1470
 msgid "Image Overlay Background Color"
 msgstr "Afbeeldings-overlay achtergrondkleur"
 
-#: ../src/preferences.cc:1754
+#: ../src/preferences.cc:1724
 msgid "No conflicting shortcuts."
 msgstr ""
 
-#: ../src/preferences.cc:1762
+#: ../src/preferences.cc:1732
 #, fuzzy
 msgid "Shortcut conflicts"
 msgstr "Sneltoets toevoegen"
 
-#: ../src/preferences.cc:1782
+#: ../src/preferences.cc:1752
 msgid "The following keyboard shortcuts have conflicting assignments:"
 msgstr ""
 
-#: ../src/preferences.cc:1892
+#: ../src/preferences.cc:1862
 #, fuzzy
 msgid "Invalid shortcut"
 msgstr "Ongeldige map"
 
-#: ../src/preferences.cc:1892
+#: ../src/preferences.cc:1862
 msgid ""
 "The shortcut must use GTK accelerator syntax. Separate multiple shortcuts "
 "with semicolons."
 msgstr ""
 
-#: ../src/preferences.cc:1913
+#: ../src/preferences.cc:1883
 #, c-format
 msgid ""
 "The shortcut is already assigned to:\n"
@@ -8098,17 +8090,17 @@ msgid ""
 "Replace the existing assignment?"
 msgstr ""
 
-#: ../src/preferences.cc:1938
+#: ../src/preferences.cc:1908
 #, fuzzy
 msgid "Unable to replace keyboard shortcuts"
 msgstr "_Sneltoetsen"
 
-#: ../src/preferences.cc:1944 ../src/preferences.cc:1945
+#: ../src/preferences.cc:1914 ../src/preferences.cc:1915
 #, fuzzy
 msgid "Replace keyboard shortcuts?"
 msgstr "_Sneltoetsen"
 
-#: ../src/preferences.cc:1946
+#: ../src/preferences.cc:1916
 msgid ""
 "Restore the keyboard shortcuts from Geeqie v2.9, including your saved custom "
 "shortcuts if the old accels file is available? Commands introduced later "
@@ -8119,7 +8111,7 @@ msgid ""
 "effect immediately, even if you cancel Preferences."
 msgstr ""
 
-#: ../src/preferences.cc:2086
+#: ../src/preferences.cc:2056
 msgid ""
 "Hexadecimal representation of a Unicode character. A list of all Unicode "
 "characters may be found on the Internet."
@@ -8127,371 +8119,371 @@ msgstr ""
 "Hexadecimale weergave van een Unicode-karakter. Een lijst van alle Unicode-"
 "karakters kun je vinden op internet."
 
-#: ../src/preferences.cc:2094 ../src/preferences.cc:2410
+#: ../src/preferences.cc:2064 ../src/preferences.cc:2380
 msgid "Default"
 msgstr "Standaard"
 
-#: ../src/preferences.cc:2101
+#: ../src/preferences.cc:2071
 msgid "Display selected character"
 msgstr "Geselecteerde karakter weergeven"
 
-#: ../src/preferences.cc:2133 ../src/preferences.cc:2431
+#: ../src/preferences.cc:2103 ../src/preferences.cc:2401
 msgid "Quality:"
 msgstr "Kwaliteit:"
 
-#: ../src/preferences.cc:2135
+#: ../src/preferences.cc:2105
 msgid "Thumbnail memory (MiB):"
 msgstr ""
 
-#: ../src/preferences.cc:2139
+#: ../src/preferences.cc:2109
 msgid "Custom size: "
 msgstr "Aangepaste grootte: "
 
-#: ../src/preferences.cc:2140
+#: ../src/preferences.cc:2110
 msgid "Width:"
 msgstr "Breedte:"
 
-#: ../src/preferences.cc:2141 ../src/print.cc:619
+#: ../src/preferences.cc:2111 ../src/print.cc:619
 msgid "Height:"
 msgstr "Hoogte:"
 
-#: ../src/preferences.cc:2143
+#: ../src/preferences.cc:2113
 msgid "Cache thumbnails and sim. files"
 msgstr "Cache voor miniaturen en sim-bestanden aanhouden"
 
-#: ../src/preferences.cc:2151
+#: ../src/preferences.cc:2121
 msgid "Use Geeqie thumbnail style and cache"
 msgstr "Gebruik de opmaak en cache van Geeqie voor miniaturen"
 
-#: ../src/preferences.cc:2160
+#: ../src/preferences.cc:2130
 msgid "Store thumbnails local to image folder (non-standard)"
 msgstr "Miniaturen lokaal bij de afbeeldingen opslaan (niet standaard)"
 
-#: ../src/preferences.cc:2167
+#: ../src/preferences.cc:2137
 msgid "Use standard thumbnail style and cache, shared with other applications"
 msgstr ""
 "Gebruik de standaard stijl en cache van miniaturen, die gedeeld wordt met "
 "andere applicaties"
 
-#: ../src/preferences.cc:2173 ../src/preferences.cc:2180
+#: ../src/preferences.cc:2143 ../src/preferences.cc:2150
 #, fuzzy
 msgid "Use Geeqie thumbnail style and custom folder"
 msgstr "Gebruik de opmaak en cache van Geeqie voor miniaturen"
 
-#: ../src/preferences.cc:2182
+#: ../src/preferences.cc:2152
 #, fuzzy
 msgid "Parent folder"
 msgstr "Map aanmaken"
 
-#: ../src/preferences.cc:2183
+#: ../src/preferences.cc:2153
 msgid ""
 "Choose a parent folder. Geeqie creates a dedicated geeqie-cache subfolder "
 "for thumbnails and similarity data. Shared thumbnails keep their standard "
 "location. Existing cache files are not moved."
 msgstr ""
 
-#: ../src/preferences.cc:2186
+#: ../src/preferences.cc:2156
 msgid "Use EXIF thumbnails when available (EXIF thumbnails may be outdated)"
 msgstr ""
 "Gebruik EXIF-miniaturen wanneer ze beschikbaar zijn (EXIF-miniaturen kunnen "
 "verouderd zijn)"
 
-#: ../src/preferences.cc:2189
+#: ../src/preferences.cc:2159
 msgid "Thumbnail color management"
 msgstr "Kleurbeheer voor miniaturen"
 
-#: ../src/preferences.cc:2193
+#: ../src/preferences.cc:2163
 msgid "Use embedded metadata in video files as thumbnails when available"
 msgstr ""
 "Gebruik ingesloten metagegevens in videobestanden als miniatuur wanneer ze "
 "beschikbaar zijn"
 
-#: ../src/preferences.cc:2199
+#: ../src/preferences.cc:2169
 #, fuzzy
 msgid "Color labels"
 msgstr "Kleurprofiel"
 
-#: ../src/preferences.cc:2200
+#: ../src/preferences.cc:2170
 msgid "Show color labels"
 msgstr ""
 
-#: ../src/preferences.cc:2201
+#: ../src/preferences.cc:2171
 msgid "Stored label text for each color:"
 msgstr ""
 
-#: ../src/preferences.cc:2217
+#: ../src/preferences.cc:2187
 msgid "Star character: "
 msgstr "Sterren-karakter: "
 
-#: ../src/preferences.cc:2219
+#: ../src/preferences.cc:2189
 msgid "Rejected character: "
 msgstr "Afgewezen karakter: "
 
-#: ../src/preferences.cc:2224
+#: ../src/preferences.cc:2194
 msgid "Slide show"
 msgstr "Diavoorstelling"
 
-#: ../src/preferences.cc:2235
+#: ../src/preferences.cc:2205
 msgid "Delay between image change hrs:mins:secs.dec"
 msgstr "Vertraging bij wisselen van afbeelding: ur:min:sec.dec"
 
-#: ../src/preferences.cc:2251
+#: ../src/preferences.cc:2221
 msgid "Random"
 msgstr "Willekeurig"
 
-#: ../src/preferences.cc:2252
+#: ../src/preferences.cc:2222
 msgid "Repeat"
 msgstr "Herhalen"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Cross-fade"
 msgstr "_Kruislings"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide right"
 msgstr "Naar rechts schuiven"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide left"
 msgstr "Naar links schuiven"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide up"
 msgstr "Diavoorstelling"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide down"
 msgstr "Diavoorstelling"
 
-#: ../src/preferences.cc:2255
+#: ../src/preferences.cc:2225
 msgid "Slide left/right"
 msgstr ""
 
-#: ../src/preferences.cc:2255
+#: ../src/preferences.cc:2225
 #, fuzzy
 msgid "Slide up/down"
 msgstr "Diavoorstelling"
 
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 msgid "Over up"
 msgstr ""
 
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over down"
 msgstr "Naar _beneden"
 
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over left"
 msgstr "Naar links schuiven"
 
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over right"
 msgstr "Overschrijven"
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 msgid "Under up"
 msgstr ""
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 #, fuzzy
 msgid "Under down"
 msgstr "Naar _beneden"
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 msgid "Under left"
 msgstr ""
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 #, fuzzy
 msgid "Under right"
 msgstr "centrum gewogen"
 
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over up/down"
 msgstr "Naar _beneden"
 
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over down/up"
 msgstr "Naar _beneden"
 
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 msgid "Over left/right"
 msgstr ""
 
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over right/left"
 msgstr "Overschrijven"
 
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 #, fuzzy
 msgid "Rotate left"
 msgstr "Afbeelding draaien en roteren"
 
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 #, fuzzy
 msgid "Rotate right"
 msgstr "onder rechts"
 
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 #, fuzzy
 msgid "Rotate left/right"
 msgstr "Afbeelding draaien en roteren"
 
-#: ../src/preferences.cc:2263
+#: ../src/preferences.cc:2233
 #, fuzzy
 msgid "Transition:"
 msgstr "Locatie:"
 
-#: ../src/preferences.cc:2268
+#: ../src/preferences.cc:2238
 #, fuzzy
 msgid "Transition duration (milliseconds):"
 msgstr "Timeout (secondes):"
 
-#: ../src/preferences.cc:2281
+#: ../src/preferences.cc:2251
 msgid ""
 "Animate automatic slide changes after the next image is ready. Paired "
 "directions alternate between slides. Manual navigation cancels the "
 "transition."
 msgstr ""
 
-#: ../src/preferences.cc:2285
+#: ../src/preferences.cc:2255
 msgid "Image loading and caching"
 msgstr "Laden en cache van afbeeldingen"
 
-#: ../src/preferences.cc:2287
+#: ../src/preferences.cc:2257
 msgid "Decoded image cache size (MiB):"
 msgstr "Gedecodeerde cache-grootte (MiB):"
 
-#: ../src/preferences.cc:2289
+#: ../src/preferences.cc:2259
 #, fuzzy
 msgid "Display tile cache per image (MiB):"
 msgstr "Gedecodeerde cache-grootte (MiB):"
 
-#: ../src/preferences.cc:2292
+#: ../src/preferences.cc:2262
 msgid ""
 "Maximum memory used to cache rendered image tiles for each image view. "
 "Larger values may improve panning and repaint performance, particularly on "
 "high-resolution displays. A value of 64 MiB is recommended."
 msgstr ""
 
-#: ../src/preferences.cc:2293
+#: ../src/preferences.cc:2263
 msgid "JPEG decode memory limit (MiB):"
 msgstr ""
 
-#: ../src/preferences.cc:2296
+#: ../src/preferences.cc:2266
 msgid ""
 "Maximum estimated memory for decoding one JPEG image. Increase this to open "
 "very large images. Additional memory is needed for rendering, caches, and "
 "other images. The default is 1024 MiB."
 msgstr ""
 
-#: ../src/preferences.cc:2297
+#: ../src/preferences.cc:2267
 #, fuzzy
 msgid "Preload nearby images"
 msgstr "Alvast de volgende afbeelding laden"
 
-#: ../src/preferences.cc:2300
+#: ../src/preferences.cc:2270
 msgid "Preload until cache is full"
 msgstr ""
 
-#: ../src/preferences.cc:2303
+#: ../src/preferences.cc:2273
 msgid ""
 "Preload images in the navigation direction until the decoded image cache "
 "budget is reached or no more images remain. The entire folder may not fit. "
 "This does not increase the cache size."
 msgstr ""
 
-#: ../src/preferences.cc:2304
+#: ../src/preferences.cc:2274
 #, fuzzy
 msgid "Images to preload:"
 msgstr "Totaal aantal afbeeldingen"
 
-#: ../src/preferences.cc:2309
+#: ../src/preferences.cc:2279
 msgid "Refresh on file change"
 msgstr "Verversen bij wijziging van bestand"
 
-#: ../src/preferences.cc:2315
+#: ../src/preferences.cc:2285
 #, fuzzy
 msgid "Color scheme"
 msgstr "Kleurruimte"
 
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 #, fuzzy
 msgid "Follow desktop"
 msgstr "nieuw.desktop"
 
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 #, fuzzy
 msgid "Light"
 msgstr "Lampen"
 
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 msgid "Dark"
 msgstr ""
 
-#: ../src/preferences.cc:2321
+#: ../src/preferences.cc:2291
 msgid ""
 "Choose the interface color scheme. A command-line override remains active "
 "until Geeqie exits. Custom themes may not provide both variants."
 msgstr ""
 
 # duidelijker zo
-#: ../src/preferences.cc:2331
+#: ../src/preferences.cc:2301
 msgid "Menu style"
 msgstr "Menuopmaak"
 
-#: ../src/preferences.cc:2333
+#: ../src/preferences.cc:2303
 msgid ""
 "☰ style menu button (NOTE! Geeqie must be restarted for change to take "
 "effect)"
 msgstr "☰ Menuknop opmaak (Let op: Geeqie moet hiervoor herstart worden)"
 
-#: ../src/preferences.cc:2335
+#: ../src/preferences.cc:2305
 msgid ""
 "Use a ☰ style menu button instead of the classic style across the top of the "
 "frame"
 msgstr "Gebruik een ☰ menuknop i.p.v. een klassieke knop boven het frame"
 
-#: ../src/preferences.cc:2339
+#: ../src/preferences.cc:2309
 msgid "Expand toolbar"
 msgstr "Werkbalk vergroten"
 
-#: ../src/preferences.cc:2341
+#: ../src/preferences.cc:2311
 msgid ""
 "Expand menu/toolbar (NOTE! Geeqie must be restarted for change to take "
 "effect)"
 msgstr ""
 "Menu en werkbalk vergroten (Let op: Geeqie moet hiervoor herstart worden)"
 
-#: ../src/preferences.cc:2343
+#: ../src/preferences.cc:2313
 msgid "Expand the menu/toolbar to the full width of the window"
 msgstr "Menu en werkbalk vergroten tot de volledige vensterbreedte"
 
 # duidelijker zo
-#: ../src/preferences.cc:2349
+#: ../src/preferences.cc:2319
 msgid "Menu bar"
 msgstr "Menubalk"
 
-#: ../src/preferences.cc:2352
+#: ../src/preferences.cc:2322
 msgid "Tool bar"
 msgstr "Werkbalk"
 
-#: ../src/preferences.cc:2355
+#: ../src/preferences.cc:2325
 msgid "Status bar"
 msgstr "Statusbalk"
 
-#: ../src/preferences.cc:2357
+#: ../src/preferences.cc:2327
 msgid ""
 "The Hide Selectable Bars menu item (default keystroke is control-backtick) "
 "will toggle the display of the bars selected here"
@@ -8499,19 +8491,19 @@ msgstr ""
 "Het menu-item \"Verberg selecteerbare balken\" (standaard toetsencombinatie "
 "is control-backtick) zal de weergave van de werkbalken wisselen"
 
-#: ../src/preferences.cc:2369 ../src/preferences.cc:4399
+#: ../src/preferences.cc:2339 ../src/preferences.cc:4378
 msgid "Timezone database"
 msgstr "Tijdzone-database"
 
-#: ../src/preferences.cc:2377 ../src/preferences.cc:4410
+#: ../src/preferences.cc:2347 ../src/preferences.cc:4389
 msgid "Update"
 msgstr "Bijwerken"
 
-#: ../src/preferences.cc:2377
+#: ../src/preferences.cc:2347
 msgid "Install"
 msgstr "Installeren"
 
-#: ../src/preferences.cc:2383
+#: ../src/preferences.cc:2353
 msgid ""
 "No Internet connection!\n"
 "The timezone database is used to display exif time and date\n"
@@ -8521,7 +8513,7 @@ msgstr ""
 "De tijdzone-database wordt gebruikt om exif-tijd en datum\n"
 "gecorrigeerd weer te geven volgens UTC-verschil en zomertijd"
 
-#: ../src/preferences.cc:2387
+#: ../src/preferences.cc:2357
 msgid ""
 "The timezone database is used to display exif time and date\n"
 "corrected for UTC offset and Daylight Saving Time"
@@ -8529,15 +8521,15 @@ msgstr ""
 "De tijdzone-database wordt gebruikt om exif-tijd en datum\n"
 "gecorrigeerd weer te geven volgens UTC-verschil en zomertijd"
 
-#: ../src/preferences.cc:2390
+#: ../src/preferences.cc:2360
 msgid "Download database from: "
 msgstr "Downloaden van database vanaf: "
 
-#: ../src/preferences.cc:2395
+#: ../src/preferences.cc:2365
 msgid "On-line help search engine"
 msgstr "Zoekmachine voor online help"
 
-#: ../src/preferences.cc:2401
+#: ../src/preferences.cc:2371
 msgid ""
 "The format varies between search engines, e.g the format may be:\n"
 "https://www.search_engine.com/search?q=site:geeqie.org/help\n"
@@ -8547,36 +8539,36 @@ msgstr ""
 "https://www.search_engine.com/search?q=site:geeqie.org/help\n"
 "https://www.search_engine.com/?q=site:geeqie.org/help"
 
-#: ../src/preferences.cc:2433
+#: ../src/preferences.cc:2403
 msgid "Two pass rendering (apply HQ zoom and color correction in second pass)"
 msgstr ""
 "Aanmaken in 2 stappen (2-pass)  (HQ-zoom en kleurcorrectie toepassen in "
 "tweede stap)"
 
-#: ../src/preferences.cc:2437
+#: ../src/preferences.cc:2407
 msgid "Zoom increment:"
 msgstr "Stapgrootte voor zoomen:"
 
-#: ../src/preferences.cc:2444
+#: ../src/preferences.cc:2414
 msgid "Zoom style:"
 msgstr "Zoomstijl:"
 
-#: ../src/preferences.cc:2451
+#: ../src/preferences.cc:2421
 #, no-c-format
 msgid ""
 "A keyboard shortcut for this option can be assigned in Preferences → "
 "Keyboard using the action ‘Use nearest-neighbor sampling above 200% zoom’."
 msgstr ""
 
-#: ../src/preferences.cc:2453
+#: ../src/preferences.cc:2423
 msgid "Allow panning beyond image edges"
 msgstr ""
 
-#: ../src/preferences.cc:2459
+#: ../src/preferences.cc:2429
 msgid "Allow enlargement of image (max. size in %)"
 msgstr "Afbeeldingen vergroten toestaan (max. grootte in %)"
 
-#: ../src/preferences.cc:2467
+#: ../src/preferences.cc:2437
 #, no-c-format
 msgid ""
 "Enable this to allow Geeqie to increase the image size for images that are "
@@ -8589,12 +8581,12 @@ msgstr ""
 "\"Afbeelding passend maken\". Deze waarde is een percentage voor maximum "
 "vergroting, bijvoorbeeld 100% is volledige grootte."
 
-#: ../src/preferences.cc:2470
+#: ../src/preferences.cc:2440
 #, c-format
 msgid "Virtual window size (%% of actual window):"
 msgstr "Virtuele venstergrootte (%% van echte venster):"
 
-#: ../src/preferences.cc:2477
+#: ../src/preferences.cc:2447
 msgid ""
 "This value will set the virtual size of the window when 'Fit image to "
 "window' is set. Instead of using the actual size of the window, the "
@@ -8610,19 +8602,19 @@ msgstr ""
 "(bij waardes groter dan 100%). Dit wordt ook gebruikt in de modus voor "
 "volledig scherm."
 
-#: ../src/preferences.cc:2479
+#: ../src/preferences.cc:2449
 msgid "Tile size"
 msgstr "Tegelgrootte"
 
-#: ../src/preferences.cc:2482
+#: ../src/preferences.cc:2452
 msgid "Pixels"
 msgstr "Pixels"
 
-#: ../src/preferences.cc:2482
+#: ../src/preferences.cc:2452
 msgid "(Requires restart)"
 msgstr "(Vereist herstart)"
 
-#: ../src/preferences.cc:2486
+#: ../src/preferences.cc:2456
 msgid ""
 "This value changes the size of the tiles large images are split into. "
 "Increasing the size of the tiles will reduce the tiling effect seen on image "
@@ -8634,99 +8626,99 @@ msgstr ""
 "wisselen van afbeelding, maar zal ook een lichte vertraging geven voordat "
 "het eerste deel van een grote afbeelding wordt getoond."
 
-#: ../src/preferences.cc:2488
+#: ../src/preferences.cc:2458
 msgid "Appearance"
 msgstr "Weergave"
 
-#: ../src/preferences.cc:2490
+#: ../src/preferences.cc:2460
 msgid "Use custom border color in window mode"
 msgstr "Gebruik eigen randkleur in modus voor standaard venster"
 
-#: ../src/preferences.cc:2493
+#: ../src/preferences.cc:2463
 msgid "Use custom border color in fullscreen mode"
 msgstr "Gebruik eigen randkleur in modus voor volledig scherm"
 
-#: ../src/preferences.cc:2496
+#: ../src/preferences.cc:2466
 msgid "Border color"
 msgstr "Randkleur"
 
-#: ../src/preferences.cc:2497
+#: ../src/preferences.cc:2467
 msgid "Alpha channel color 1"
 msgstr "Alpha-kanaal kleur 1"
 
-#: ../src/preferences.cc:2498
+#: ../src/preferences.cc:2468
 msgid "Alpha channel color 2"
 msgstr "Alpha-kanaal kleur 2"
 
-#: ../src/preferences.cc:2563
+#: ../src/preferences.cc:2533
 msgid "Windows"
 msgstr "Vensters"
 
-#: ../src/preferences.cc:2565
+#: ../src/preferences.cc:2535
 msgid "State"
 msgstr "Status"
 
-#: ../src/preferences.cc:2567
+#: ../src/preferences.cc:2537
 #, fuzzy
 msgid "Restore previous windows and layout"
 msgstr "Verwijder venster-layout"
 
-#: ../src/preferences.cc:2569
+#: ../src/preferences.cc:2539
 msgid ""
 "Restore open windows, their normal sizes and maximized states, layouts, and "
 "floating or hidden tools at the next startup"
 msgstr ""
 
-#: ../src/preferences.cc:2576
+#: ../src/preferences.cc:2546
 msgid "Remember window workspace"
 msgstr "Positie van vensters onthouden"
 
-#: ../src/preferences.cc:2578
+#: ../src/preferences.cc:2548
 msgid "Restore each window on its previous workspace (X11 only)"
 msgstr ""
 
-#: ../src/preferences.cc:2586
+#: ../src/preferences.cc:2556
 #, fuzzy
 msgid "Remember window monitor"
 msgstr "Positie van vensters onthouden"
 
-#: ../src/preferences.cc:2588
+#: ../src/preferences.cc:2558
 msgid ""
-"Restore the main window on the monitor it was last used on, with the size it "
-"had there"
+"Restore the main window on the monitor it was last used on, with the size "
+"and divider proportions it had there"
 msgstr ""
 
-#: ../src/preferences.cc:2592
+#: ../src/preferences.cc:2562
 #, fuzzy
 msgid "Restore main-window fullscreen state"
 msgstr "Verberg venster in volledig scherm"
 
-#: ../src/preferences.cc:2594
+#: ../src/preferences.cc:2564
 msgid ""
 "Open the main window in fullscreen when it was fullscreen at the end of the "
 "last session"
 msgstr ""
 
-#: ../src/preferences.cc:2597
+#: ../src/preferences.cc:2567
 msgid "Keep sidebars with floating tools"
 msgstr ""
 
-#: ../src/preferences.cc:2600
+#: ../src/preferences.cc:2570
 #, fuzzy
 msgid "Remember dialog sizes"
 msgstr "Positie van dialoogvensters onthouden"
 
-#: ../src/preferences.cc:2602
+#: ../src/preferences.cc:2572
 msgid ""
 "Remember dialog sizes independently of window restoration; dialog placement "
 "is controlled by the window manager"
 msgstr ""
 
-#: ../src/preferences.cc:2604
+#: ../src/preferences.cc:2574
 msgid "Hide window decorations"
 msgstr "Verberg vensterdecoraties"
 
-#: ../src/preferences.cc:2606
+#: ../src/preferences.cc:2576
 msgid ""
 "Remove borders and title bar from windows. A restart of Geeqie is required "
 "for this feature to take effect on the main layout window"
@@ -8734,15 +8726,15 @@ msgstr ""
 "Verwijder randen en titelbalk van vensters. Een herstart van Geeqie is "
 "vereist om het effect te laten hebben op het hoofdvenster"
 
-#: ../src/preferences.cc:2608
+#: ../src/preferences.cc:2578
 msgid "Show window IDs"
 msgstr "Venster-IDs weergeven"
 
-#: ../src/preferences.cc:2612
+#: ../src/preferences.cc:2582
 msgid "Use current layout for default: "
 msgstr "Gebruik huidige layout als standaard: "
 
-#: ../src/preferences.cc:2619
+#: ../src/preferences.cc:2589
 msgid ""
 "Current window layout\n"
 "has been set as default"
@@ -8750,69 +8742,80 @@ msgstr ""
 "Huidige venster-layout\n"
 "is ingesteld als standaard"
 
-#: ../src/preferences.cc:2625
+#: ../src/preferences.cc:2595
 msgid "Fit window to image when tools are hidden/floating"
 msgstr "Venster aanpassen aan afbeelding als werkbalk zweeft/verborgen is"
 
-#: ../src/preferences.cc:2629
+#: ../src/preferences.cc:2599
 msgid "Limit size when auto-sizing window (%):"
 msgstr "Grootte beperken bij automatisch aanpassen van venster (%):"
 
-#: ../src/preferences.cc:2636
+#: ../src/preferences.cc:2606
 #, fuzzy
 msgid "Fullscreen image view"
 msgstr "Volledig scherm"
 
-#: ../src/preferences.cc:2642
+#: ../src/preferences.cc:2612
 msgid "Smooth image flip"
 msgstr "Afbeelding vloeiend draaien"
 
-#: ../src/preferences.cc:2644
+#: ../src/preferences.cc:2614
 msgid "Disable screen saver"
 msgstr "Schermbeveiliging uit"
 
-#: ../src/preferences.cc:2670
+#: ../src/preferences.cc:2621
+#, fuzzy
+msgid "Show in the current space"
+msgstr "_Afbeelding weergeven"
+
+#: ../src/preferences.cc:2623
+msgid ""
+"Cover the monitor in the current space instead of opening a separate "
+"fullscreen space, which avoids the macOS space animations"
+msgstr ""
+
+#: ../src/preferences.cc:2649
 msgid "Image overlay template"
 msgstr "Overlay-template voor afbeelding"
 
-#: ../src/preferences.cc:2688 ../src/print.cc:324
+#: ../src/preferences.cc:2667 ../src/print.cc:324
 msgid "Extensive formatting options are shown in the Help file"
 msgstr "Uitgebreide formatteer-opties staan beschreven in het help-bestand"
 
-#: ../src/preferences.cc:2694 ../src/print.cc:352 ../src/print.cc:413
+#: ../src/preferences.cc:2673 ../src/print.cc:352 ../src/print.cc:413
 msgid "Font"
 msgstr "Lettertype"
 
-#: ../src/preferences.cc:2696
+#: ../src/preferences.cc:2675
 msgid "Text"
 msgstr "Tekst"
 
-#: ../src/preferences.cc:2699
+#: ../src/preferences.cc:2678
 msgid "Background"
 msgstr "Achtergrond"
 
-#: ../src/preferences.cc:2708 ../src/preferences.cc:2987
-#: ../src/preferences.cc:4018
+#: ../src/preferences.cc:2687 ../src/preferences.cc:2966
+#: ../src/preferences.cc:3997
 msgid "Defaults"
 msgstr "Standaarden"
 
-#: ../src/preferences.cc:2725
+#: ../src/preferences.cc:2704
 msgid "OSD"
 msgstr "OSD"
 
-#: ../src/preferences.cc:2747
+#: ../src/preferences.cc:2726
 msgid "Exif, XMP or IPTC tags"
 msgstr "Exif, XMP of IPTC tags"
 
-#: ../src/preferences.cc:2750
+#: ../src/preferences.cc:2729
 msgid "%Exif.Image.Orientation%"
 msgstr "%Exif.Image.Orientation%"
 
-#: ../src/preferences.cc:2754
+#: ../src/preferences.cc:2733
 msgid "Field separators"
 msgstr "Scheidingsteken voor velden"
 
-#: ../src/preferences.cc:2757
+#: ../src/preferences.cc:2736
 msgid ""
 "Separator shown only if both fields are non-null:\n"
 "%formatted.ShutterSpeed%|%formatted.ISOSpeedRating%"
@@ -8821,19 +8824,19 @@ msgstr ""
 "zijn:\n"
 "%formatted.ShutterSpeed%|%formatted.ISOSpeedRating%"
 
-#: ../src/preferences.cc:2761
+#: ../src/preferences.cc:2740
 msgid "Field maximum length"
 msgstr "Maximum lengte van veld"
 
-#: ../src/preferences.cc:2764
+#: ../src/preferences.cc:2743
 msgid "%path:39%"
 msgstr "%pad:39%"
 
-#: ../src/preferences.cc:2768
+#: ../src/preferences.cc:2747
 msgid "Pre- and post- text"
 msgstr "Tekst vooraf en achteraf"
 
-#: ../src/preferences.cc:2771
+#: ../src/preferences.cc:2750
 msgid ""
 "Text shown only if the field is non-null:\n"
 "%formatted.Aperture:F no. * setting%\n"
@@ -8843,11 +8846,11 @@ msgstr ""
 "%formatted.Aperture:F no. * setting%\n"
 " %formatted.Aperture:10:F no. * setting%"
 
-#: ../src/preferences.cc:2775
+#: ../src/preferences.cc:2754
 msgid "Pango markup"
 msgstr "Pango-markup"
 
-#: ../src/preferences.cc:2778
+#: ../src/preferences.cc:2757
 msgid ""
 "<b>bold</b>\n"
 "<u>underline</u>\n"
@@ -8859,81 +8862,81 @@ msgstr ""
 "<i>cursief</i>\n"
 "<s>doorgestreept</s>"
 
-#: ../src/preferences.cc:2916
+#: ../src/preferences.cc:2895
 msgid "File Filters"
 msgstr "Bestandsfilters"
 
-#: ../src/preferences.cc:2920
+#: ../src/preferences.cc:2899
 msgid "Show hidden files or folders"
 msgstr "Toon verborgen bestanden en mappen"
 
-#: ../src/preferences.cc:2922
+#: ../src/preferences.cc:2901
 msgid "Use dot prefix as hidden file indicator"
 msgstr ""
 
-#: ../src/preferences.cc:2924
+#: ../src/preferences.cc:2903
 #, fuzzy
 msgid "Show current folder (.)"
 msgstr "Toon bovenliggende map (..)"
 
-#: ../src/preferences.cc:2926
+#: ../src/preferences.cc:2905
 msgid "Show parent folder (..)"
 msgstr "Toon bovenliggende map (..)"
 
-#: ../src/preferences.cc:2928
+#: ../src/preferences.cc:2907
 msgid "Case sensitive sort (Search and Collection windows, and tab completion)"
 msgstr ""
 "Hoofdlettergevoelig sorteren (vensters voor zoeken en collecties, ook tab-"
 "aanvullen)"
 
-#: ../src/preferences.cc:2929
+#: ../src/preferences.cc:2908
 msgid "Disable file extension checks"
 msgstr "Controle op bestands-extensie uitschakelen"
 
-#: ../src/preferences.cc:2932
+#: ../src/preferences.cc:2911
 msgid "Disable File Filtering"
 msgstr "Bestandsfiltering uitschakelen"
 
-#: ../src/preferences.cc:2936
+#: ../src/preferences.cc:2915
 msgid "Grouping sidecar extensions"
 msgstr "Sidecar-extensies groeperen"
 
-#: ../src/preferences.cc:2942
+#: ../src/preferences.cc:2921
 msgid "File types"
 msgstr "Bestandstypes"
 
-#: ../src/preferences.cc:2944
+#: ../src/preferences.cc:2923
 #, fuzzy
 msgid "Search file extensions"
 msgstr "Geen bestands-extensie\n"
 
-#: ../src/preferences.cc:2968
+#: ../src/preferences.cc:2947
 msgid "Enabled"
 msgstr "Ingeschakeld"
 
-#: ../src/preferences.cc:2971 ../src/view-file/view-file.cc:2821
+#: ../src/preferences.cc:2950 ../src/view-file/view-file.cc:2821
 msgid "Class"
 msgstr "Klasse"
 
-#: ../src/preferences.cc:2972 ../src/preferences.cc:3032
+#: ../src/preferences.cc:2951 ../src/preferences.cc:3011
 msgid "Writable"
 msgstr "Schrijfbaar"
 
-#: ../src/preferences.cc:2973
+#: ../src/preferences.cc:2952
 msgid "Sidecar is allowed"
 msgstr "Sidecar is toegestaan"
 
-#: ../src/preferences.cc:3015
+#: ../src/preferences.cc:2994
 msgid "Metadata writing sequence"
 msgstr "Volgorde van het schrijven van metagegevens"
 
-#: ../src/preferences.cc:3017
+#: ../src/preferences.cc:2996
 msgid "Warning: Geeqie is built without Exiv2. Some options are disabled."
 msgstr ""
 "Waarschuwing: Geeqie is gebouwd zonder Exiv2-ondersteuning. Sommige opties "
 "zijn uitgeschakeld."
 
-#: ../src/preferences.cc:3019
+#: ../src/preferences.cc:2998
 msgid ""
 "When writing metadata, Geeqie will follow these steps, if selected. This "
 "process will stop when the first successful write occurs."
@@ -8942,15 +8945,15 @@ msgstr ""
 "geselecteerd. Het proces stopt na de eerste gelukte poging om weg te "
 "schrijven."
 
-#: ../src/preferences.cc:3024
+#: ../src/preferences.cc:3003
 msgid "A flowchart of the sequence is shown in the Help file"
 msgstr "Een grafiek van de volgorde staat in het help-bestand"
 
-#: ../src/preferences.cc:3028
+#: ../src/preferences.cc:3007
 msgid "Step 1"
 msgstr "Stap 1"
 
-#: ../src/preferences.cc:3028
+#: ../src/preferences.cc:3007
 #, fuzzy
 msgid ""
 "Save metadata in either the image file or the sidecar file, according to the "
@@ -8959,49 +8962,49 @@ msgstr ""
 ") Sla metagegevens op in afbeeldingsbestanden of in sidecar-bestanden, "
 "volgens de XMP-standaard"
 
-#: ../src/preferences.cc:3031
+#: ../src/preferences.cc:3010
 msgid "The destination is dependent on the settings in the "
 msgstr "Het doel is afhankelijk van de instellingen in de "
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid " and "
 msgstr " en "
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid "Sidecar Is Allowed"
 msgstr "Sidecar is toegestaan"
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid " columns of the File Filters tab)"
 msgstr " kolommen van de bestandsfilters-tab)"
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 msgid "Step 2"
 msgstr "Stap 2"
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 #, fuzzy
 msgid "Save metadata in the folder"
 msgstr ") Sla metagegevens op in de map "
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 #, fuzzy
 msgid "local to the image folder (non-standard)"
 msgstr " lokaal bij de afbeeldingen (niet standaard)"
 
-#: ../src/preferences.cc:3045
+#: ../src/preferences.cc:3024
 msgid "Step 3"
 msgstr "Stap 3"
 
-#: ../src/preferences.cc:3045
+#: ../src/preferences.cc:3024
 msgid ") Save metadata in Geeqie private directory "
 msgstr ") Sla metagegevens op in de Geeqie privémap "
 
-#: ../src/preferences.cc:3053
+#: ../src/preferences.cc:3032
 msgid "Step 1 Options:"
 msgstr "Stap 1 Opties:"
 
-#: ../src/preferences.cc:3061
+#: ../src/preferences.cc:3040
 msgid ""
 "Store metadata also in IPTC tags (converted according to the IPTC4XMP "
 "standard)"
@@ -9009,37 +9012,37 @@ msgstr ""
 "Sla metagegevens ook op in de IPTC-tags (geconverteerd naar de IPTC4XMP-"
 "standaard)"
 
-#: ../src/preferences.cc:3062
+#: ../src/preferences.cc:3041
 msgid "A simplified conversion list is in the Help file"
 msgstr "Een versimpelde conversielijst is in het Help-bestand"
 
-#: ../src/preferences.cc:3064
+#: ../src/preferences.cc:3043
 msgid "Warn if the image or sidecar file is not writable"
 msgstr "Waarschuw wanneer afbeelding of sidecar-bestand niet beschrijfbaar is"
 
-#: ../src/preferences.cc:3066
+#: ../src/preferences.cc:3045
 msgid "Ask before writing to image files"
 msgstr "Vragen voor het schrijven naar bestanden"
 
-#: ../src/preferences.cc:3069
+#: ../src/preferences.cc:3048
 msgid "This file naming convention is used by Darktable"
 msgstr "De conventie voor bestandsnamen van Darktable"
 
-#: ../src/preferences.cc:3072
+#: ../src/preferences.cc:3051
 #, fuzzy
 msgid "Create sidecar files named"
 msgstr "Sidecar-bestanden aanmaken met de naam "
 
-#: ../src/preferences.cc:3072
+#: ../src/preferences.cc:3051
 #, fuzzy
 msgid "as opposed to the normal"
 msgstr " (in tegenstelling tot standaard "
 
-#: ../src/preferences.cc:3076
+#: ../src/preferences.cc:3055
 msgid "Steps 2 and 3 Option:"
 msgstr "Stappen 2 en 3 opties:"
 
-#: ../src/preferences.cc:3081
+#: ../src/preferences.cc:3060
 #, fuzzy
 msgid ""
 "Use GQview legacy metadata format instead of XMP (supports only Keywords and "
@@ -9048,33 +9051,33 @@ msgstr ""
 "Gebruik het verouderde GQview-formaat (ondersteunt enkel steekwoorden en "
 "opmerkingen) i.p.v. XMP"
 
-#: ../src/preferences.cc:3085
+#: ../src/preferences.cc:3064
 msgid "Miscellaneous"
 msgstr "Overige"
 
-#: ../src/preferences.cc:3086
+#: ../src/preferences.cc:3065
 msgid "Write the same description tags to all grouped sidecars"
 msgstr "Schrijf dezelfde beschrijvingstags naar alle gegroepeerde sidecars"
 
-#: ../src/preferences.cc:3087
+#: ../src/preferences.cc:3066
 msgid "See the Help file for a list of the tags used"
 msgstr "Zie het help-bestand voor een lijst van gebruikte tags"
 
-#: ../src/preferences.cc:3089
+#: ../src/preferences.cc:3068
 msgid "Permit Keywords to be case-sensitive"
 msgstr "Sleutelwoorden mogen hoofdlettergevoelig zijn"
 
-#: ../src/preferences.cc:3090
+#: ../src/preferences.cc:3069
 msgid "When selected, 'Place' and 'place' are two different keywords"
 msgstr ""
 "Wanneer geselecteerd, zullen 'Plaats' en 'plaats' twee verschillende "
 "sleutelwoorden zijn"
 
-#: ../src/preferences.cc:3092
+#: ../src/preferences.cc:3071
 msgid "Write altered image orientation to the metadata"
 msgstr "Schrijf gewijzigde afbeeldingsoriëntatie naar de metagegevens"
 
-#: ../src/preferences.cc:3093
+#: ../src/preferences.cc:3072
 msgid ""
 "If checked, the results of orientation commands (Rotate, Mirror and Flip) "
 "issued on an image will be written to metadata\n"
@@ -9086,35 +9089,35 @@ msgstr ""
 "Let op: als deze optie niet is ingeschakeld, zullen de resultaten van de "
 "oriëntatie-opdrachten verloren gaan bij het afsluiten van Geeqie"
 
-#: ../src/preferences.cc:3101
+#: ../src/preferences.cc:3080
 msgid "Auto-save options"
 msgstr "Opties automatisch opslaan"
 
-#: ../src/preferences.cc:3103
+#: ../src/preferences.cc:3082
 msgid "Write metadata after timeout"
 msgstr "Schrijf metagegevens weg na een timeout"
 
-#: ../src/preferences.cc:3108
+#: ../src/preferences.cc:3087
 msgid "Timeout (seconds):"
 msgstr "Timeout (secondes):"
 
-#: ../src/preferences.cc:3110
+#: ../src/preferences.cc:3089
 msgid "Write metadata on image change"
 msgstr "Schrijf metagegevens weg bij wisselen van afbeelding"
 
-#: ../src/preferences.cc:3112
+#: ../src/preferences.cc:3091
 msgid "Write metadata on directory change"
 msgstr "Schrijf metagegevens weg na wijziging van de map"
 
-#: ../src/preferences.cc:3117
+#: ../src/preferences.cc:3096
 msgid "Spelling checks"
 msgstr "Spellingscontrole"
 
-#: ../src/preferences.cc:3119
+#: ../src/preferences.cc:3098
 msgid "Check spelling - Requires restart"
 msgstr "Spelling controleren - Vereist herstart"
 
-#: ../src/preferences.cc:3120
+#: ../src/preferences.cc:3099
 #, fuzzy
 msgid ""
 "Spelling checks are performed on info sidebar panes Description, Headline "
@@ -9123,15 +9126,15 @@ msgstr ""
 "Spellingscontrole wordt gedaan in de zijbalk panelen voor opmerking, "
 "koptekst en titel"
 
-#: ../src/preferences.cc:3125
+#: ../src/preferences.cc:3104
 msgid "Pre-load metadata"
 msgstr "Metagegevens vooraf laden"
 
-#: ../src/preferences.cc:3127
+#: ../src/preferences.cc:3106
 msgid "Read metadata in background"
 msgstr "Lees metagegevens in de achtergrond"
 
-#: ../src/preferences.cc:3128
+#: ../src/preferences.cc:3107
 msgid ""
 "On folder change, read DateTimeOriginal, DateTimeDigitized and Star Rating "
 "in the idle loop.\n"
@@ -9143,27 +9146,27 @@ msgstr ""
 "Wanneer dit niet geselecteerd is, zal het initieel laden van de map sneller "
 "gaan maar sorteren van deze items zal langzamer gaan"
 
-#: ../src/preferences.cc:3304 ../src/preferences.cc:3318
+#: ../src/preferences.cc:3283 ../src/preferences.cc:3297
 msgid "Search for keywords"
 msgstr "Zoeken op steekwoorden"
 
-#: ../src/preferences.cc:3381
+#: ../src/preferences.cc:3360
 msgid "Edit keywords autocompletion list"
 msgstr "Steekwoorden wijzigen in lijst voor automatisch aanvullen"
 
-#: ../src/preferences.cc:3386
+#: ../src/preferences.cc:3365
 msgid "Search for existing keywords"
 msgstr "Zoeken op bestaande steekwoorden"
 
-#: ../src/preferences.cc:3459
+#: ../src/preferences.cc:3438
 msgid "Relative Colorimetric"
 msgstr "Relatieve kleurmeting"
 
-#: ../src/preferences.cc:3461
+#: ../src/preferences.cc:3440
 msgid "Absolute Colorimetric"
 msgstr "Absolute kleurmeting"
 
-#: ../src/preferences.cc:3473
+#: ../src/preferences.cc:3452
 msgid ""
 "Refer to the lcms documentation for the defaults used when the selected "
 "Intent is not available"
@@ -9171,160 +9174,160 @@ msgstr ""
 "Verwijzing naar de lcms-documentatie voor de standaard instellingen wanneer "
 "de geselecteerde bedoeling niet beschikbaar is"
 
-#: ../src/preferences.cc:3490
+#: ../src/preferences.cc:3469
 msgid "Color management"
 msgstr "Kleurbeheer"
 
-#: ../src/preferences.cc:3492
+#: ../src/preferences.cc:3471
 msgid "Input profiles"
 msgstr "Invoerprofielen"
 
-#: ../src/preferences.cc:3500
+#: ../src/preferences.cc:3479
 msgid "Type"
 msgstr "Type"
 
 # duidelijker zo
-#: ../src/preferences.cc:3503
+#: ../src/preferences.cc:3482
 msgid "Menu name"
 msgstr "Menunaam"
 
-#: ../src/preferences.cc:3506 ../src/search.cc:3199
+#: ../src/preferences.cc:3485 ../src/search.cc:3200
 msgid "File"
 msgstr "Bestand"
 
-#: ../src/preferences.cc:3516
+#: ../src/preferences.cc:3495
 #, c-format
 msgid "Input %d:"
 msgstr "Invoer %d:"
 
-#: ../src/preferences.cc:3529 ../src/preferences.cc:3546
+#: ../src/preferences.cc:3508 ../src/preferences.cc:3525
 msgid "Select color profile"
 msgstr "Invoerprofiel selecteren"
 
-#: ../src/preferences.cc:3535
+#: ../src/preferences.cc:3514
 msgid "Screen profile"
 msgstr "Schermprofiel"
 
-#: ../src/preferences.cc:3539
+#: ../src/preferences.cc:3518
 #, fuzzy
 msgid "Use system display profile when available"
 msgstr "Gebruik schermprofiel van systeem indien beschikbaar"
 
-#: ../src/preferences.cc:3544
+#: ../src/preferences.cc:3523
 msgid "Screen:"
 msgstr "Scherm:"
 
-#: ../src/preferences.cc:3549
+#: ../src/preferences.cc:3528
 msgid "Render Intent:"
 msgstr "Aanmaak-intentie:"
 
-#: ../src/preferences.cc:3604 ../src/preferences.cc:3684
+#: ../src/preferences.cc:3583 ../src/preferences.cc:3663
 msgid "Behavior"
 msgstr "Gedrag"
 
-#: ../src/preferences.cc:3606
+#: ../src/preferences.cc:3585
 #, fuzzy
 msgid "Date and time"
 msgstr "Gedigitaliseerde datum"
 
-#: ../src/preferences.cc:3608
+#: ../src/preferences.cc:3587
 msgid "Date and time format:"
 msgstr ""
 
-#: ../src/preferences.cc:3611
+#: ../src/preferences.cc:3590
 #, fuzzy
 msgid "Locale default"
 msgstr "standaard"
 
-#: ../src/preferences.cc:3612
+#: ../src/preferences.cc:3591
 msgid ""
 "Use POSIX strftime conversions, for example %Y-%m-%d %H:%M:%S. Leave empty "
 "to use the locale default."
 msgstr ""
 
-#: ../src/preferences.cc:3625
+#: ../src/preferences.cc:3604
 msgid "Confirm permanent file delete"
 msgstr "Verwijderen van bestand bevestigen"
 
-#: ../src/preferences.cc:3627
+#: ../src/preferences.cc:3606
 msgid "Confirm move file to Trash"
 msgstr "Verplaatsen van bestand naar prullenbak bevestigen"
 
-#: ../src/preferences.cc:3629
+#: ../src/preferences.cc:3608
 #, fuzzy
 msgid "Confirm permanent folder delete"
 msgstr "Verwijderen van bestand bevestigen"
 
-#: ../src/preferences.cc:3631
+#: ../src/preferences.cc:3610
 #, fuzzy
 msgid "Confirm move folder to Trash"
 msgstr "Verplaatsen van bestand naar prullenbak bevestigen"
 
-#: ../src/preferences.cc:3633
+#: ../src/preferences.cc:3612
 msgid "Enable Delete key"
 msgstr "Delete-toets verwijdert bestand"
 
-#: ../src/preferences.cc:3636
+#: ../src/preferences.cc:3615
 msgid "Use Geeqie trash location"
 msgstr "Gebruik prullenbak-locatie van Geeqie"
 
-#: ../src/preferences.cc:3659
+#: ../src/preferences.cc:3638
 msgid "Maximum size:"
 msgstr "Maximale grootte:"
 
-#: ../src/preferences.cc:3659
+#: ../src/preferences.cc:3638
 msgid "MiB"
 msgstr "MiB"
 
-#: ../src/preferences.cc:3661
+#: ../src/preferences.cc:3640
 msgid "Set to 0 for unlimited size"
 msgstr "Geef 0 op voor onbeperkte grootte"
 
-#: ../src/preferences.cc:3673
+#: ../src/preferences.cc:3652
 msgid "Use system Trash bin"
 msgstr "Gebruik prullenbak"
 
-#: ../src/preferences.cc:3677
+#: ../src/preferences.cc:3656
 msgid "Use no trash at all"
 msgstr "Gebruik geen prullenbak"
 
-#: ../src/preferences.cc:3686
+#: ../src/preferences.cc:3665
 msgid "Check subfolders for expansion arrows"
 msgstr ""
 
-#: ../src/preferences.cc:3689
+#: ../src/preferences.cc:3668
 #, fuzzy
 msgid "In-place renaming"
 msgstr "Snel hernoemen van bestanden"
 
-#: ../src/preferences.cc:3692
+#: ../src/preferences.cc:3671
 msgid "List directory view uses single click to enter"
 msgstr "Mapweergave gebruikt enkele klik om de map in te gaan"
 
-#: ../src/preferences.cc:3695
+#: ../src/preferences.cc:3674
 msgid "Circular selection lists"
 msgstr "Circulaire selectielijsten"
 
-#: ../src/preferences.cc:3697
+#: ../src/preferences.cc:3676
 msgid "Traverse selection lists in a circular manner"
 msgstr "Ga de selectielijsten circulair langs"
 
-#: ../src/preferences.cc:3699
+#: ../src/preferences.cc:3678
 #, fuzzy
 msgid "Auto next folder"
 msgstr "Een map omhoog"
 
-#: ../src/preferences.cc:3701
+#: ../src/preferences.cc:3680
 msgid ""
 "Automatically advance to the next folder when reaching the last image in the "
 "current folder"
 msgstr ""
 
-#: ../src/preferences.cc:3703
+#: ../src/preferences.cc:3682
 msgid "Save marks on exit"
 msgstr "Sla markeringen op bij afsluiten"
 
-#: ../src/preferences.cc:3705
+#: ../src/preferences.cc:3684
 msgid ""
 "Note that marks linked to a keyword will be saved irrespective of this "
 "setting"
@@ -9332,58 +9335,58 @@ msgstr ""
 "Let op dat markeringen gelinkt aan sleutelwoorden opgeslagen worden "
 "onafhankelijk van deze instelling"
 
-#: ../src/preferences.cc:3707
+#: ../src/preferences.cc:3686
 msgid "Use 'With Rename' as default for Copy/Move dialogs"
 msgstr ""
 "Gebruik \"Met hernoemen\" als standaard voor kopieer- en verplaats-dialogen"
 
-#: ../src/preferences.cc:3709
+#: ../src/preferences.cc:3688
 msgid "Change the default button for Copy/Move dialogs"
 msgstr "Gebruik de standaard knop voor kopieer- en verplaats-dialogen"
 
-#: ../src/preferences.cc:3711
+#: ../src/preferences.cc:3690
 msgid "Permit duplicates in Collections"
 msgstr "Dubbelen toestaan in collecties"
 
-#: ../src/preferences.cc:3713
+#: ../src/preferences.cc:3692
 msgid "Allow the same image to be in a Collection more than once"
 msgstr ""
 "Sta toe dat dezelfde afbeelding meer dan eenmaal in een collectie mag "
 "voorkomen"
 
-#: ../src/preferences.cc:3715
+#: ../src/preferences.cc:3694
 msgid "Hide window in fullscreen"
 msgstr "Verberg venster in volledig scherm"
 
-#: ../src/preferences.cc:3717
+#: ../src/preferences.cc:3696
 #, fuzzy
 msgid ""
 "When alt-tabbing, prevent the normal Geeqie window from showing alongside "
 "the fullscreen window"
 msgstr "Tijdens alt-tab, voorkom dat het Geeqie-venster tweemaal getoond wordt"
 
-#: ../src/preferences.cc:3719
+#: ../src/preferences.cc:3698
 msgid "Hide OSD in fullscreen"
 msgstr "Verberg OSD in volledig scherm"
 
-#: ../src/preferences.cc:3721
+#: ../src/preferences.cc:3700
 msgid "Hide Overlay Screen Display in fullscreen mode"
 msgstr "Verberg overlay scherm-weergave in volledig scherm"
 
-#: ../src/preferences.cc:3723
+#: ../src/preferences.cc:3702
 msgid "Recent folder list maximum size"
 msgstr "Maximum grootte van lijst van recente bestanden"
 
-#: ../src/preferences.cc:3726
+#: ../src/preferences.cc:3705
 #, fuzzy
 msgid "Recent collections list maximum size"
 msgstr "Maximum grootte van lijst van recente bestanden"
 
-#: ../src/preferences.cc:3729
+#: ../src/preferences.cc:3708
 msgid "Recent folder-image list maximum size"
 msgstr "Maximum grootte van lijst van recente mappen"
 
-#: ../src/preferences.cc:3730
+#: ../src/preferences.cc:3709
 msgid ""
 "List of the last image viewed in each recent folder.\n"
 "Re-opening a folder will set focus to the last image viewed."
@@ -9391,115 +9394,115 @@ msgstr ""
 "Lijst van de laatst bekeken afbeelding in iedere recente map.\n"
 "Heropenen van een map zal de focus instellen op de laatst bekeken afbeelding."
 
-#: ../src/preferences.cc:3732
+#: ../src/preferences.cc:3711
 #, fuzzy
 msgid "Drag-and-drop icon size"
 msgstr "Icoongrootte voor verslepen"
 
-#: ../src/preferences.cc:3736
+#: ../src/preferences.cc:3715
 #, fuzzy
 msgid "Drag-and-drop default action:"
 msgstr "Standaard actie voor verslepen:"
 
-#: ../src/preferences.cc:3739
+#: ../src/preferences.cc:3718
 msgid "Copy path clipboard selection:"
 msgstr "Kopiëer pad naar klembord:"
 
-#: ../src/preferences.cc:3743
+#: ../src/preferences.cc:3722
 msgid "Navigation"
 msgstr "Navigatie"
 
-#: ../src/preferences.cc:3745
+#: ../src/preferences.cc:3724
 msgid "Progressive keyboard scrolling"
 msgstr "Versnelling bij het schuiven van afbeelding via toetsenbord"
 
-#: ../src/preferences.cc:3747
+#: ../src/preferences.cc:3726
 msgid "Keyboard scrolling step multiplier:"
 msgstr "Stapgrootte voor schuiven met toetsenbord:"
 
-#: ../src/preferences.cc:3749
+#: ../src/preferences.cc:3728
 msgid "Mouse wheel scrolls image"
 msgstr "Muiswiel schuift afbeelding"
 
-#: ../src/preferences.cc:3751
+#: ../src/preferences.cc:3730
 msgid "Show bird's-eye view when zoomed in"
 msgstr ""
 
-#: ../src/preferences.cc:3753
+#: ../src/preferences.cc:3732
 msgid "Navigation by left or middle click on image"
 msgstr "Navigatie m.b.v. linker klik of middel klik op afbeelding"
 
-#: ../src/preferences.cc:3755
+#: ../src/preferences.cc:3734
 msgid "Open archive by left click on image"
 msgstr "Open archief door met de linker muisknop op de afbeelding te klikken"
 
-#: ../src/preferences.cc:3757
+#: ../src/preferences.cc:3736
 msgid "Play video by left click on image"
 msgstr "Speel video af door met de linker muisknop op de afbeelding te klikken"
 
-#: ../src/preferences.cc:3760
-msgid "Play with:"
-msgstr "Afspelen met:"
+#: ../src/preferences.cc:3739
+msgid "Video player:"
+msgstr ""
 
-#: ../src/preferences.cc:3764
+#: ../src/preferences.cc:3743
 msgid "Mouse button Back:"
 msgstr "Muisknop terug:"
 
-#: ../src/preferences.cc:3766
+#: ../src/preferences.cc:3745
 msgid "Mouse button Forward:"
 msgstr "Muisknop vooruit:"
 
-#: ../src/preferences.cc:3771
+#: ../src/preferences.cc:3750
 msgid "Debugging"
 msgstr "Foutoplossing"
 
-#: ../src/preferences.cc:3773
+#: ../src/preferences.cc:3752
 msgid "Debug level:"
 msgstr "Foutoplossings-niveau:"
 
-#: ../src/preferences.cc:3776
+#: ../src/preferences.cc:3755
 msgid "Show per-thread debug timing deltas"
 msgstr ""
 
-#: ../src/preferences.cc:3779
+#: ../src/preferences.cc:3758
 msgid "Log Window max. lines:"
 msgstr "Logvensters max. regels:"
 
-#: ../src/preferences.cc:3783
+#: ../src/preferences.cc:3762
 #, fuzzy
 msgid "Log Window command: "
 msgstr "Logvenster F1 commando: "
 
-#: ../src/preferences.cc:3956
+#: ../src/preferences.cc:3935
 msgid "Keyboard"
 msgstr "Toetsenbord"
 
-#: ../src/preferences.cc:3960
+#: ../src/preferences.cc:3939
 #, fuzzy
 msgid "Keyboard Shortcuts"
 msgstr "Sneltoetsen"
 
-#: ../src/preferences.cc:3962
+#: ../src/preferences.cc:3941
 #, fuzzy
 msgid "Search commands"
 msgstr "Zoeken en opdracht uitvoeren"
 
-#: ../src/preferences.cc:3981
+#: ../src/preferences.cc:3960
 #, fuzzy
 msgid "Command"
 msgstr "Opmerking"
 
-#: ../src/preferences.cc:3982
+#: ../src/preferences.cc:3961
 #, fuzzy
 msgid "Shortcut"
 msgstr "Sneltoets toevoegen"
 
-#: ../src/preferences.cc:3983
+#: ../src/preferences.cc:3962
 #, fuzzy
 msgid "Icon"
 msgstr "Pictogram:"
 
-#: ../src/preferences.cc:3993
+#: ../src/preferences.cc:3972
 msgid ""
 "Click here and type the required key combination \n"
 " The converted keycode is copied to the clipboard. \n"
@@ -9508,61 +9511,61 @@ msgid ""
 " Double-click on the Key column and add or replace the text.\n"
 msgstr ""
 
-#: ../src/preferences.cc:4017
+#: ../src/preferences.cc:3996
 msgid "Reset selected"
 msgstr "Geselecteerden terugzetten"
 
-#: ../src/preferences.cc:4024
+#: ../src/preferences.cc:4003
 msgid "Toolbar Main"
 msgstr "Hoofdwerkbalk"
 
-#: ../src/preferences.cc:4024
+#: ../src/preferences.cc:4003
 msgid "Toolbar Status"
 msgstr "Werkbalkstatus"
 
 # dit is de titel van het tabblad
 # 'Extra' is niet de letterlijke vertaling maar wel een goede hier.
-#: ../src/preferences.cc:4042
+#: ../src/preferences.cc:4021
 msgid "Advanced"
 msgstr "Extra"
 
-#: ../src/preferences.cc:4044
+#: ../src/preferences.cc:4023
 msgid "Restore v2.x shortcuts…"
 msgstr ""
 
-#: ../src/preferences.cc:4046
+#: ../src/preferences.cc:4025
 msgid "External preview extraction"
 msgstr "Voorbeeld aanmaken voor extern bekijken"
 
-#: ../src/preferences.cc:4048
+#: ../src/preferences.cc:4027
 msgid "Use external preview extraction -  Requires restart"
 msgstr "Gebruik voorbeeld voor extern bekijken - Vereist herstart"
 
-#: ../src/preferences.cc:4058
+#: ../src/preferences.cc:4037
 msgid "Usable file types:\n"
 msgstr "Bruikbare bestandstypes:\n"
 
-#: ../src/preferences.cc:4064
+#: ../src/preferences.cc:4043
 msgid "File identification tool"
 msgstr "Gereedschap voor bestandsidentificatie"
 
-#: ../src/preferences.cc:4066
+#: ../src/preferences.cc:4045
 msgid "Select file identification tool"
 msgstr "Selecteer gereedschap voor identificatie van bestand"
 
-#: ../src/preferences.cc:4068
+#: ../src/preferences.cc:4047
 msgid "Preview extraction tool"
 msgstr "Gereedschap voor aanmaken voorbeeld"
 
-#: ../src/preferences.cc:4070
+#: ../src/preferences.cc:4049
 msgid "Select preview extraction tool"
 msgstr "Selecteer gereedschap voor extern voorbeeld"
 
-#: ../src/preferences.cc:4076
+#: ../src/preferences.cc:4055
 msgid "Thread pool limits"
 msgstr "Thread-pool limieten"
 
-#: ../src/preferences.cc:4078
+#: ../src/preferences.cc:4057
 msgid ""
 "This option limits the number of threads (or cpu cores) that Geeqie will use "
 "when running duplicate checks.\n"
@@ -9572,51 +9575,51 @@ msgstr ""
 "gebruiken tijdens het controleren op dubbelen.\n"
 "De waarde 0 houdt in dat alle beschikbare kernen worden gebruikt."
 
-#: ../src/preferences.cc:4083
+#: ../src/preferences.cc:4062
 msgid "Duplicate check:"
 msgstr "Controleer dubbelen:"
 
-#: ../src/preferences.cc:4083
+#: ../src/preferences.cc:4062
 msgid "max. threads"
 msgstr "max. threads"
 
-#: ../src/preferences.cc:4084
+#: ../src/preferences.cc:4063
 msgid "Set to 0 for unlimited"
 msgstr "Geef 0 op voor onbeperkt"
 
-#: ../src/preferences.cc:4094 ../src/preferences.cc:4096
+#: ../src/preferences.cc:4073 ../src/preferences.cc:4075
 msgid "Windowed stereo mode"
 msgstr "Standaard venster met stereomodus"
 
-#: ../src/preferences.cc:4099 ../src/preferences.cc:4106
+#: ../src/preferences.cc:4078 ../src/preferences.cc:4085
 msgid "Fullscreen stereo mode"
 msgstr "Volledig scherm met stereomodus"
 
-#: ../src/preferences.cc:4101
+#: ../src/preferences.cc:4080
 msgid "Use different settings for fullscreen"
 msgstr "Gebruik verschillende instellingen voor volledig scherm"
 
-#: ../src/preferences.cc:4115
+#: ../src/preferences.cc:4094
 msgid "Left X"
 msgstr "Links X"
 
-#: ../src/preferences.cc:4117
+#: ../src/preferences.cc:4096
 msgid "Left Y"
 msgstr "Links Y"
 
-#: ../src/preferences.cc:4119
+#: ../src/preferences.cc:4098
 msgid "Right X"
 msgstr "Rechts X"
 
-#: ../src/preferences.cc:4121
+#: ../src/preferences.cc:4100
 msgid "Right Y"
 msgstr "Rechts Y"
 
-#: ../src/preferences.cc:4128
+#: ../src/preferences.cc:4107
 msgid "Preferences"
 msgstr "Voorkeuren"
 
-#: ../src/preferences.cc:4231
+#: ../src/preferences.cc:4210
 msgid ""
 "This program comes with absolutely no warranty.\n"
 "GNU General Public License, version 2 or later.\n"
@@ -9628,7 +9631,7 @@ msgstr ""
 "Zie ook https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\n"
 "\n"
 
-#: ../src/preferences.cc:4248
+#: ../src/preferences.cc:4227
 msgid ""
 "\n"
 "\n"
@@ -9636,7 +9639,7 @@ msgid ""
 "SA 2.0"
 msgstr ""
 
-#: ../src/preferences.cc:4249
+#: ../src/preferences.cc:4228
 msgid ""
 "\n"
 "\n"
@@ -9646,7 +9649,7 @@ msgstr ""
 "\n"
 "Enkele iconen van https://www.flaticon.com"
 
-#: ../src/preferences.cc:4274
+#: ../src/preferences.cc:4253
 msgid ""
 "Project created by John Ellis\n"
 "GQview 1998\n"
@@ -9662,7 +9665,7 @@ msgstr ""
 "\n"
 "Ontwikkeling en foutrapporten:\n"
 
-#: ../src/preferences.cc:4275
+#: ../src/preferences.cc:4254
 msgid ""
 "\n"
 "https://github.com/BestImageViewer/geeqie/issues"
@@ -9670,27 +9673,27 @@ msgstr ""
 "\n"
 "https://github.com/BestImageViewer/geeqie/issues"
 
-#: ../src/preferences.cc:4283
+#: ../src/preferences.cc:4262
 msgid "About Geeqie"
 msgstr "Over Geeqie"
 
-#: ../src/preferences.cc:4290
+#: ../src/preferences.cc:4269
 msgid "Website"
 msgstr "Website"
 
-#: ../src/preferences.cc:4341 ../src/preferences.cc:4348
+#: ../src/preferences.cc:4320 ../src/preferences.cc:4327
 msgid "Warning: Cannot open timezone database file"
 msgstr "Waarschuwing: kan bestand met tijdzone-database niet openen"
 
-#: ../src/preferences.cc:4354
+#: ../src/preferences.cc:4333
 msgid "Error: Timezone database download failed"
 msgstr "Fout: downloaden van tijdzone-database mislukt"
 
-#: ../src/preferences.cc:4391
+#: ../src/preferences.cc:4370
 msgid "Timezone database download failed"
 msgstr "Downloaden van tijdzone-database mislukt"
 
-#: ../src/preferences.cc:4401
+#: ../src/preferences.cc:4380
 msgid "Downloading timezone database"
 msgstr "Downloaden van tijdzone-database"
 
@@ -9778,15 +9781,15 @@ msgstr "Oriëntatie"
 msgid "_Continue"
 msgstr "_Doorgaan"
 
-#: ../src/rcfile.cc:136
+#: ../src/rcfile.cc:137
 msgid "Error reading configuration file: "
 msgstr "Fout bij opslaan van configuratiebestand: "
 
-#: ../src/rcfile.cc:142
+#: ../src/rcfile.cc:143
 msgid "Show log window"
 msgstr "Logvenster weergeven"
 
-#: ../src/rcfile.cc:147
+#: ../src/rcfile.cc:148
 msgid "Configuration file error"
 msgstr "Configuratiebestandsfout"
 
@@ -9799,201 +9802,201 @@ msgstr ""
 msgid "Search start"
 msgstr "Zoektermen:"
 
-#: ../src/search.cc:248
+#: ../src/search.cc:249
 msgid "Modified"
 msgstr "Gewijzigd"
 
-#: ../src/search.cc:249
+#: ../src/search.cc:250
 msgid "Status Changed"
 msgstr "Status gewijzigd"
 
-#: ../src/search.cc:250
+#: ../src/search.cc:251
 msgid "Original"
 msgstr "Oorspronkelijk"
 
-#: ../src/search.cc:251
+#: ../src/search.cc:252
 msgid "Digitized"
 msgstr "Gedigitaliseerd"
 
-#: ../src/search.cc:399
+#: ../src/search.cc:400
 msgid "folder"
 msgstr "map"
 
-#: ../src/search.cc:400
+#: ../src/search.cc:401
 #, fuzzy
 msgid "descriptions"
 msgstr "Beschrijving"
 
-#: ../src/search.cc:401
+#: ../src/search.cc:402
 msgid "results"
 msgstr "resultaten"
 
-#: ../src/search.cc:402
+#: ../src/search.cc:403
 msgid "collection"
 msgstr "collectie"
 
-#: ../src/search.cc:406
+#: ../src/search.cc:407
 msgid "name contains"
 msgstr "naam bevat"
 
-#: ../src/search.cc:407
+#: ../src/search.cc:408
 msgid "name is"
 msgstr "naam is"
 
-#: ../src/search.cc:408
+#: ../src/search.cc:409
 msgid "path contains"
 msgstr "pad bevat"
 
-#: ../src/search.cc:412 ../src/search.cc:419
+#: ../src/search.cc:413 ../src/search.cc:420
 msgid "equal to"
 msgstr "gelijk aan"
 
-#: ../src/search.cc:413 ../src/search.cc:444
+#: ../src/search.cc:414 ../src/search.cc:445
 msgid "less than"
 msgstr "minder dan"
 
-#: ../src/search.cc:414 ../src/search.cc:445
+#: ../src/search.cc:415 ../src/search.cc:446
 msgid "greater than"
 msgstr "groter dan"
 
-#: ../src/search.cc:415 ../src/search.cc:422
+#: ../src/search.cc:416 ../src/search.cc:423
 msgid "between"
 msgstr "tussen"
 
-#: ../src/search.cc:420
+#: ../src/search.cc:421
 msgid "before"
 msgstr "voor"
 
-#: ../src/search.cc:421
+#: ../src/search.cc:422
 msgid "after"
 msgstr "na"
 
-#: ../src/search.cc:428
+#: ../src/search.cc:429
 msgid "match all"
 msgstr "elk woord"
 
-#: ../src/search.cc:429
+#: ../src/search.cc:430
 msgid "match any"
 msgstr "een van"
 
-#: ../src/search.cc:430
+#: ../src/search.cc:431
 msgid "exclude"
 msgstr "uitgezonderd"
 
-#: ../src/search.cc:434
+#: ../src/search.cc:435
 msgid "contains"
 msgstr "bevat"
 
-#: ../src/search.cc:435
+#: ../src/search.cc:436
 msgid "miss"
 msgstr "bevat niet"
 
-#: ../src/search.cc:443
+#: ../src/search.cc:444
 msgid "not geocoded"
 msgstr "niet geografisch gecodeerd"
 
-#: ../src/search.cc:449
+#: ../src/search.cc:450
 msgid "is"
 msgstr "is"
 
-#: ../src/search.cc:450
+#: ../src/search.cc:451
 msgid "is not"
 msgstr "is niet"
 
-#: ../src/search.cc:548
+#: ../src/search.cc:549
 #, fuzzy, c-format
 msgid "Results (%d)"
 msgstr "resultaten"
 
-#: ../src/search.cc:557
+#: ../src/search.cc:558
 #, c-format
 msgid "%s, %d files (%s, %d)"
 msgstr "%s, %d bestanden (%s, %d)"
 
-#: ../src/search.cc:561
+#: ../src/search.cc:562
 #, c-format
 msgid "%s, %d files"
 msgstr "%s, %d bestanden"
 
-#: ../src/search.cc:574
+#: ../src/search.cc:575
 #, fuzzy
 msgid "Searching…"
 msgstr "Zoeken..."
 
-#: ../src/search.cc:1485
+#: ../src/search.cc:1486
 msgid "Image is not geocoded"
 msgstr "Afbeelding is niet geografisch gecodeerd"
 
-#: ../src/search.cc:2377
+#: ../src/search.cc:2378
 msgid "File not found"
 msgstr "Bestand niet gevonden"
 
-#: ../src/search.cc:2378
+#: ../src/search.cc:2379
 msgid "Please enter an existing file for image content."
 msgstr "Selecteer een bestaand bestand voor inhoud."
 
-#: ../src/search.cc:2399
+#: ../src/search.cc:2400
 msgid "Entry does not contain a valid lat/long value"
 msgstr "Invoer bevat geen geldige waarde voor hoogte- en breedtegraad"
 
-#: ../src/search.cc:2407 ../src/search.cc:3397
+#: ../src/search.cc:2408 ../src/search.cc:3398
 msgid "km"
 msgstr "km"
 
-#: ../src/search.cc:2412 ../src/search.cc:3397
+#: ../src/search.cc:2413 ../src/search.cc:3398
 msgid "miles"
 msgstr "mijlen"
 
-#: ../src/search.cc:2461 ../src/search.cc:3423
+#: ../src/search.cc:2462 ../src/search.cc:3424
 msgid "Raw Image"
 msgstr "RAW-afbeelding"
 
-#: ../src/search.cc:2500 ../src/search.cc:3442
+#: ../src/search.cc:2501 ../src/search.cc:3443
 msgid "Any mark"
 msgstr "Iedere markering"
 
-#: ../src/search.cc:2543
+#: ../src/search.cc:2544
 msgid "Please enter an existing folder to search."
 msgstr "Selecteer een bestaande map om te doorzoeken."
 
-#: ../src/search.cc:2587
+#: ../src/search.cc:2588
 msgid "Collection not found"
 msgstr "Collectie niet gevonden"
 
-#: ../src/search.cc:2587
+#: ../src/search.cc:2588
 msgid "Please enter an existing collection name."
 msgstr "Geef een bestaande collectienaam op."
 
-#: ../src/search.cc:2943
+#: ../src/search.cc:2944
 #, c-format
 msgid "Criteria (%u active)"
 msgstr ""
 
-#: ../src/search.cc:3077
+#: ../src/search.cc:3078
 msgid "Select collection"
 msgstr "Collectie selecteren"
 
-#: ../src/search.cc:3127
+#: ../src/search.cc:3128
 msgid "Image search"
 msgstr "Afbeelding zoeken"
 
-#: ../src/search.cc:3170
+#: ../src/search.cc:3171
 msgid "Search:"
 msgstr "Zoeken:"
 
-#: ../src/search.cc:3182
+#: ../src/search.cc:3183
 msgid "Recurse"
 msgstr "Recursief"
 
-#: ../src/search.cc:3206 ../src/search.cc:3330 ../src/search.cc:3373
+#: ../src/search.cc:3207 ../src/search.cc:3331 ../src/search.cc:3374
 msgid "Match case"
 msgstr "Hoofdlettergevoelig"
 
-#: ../src/search.cc:3208
+#: ../src/search.cc:3209
 msgid "Symbolic link"
 msgstr "Symbolische link"
 
-#: ../src/search.cc:3210
+#: ../src/search.cc:3211
 msgid ""
 "When set to 'contains' or 'path contains', this field uses Perl Compatible "
 "Regular Expressions.\n"
@@ -10013,20 +10016,20 @@ msgstr ""
 "\n"
 "Zie ook het Hulpbestand."
 
-#: ../src/search.cc:3215
+#: ../src/search.cc:3216
 msgid "File size is"
 msgstr "Bestandsgrootte is"
 
-#: ../src/search.cc:3222 ../src/search.cc:3236 ../src/search.cc:3259
-#: ../src/search.cc:3384
+#: ../src/search.cc:3223 ../src/search.cc:3237 ../src/search.cc:3260
+#: ../src/search.cc:3385
 msgid "and"
 msgstr "en"
 
-#: ../src/search.cc:3226
+#: ../src/search.cc:3227
 msgid "File date is"
 msgstr "Bestandsdatum is"
 
-#: ../src/search.cc:3248
+#: ../src/search.cc:3249
 msgid ""
 "Modified (mtime)\n"
 "Status Changed (ctime)\n"
@@ -10034,25 +10037,25 @@ msgid ""
 "Digitized (Exif.Photo.DateTimeDigitized)"
 msgstr ""
 
-#: ../src/search.cc:3252
+#: ../src/search.cc:3253
 msgid "Image dimensions are"
 msgstr "Afmetingen zijn"
 
-#: ../src/search.cc:3265
+#: ../src/search.cc:3266
 msgid "Image content is"
 msgstr "Inhoud is"
 
 # overeenkomst/gelijkend op
-#: ../src/search.cc:3269
+#: ../src/search.cc:3270
 #, no-c-format
 msgid "% similar to"
 msgstr "% gelijkend op"
 
-#: ../src/search.cc:3277
+#: ../src/search.cc:3278
 msgid "Ignore rotation"
 msgstr "Oriëntatie negeren"
 
-#: ../src/search.cc:3333
+#: ../src/search.cc:3334
 msgid ""
 "This field uses Perl Compatible Regular Expressions.\n"
 "e.g. use \n"
@@ -10070,7 +10073,7 @@ msgstr ""
 "\n"
 "Zie ook het Hulpbestand."
 
-#: ../src/search.cc:3355
+#: ../src/search.cc:3356
 msgid ""
 "e.g. Exif.Image.Model\n"
 "This always case-sensitive\n"
@@ -10086,7 +10089,7 @@ msgstr ""
 "\n"
 "Zie ook https://exiv2.org/tags.html"
 
-#: ../src/search.cc:3371
+#: ../src/search.cc:3372
 msgid ""
 "e.g. Canon EOS\n"
 "\n"
@@ -10108,23 +10111,23 @@ msgstr ""
 "\n"
 "Zie ook het Hulpbestand."
 
-#: ../src/search.cc:3376
+#: ../src/search.cc:3377
 msgid "Image rating is"
 msgstr "Waardering van afbeelding is"
 
-#: ../src/search.cc:3389
+#: ../src/search.cc:3390
 msgid "Image is"
 msgstr "Afbeelding is"
 
-#: ../src/search.cc:3397
+#: ../src/search.cc:3398
 msgid "n.m."
 msgstr "Nm"
 
-#: ../src/search.cc:3403
+#: ../src/search.cc:3404
 msgid "from"
 msgstr "van"
 
-#: ../src/search.cc:3409
+#: ../src/search.cc:3410
 msgid ""
 "Enter a coordinate in the form:\n"
 "89.123 179.456\n"
@@ -10142,33 +10145,42 @@ msgstr ""
 "een zoek-URL van internet\n"
 "Lees er meer over in het help-bestand"
 
-#: ../src/search.cc:3417
+#: ../src/search.cc:3418
 msgid "Image class"
 msgstr "Afbeeldingsklasse"
 
-#: ../src/search.cc:3429
+#: ../src/search.cc:3430
 msgid "Broken"
 msgstr "Gebroken"
 
-#: ../src/search.cc:3437 ../src/view-file/view-file.cc:1799
+#: ../src/search.cc:3438 ../src/view-file/view-file.cc:1799
 msgid "Marks"
 msgstr "Markeringen"
 
-#: ../src/shortcuts.cc:73
+#: ../src/shortcuts.cc:100
 msgid "Add Shortcut - Geeqie"
 msgstr "Sneltoets toevoegen - Geeqie"
 
-#: ../src/shortcuts.cc:109 ../src/view-dir.cc:545
+#: ../src/shortcuts.cc:149
+#, fuzzy
+msgid "_Add to collection"
+msgstr "_Aan collectie toevoegen"
+
+#: ../src/shortcuts.cc:149 ../src/view-dir.cc:545
 #: ../src/view-file/view-file.cc:837
 msgid "_Copy"
 msgstr "_Kopiëren"
 
-#: ../src/shortcuts.cc:110 ../src/view-dir.cc:546
+#: ../src/shortcuts.cc:150 ../src/view-dir.cc:546
 #: ../src/view-file/view-file.cc:838
 msgid "_Move"
 msgstr "_Verplaatsen"
 
-#: ../src/shortcuts.cc:153
+#: ../src/shortcuts.cc:151
+msgid "Use as shortcut _icon"
+msgstr ""
+
+#: ../src/shortcuts.cc:211
 msgid "Add Shortcut"
 msgstr "Sneltoets toevoegen"
 
@@ -10465,76 +10477,122 @@ msgstr ""
 msgid "Using system Trash bin"
 msgstr "Gebruik prullenbak van systeem"
 
-#: ../src/ui-bookmark.cc:203 ../src/ui-bookmark.cc:254
+#: ../src/ui-bookmark.cc:79
+msgid "Small"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:80
+msgid "Medium"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:81
+msgid "Large"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:82
+msgid "Extra large"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:495 ../src/ui-bookmark.cc:546
 msgid "New Bookmark"
 msgstr "Nieuwe favoriet"
 
-#: ../src/ui-bookmark.cc:399 ../src/ui-bookmark.cc:404
+#: ../src/ui-bookmark.cc:759 ../src/ui-bookmark.cc:764
 msgid "Edit Bookmark"
 msgstr "Favoriet bewerken"
 
-#: ../src/ui-bookmark.cc:410
+#: ../src/ui-bookmark.cc:770
 msgid "Name:"
 msgstr "Naam:"
 
-#: ../src/ui-bookmark.cc:418
+#: ../src/ui-bookmark.cc:778
 msgid "Path:"
 msgstr "Pad:"
 
-#: ../src/ui-bookmark.cc:425
+#: ../src/ui-bookmark.cc:785
 msgid "Icon:"
 msgstr "Pictogram:"
 
-#: ../src/ui-bookmark.cc:428
+#: ../src/ui-bookmark.cc:788
 msgid "Select icon"
 msgstr "Pictogram selecteren"
 
-#: ../src/ui-bookmark.cc:577
+#: ../src/ui-bookmark.cc:793
+msgid "Use last image viewed in this folder as icon"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:968
 #, fuzzy
 msgid "_Properties…"
 msgstr "_Eigenschappen..."
 
 # kort houden
-#: ../src/ui-bookmark.cc:578
+#: ../src/ui-bookmark.cc:971
+#, fuzzy
+msgid "Move _back"
+msgstr "Naar _boven"
+
+#: ../src/ui-bookmark.cc:972
+#, fuzzy
+msgid "Move _forward"
+msgstr "Naar _beneden"
+
+# kort houden
+#: ../src/ui-bookmark.cc:976
 msgid "Move _up"
 msgstr "Naar _boven"
 
-#: ../src/ui-bookmark.cc:579
+#: ../src/ui-bookmark.cc:977
 msgid "Move _down"
 msgstr "Naar _beneden"
 
-#: ../src/ui-bookmark.cc:580
+#: ../src/ui-bookmark.cc:979
 msgid "_Remove"
 msgstr "_Verwijderen"
 
-#: ../src/ui-bookmark.cc:616
+#: ../src/ui-bookmark.cc:1001
+#, fuzzy
+msgid "Show as _grid"
+msgstr "Lage sterrenwaardering"
+
+#: ../src/ui-bookmark.cc:1002
+msgid "Icon _size"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:1040
 msgid "Move bookmark or destination up"
 msgstr ""
 
-#: ../src/ui-bookmark.cc:618
+#: ../src/ui-bookmark.cc:1042
 msgid "Move bookmark or destination down"
 msgstr ""
 
-#: ../src/ui-bookmark.cc:657 ../src/ui-tabcomp.cc:180
+#: ../src/ui-bookmark.cc:1081 ../src/ui-tabcomp.cc:180
 #, fuzzy
 msgid "Currently unavailable"
 msgstr "Gebruik schermprofiel van systeem indien beschikbaar"
 
-#: ../src/ui-bookmark.cc:792 ../src/ui-bookmark.cc:1163
+#: ../src/ui-bookmark.cc:1348
+msgid ""
+"Drop one image here to choose whether to use it as the shortcut icon or "
+"transfer the file."
+msgstr ""
+
+#: ../src/ui-bookmark.cc:1431 ../src/ui-bookmark.cc:1874
 msgid "Desktop"
 msgstr "Desktop"
 
-#: ../src/ui-bookmark.cc:1199
+#: ../src/ui-bookmark.cc:1910
 #, fuzzy
 msgid "Optional name"
 msgstr "Oorspronkelijke naam:"
 
-#: ../src/ui-bookmark.cc:1203
+#: ../src/ui-bookmark.cc:1914
 #, fuzzy
 msgid "Optional name…"
 msgstr "Oorspronkelijke naam:"
 
-#: ../src/ui-bookmark.cc:1204
+#: ../src/ui-bookmark.cc:1915
 msgid ""
 "Optional alias name for the shortcut.\n"
 "This may be amended or added from the Sort Manager pane.\n"
@@ -10544,7 +10602,7 @@ msgstr ""
 "Dit kan toegevoegd of bewerkt worden aan het paneel van de sorteermanager.\n"
 "Als er niets is opgegeven, wordt de basisnaam van de map gebruikt"
 
-#: ../src/ui-bookmark.cc:1309 ../src/ui-tabcomp.cc:954
+#: ../src/ui-bookmark.cc:2020 ../src/ui-tabcomp.cc:954
 #, fuzzy
 msgid "Show history"
 msgstr "Toon histogram"
@@ -10833,15 +10891,15 @@ msgstr ""
 "Kan bestand: \n"
 "%s niet laden"
 
-#: ../src/ui-menu.cc:758
+#: ../src/ui-menu.cc:808
 msgid "Input 0: sRGB"
 msgstr "Invoer 0: sRGB"
 
-#: ../src/ui-menu.cc:759
+#: ../src/ui-menu.cc:809
 msgid "Input 1: AdobeRGB compatible"
 msgstr "Invoer 1: AdobeRGB compatibel"
 
-#: ../src/ui-menu.cc:788 ../src/ui-menu.cc:792
+#: ../src/ui-menu.cc:838 ../src/ui-menu.cc:842
 #, fuzzy, c-format
 msgid "Input %d: %s"
 msgstr "Invoer _%d: %s"
@@ -11393,6 +11451,64 @@ msgstr "Map was niet aangemaakt"
 msgid "Geeqie - Create Folder"
 msgstr "Map aanmaken"
 
+#: ../src/video-player.cc:78 ../src/video-player.cc:186
+msgid "Ask each time"
+msgstr ""
+
+#: ../src/video-player.cc:79 ../src/video-player.cc:185
+#, fuzzy
+msgid "System default"
+msgstr "standaard"
+
+#: ../src/video-player.cc:108
+msgid "Choose Video Player"
+msgstr ""
+
+#: ../src/video-player.cc:114
+msgid "Video player"
+msgstr ""
+
+#: ../src/video-player.cc:115
+msgid ""
+"The desktop portal selects applications installed on your system when a "
+"video is opened."
+msgstr ""
+
+#: ../src/video-player.cc:116
+msgid ""
+"System default follows the application associated with each video's file "
+"type."
+msgstr ""
+
+#: ../src/video-player.cc:172 ../src/video-player.cc:233
+#, fuzzy
+msgid "Unable to play video"
+msgstr "Fout bij verwijderen van bestand"
+
+#: ../src/video-player.cc:190
+msgid "Unavailable application"
+msgstr ""
+
+#: ../src/video-player.cc:193
+#, fuzzy
+msgid "Previous custom player"
+msgstr "Map aanmaken"
+
+#: ../src/video-player.cc:203
+msgid "Choose the system default or an application for playing videos"
+msgstr ""
+
+#: ../src/video-player.cc:236
+#, fuzzy
+msgid "Video player unavailable"
+msgstr "Gebruik schermprofiel van systeem indien beschikbaar"
+
+#: ../src/video-player.cc:236
+msgid ""
+"The selected application is no longer available. Opening with the system "
+"default."
+msgstr ""
+
 #: ../src/view-dir-actions.inc:24
 #, fuzzy
 msgid "Up to parent"
@@ -11417,17 +11533,17 @@ msgstr "Nieuwe map..."
 msgid "Delete folder using default setting"
 msgstr ""
 
-#: ../src/view-dir-actions.inc:206 ../src/view-dir.cc:1002
+#: ../src/view-dir-actions.inc:206 ../src/view-dir.cc:959
 #: ../src/view-file-actions.inc:111 ../src/view-file/view-file.cc:1813
 msgid "Copy back to original location"
 msgstr ""
 
-#: ../src/view-dir-actions.inc:219 ../src/view-dir.cc:1003
+#: ../src/view-dir-actions.inc:219 ../src/view-dir.cc:960
 #: ../src/view-file-actions.inc:124 ../src/view-file/view-file.cc:1814
 msgid "Move back to original location"
 msgstr ""
 
-#: ../src/view-dir-actions.inc:232 ../src/view-dir.cc:1004
+#: ../src/view-dir-actions.inc:232 ../src/view-dir.cc:961
 #: ../src/view-file-actions.inc:137 ../src/view-file/view-file.cc:1815
 msgid "Restore to another folder…"
 msgstr ""
@@ -11454,22 +11570,22 @@ msgid "Invalid folder name"
 msgstr "Ongeldige map"
 
 # kort houden
-#: ../src/view-dir.cc:985
+#: ../src/view-dir.cc:942
 #, fuzzy
 msgid "_Move to Trash"
 msgstr "Verplaatsen naar prullenbak"
 
-#: ../src/view-dir.cc:990
+#: ../src/view-dir.cc:947
 #, fuzzy
 msgid "_Permanently Delete…"
 msgstr "_Verwijderen"
 
-#: ../src/view-dir.cc:990
+#: ../src/view-dir.cc:947
 #, fuzzy
 msgid "_Permanently Delete"
 msgstr "Verwijderen van bestand bevestigen"
 
-#: ../src/view-dir.cc:1173 ../src/view-dir.cc:1180 ../src/view-dir.cc:1204
+#: ../src/view-dir.cc:1130 ../src/view-dir.cc:1137 ../src/view-dir.cc:1161
 #, fuzzy
 msgid "new-folder"
 msgstr "map"
@@ -11707,6 +11823,9 @@ msgstr "Zoektermen:"
 #, fuzzy, c-format
 msgid "Failed to open help: %s"
 msgstr "Fout bij verwijderen van bestand"
+
+#~ msgid "Play with:"
+#~ msgstr "Afspelen met:"
 
 #~ msgid "Add contents _recursive"
 #~ msgstr "Inhoud _recursief toevoegen"

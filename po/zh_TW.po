@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: geeqie-1.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 12:22+0000\n"
+"POT-Creation-Date: 2026-12-09 17:34+0000\n"
 "PO-Revision-Date: 2023-10-25 17:13+0100\n"
 "Last-Translator: Colin Clark <cclark@TallTrees>\n"
 "Language-Team: Traditional Chinese <zh-l10n@linux.org.tw>\n"
@@ -115,13 +115,13 @@ msgid ""
 msgstr ""
 
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:36
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:37
 msgid "Graphics"
 msgstr ""
 
 #  mm 114 x 162
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:37
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:38
 #, fuzzy
 msgid "Photography"
 msgstr "Photo 6x4"
@@ -129,104 +129,104 @@ msgstr "Photo 6x4"
 #
 # src/collect-table.cc:619 src/dupe.cc:1386 src/dupe.cc:1558
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:38
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:39
 #, fuzzy
 msgid "Viewer"
 msgstr "檢視"
 
 # src/preferences.cc:676
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:41
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:42
 #, fuzzy
 msgid "image"
 msgstr "影像"
 
 #  mm 114 x 162
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:42
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:43
 #, fuzzy
 msgid "photo"
 msgstr "Photo 6x4"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:43
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:44
 msgid "photography"
 msgstr ""
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:44
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:45
 #, fuzzy
 msgid "viewer"
 msgstr "預覽"
 
 # src/menu.cc:526
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:45
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:46
 #, fuzzy
 msgid "manager"
 msgstr "排列管理員(_M)"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:46
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:47
 msgid "gallery"
 msgstr ""
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:47
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:48
 msgid "EXIF"
 msgstr ""
 
 # src/preferences.cc:676
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:50
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:51
 #, fuzzy
 msgid "image/jpeg"
 msgstr "影像"
 
 # src/preferences.cc:676
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:51
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:52
 #, fuzzy
 msgid "image/png"
 msgstr "影像"
 
 # src/preferences.cc:676
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:52
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:53
 #, fuzzy
 msgid "image/gif"
 msgstr "影像"
 
 # src/preferences.cc:676
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:53
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:54
 #, fuzzy
 msgid "image/tiff"
 msgstr "影像"
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:55
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:56
 msgid "https://www.geeqie.org"
 msgstr ""
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:56
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:57
 msgid "https://github.com/BestImageViewer/geeqie/issues"
 msgstr ""
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:57
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:58
 msgid "https://github.com/BestImageViewer/geeqie"
 msgstr ""
 
 #. (itstool) path: component/update_contact
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:58
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:59
 msgid "geeqie@freelists.org"
 msgstr ""
 
 # src/img-view.cc:559 src/window.cc:533
 #. (itstool) path: component/translation
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:59
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:60
 #, fuzzy
 msgid "geeqie"
 msgstr "結束 Geeqie"
@@ -339,16 +339,6 @@ msgstr "複製多個檔案"
 msgid "Tethered photography"
 msgstr ""
 
-#: ../data/plugins/video-player/org.geeqie.video-player.desktop.in:4
-msgid "Video player"
-msgstr ""
-
-# src/utilops.cc:707
-#: ../data/plugins/video-player/org.geeqie.video-player.desktop.in:5
-#, fuzzy
-msgid "Display videos in Geeqie"
-msgstr "刪除檔案 - Geeqie"
-
 #
 # src/menu.cc:1087
 #: ../data/ui/menu-bar-exif.ui:7
@@ -434,7 +424,7 @@ msgid "_Rename…"
 msgstr "更改名稱(_R)"
 
 # src/utilops.cc:601
-#: ../data/ui/menu-dir-popup.ui:48 ../src/view-dir.cc:985
+#: ../data/ui/menu-dir-popup.ui:48 ../src/view-dir.cc:942
 #, fuzzy
 msgid "_Move to Trash…"
 msgstr "往上移動(_U)"
@@ -481,12 +471,12 @@ msgstr "根據日期排列"
 
 # src/window.cc:87
 #: ../data/ui/menu-dir-popup.ui:89 ../data/ui/menu-view-file.ui:96
-#: ../src/layout.cc:899 ../src/view-file-actions.inc:410
+#: ../src/layout.cc:906 ../src/view-file-actions.inc:410
 msgid "Ascending"
 msgstr "遞增"
 
 #: ../data/ui/menu-dir-popup.ui:93 ../data/ui/menu-view-file.ui:100
-#: ../src/layout.cc:900 ../src/view-file-actions.inc:423
+#: ../src/layout.cc:907 ../src/view-file-actions.inc:423
 #: ../src/view-file/view-file.cc:2816
 msgid "Case"
 msgstr ""
@@ -522,7 +512,7 @@ msgstr "新資料夾"
 #: ../data/ui/menu-search.ui:13 ../data/ui/menu-view-file.ui:105
 #: ../src/dupe-actions.inc:424 ../src/dupe-actions.inc:437
 #: ../src/dupe-actions.inc:531 ../src/layout-util.cc:2146
-#: ../src/preferences.cc:3668 ../src/search-actions.inc:268
+#: ../src/preferences.cc:3647 ../src/search-actions.inc:268
 msgid "View"
 msgstr "檢視"
 
@@ -687,7 +677,7 @@ msgstr "確認刪除檔案"
 # src/collect-table.cc:622 src/dupe.cc:1410 src/dupe.cc:1568
 #: ../data/ui/menu-dupe-main.ui:120 ../data/ui/menu-dupe-second.ui:37
 #: ../data/ui/menu-popup.ui:25 ../src/bar-exif-actions.inc:21
-#: ../src/dupe-actions.inc:294 ../src/preferences.cc:2986
+#: ../src/dupe-actions.inc:294 ../src/preferences.cc:2965
 #, fuzzy
 msgid "Remove"
 msgstr "移除(_R)"
@@ -695,7 +685,7 @@ msgstr "移除(_R)"
 # src/dupe.cc:1412 src/dupe.cc:1570
 #: ../data/ui/menu-dupe-main.ui:124 ../data/ui/menu-dupe-second.ui:41
 #: ../src/dupe-actions.inc:47 ../src/metadata-template.cc:170
-#: ../src/preferences.cc:2090 ../src/preferences.cc:2406
+#: ../src/preferences.cc:2060 ../src/preferences.cc:2376
 #: ../src/view-file/view-file.cc:2289 ../src/view-file/view-file.cc:2784
 #: ../src/window.cc:235
 #, fuzzy
@@ -903,7 +893,7 @@ msgstr "隱藏檔案列表(_H)"
 # src/menu.cc:754
 #: ../data/ui/menu-layout-image.ui:128 ../data/ui/menu-main.ui:1071
 #: ../src/layout-image-actions.inc:177 ../src/layout-util-main-actions.inc:1523
-#: ../src/preferences.cc:2347
+#: ../src/preferences.cc:2317
 #, fuzzy
 msgid "Hide Selectable Bars"
 msgstr "隱藏工具列(_B)"
@@ -1441,7 +1431,7 @@ msgid "Show _Marks"
 msgstr "顯示隱藏檔案"
 
 # src/img-view.cc:789 src/menu.cc:944 src/menu.cc:1079
-#: ../data/ui/menu-main.ui:742 ../src/osd.cc:66 ../src/preferences.cc:2428
+#: ../data/ui/menu-main.ui:742 ../src/osd.cc:66 ../src/preferences.cc:2398
 msgid "Zoom"
 msgstr "縮放"
 
@@ -1626,7 +1616,7 @@ msgstr ""
 msgid "Auto"
 msgstr ""
 
-#: ../data/ui/menu-main.ui:909 ../src/preferences.cc:1144
+#: ../data/ui/menu-main.ui:909 ../src/preferences.cc:1148
 msgid "Side by Side"
 msgstr ""
 
@@ -1975,16 +1965,16 @@ msgstr "顯示隱藏檔案"
 #
 # src/preferences.cc:400
 #: ../data/ui/menu-pan-view.ui:100 ../src/logwindow.cc:493
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 msgid "None"
 msgstr "沒有"
 
 # src/preferences.cc:368
-#: ../data/ui/menu-pan-view.ui:105 ../src/fullscreen.cc:318
+#: ../data/ui/menu-pan-view.ui:105 ../src/fullscreen.cc:328
 msgid "Full size"
 msgstr "全部大小"
 
-#: ../data/ui/menu-pan-view.ui:110 ../src/pan-view/pan-view.cc:1883
+#: ../data/ui/menu-pan-view.ui:110 ../src/pan-view/pan-view.cc:1884
 msgid "1:2 (50%)"
 msgstr "1:2 (50%)"
 
@@ -1993,11 +1983,11 @@ msgstr "1:2 (50%)"
 msgid "1:3 (30%)"
 msgstr "1:3 (33%)"
 
-#: ../data/ui/menu-pan-view.ui:120 ../src/pan-view/pan-view.cc:1881
+#: ../data/ui/menu-pan-view.ui:120 ../src/pan-view/pan-view.cc:1882
 msgid "1:4 (25%)"
 msgstr "1:4 (25%)"
 
-#: ../data/ui/menu-pan-view.ui:125 ../src/pan-view/pan-view.cc:1880
+#: ../data/ui/menu-pan-view.ui:125 ../src/pan-view/pan-view.cc:1881
 msgid "1:10 (10%)"
 msgstr "1:10 (10%)"
 
@@ -2106,9 +2096,9 @@ msgstr ""
 #: ../src/cache-maint.cc:1138 ../src/cache-maint.cc:1609
 #: ../src/cache-maint.cc:1730 ../src/cache-maint.cc:1786
 #: ../src/desktop-file.cc:276 ../src/desktop-file.cc:581
-#: ../src/diagnostic-report.cc:506 ../src/dupe.cc:3030 ../src/dupe.cc:4926
-#: ../src/editors.cc:622 ../src/preferences.cc:1805 ../src/preferences.cc:3310
-#: ../src/search.cc:3558 ../src/ui-fileops.cc:104 ../src/utilops.cc:907
+#: ../src/diagnostic-report.cc:507 ../src/dupe.cc:3030 ../src/dupe.cc:4926
+#: ../src/editors.cc:622 ../src/preferences.cc:1775 ../src/preferences.cc:3289
+#: ../src/search.cc:3559 ../src/ui-fileops.cc:104 ../src/utilops.cc:907
 #: ../src/utilops.cc:2287 ../src/utilops.cc:2330 ../src/utilops.cc:3255
 msgid "Close"
 msgstr ""
@@ -2120,8 +2110,8 @@ msgid "Context help"
 msgstr "內容(_C)"
 
 #: ../src/advanced-exif.cc:600 ../src/cache-maint.cc:1849
-#: ../src/filefilter.cc:91 ../src/logwindow.cc:506 ../src/preferences.cc:3013
-#: ../src/search.cc:2473 ../src/search.cc:3426
+#: ../src/filefilter.cc:91 ../src/logwindow.cc:506 ../src/preferences.cc:2992
+#: ../src/search.cc:2474 ../src/search.cc:3427
 msgid "Metadata"
 msgstr "附屬資料"
 
@@ -2136,31 +2126,31 @@ msgid "Choose the file whose raw metadata is displayed"
 msgstr ""
 
 # src/dupe.cc:871 src/dupe.cc:892
-#: ../src/advanced-exif.cc:650 ../src/preferences.cc:3384
+#: ../src/advanced-exif.cc:650 ../src/preferences.cc:3363
 #, fuzzy
 msgid "Search"
 msgstr "搜尋:"
 
 #: ../src/advanced-exif.cc:677 ../src/bar.cc:223 ../src/metadata-template.cc:37
-#: ../src/osd.cc:72 ../src/preferences.cc:2970 ../src/preferences.cc:3984
-#: ../src/search.cc:3316
+#: ../src/osd.cc:72 ../src/preferences.cc:2949 ../src/preferences.cc:3963
+#: ../src/search.cc:3317
 msgid "Description"
 msgstr "描述"
 
-#: ../src/advanced-exif.cc:678 ../src/search.cc:3357
+#: ../src/advanced-exif.cc:678 ../src/search.cc:3358
 msgid "Value"
 msgstr "值"
 
 # src/dupe.cc:1652 src/dupe.cc:1941
 #: ../src/advanced-exif.cc:679 ../src/desktop-file.cc:606 ../src/dupe.cc:3948
 #: ../src/dupe.cc:4380 ../src/dupe.cc:4713 ../src/osd.cc:62
-#: ../src/search.cc:3483 ../src/utilops.cc:781
+#: ../src/search.cc:3484 ../src/utilops.cc:781
 #: ../src/view-file/view-file-list.cc:2345
 #: ../src/view-file/view-file-list.cc:2349
 msgid "Name"
 msgstr "名稱"
 
-#: ../src/advanced-exif.cc:680 ../src/search.cc:3342
+#: ../src/advanced-exif.cc:680 ../src/search.cc:3343
 msgid "Tag"
 msgstr "標籤"
 
@@ -2177,10 +2167,10 @@ msgstr "元素"
 #: ../src/advanced-exif.cc:703 ../src/bar.cc:324 ../src/bar-sort.cc:535
 #: ../src/bar-sort.cc:831 ../src/cache-maint.cc:1788 ../src/desktop-file.cc:567
 #: ../src/dupe-actions.inc:216 ../src/dupe.cc:4920
-#: ../src/img-view-actions.inc:579 ../src/layout.cc:2981
+#: ../src/img-view-actions.inc:579 ../src/layout.cc:2991
 #: ../src/layout-util.cc:404 ../src/pan-view/pan-view-actions.inc:412
-#: ../src/preferences.cc:2707 ../src/preferences.cc:4179
-#: ../src/search-actions.inc:99 ../src/search.cc:3544 ../src/trash.cc:551
+#: ../src/preferences.cc:2686 ../src/preferences.cc:4158
+#: ../src/search-actions.inc:99 ../src/search.cc:3545 ../src/trash.cc:551
 #: ../src/view-file/view-file.cc:2269 ../src/window.cc:189
 #, fuzzy
 msgid "Help"
@@ -2217,12 +2207,12 @@ msgid "Title"
 msgstr "無標題"
 
 #: ../src/bar.cc:222 ../src/metadata-template.cc:39 ../src/osd.cc:73
-#: ../src/preferences.cc:3380 ../src/search.cc:3299
+#: ../src/preferences.cc:3359 ../src/search.cc:3300
 msgid "Keywords"
 msgstr "關鍵字"
 
 # src/ui-pathsel.cc:799
-#: ../src/bar.cc:224 ../src/preferences.cc:2213
+#: ../src/bar.cc:224 ../src/preferences.cc:2183
 #, fuzzy
 msgid "Star Rating"
 msgstr "列印錯誤"
@@ -2234,7 +2224,7 @@ msgid "Headline"
 msgstr "時間線"
 
 # src/main.cc:622
-#: ../src/bar.cc:226 ../src/search.cc:3337
+#: ../src/bar.cc:226 ../src/search.cc:3338
 msgid "Exif"
 msgstr "Exif"
 
@@ -2292,7 +2282,7 @@ msgid "Automatic"
 msgstr ""
 
 #: ../src/bar.cc:429 ../src/bar-sort.cc:629 ../src/bar-sort.cc:825
-#: ../src/dupe.cc:3444 ../src/preferences.cc:2985 ../src/shortcuts.cc:152
+#: ../src/dupe.cc:3444 ../src/preferences.cc:2964 ../src/shortcuts.cc:210
 #: ../src/toolbar.cc:374
 msgid "Add"
 msgstr ""
@@ -2337,7 +2327,7 @@ msgstr "設定選項"
 
 # src/utilops.cc:592
 #: ../src/bar-exif-actions.inc:34 ../src/bar-sort.cc:724
-#: ../src/preferences.cc:897 ../src/utilops.cc:1890 ../src/utilops.cc:2608
+#: ../src/preferences.cc:901 ../src/utilops.cc:1890 ../src/utilops.cc:2608
 msgid "Copy"
 msgstr "複製"
 
@@ -2420,7 +2410,7 @@ msgstr "附屬資料"
 
 #: ../src/bar-gps.cc:232 ../src/clipboard-image.cc:145 ../src/collect-dlg.cc:98
 #: ../src/desktop-file.cc:279 ../src/dupe.cc:4566 ../src/image-crop.cc:109
-#: ../src/layout.cc:1717 ../src/view-file/view-file.cc:1389
+#: ../src/layout.cc:1724 ../src/view-file/view-file.cc:1389
 msgid "Save"
 msgstr ""
 
@@ -2453,7 +2443,7 @@ msgid "Map Centering"
 msgstr "測光模式"
 
 #: ../src/bar-gps.cc:814 ../src/layout-util.cc:2964 ../src/layout-util.cc:3046
-#: ../src/ui-bookmark.cc:1200
+#: ../src/ui-bookmark.cc:1911
 msgid "OK"
 msgstr ""
 
@@ -2668,7 +2658,7 @@ msgstr "重設過濾器"
 msgid "Unrated"
 msgstr ""
 
-#: ../src/bar-sort.cc:235 ../src/bar-sort.cc:826 ../src/ui-bookmark.cc:1196
+#: ../src/bar-sort.cc:235 ../src/bar-sort.cc:826 ../src/ui-bookmark.cc:1907
 msgid "Add Bookmark"
 msgstr "新增書籤"
 
@@ -2711,7 +2701,7 @@ msgid "Add Bookmark - Geeqie"
 msgstr "新增書籤"
 
 # src/collect-dlg.cc:194
-#: ../src/bar-sort.cc:635 ../src/collect-dlg.cc:103 ../src/search.cc:3075
+#: ../src/bar-sort.cc:635 ../src/collect-dlg.cc:103 ../src/search.cc:3076
 #, fuzzy
 msgid "Collection files"
 msgstr "圖像集檔案"
@@ -2728,13 +2718,13 @@ msgid "Sort Manager"
 msgstr "排列管理員"
 
 # src/preferences.cc:368
-#: ../src/bar-sort.cc:702 ../src/pan-view/pan-view.cc:1862
+#: ../src/bar-sort.cc:702 ../src/pan-view/pan-view.cc:1863
 msgid "Folders"
 msgstr "資料夾"
 
 # src/preferences.cc:897
 #: ../src/bar-sort.cc:702 ../src/img-view-actions.inc:189
-#: ../src/logwindow.cc:506 ../src/ui-bookmark.cc:1164
+#: ../src/logwindow.cc:506 ../src/ui-bookmark.cc:1875
 msgid "Collections"
 msgstr "圖像集"
 
@@ -2749,7 +2739,7 @@ msgid "Use destinations for this folder"
 msgstr "選擇目地資料夾"
 
 # src/utilops.cc:601
-#: ../src/bar-sort.cc:730 ../src/preferences.cc:897 ../src/utilops.cc:1890
+#: ../src/bar-sort.cc:730 ../src/preferences.cc:901 ../src/utilops.cc:1890
 #: ../src/utilops.cc:2560
 msgid "Move"
 msgstr "移動"
@@ -2861,7 +2851,7 @@ msgstr "正在清除預覽小圖..."
 # src/preferences.cc:400
 #: ../src/cache-maint.cc:293 ../src/cache-maint.cc:666
 #: ../src/cache-maint.cc:775 ../src/cache-maint.cc:967
-#: ../src/cache-maint.cc:1533 ../src/editors.cc:1273 ../src/preferences.cc:3199
+#: ../src/cache-maint.cc:1533 ../src/editors.cc:1273 ../src/preferences.cc:3178
 msgid "done"
 msgstr "完成"
 
@@ -2889,7 +2879,7 @@ msgstr "操作"
 
 #: ../src/cache-maint.cc:485 ../src/cache-maint.cc:877
 #: ../src/cache-maint.cc:1142 ../src/cache-maint.cc:1613 ../src/dupe.cc:4924
-#: ../src/preferences.cc:3314 ../src/search.cc:3553 ../src/utilops.cc:903
+#: ../src/preferences.cc:3293 ../src/search.cc:3554 ../src/utilops.cc:903
 msgid "Stop"
 msgstr ""
 
@@ -2901,12 +2891,12 @@ msgstr "由使用者停止"
 
 # src/collect-dlg.cc:59
 #: ../src/cache-maint.cc:804 ../src/cache-maint.cc:1563
-#: ../src/cache-maint.cc:1688 ../src/preferences.cc:3276
+#: ../src/cache-maint.cc:1688 ../src/preferences.cc:3255
 msgid "Invalid folder"
 msgstr "資料夾無效"
 
 #: ../src/cache-maint.cc:805 ../src/cache-maint.cc:1564
-#: ../src/cache-maint.cc:1689 ../src/preferences.cc:3277
+#: ../src/cache-maint.cc:1689 ../src/preferences.cc:3256
 msgid "The specified folder can not be found."
 msgstr "找不到指定的資料夾."
 
@@ -2918,25 +2908,25 @@ msgstr "產生預覽小圖"
 
 #: ../src/cache-maint.cc:875 ../src/cache-maint.cc:1140
 #: ../src/cache-maint.cc:1611 ../src/cache-maint.cc:1732
-#: ../src/preferences.cc:3312
+#: ../src/preferences.cc:3291
 msgid "S_tart"
 msgstr "開始 (_T)"
 
 # src/preferences.cc:368
 #: ../src/cache-maint.cc:888 ../src/cache-maint.cc:1624
-#: ../src/cache-maint.cc:1742 ../src/preferences.cc:3325
-#: ../src/preferences.cc:3650
+#: ../src/cache-maint.cc:1742 ../src/preferences.cc:3304
+#: ../src/preferences.cc:3629
 msgid "Folder:"
 msgstr "資料夾："
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
 #: ../src/cache-maint.cc:891 ../src/cache-maint.cc:1627
-#: ../src/cache-maint.cc:1745 ../src/preferences.cc:3328
+#: ../src/cache-maint.cc:1745 ../src/preferences.cc:3307
 msgid "Select folder"
 msgstr "選擇資料夾"
 
 # src/collect-dlg.cc:59
-#: ../src/cache-maint.cc:893 ../src/dupe.cc:3446 ../src/preferences.cc:3330
+#: ../src/cache-maint.cc:893 ../src/dupe.cc:3446 ../src/preferences.cc:3309
 #: ../src/ui-utildlg.cc:420
 msgid "Include subfolders"
 msgstr "包含子目錄"
@@ -2946,7 +2936,7 @@ msgid "Store thumbnails local to source images"
 msgstr "將產生的預覽小圖存於影像檔所在的資料夾"
 
 #: ../src/cache-maint.cc:903 ../src/cache-maint.cc:1149
-#: ../src/cache-maint.cc:1635 ../src/preferences.cc:3338
+#: ../src/cache-maint.cc:1635 ../src/preferences.cc:3317
 msgid "click start to begin"
 msgstr "擊點開始以啟動作業"
 
@@ -3113,7 +3103,7 @@ msgid "Remove orphaned keywords and descriptions."
 msgstr "移除不屬於任何圖像的關鍵字或註解."
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
-#: ../src/cache-maint.cc:1864
+#: ../src/cache-maint.cc:1864 ../src/video-player.cc:138
 #, fuzzy
 msgid "Select"
 msgstr "選擇"
@@ -3184,19 +3174,19 @@ msgid "PNG images"
 msgstr "沒有影像"
 
 # src/collect.cc:329 src/image.cc:1058
-#: ../src/collect.cc:443 ../src/image.cc:639 ../src/image-overlay.cc:274
+#: ../src/collect.cc:440 ../src/image.cc:639 ../src/image-overlay.cc:274
 #: ../src/image-overlay.cc:352
 msgid "Untitled"
 msgstr "無標題"
 
 # src/collect.cc:333
-#: ../src/collect.cc:447
+#: ../src/collect.cc:444
 #, c-format
 msgid "Untitled (%d)"
 msgstr "無標題（%d）"
 
 # src/collect-dlg.cc:82 src/collect.cc:1011
-#: ../src/collect-dlg.cc:46 ../src/collect-dlg.cc:69 ../src/layout.cc:1684
+#: ../src/collect-dlg.cc:46 ../src/collect-dlg.cc:69 ../src/layout.cc:1691
 #: ../src/view-file/view-file.cc:1220 ../src/view-file/view-file.cc:1316
 #, c-format
 msgid ""
@@ -3207,7 +3197,7 @@ msgstr ""
 "%s"
 
 # src/collect-dlg.cc:83 src/collect.cc:1012
-#: ../src/collect-dlg.cc:47 ../src/collect-dlg.cc:70 ../src/layout.cc:1685
+#: ../src/collect-dlg.cc:47 ../src/collect-dlg.cc:70 ../src/layout.cc:1692
 #: ../src/view-file/view-file.cc:1221
 msgid "Save Failed"
 msgstr "儲存失敗"
@@ -3481,8 +3471,8 @@ msgid ""
 msgstr ""
 
 # src/menu.cc:773
-#: ../src/desktop-file.cc:145 ../src/preferences.cc:1915
-#: ../src/preferences.cc:1918
+#: ../src/desktop-file.cc:145 ../src/preferences.cc:1885
+#: ../src/preferences.cc:1888
 #, fuzzy
 msgid "Shortcut conflict"
 msgstr "捷徑鍵(_K)"
@@ -3526,7 +3516,7 @@ msgstr "刪除檔案"
 # src/ui-pathsel.cc:402 src/ui-pathsel.cc:461 src/utilops.cc:711
 # src/utilops.cc:764
 #: ../src/desktop-file.cc:382 ../src/desktop-file.cc:577
-#: ../src/dupe-actions.inc:125 ../src/preferences.cc:3623
+#: ../src/dupe-actions.inc:125 ../src/preferences.cc:3602
 #: ../src/search-actions.inc:73
 msgid "Delete"
 msgstr "刪除"
@@ -3568,7 +3558,7 @@ msgstr ""
 
 # src/dupe.cc:1657 src/dupe.cc:1945
 #: ../src/desktop-file.cc:619 ../src/dupe.cc:3954 ../src/dupe.cc:4380
-#: ../src/dupe.cc:4717 ../src/osd.cc:63 ../src/search.cc:3487
+#: ../src/dupe.cc:4717 ../src/osd.cc:63 ../src/search.cc:3488
 #: ../src/utilops.cc:777
 msgid "Path"
 msgstr "路徑"
@@ -3579,15 +3569,15 @@ msgstr "路徑"
 msgid "Unable to save diagnostic report"
 msgstr "加入至新的圖像集"
 
-#: ../src/diagnostic-report.cc:481
+#: ../src/diagnostic-report.cc:482
 msgid "Diagnostic report"
 msgstr ""
 
-#: ../src/diagnostic-report.cc:485 ../src/diagnostic-report.cc:499
+#: ../src/diagnostic-report.cc:486 ../src/diagnostic-report.cc:500
 msgid "Save diagnostic report"
 msgstr ""
 
-#: ../src/diagnostic-report.cc:486
+#: ../src/diagnostic-report.cc:487
 msgid ""
 "Review the technical settings and recent action names below before saving a "
 "report to attach to an issue. Filenames, folders, browsing history, "
@@ -3596,7 +3586,7 @@ msgid ""
 msgstr ""
 
 # src/collect-dlg.cc:165 src/collect-table.cc:641
-#: ../src/diagnostic-report.cc:495 ../src/signal-handler.cc:340
+#: ../src/diagnostic-report.cc:496 ../src/signal-handler.cc:340
 #, fuzzy
 msgid "Save a copy…"
 msgstr "儲存圖像集"
@@ -3644,8 +3634,8 @@ msgstr "選擇"
 
 # src/dupe.cc:2054 src/preferences.cc:586
 #: ../src/dupe-actions.inc:411 ../src/dupe.cc:4791 ../src/logwindow.cc:506
-#: ../src/preferences.cc:2129 ../src/search-actions.inc:255
-#: ../src/search.cc:3507
+#: ../src/preferences.cc:2099 ../src/search-actions.inc:255
+#: ../src/search.cc:3508
 msgid "Thumbnails"
 msgstr "預覽小圖"
 
@@ -3671,7 +3661,7 @@ msgid "[set 1]"
 msgstr "[群集 1]"
 
 # src/collect-table.cc:100 src/dupe.cc:668 src/filelist.c:1811
-#: ../src/dupe.cc:2034 ../src/search.cc:576 ../src/view-file/view-file.cc:2973
+#: ../src/dupe.cc:2034 ../src/search.cc:577 ../src/view-file/view-file.cc:2973
 #: ../src/view-file/view-file.cc:3098
 #, fuzzy
 msgid "Loading thumbs…"
@@ -3746,7 +3736,7 @@ msgstr "排序時考慮大小寫"
 
 # src/dupe.cc:1653 src/dupe.cc:1942
 #: ../src/dupe.cc:3950 ../src/dupe.cc:4380 ../src/dupe.cc:4714 ../src/osd.cc:65
-#: ../src/preferences.cc:2623 ../src/search.cc:3484
+#: ../src/preferences.cc:2593 ../src/search.cc:3485
 #: ../src/view-file/view-file-list.cc:2357
 #: ../src/view-file/view-file-list.cc:2365
 msgid "Size"
@@ -3755,13 +3745,13 @@ msgstr "檔案大小"
 # src/dupe.cc:1654 src/dupe.cc:1943
 #: ../src/dupe.cc:3951 ../src/dupe.cc:4380 ../src/dupe.cc:4715
 #: ../src/exif.cc:337 ../src/exif-common.cc:814 ../src/osd.cc:64
-#: ../src/search.cc:3485 ../src/view-file/view-file-list.cc:2361
+#: ../src/search.cc:3486 ../src/view-file/view-file-list.cc:2361
 msgid "Date"
 msgstr "日期"
 
 # src/dupe.cc:1655 src/dupe.cc:1944
 #: ../src/dupe.cc:3952 ../src/dupe.cc:4716 ../src/osd.cc:67
-#: ../src/search.cc:3486
+#: ../src/search.cc:3487
 msgid "Dimensions"
 msgstr "圖像尺寸"
 
@@ -3804,12 +3794,12 @@ msgstr "影像內容"
 msgid "Name case-insensitive ≠ content"
 msgstr "排序時考慮大小寫"
 
-#: ../src/dupe.cc:4138 ../src/preferences.cc:3458 ../src/search.cc:2851
+#: ../src/dupe.cc:4138 ../src/preferences.cc:3437 ../src/search.cc:2852
 msgid "Perceptual"
 msgstr ""
 
 # src/dupe.cc:1412 src/dupe.cc:1570
-#: ../src/dupe.cc:4138 ../src/search.cc:2851
+#: ../src/dupe.cc:4138 ../src/search.cc:2852
 #, fuzzy
 msgid "Standard"
 msgstr "日曆"
@@ -3841,11 +3831,11 @@ msgstr "搜尋:"
 msgid "Thumbnail"
 msgstr "預覽小圖"
 
-#: ../src/dupe.cc:4380 ../src/exif.cc:376 ../src/preferences.cc:4111
+#: ../src/dupe.cc:4380 ../src/exif.cc:376 ../src/preferences.cc:4090
 msgid "Width"
 msgstr "寬度"
 
-#: ../src/dupe.cc:4380 ../src/exif.cc:377 ../src/preferences.cc:4113
+#: ../src/dupe.cc:4380 ../src/exif.cc:377 ../src/preferences.cc:4092
 msgid "Height"
 msgstr "高度"
 
@@ -3927,18 +3917,18 @@ msgstr ""
 
 # src/collect-table.cc:644 src/menu.cc:885
 #: ../src/dupe.cc:4650 ../src/dupe.cc:5000 ../src/dupe.cc:5082
-#: ../src/view-dir.cc:736
+#: ../src/view-dir.cc:693
 #, fuzzy
 msgid "Find duplicates"
 msgstr "尋找重複檔案(_F)..."
 
 # src/preferences.cc:645
-#: ../src/dupe.cc:4711 ../src/search.cc:3481
+#: ../src/dupe.cc:4711 ../src/search.cc:3482
 msgid "Rank"
 msgstr "符合度"
 
 # src/dupe.cc:2054 src/preferences.cc:586
-#: ../src/dupe.cc:4712 ../src/search.cc:3482
+#: ../src/dupe.cc:4712 ../src/search.cc:3483
 #, fuzzy
 msgid "Thumb"
 msgstr "預覽小圖"
@@ -3956,16 +3946,16 @@ msgid "Compare by:"
 msgstr "以下列方式比較："
 
 # src/preferences.cc:163 src/preferences.cc:604
-#: ../src/dupe.cc:4822 ../src/search.cc:3280
+#: ../src/dupe.cc:4822 ../src/search.cc:3281
 #, fuzzy
 msgid "Standard similarity algorithm"
 msgstr "清除暫存記憶"
 
-#: ../src/dupe.cc:4822 ../src/search.cc:3280
+#: ../src/dupe.cc:4822 ../src/search.cc:3281
 msgid "Perceptual hash algorithm"
 msgstr ""
 
-#: ../src/dupe.cc:4836 ../src/search.cc:3294
+#: ../src/dupe.cc:4836 ../src/search.cc:3295
 msgid ""
 "Perceptual hash can be significantly faster than the standard algorithm. "
 "Similarity percentages differ between algorithms; verify the threshold with "
@@ -4022,7 +4012,7 @@ msgid "Dropped list includes folders"
 msgstr "拖到這裡的檔案包括目錄。"
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
-#: ../src/dupe.cc:5000 ../src/img-view.cc:1316
+#: ../src/dupe.cc:5000 ../src/img-view.cc:1317
 #: ../src/view-file/view-file.cc:752
 msgid "_Add contents"
 msgstr "加入內容(_A)"
@@ -4785,7 +4775,7 @@ msgstr "浮動控制視窗"
 msgid "Contrast"
 msgstr "縱向"
 
-#: ../src/exif.cc:400 ../src/preferences.cc:3460
+#: ../src/exif.cc:400 ../src/preferences.cc:3439
 #, fuzzy
 msgid "Saturation"
 msgstr "瀏覽"
@@ -5068,14 +5058,14 @@ msgid "another destination file has the same filename"
 msgstr ""
 
 # src/menu.cc:432 src/menu.cc:461
-#: ../src/filefilter.cc:88 ../src/search.cc:2481 ../src/search.cc:3428
+#: ../src/filefilter.cc:88 ../src/search.cc:2482 ../src/search.cc:3429
 #, fuzzy
 msgid "Unknown"
 msgstr "未知"
 
 # src/preferences.cc:676
 #: ../src/filefilter.cc:89 ../src/layout-config.cc:85
-#: ../src/preferences.cc:2426 ../src/search.cc:2457 ../src/search.cc:3422
+#: ../src/preferences.cc:2396 ../src/search.cc:2458 ../src/search.cc:3423
 msgid "Image"
 msgstr "影像"
 
@@ -5085,17 +5075,17 @@ msgstr "影像"
 msgid "RAW Image"
 msgstr "影像"
 
-#: ../src/filefilter.cc:92 ../src/search.cc:2465 ../src/search.cc:3424
+#: ../src/filefilter.cc:92 ../src/search.cc:2466 ../src/search.cc:3425
 msgid "Video"
 msgstr ""
 
 # src/dupe.cc:1948
-#: ../src/filefilter.cc:94 ../src/search.cc:2469 ../src/search.cc:3425
+#: ../src/filefilter.cc:94 ../src/search.cc:2470 ../src/search.cc:3426
 #, fuzzy
 msgid "Document"
 msgstr "註解:"
 
-#: ../src/filefilter.cc:95 ../src/search.cc:2477 ../src/search.cc:3427
+#: ../src/filefilter.cc:95 ../src/search.cc:2478 ../src/search.cc:3428
 #, fuzzy
 msgid "Archive"
 msgstr "光圈"
@@ -5238,29 +5228,29 @@ msgstr "刪除檔案失敗"
 msgid "Preparing…"
 msgstr "比較中..."
 
-#: ../src/fullscreen.cc:324
+#: ../src/fullscreen.cc:334
 #, fuzzy, c-format
 msgid "Monitor %d"
 msgstr "顯示器"
 
-#: ../src/fullscreen.cc:329
+#: ../src/fullscreen.cc:339
 msgid "Screen"
 msgstr "螢幕"
 
 # src/img-view.cc:837 src/menu.cc:1001
-#: ../src/fullscreen.cc:526
+#: ../src/fullscreen.cc:536
 msgid "Full screen"
 msgstr "全螢幕"
 
-#: ../src/fullscreen.cc:668
+#: ../src/fullscreen.cc:715
 msgid "Determined by Window Manager"
 msgstr "由視窗管理程式決定"
 
-#: ../src/fullscreen.cc:669
+#: ../src/fullscreen.cc:716
 msgid "Active screen"
 msgstr "作用中的螢幕"
 
-#: ../src/fullscreen.cc:670
+#: ../src/fullscreen.cc:717
 msgid "Active monitor"
 msgstr "作用中的顯示器"
 
@@ -5625,18 +5615,18 @@ msgid "Toggle fullscreen/Close window"
 msgstr ""
 
 # src/menu.cc:584
-#: ../src/img-view-actions.inc:293 ../src/layout-image.cc:928
+#: ../src/img-view-actions.inc:293 ../src/layout-image.cc:929
 #, fuzzy
 msgid "Flip"
 msgstr "上下翻轉(_F)"
 
 # src/menu.cc:581
-#: ../src/img-view-actions.inc:332 ../src/layout-image.cc:927
+#: ../src/img-view-actions.inc:332 ../src/layout-image.cc:928
 #, fuzzy
 msgid "Mirror"
 msgstr "左右翻轉(_M)"
 
-#: ../src/img-view-actions.inc:358 ../src/layout-image.cc:929
+#: ../src/img-view-actions.inc:358 ../src/layout-image.cc:930
 #, fuzzy
 msgid "Original state"
 msgstr "原檔名"
@@ -5655,20 +5645,20 @@ msgid "Image reload"
 msgstr "影像檔"
 
 # src/menu.cc:578
-#: ../src/img-view-actions.inc:436 ../src/layout-image.cc:926
+#: ../src/img-view-actions.inc:436 ../src/layout-image.cc:927
 #, fuzzy
 msgid "Rotate 180°"
 msgstr "旋轉 180 度(_8)"
 
 # src/menu.cc:575
-#: ../src/img-view-actions.inc:449 ../src/layout-image.cc:925
+#: ../src/img-view-actions.inc:449 ../src/layout-image.cc:926
 #: ../src/layout-util-main-actions.inc:2342
 #, fuzzy
 msgid "Rotate counterclockwise 90°"
 msgstr "逆時針旋轉(_C)"
 
 # src/menu.cc:572
-#: ../src/img-view-actions.inc:462 ../src/layout-image.cc:924
+#: ../src/img-view-actions.inc:462 ../src/layout-image.cc:925
 #, fuzzy
 msgid "Rotate clockwise 90°"
 msgstr "順時針旋轉(_R)"
@@ -5722,37 +5712,37 @@ msgid "Zoom fill vertical"
 msgstr "部份"
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
-#: ../src/img-view.cc:1316 ../src/view-file/view-file.cc:752
+#: ../src/img-view.cc:1317 ../src/view-file/view-file.cc:752
 #, fuzzy
 msgid "Add folder contents"
 msgstr "加入內容(_A)"
 
-#: ../src/img-view.cc:1316 ../src/view-file/view-file.cc:752
+#: ../src/img-view.cc:1317 ../src/view-file/view-file.cc:752
 msgid "Select whether subfolders should be included."
 msgstr ""
 
 # src/collect-table.cc:1818 src/dupe.cc:2170
-#: ../src/img-view.cc:1378
+#: ../src/img-view.cc:1379
 msgid "Dropped list includes folders."
 msgstr "拖到這裡的檔案包括目錄。"
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
-#: ../src/img-view.cc:1381 ../src/view-file/view-file.cc:809
+#: ../src/img-view.cc:1382 ../src/view-file/view-file.cc:809
 #, fuzzy
 msgid "_Add contents…"
 msgstr "加入內容(_A)"
 
 # src/collect-table.cc:1822 src/dupe.cc:2174
-#: ../src/img-view.cc:1382 ../src/ui-utildlg.cc:433
+#: ../src/img-view.cc:1383 ../src/ui-utildlg.cc:433
 #: ../src/view-file/view-file.cc:810
 msgid "_Skip folders"
 msgstr "跳過目錄(_S)"
 
 # src/collect-table.cc:1824 src/dupe.cc:2176 src/preferences.cc:536
 # src/ui-utildlg.cc:105
-#: ../src/img-view.cc:1385 ../src/layout.cc:2987
-#: ../src/pan-view/pan-view.cc:1971 ../src/preferences.cc:4182
-#: ../src/shortcuts.cc:111 ../src/shortcut-upgrade.cc:143
+#: ../src/img-view.cc:1386 ../src/layout.cc:2997
+#: ../src/pan-view/pan-view.cc:1972 ../src/preferences.cc:4161
+#: ../src/shortcuts.cc:152 ../src/shortcut-upgrade.cc:143
 #: ../src/ui-utildlg.cc:383 ../src/view-dir.cc:556
 #: ../src/view-file/view-file.cc:811 ../src/view-file/view-file.cc:839
 msgid "Cancel"
@@ -5838,117 +5828,117 @@ msgid "Location History"
 msgstr "位置:"
 
 # src/dupe.cc:1398
-#: ../src/layout.cc:520
+#: ../src/layout.cc:525
 #, fuzzy
 msgid "Unable to open collection"
 msgstr "加入至新的圖像集"
 
 # src/preferences.cc:897
-#: ../src/layout.cc:893 ../src/view-file/view-file.cc:1847
+#: ../src/layout.cc:900 ../src/view-file/view-file.cc:1847
 #, fuzzy
 msgid "Collection order"
 msgstr "圖像集"
 
 #
 # src/preferences.cc:710
-#: ../src/layout.cc:992
+#: ../src/layout.cc:999
 msgid "Zoom to original size"
 msgstr "圖像變回原來尺寸"
 
 #
 # src/img-view.cc:792 src/menu.cc:947 src/menu.cc:1083 src/preferences.cc:716
-#: ../src/layout.cc:993 ../src/preferences.cc:2456
+#: ../src/layout.cc:1000 ../src/preferences.cc:2426
 msgid "Fit image to window"
 msgstr "圖像符合視窗尺寸"
 
 #
 # src/preferences.cc:722
-#: ../src/layout.cc:994
+#: ../src/layout.cc:1001
 msgid "Leave Zoom at previous setting"
 msgstr "保留已儲存的縮放設定"
 
-#: ../src/layout.cc:997
+#: ../src/layout.cc:1004
 msgid "Scroll to top left corner"
 msgstr ""
 
-#: ../src/layout.cc:998
+#: ../src/layout.cc:1005
 msgid "Scroll to image center"
 msgstr ""
 
-#: ../src/layout.cc:999
+#: ../src/layout.cc:1006
 msgid "Keep the region from previous image"
 msgstr ""
 
 #
 # src/filelist.c:76
-#: ../src/layout.cc:1091
+#: ../src/layout.cc:1098
 #, fuzzy
 msgid " Slideshow ["
 msgstr " 投影片"
 
 #
 # src/filelist.c:80
-#: ../src/layout.cc:1095
+#: ../src/layout.cc:1102
 #, fuzzy
 msgid " Paused ["
 msgstr " 暫停"
 
 # src/filelist.c:86
-#: ../src/layout.cc:1130
+#: ../src/layout.cc:1137
 #, fuzzy, c-format
 msgid "%s, %d / %u files (%s, %u)%s"
 msgstr "%s, %d 個檔案 (%s, %d)%s"
 
 # src/filelist.c:88
-#: ../src/layout.cc:1134
+#: ../src/layout.cc:1141
 #, fuzzy, c-format
 msgid "%s, %d / %u files%s"
 msgstr "%s, %d 個檔案 %s"
 
 # src/filelist.c:86
-#: ../src/layout.cc:1139
+#: ../src/layout.cc:1146
 #, fuzzy, c-format
 msgid "%s, %u files (%s, %u)%s"
 msgstr "%s, %d 個檔案 (%s, %d)%s"
 
 # src/filelist.c:88
-#: ../src/layout.cc:1143
+#: ../src/layout.cc:1150
 #, fuzzy, c-format
 msgid "%s, %u files%s"
 msgstr "%s, %d 個檔案 %s"
 
-#: ../src/layout.cc:1213
+#: ../src/layout.cc:1220
 #, c-format
 msgid "(no read permission) %s bytes"
 msgstr "(無讀取權限) %s bytes"
 
 #
 # src/window.cc:379
-#: ../src/layout.cc:1217
+#: ../src/layout.cc:1224
 #, c-format
 msgid "( ? x ? ) %s bytes"
 msgstr "( ? x ? ) %s 位元組"
 
 # src/window.cc:383
-#: ../src/layout.cc:1231
+#: ../src/layout.cc:1238
 #, fuzzy, c-format
 msgid "( %d x %d ) %s bytes [%d/%d]"
 msgstr "( %d x %d ) %s 位元組"
 
 # src/window.cc:383
-#: ../src/layout.cc:1235
+#: ../src/layout.cc:1242
 #, c-format
 msgid "( %d x %d ) %s bytes"
 msgstr "( %d x %d ) %s 位元組"
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
-#: ../src/layout.cc:1324
+#: ../src/layout.cc:1331
 #, fuzzy
 msgid "Select sort order"
 msgstr "選擇資料夾"
 
 # src/collect-dlg.cc:59
-#: ../src/layout.cc:1328
+#: ../src/layout.cc:1335
 #, fuzzy
 msgid ""
 "Folder contents (files selected)\n"
@@ -5956,110 +5946,110 @@ msgid ""
 msgstr "包含子目錄"
 
 # src/utilops.cc:539
-#: ../src/layout.cc:1338
+#: ../src/layout.cc:1345
 #, fuzzy
 msgid "(Image dimensions) Image size [page n of m]"
 msgstr "影像尺寸為"
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
-#: ../src/layout.cc:1363
+#: ../src/layout.cc:1370
 #, fuzzy
 msgid "Select zoom and scroll mode"
 msgstr "選擇資料夾"
 
-#: ../src/layout.cc:1385
+#: ../src/layout.cc:1392
 msgid "[Pixel x,y coord]: (Pixel R,G,B value)"
 msgstr ""
 
 # src/collect.cc:1048
-#: ../src/layout.cc:1713
+#: ../src/layout.cc:1720
 msgid "Close collection"
 msgstr "關閉圖像集"
 
 # src/collect-dlg.cc:165 src/collect-table.cc:641
-#: ../src/layout.cc:1715
+#: ../src/layout.cc:1722
 #, fuzzy, c-format
 msgid "Save changes to collection %s?"
 msgstr "儲存圖像集"
 
 # src/main.cc:619
-#: ../src/layout.cc:1716
+#: ../src/layout.cc:1723
 #, fuzzy
 msgid "Collection has been modified"
 msgstr ""
 "圖像集已被修改.\n"
 "仍然要離開?"
 
-#: ../src/layout.cc:1718
+#: ../src/layout.cc:1725
 msgid "_Discard"
 msgstr "丟棄(_D)"
 
 # src/preferences.cc:368
-#: ../src/layout.cc:2242 ../src/layout-config.cc:85
+#: ../src/layout.cc:2249 ../src/layout-config.cc:85
 msgid "Tools"
 msgstr "工具"
 
-#: ../src/layout.cc:2958
+#: ../src/layout.cc:2968
 msgid "Window options and layout"
 msgstr ""
 
-#: ../src/layout.cc:2984 ../src/preferences.cc:2099 ../src/preferences.cc:2614
+#: ../src/layout.cc:2994 ../src/preferences.cc:2069 ../src/preferences.cc:2584
 msgid "Apply"
 msgstr ""
 
 #
 # src/preferences.cc:551
-#: ../src/layout.cc:2998
+#: ../src/layout.cc:3008
 #, fuzzy
 msgid "General options"
 msgstr "一般"
 
-#: ../src/layout.cc:3000
+#: ../src/layout.cc:3010
 msgid "Home path (empty to use your home directory)"
 msgstr ""
 
 #
 # src/preferences.cc:581
-#: ../src/layout.cc:3006
+#: ../src/layout.cc:3016
 msgid "Use current"
 msgstr "用這個目錄"
 
-#: ../src/layout.cc:3009
+#: ../src/layout.cc:3019
 msgid "Show date in directories list view"
 msgstr ""
 
-#: ../src/layout.cc:3012
+#: ../src/layout.cc:3022
 msgid "Start-up directory:"
 msgstr ""
 
-#: ../src/layout.cc:3014
+#: ../src/layout.cc:3024
 msgid "No change"
 msgstr ""
 
 # src/collect-table.cc:627 src/dupe.cc:1391 src/dupe.cc:1563
-#: ../src/layout.cc:3017
+#: ../src/layout.cc:3027
 #, fuzzy
 msgid "Restore last path"
 msgstr "選取路徑"
 
 # src/utilops.cc:592
-#: ../src/layout.cc:3020
+#: ../src/layout.cc:3030
 #, fuzzy
 msgid "Home path"
 msgstr "複製(_C)"
 
-#: ../src/layout.cc:3024 ../src/print.cc:608
+#: ../src/layout.cc:3034 ../src/print.cc:608
 msgid "Layout"
 msgstr "佈局"
 
 # src/utilops.cc:1151
-#: ../src/layout.cc:3694
+#: ../src/layout.cc:3836
 #, fuzzy
 msgid "Cannot open archive file"
 msgstr "無法建立資料夾"
 
 # src/preferences.cc:773
-#: ../src/layout.cc:3694 ../src/preferences.cc:4341 ../src/preferences.cc:4348
+#: ../src/layout.cc:3836 ../src/preferences.cc:4320 ../src/preferences.cc:4327
 #, fuzzy
 msgid "See the Log Window"
 msgstr "視窗"
@@ -6087,27 +6077,27 @@ msgid ""
 "buttons."
 msgstr ""
 
-#: ../src/layout-image.cc:2271
+#: ../src/layout-image.cc:2272
 #, c-format
 msgid "[%*d,%*d]: RGBA(%3d,%3d,%3d,%3d)"
 msgstr ""
 
-#: ../src/layout-image.cc:2278
+#: ../src/layout-image.cc:2279
 #, c-format
 msgid "[%*d,%*d]: RGB(%3d,%3d,%3d)"
 msgstr ""
 
-#: ../src/layout-image.cc:2286
+#: ../src/layout-image.cc:2287
 #, c-format
 msgid "[%*d,%*d]: RGB(---,---,---)"
 msgstr ""
 
-#: ../src/layout-image.cc:2293
+#: ../src/layout-image.cc:2294
 #, c-format
 msgid "[%*s,%*s]: RGB(---,---,---)"
 msgstr ""
 
-#: ../src/layout-image.cc:2419 ../src/layout-image.cc:2421
+#: ../src/layout-image.cc:2420 ../src/layout-image.cc:2422
 msgid "Select this image for file operations"
 msgstr ""
 
@@ -6148,7 +6138,7 @@ msgid "On-line help search"
 msgstr ""
 
 # src/menu.cc:773
-#: ../src/layout-util-app-actions.inc:112 ../src/preferences.cc:4043
+#: ../src/layout-util-app-actions.inc:112 ../src/preferences.cc:4022
 #, fuzzy
 msgid "Keyboard shortcuts"
 msgstr "捷徑鍵(_K)"
@@ -6249,7 +6239,7 @@ msgstr ""
 "至：\n"
 "%s"
 
-#: ../src/layout-util.cc:1210 ../src/search.cc:3069 ../src/ui-bookmark.cc:1229
+#: ../src/layout-util.cc:1210 ../src/search.cc:3070 ../src/ui-bookmark.cc:1940
 #: ../src/ui-file-chooser.cc:939 ../src/ui-tabcomp.cc:1102
 msgid "Open"
 msgstr ""
@@ -6645,7 +6635,7 @@ msgstr "下個圖像"
 msgid "Crop rectangle"
 msgstr "全部選取"
 
-#: ../src/layout-util-main-actions.inc:925 ../src/preferences.cc:2447
+#: ../src/layout-util-main-actions.inc:925 ../src/preferences.cc:2417
 #, no-c-format
 msgid "Use nearest-neighbor sampling above 200% zoom"
 msgstr ""
@@ -6848,8 +6838,8 @@ msgid "Cycle through histogram modes"
 msgstr ""
 
 # src/ui-pathsel.cc:754
-#: ../src/layout-util-main-actions.inc:1601 ../src/ui-bookmark.cc:779
-#: ../src/ui-bookmark.cc:1162
+#: ../src/layout-util-main-actions.inc:1601 ../src/ui-bookmark.cc:1418
+#: ../src/ui-bookmark.cc:1873
 msgid "Home"
 msgstr "主目錄"
 
@@ -7000,7 +6990,7 @@ msgstr ""
 msgid "Image rotate Original state"
 msgstr "原檔名"
 
-#: ../src/layout-util-main-actions.inc:2056 ../src/preferences.cc:2727
+#: ../src/layout-util-main-actions.inc:2056 ../src/preferences.cc:2706
 msgid "Overlay Screen Display"
 msgstr ""
 
@@ -7346,7 +7336,7 @@ msgstr "前一個影像"
 msgid "Up Split Pane"
 msgstr "檔案大小"
 
-#: ../src/layout-util-main-actions.inc:3083 ../src/preferences.cc:4092
+#: ../src/layout-util-main-actions.inc:3083 ../src/preferences.cc:4071
 msgid "Stereo"
 msgstr ""
 
@@ -7561,7 +7551,7 @@ msgstr "全部"
 
 #
 # src/preferences.cc:551
-#: ../src/logwindow.cc:506 ../src/preferences.cc:2127
+#: ../src/logwindow.cc:506 ../src/preferences.cc:2097
 msgid "General"
 msgstr "一般"
 
@@ -8455,8 +8445,8 @@ msgstr ""
 msgid "Leave unchanged"
 msgstr ""
 
-#: ../src/metadata-template.cc:170 ../src/preferences.cc:1919
-#: ../src/preferences.cc:1947
+#: ../src/metadata-template.cc:170 ../src/preferences.cc:1889
+#: ../src/preferences.cc:1917
 #, fuzzy
 msgid "Replace"
 msgstr "Places"
@@ -8662,7 +8652,7 @@ msgstr ""
 msgid "Apply to selection"
 msgstr "加選"
 
-#: ../src/options.cc:307 ../src/search.cc:490
+#: ../src/options.cc:308 ../src/search.cc:491
 #: ../src/view-file/view-file.cc:2274
 #, fuzzy
 msgid "Mark "
@@ -8823,88 +8813,88 @@ msgstr "顯示隱藏檔案"
 msgid "Image zoom"
 msgstr "影像內容 - Geeqie"
 
-#: ../src/pan-view/pan-view.cc:394
+#: ../src/pan-view/pan-view.cc:395
 #, c-format
 msgid "The pan view does not support the folder \"%s\"."
 msgstr "多圖檢視不支援以下資料夾 \"%s\"."
 
-#: ../src/pan-view/pan-view.cc:396
+#: ../src/pan-view/pan-view.cc:397
 msgid "Folder not supported"
 msgstr "資料夾不支援"
 
 # src/dupe.cc:841
-#: ../src/pan-view/pan-view.cc:803
+#: ../src/pan-view/pan-view.cc:804
 #, fuzzy, c-format
 msgid "Reading image data… %d / %d"
 msgstr "正在讀取影像資料..."
 
-#: ../src/pan-view/pan-view.cc:816
+#: ../src/pan-view/pan-view.cc:817
 msgid "Building layout…"
 msgstr ""
 
 # src/dupe.cc:841
-#: ../src/pan-view/pan-view.cc:837
+#: ../src/pan-view/pan-view.cc:838
 #, fuzzy
 msgid "Building image index…"
 msgstr "正在讀取影像資料..."
 
 # src/collect-table.cc:86
-#: ../src/pan-view/pan-view.cc:900
+#: ../src/pan-view/pan-view.cc:901
 #, c-format
 msgid "%d images, %s"
 msgstr "%d 個圖像, %s"
 
 # src/ui-pathsel.cc:344 src/utilops.cc:728
-#: ../src/pan-view/pan-view.cc:931
+#: ../src/pan-view/pan-view.cc:932
 #, fuzzy
 msgid "Indexing canceled"
 msgstr "刪除檔案失敗"
 
 # src/collect-table.cc:1822 src/dupe.cc:2174
-#: ../src/pan-view/pan-view.cc:944
+#: ../src/pan-view/pan-view.cc:945
 #, fuzzy
 msgid "Scanning folders…"
 msgstr "跳過目錄(_S)"
 
 # src/utilops.cc:980
-#: ../src/pan-view/pan-view.cc:1021
+#: ../src/pan-view/pan-view.cc:1022
 msgid "Filename:"
 msgstr "檔案名稱："
 
 # src/preferences.cc:897
-#: ../src/pan-view/pan-view.cc:1024 ../src/pan-view/pan-view.cc:1853
-#: ../src/preferences.cc:2639
+#: ../src/pan-view/pan-view.cc:1025 ../src/pan-view/pan-view.cc:1854
+#: ../src/preferences.cc:2609
 msgid "Location:"
 msgstr "位置:"
 
 # src/dupe.cc:1654 src/dupe.cc:1943
-#: ../src/pan-view/pan-view.cc:1026 ../src/pan-view/pan-view-search.cc:326
+#: ../src/pan-view/pan-view.cc:1027 ../src/pan-view/pan-view-search.cc:326
 msgid "Date:"
 msgstr "日期:"
 
 #
 # src/preferences.cc:595
-#: ../src/pan-view/pan-view.cc:1029 ../src/preferences.cc:2132
+#: ../src/pan-view/pan-view.cc:1030 ../src/preferences.cc:2102
 msgid "Size:"
 msgstr "大小："
 
-#: ../src/pan-view/pan-view.cc:1391 ../src/search.cc:2542
+#: ../src/pan-view/pan-view.cc:1392 ../src/search.cc:2543
 msgid "Folder not found"
 msgstr "找不到資料夾"
 
-#: ../src/pan-view/pan-view.cc:1392
+#: ../src/pan-view/pan-view.cc:1393
 msgid "The entered path is not a folder"
 msgstr "輸入的路徑不是一個資料夾"
 
-#: ../src/pan-view/pan-view.cc:1485
+#: ../src/pan-view/pan-view.cc:1486
 msgid "Pan View Performance"
 msgstr "多圖檢視效能"
 
-#: ../src/pan-view/pan-view.cc:1492
+#: ../src/pan-view/pan-view.cc:1493
 msgid "Pan view performance may be poor."
 msgstr "多圖檢視效能可能很差."
 
-#: ../src/pan-view/pan-view.cc:1493
+#: ../src/pan-view/pan-view.cc:1494
 msgid ""
 "Enable thumbnail caching to reuse thumbnails in Pan View.\n"
 "Either Geeqie's own cache or the shared thumbnail cache can be used.\n"
@@ -8912,72 +8902,72 @@ msgid ""
 msgstr ""
 
 # src/preferences.cc:603
-#: ../src/pan-view/pan-view.cc:1499
+#: ../src/pan-view/pan-view.cc:1500
 msgid "Cache thumbnails"
 msgstr "將預覽小圖儲存在緩衝區"
 
-#: ../src/pan-view/pan-view.cc:1501
+#: ../src/pan-view/pan-view.cc:1502
 msgid "Use shared thumbnail cache"
 msgstr "使用共享的預覽小圖快取區"
 
-#: ../src/pan-view/pan-view.cc:1507
+#: ../src/pan-view/pan-view.cc:1508
 msgid "Do not show this dialog again"
 msgstr "不再顯示此對話框"
 
-#: ../src/pan-view/pan-view.cc:1834
+#: ../src/pan-view/pan-view.cc:1835
 #, fuzzy
 msgid "Pan View"
 msgstr "多圖檢視(_V)"
 
 # src/preferences.cc:369
-#: ../src/pan-view/pan-view.cc:1860
+#: ../src/pan-view/pan-view.cc:1861
 msgid "Timeline"
 msgstr "時間線"
 
 # src/dupe.cc:1412 src/dupe.cc:1570
-#: ../src/pan-view/pan-view.cc:1861
+#: ../src/pan-view/pan-view.cc:1862
 msgid "Calendar"
 msgstr "日曆"
 
 # src/preferences.cc:368
-#: ../src/pan-view/pan-view.cc:1863
+#: ../src/pan-view/pan-view.cc:1864
 msgid "Folders (flower)"
 msgstr "資料夾 (花)"
 
-#: ../src/pan-view/pan-view.cc:1864
+#: ../src/pan-view/pan-view.cc:1865
 msgid "Grid"
 msgstr "格點"
 
 # src/main.cc:561
-#: ../src/pan-view/pan-view.cc:1875
+#: ../src/pan-view/pan-view.cc:1876
 msgid "Dots"
 msgstr "點"
 
 # src/preferences.cc:676
-#: ../src/pan-view/pan-view.cc:1876
+#: ../src/pan-view/pan-view.cc:1877
 msgid "No Images"
 msgstr "沒有影像"
 
 # src/dupe.cc:2054 src/preferences.cc:586
-#: ../src/pan-view/pan-view.cc:1877
+#: ../src/pan-view/pan-view.cc:1878
 msgid "Small Thumbnails"
 msgstr "小尺寸預覽小圖"
 
 # src/dupe.cc:2054 src/preferences.cc:586
-#: ../src/pan-view/pan-view.cc:1878
+#: ../src/pan-view/pan-view.cc:1879
 msgid "Normal Thumbnails"
 msgstr "中等尺寸預覽小圖"
 
 # src/cache-maint.cc:252
-#: ../src/pan-view/pan-view.cc:1879
+#: ../src/pan-view/pan-view.cc:1880
 msgid "Large Thumbnails"
 msgstr "大尺寸預覽小圖"
 
-#: ../src/pan-view/pan-view.cc:1882
+#: ../src/pan-view/pan-view.cc:1883
 msgid "1:3 (33%)"
 msgstr "1:3 (33%)"
 
-#: ../src/pan-view/pan-view.cc:1884
+#: ../src/pan-view/pan-view.cc:1885
 msgid "1:1 (100%)"
 msgstr "1:1 (100%)"
 
@@ -9022,7 +9012,7 @@ msgid "Keyword Filter:"
 msgstr "關鍵字:"
 
 # src/ui-pathsel.cc:799
-#: ../src/pan-view/pan-view-filter.cc:273 ../src/preferences.cc:2969
+#: ../src/pan-view/pan-view-filter.cc:273 ../src/preferences.cc:2948
 msgid "Filter"
 msgstr "過濾器："
 
@@ -9031,7 +9021,7 @@ msgstr "過濾器："
 msgid "Find:"
 msgstr "搜尋:"
 
-#: ../src/pan-view/pan-view-search.cc:77 ../src/search.cc:3549
+#: ../src/pan-view/pan-view-search.cc:77 ../src/search.cc:3550
 msgid "Find"
 msgstr "尋找"
 
@@ -9054,36 +9044,36 @@ msgid "no match"
 msgstr "沒有符合"
 
 # src/utilops.cc:539
-#: ../src/preferences.cc:771 ../src/preferences.cc:3581
+#: ../src/preferences.cc:775 ../src/preferences.cc:3560
 #, fuzzy
 msgid "Invalid date and time format"
 msgstr "無效的目的地"
 
-#: ../src/preferences.cc:772
+#: ../src/preferences.cc:776
 msgid ""
 "Use supported strftime conversions, or leave the format empty to use the "
 "locale default."
 msgstr ""
 
 # src/utilops.cc:450
-#: ../src/preferences.cc:780
+#: ../src/preferences.cc:784
 #, fuzzy
 msgid "Choose a cache parent folder"
 msgstr "選擇目地資料夾"
 
-#: ../src/preferences.cc:780
+#: ../src/preferences.cc:784
 msgid "Please select a parent folder for the custom Geeqie cache."
 msgstr ""
 
 # src/ui-pathsel.cc:517 src/utilops.cc:1158
-#: ../src/preferences.cc:790
+#: ../src/preferences.cc:794
 #, fuzzy
 msgid "Unable to use cache folder"
 msgstr ""
 "無法建立目錄：\n"
 "%s"
 
-#: ../src/preferences.cc:791
+#: ../src/preferences.cc:795
 msgid ""
 "Geeqie could not create its cache folder, or an existing geeqie-cache folder "
 "is not identified as a Geeqie cache. Choose another parent folder."
@@ -9091,147 +9081,147 @@ msgstr ""
 
 #
 # src/preferences.cc:367
-#: ../src/preferences.cc:872
+#: ../src/preferences.cc:876
 msgid "Nearest (worst, but fastest)"
 msgstr "最近點（品質最差但最快）"
 
 # src/preferences.cc:368
-#: ../src/preferences.cc:873
+#: ../src/preferences.cc:877
 msgid "Tiles"
 msgstr "區域"
 
 #
 # src/preferences.cc:370
-#: ../src/preferences.cc:874
+#: ../src/preferences.cc:878
 #, fuzzy
 msgid "Bilinear (best, but slowest)"
 msgstr "雙曲線（品質最好但最慢）"
 
-#: ../src/preferences.cc:897
+#: ../src/preferences.cc:901
 msgid "Ask"
 msgstr ""
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Primary"
 msgstr ""
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Clipboard"
 msgstr ""
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Both"
 msgstr ""
 
-#: ../src/preferences.cc:957
+#: ../src/preferences.cc:961
 msgid "Geometric"
 msgstr ""
 
-#: ../src/preferences.cc:957
+#: ../src/preferences.cc:961
 msgid "Arithmetic"
 msgstr ""
 
-#: ../src/preferences.cc:1055
+#: ../src/preferences.cc:1059
 msgid "Custom"
 msgstr "自訂"
 
 # src/preferences.cc:660
 #  short, long                  callback,               extra, prefer,description
-#: ../src/preferences.cc:1134
+#: ../src/preferences.cc:1138
 #, fuzzy
 msgid "Single image"
 msgstr "下個圖像"
 
-#: ../src/preferences.cc:1135
+#: ../src/preferences.cc:1139
 msgid "Anaglyph Red-Cyan"
 msgstr ""
 
-#: ../src/preferences.cc:1136
+#: ../src/preferences.cc:1140
 msgid "Anaglyph Green-Magenta"
 msgstr ""
 
-#: ../src/preferences.cc:1137
+#: ../src/preferences.cc:1141
 msgid "Anaglyph Yellow-Blue"
 msgstr ""
 
-#: ../src/preferences.cc:1138
+#: ../src/preferences.cc:1142
 msgid "Anaglyph Gray Red-Cyan"
 msgstr ""
 
-#: ../src/preferences.cc:1139
+#: ../src/preferences.cc:1143
 msgid "Anaglyph Gray Green-Magenta"
 msgstr ""
 
-#: ../src/preferences.cc:1140
+#: ../src/preferences.cc:1144
 msgid "Anaglyph Gray Yellow-Blue"
 msgstr ""
 
-#: ../src/preferences.cc:1141
+#: ../src/preferences.cc:1145
 msgid "Anaglyph Dubois Red-Cyan"
 msgstr ""
 
-#: ../src/preferences.cc:1142
+#: ../src/preferences.cc:1146
 msgid "Anaglyph Dubois Green-Magenta"
 msgstr ""
 
-#: ../src/preferences.cc:1143
+#: ../src/preferences.cc:1147
 msgid "Anaglyph Dubois Yellow-Blue"
 msgstr ""
 
-#: ../src/preferences.cc:1145
+#: ../src/preferences.cc:1149
 msgid "Side by Side Half size"
 msgstr ""
 
 # src/utilops.cc:989
-#: ../src/preferences.cc:1146
+#: ../src/preferences.cc:1150
 #, fuzzy
 msgid "Top - Bottom"
 msgstr "底端:"
 
-#: ../src/preferences.cc:1147
+#: ../src/preferences.cc:1151
 msgid "Top - Bottom Half size"
 msgstr ""
 
-#: ../src/preferences.cc:1177 ../src/preferences.cc:4109
+#: ../src/preferences.cc:1181 ../src/preferences.cc:4088
 msgid "Fixed position"
 msgstr ""
 
-#: ../src/preferences.cc:1198
+#: ../src/preferences.cc:1202
 #, fuzzy
 msgid "Mirror left image"
 msgstr "第一個影像"
 
 # src/preferences.cc:660
 #  short, long                  callback,               extra, prefer,description
-#: ../src/preferences.cc:1201
+#: ../src/preferences.cc:1205
 #, fuzzy
 msgid "Flip left image"
 msgstr "下個圖像"
 
-#: ../src/preferences.cc:1204
+#: ../src/preferences.cc:1208
 #, fuzzy
 msgid "Mirror right image"
 msgstr "第一個影像"
 
-#: ../src/preferences.cc:1207
+#: ../src/preferences.cc:1211
 #, fuzzy
 msgid "Flip right image"
 msgstr "第一個影像"
 
-#: ../src/preferences.cc:1209
+#: ../src/preferences.cc:1213
 msgid "Swap left and right images"
 msgstr ""
 
-#: ../src/preferences.cc:1211
+#: ../src/preferences.cc:1215
 msgid "Disable stereo mode on single image source"
 msgstr ""
 
 # src/utilops.cc:707
-#: ../src/preferences.cc:1334 ../src/preferences.cc:1337
+#: ../src/preferences.cc:1304 ../src/preferences.cc:1307
 msgid "Reset filters"
 msgstr "重設過濾器"
 
-#: ../src/preferences.cc:1338
+#: ../src/preferences.cc:1308
 msgid ""
 "This will reset the file filters to the defaults.\n"
 "Continue?"
@@ -9240,19 +9230,19 @@ msgstr ""
 "是否繼續?"
 
 # src/preferences.cc:163 src/preferences.cc:604
-#: ../src/preferences.cc:1365 ../src/preferences.cc:1368 ../src/trash.cc:260
+#: ../src/preferences.cc:1335 ../src/preferences.cc:1338 ../src/trash.cc:260
 msgid "Clear trash"
 msgstr "清除垃圾桶"
 
-#: ../src/preferences.cc:1369
+#: ../src/preferences.cc:1339
 msgid "This will remove the trash contents."
 msgstr "這樣將會移除垃圾桶中的內容。"
 
-#: ../src/preferences.cc:1403 ../src/preferences.cc:1406
+#: ../src/preferences.cc:1373 ../src/preferences.cc:1376
 msgid "Reset image overlay template string"
 msgstr ""
 
-#: ../src/preferences.cc:1407
+#: ../src/preferences.cc:1377
 #, fuzzy
 msgid ""
 "This will reset the image overlay template string to the default.\n"
@@ -9261,48 +9251,48 @@ msgstr ""
 "這樣將會重設檔案過濾器成預設值。\n"
 "是否繼續?"
 
-#: ../src/preferences.cc:1436
+#: ../src/preferences.cc:1406
 #, fuzzy
 msgid "Image Overlay Font"
 msgstr "影像搜尋 - Geeqie"
 
-#: ../src/preferences.cc:1483
+#: ../src/preferences.cc:1453
 #, fuzzy
 msgid "Image Overlay Text Color"
 msgstr "影像搜尋 - Geeqie"
 
-#: ../src/preferences.cc:1500
+#: ../src/preferences.cc:1470
 #, fuzzy
 msgid "Image Overlay Background Color"
 msgstr "黑色背景"
 
-#: ../src/preferences.cc:1754
+#: ../src/preferences.cc:1724
 msgid "No conflicting shortcuts."
 msgstr ""
 
 # src/menu.cc:773
-#: ../src/preferences.cc:1762
+#: ../src/preferences.cc:1732
 #, fuzzy
 msgid "Shortcut conflicts"
 msgstr "捷徑鍵(_K)"
 
-#: ../src/preferences.cc:1782
+#: ../src/preferences.cc:1752
 msgid "The following keyboard shortcuts have conflicting assignments:"
 msgstr ""
 
 # src/collect-dlg.cc:59
-#: ../src/preferences.cc:1892
+#: ../src/preferences.cc:1862
 #, fuzzy
 msgid "Invalid shortcut"
 msgstr "資料夾無效"
 
-#: ../src/preferences.cc:1892
+#: ../src/preferences.cc:1862
 msgid ""
 "The shortcut must use GTK accelerator syntax. Separate multiple shortcuts "
 "with semicolons."
 msgstr ""
 
-#: ../src/preferences.cc:1913
+#: ../src/preferences.cc:1883
 #, c-format
 msgid ""
 "The shortcut is already assigned to:\n"
@@ -9312,18 +9302,18 @@ msgid ""
 msgstr ""
 
 # src/menu.cc:773
-#: ../src/preferences.cc:1938
+#: ../src/preferences.cc:1908
 #, fuzzy
 msgid "Unable to replace keyboard shortcuts"
 msgstr "捷徑鍵(_K)"
 
 # src/menu.cc:773
-#: ../src/preferences.cc:1944 ../src/preferences.cc:1945
+#: ../src/preferences.cc:1914 ../src/preferences.cc:1915
 #, fuzzy
 msgid "Replace keyboard shortcuts?"
 msgstr "捷徑鍵(_K)"
 
-#: ../src/preferences.cc:1946
+#: ../src/preferences.cc:1916
 msgid ""
 "Restore the keyboard shortcuts from Geeqie v2.9, including your saved custom "
 "shortcuts if the old accels file is available? Commands introduced later "
@@ -9334,313 +9324,313 @@ msgid ""
 "effect immediately, even if you cancel Preferences."
 msgstr ""
 
-#: ../src/preferences.cc:2086
+#: ../src/preferences.cc:2056
 msgid ""
 "Hexadecimal representation of a Unicode character. A list of all Unicode "
 "characters may be found on the Internet."
 msgstr ""
 
-#: ../src/preferences.cc:2094 ../src/preferences.cc:2410
+#: ../src/preferences.cc:2064 ../src/preferences.cc:2380
 #, fuzzy
 msgid "Default"
 msgstr "還原預設值"
 
-#: ../src/preferences.cc:2101
+#: ../src/preferences.cc:2071
 msgid "Display selected character"
 msgstr ""
 
 #
 # src/preferences.cc:597
-#: ../src/preferences.cc:2133 ../src/preferences.cc:2431
+#: ../src/preferences.cc:2103 ../src/preferences.cc:2401
 msgid "Quality:"
 msgstr "品質："
 
-#: ../src/preferences.cc:2135
+#: ../src/preferences.cc:2105
 msgid "Thumbnail memory (MiB):"
 msgstr ""
 
-#: ../src/preferences.cc:2139
+#: ../src/preferences.cc:2109
 #, fuzzy
 msgid "Custom size: "
 msgstr "自訂印表機:"
 
-#: ../src/preferences.cc:2140
+#: ../src/preferences.cc:2110
 #, fuzzy
 msgid "Width:"
 msgstr "寬度"
 
-#: ../src/preferences.cc:2141 ../src/print.cc:619
+#: ../src/preferences.cc:2111 ../src/print.cc:619
 #, fuzzy
 msgid "Height:"
 msgstr "高度"
 
 # src/preferences.cc:610
-#: ../src/preferences.cc:2143
+#: ../src/preferences.cc:2113
 #, fuzzy
 msgid "Cache thumbnails and sim. files"
 msgstr "將預覽小圖儲存在 .thumbnails"
 
-#: ../src/preferences.cc:2151
+#: ../src/preferences.cc:2121
 #, fuzzy
 msgid "Use Geeqie thumbnail style and cache"
 msgstr "使用共享的預覽小圖快取區"
 
-#: ../src/preferences.cc:2160
+#: ../src/preferences.cc:2130
 #, fuzzy
 msgid "Store thumbnails local to image folder (non-standard)"
 msgstr "將產生的預覽小圖存於影像檔所在的資料夾"
 
-#: ../src/preferences.cc:2167
+#: ../src/preferences.cc:2137
 msgid "Use standard thumbnail style and cache, shared with other applications"
 msgstr ""
 
-#: ../src/preferences.cc:2173 ../src/preferences.cc:2180
+#: ../src/preferences.cc:2143 ../src/preferences.cc:2150
 #, fuzzy
 msgid "Use Geeqie thumbnail style and custom folder"
 msgstr "使用共享的預覽小圖快取區"
 
 # src/ui-pathsel.cc:398 src/utilops.cc:760
-#: ../src/preferences.cc:2182
+#: ../src/preferences.cc:2152
 #, fuzzy
 msgid "Parent folder"
 msgstr "刪除檔案?"
 
-#: ../src/preferences.cc:2183
+#: ../src/preferences.cc:2153
 msgid ""
 "Choose a parent folder. Geeqie creates a dedicated geeqie-cache subfolder "
 "for thumbnails and similarity data. Shared thumbnails keep their standard "
 "location. Existing cache files are not moved."
 msgstr ""
 
-#: ../src/preferences.cc:2186
+#: ../src/preferences.cc:2156
 msgid "Use EXIF thumbnails when available (EXIF thumbnails may be outdated)"
 msgstr ""
 
 # src/menu.cc:526
-#: ../src/preferences.cc:2189
+#: ../src/preferences.cc:2159
 #, fuzzy
 msgid "Thumbnail color management"
 msgstr "排列管理員(_M)"
 
-#: ../src/preferences.cc:2193
+#: ../src/preferences.cc:2163
 msgid "Use embedded metadata in video files as thumbnails when available"
 msgstr ""
 
 # src/ui-pathsel.cc:697
-#: ../src/preferences.cc:2199
+#: ../src/preferences.cc:2169
 #, fuzzy
 msgid "Color labels"
 msgstr "所有檔案"
 
-#: ../src/preferences.cc:2200
+#: ../src/preferences.cc:2170
 msgid "Show color labels"
 msgstr ""
 
-#: ../src/preferences.cc:2201
+#: ../src/preferences.cc:2171
 msgid "Stored label text for each color:"
 msgstr ""
 
-#: ../src/preferences.cc:2217
+#: ../src/preferences.cc:2187
 msgid "Star character: "
 msgstr ""
 
-#: ../src/preferences.cc:2219
+#: ../src/preferences.cc:2189
 msgid "Rejected character: "
 msgstr ""
 
 #
 # src/preferences.cc:615
-#: ../src/preferences.cc:2224
+#: ../src/preferences.cc:2194
 msgid "Slide show"
 msgstr "投影片"
 
 # src/preferences.cc:628
-#: ../src/preferences.cc:2235
+#: ../src/preferences.cc:2205
 #, fuzzy
 msgid "Delay between image change hrs:mins:secs.dec"
 msgstr "每次變換圖像前的停頓秒數:"
 
 #
 # src/preferences.cc:645
-#: ../src/preferences.cc:2251
+#: ../src/preferences.cc:2221
 msgid "Random"
 msgstr "隨機"
 
 #
 # src/preferences.cc:647
-#: ../src/preferences.cc:2252
+#: ../src/preferences.cc:2222
 msgid "Repeat"
 msgstr "重複"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 msgid "Cross-fade"
 msgstr ""
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide right"
 msgstr "上右"
 
 # src/ui-pathsel.cc:402 src/ui-pathsel.cc:461 src/utilops.cc:711
 # src/utilops.cc:764
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide left"
 msgstr "上左"
 
 #
 # src/preferences.cc:615
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide up"
 msgstr "投影片"
 
 #
 # src/preferences.cc:615
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide down"
 msgstr "投影片"
 
-#: ../src/preferences.cc:2255
+#: ../src/preferences.cc:2225
 msgid "Slide left/right"
 msgstr ""
 
 #
 # src/preferences.cc:615
-#: ../src/preferences.cc:2255
+#: ../src/preferences.cc:2225
 #, fuzzy
 msgid "Slide up/down"
 msgstr "投影片"
 
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 msgid "Over up"
 msgstr ""
 
 # src/utilops.cc:601
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over down"
 msgstr "往下移動(_D)"
 
 # src/collect-dlg.cc:69
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over left"
 msgstr "覆寫檔案"
 
 # src/collect-dlg.cc:73 src/utilops.cc:463 src/utilops.cc:830 src/utilops.cc:1036
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over right"
 msgstr "覆寫(_O)"
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 msgid "Under up"
 msgstr ""
 
 # src/utilops.cc:601
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 #, fuzzy
 msgid "Under down"
 msgstr "往下移動(_D)"
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 msgid "Under left"
 msgstr ""
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 #, fuzzy
 msgid "Under right"
 msgstr "中心加權"
 
 # src/utilops.cc:601
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over up/down"
 msgstr "往下移動(_D)"
 
 # src/utilops.cc:601
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over down/up"
 msgstr "往下移動(_D)"
 
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 msgid "Over left/right"
 msgstr ""
 
 # src/collect-dlg.cc:73 src/utilops.cc:463 src/utilops.cc:830 src/utilops.cc:1036
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over right/left"
 msgstr "覆寫(_O)"
 
 # src/preferences.cc:676
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 #, fuzzy
 msgid "Rotate left"
 msgstr "平順的切換影像"
 
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 #, fuzzy
 msgid "Rotate right"
 msgstr "下右"
 
 # src/preferences.cc:676
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 #, fuzzy
 msgid "Rotate left/right"
 msgstr "平順的切換影像"
 
 # src/dupe.cc:1655 src/dupe.cc:1944
-#: ../src/preferences.cc:2263
+#: ../src/preferences.cc:2233
 #, fuzzy
 msgid "Transition:"
 msgstr "方向:"
 
-#: ../src/preferences.cc:2268
+#: ../src/preferences.cc:2238
 #, fuzzy
 msgid "Transition duration (milliseconds):"
 msgstr "曝光補償"
 
-#: ../src/preferences.cc:2281
+#: ../src/preferences.cc:2251
 msgid ""
 "Animate automatic slide changes after the next image is ready. Paired "
 "directions alternate between slides. Manual navigation cancels the "
 "transition."
 msgstr ""
 
-#: ../src/preferences.cc:2285
+#: ../src/preferences.cc:2255
 msgid "Image loading and caching"
 msgstr ""
 
 #
 # src/preferences.cc:735
-#: ../src/preferences.cc:2287
+#: ../src/preferences.cc:2257
 #, fuzzy
 msgid "Decoded image cache size (MiB):"
 msgstr "緩衝區大小（每個圖像佔多少 Mb）："
 
 #
 # src/preferences.cc:735
-#: ../src/preferences.cc:2289
+#: ../src/preferences.cc:2259
 #, fuzzy
 msgid "Display tile cache per image (MiB):"
 msgstr "緩衝區大小（每個圖像佔多少 Mb）："
 
-#: ../src/preferences.cc:2292
+#: ../src/preferences.cc:2262
 msgid ""
 "Maximum memory used to cache rendered image tiles for each image view. "
 "Larger values may improve panning and repaint performance, particularly on "
 "high-resolution displays. A value of 64 MiB is recommended."
 msgstr ""
 
-#: ../src/preferences.cc:2293
+#: ../src/preferences.cc:2263
 msgid "JPEG decode memory limit (MiB):"
 msgstr ""
 
-#: ../src/preferences.cc:2296
+#: ../src/preferences.cc:2266
 msgid ""
 "Maximum estimated memory for decoding one JPEG image. Increase this to open "
 "very large images. Additional memory is needed for rendering, caches, and "
@@ -9649,16 +9639,16 @@ msgstr ""
 
 #
 # src/preferences.cc:660
-#: ../src/preferences.cc:2297
+#: ../src/preferences.cc:2267
 #, fuzzy
 msgid "Preload nearby images"
 msgstr "預先載入下個圖像"
 
-#: ../src/preferences.cc:2300
+#: ../src/preferences.cc:2270
 msgid "Preload until cache is full"
 msgstr ""
 
-#: ../src/preferences.cc:2303
+#: ../src/preferences.cc:2273
 msgid ""
 "Preload images in the navigation direction until the decoded image cache "
 "budget is reached or no more images remain. The entire folder may not fit. "
@@ -9666,38 +9656,38 @@ msgid ""
 msgstr ""
 
 # src/preferences.cc:676
-#: ../src/preferences.cc:2304
+#: ../src/preferences.cc:2274
 #, fuzzy
 msgid "Images to preload:"
 msgstr "影像檔"
 
 # src/menu.cc:1077
-#: ../src/preferences.cc:2309
+#: ../src/preferences.cc:2279
 msgid "Refresh on file change"
 msgstr "檔案改變時，重新整理檔案列表"
 
 # src/ui-pathsel.cc:697
-#: ../src/preferences.cc:2315
+#: ../src/preferences.cc:2285
 #, fuzzy
 msgid "Color scheme"
 msgstr "所有檔案"
 
 # src/utilops.cc:989
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 #, fuzzy
 msgid "Follow desktop"
 msgstr "桌面："
 
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 #, fuzzy
 msgid "Light"
 msgstr "光源"
 
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 msgid "Dark"
 msgstr ""
 
-#: ../src/preferences.cc:2321
+#: ../src/preferences.cc:2291
 msgid ""
 "Choose the interface color scheme. A command-line override remains active "
 "until Geeqie exits. Custom themes may not provide both variants."
@@ -9705,140 +9695,140 @@ msgstr ""
 
 #
 # src/preferences.cc:930
-#: ../src/preferences.cc:2331
+#: ../src/preferences.cc:2301
 #, fuzzy
 msgid "Menu style"
 msgstr "名稱"
 
-#: ../src/preferences.cc:2333
+#: ../src/preferences.cc:2303
 msgid ""
 "☰ style menu button (NOTE! Geeqie must be restarted for change to take "
 "effect)"
 msgstr ""
 
-#: ../src/preferences.cc:2335
+#: ../src/preferences.cc:2305
 msgid ""
 "Use a ☰ style menu button instead of the classic style across the top of the "
 "frame"
 msgstr ""
 
 # src/menu.cc:754
-#: ../src/preferences.cc:2339
+#: ../src/preferences.cc:2309
 #, fuzzy
 msgid "Expand toolbar"
 msgstr "隱藏工具列(_B)"
 
-#: ../src/preferences.cc:2341
+#: ../src/preferences.cc:2311
 msgid ""
 "Expand menu/toolbar (NOTE! Geeqie must be restarted for change to take "
 "effect)"
 msgstr ""
 
-#: ../src/preferences.cc:2343
+#: ../src/preferences.cc:2313
 msgid "Expand the menu/toolbar to the full width of the window"
 msgstr ""
 
 #
 # src/preferences.cc:930
-#: ../src/preferences.cc:2349
+#: ../src/preferences.cc:2319
 #, fuzzy
 msgid "Menu bar"
 msgstr "名稱"
 
 # src/preferences.cc:368
-#: ../src/preferences.cc:2352
+#: ../src/preferences.cc:2322
 #, fuzzy
 msgid "Tool bar"
 msgstr "工具"
 
-#: ../src/preferences.cc:2355
+#: ../src/preferences.cc:2325
 #, fuzzy
 msgid "Status bar"
 msgstr "狀態"
 
-#: ../src/preferences.cc:2357
+#: ../src/preferences.cc:2327
 msgid ""
 "The Hide Selectable Bars menu item (default keystroke is control-backtick) "
 "will toggle the display of the bars selected here"
 msgstr ""
 
 # src/ui-pathsel.cc:799
-#: ../src/preferences.cc:2369 ../src/preferences.cc:4399
+#: ../src/preferences.cc:2339 ../src/preferences.cc:4378
 #, fuzzy
 msgid "Timezone database"
 msgstr "檔案日期："
 
-#: ../src/preferences.cc:2377 ../src/preferences.cc:4410
+#: ../src/preferences.cc:2347 ../src/preferences.cc:4389
 msgid "Update"
 msgstr ""
 
-#: ../src/preferences.cc:2377
+#: ../src/preferences.cc:2347
 msgid "Install"
 msgstr ""
 
-#: ../src/preferences.cc:2383
+#: ../src/preferences.cc:2353
 msgid ""
 "No Internet connection!\n"
 "The timezone database is used to display exif time and date\n"
 "corrected for UTC offset and Daylight Saving Time"
 msgstr ""
 
-#: ../src/preferences.cc:2387
+#: ../src/preferences.cc:2357
 msgid ""
 "The timezone database is used to display exif time and date\n"
 "corrected for UTC offset and Daylight Saving Time"
 msgstr ""
 
-#: ../src/preferences.cc:2390
+#: ../src/preferences.cc:2360
 msgid "Download database from: "
 msgstr ""
 
-#: ../src/preferences.cc:2395
+#: ../src/preferences.cc:2365
 msgid "On-line help search engine"
 msgstr ""
 
-#: ../src/preferences.cc:2401
+#: ../src/preferences.cc:2371
 msgid ""
 "The format varies between search engines, e.g the format may be:\n"
 "https://www.search_engine.com/search?q=site:geeqie.org/help\n"
 "https://www.search_engine.com/?q=site:geeqie.org/help"
 msgstr ""
 
-#: ../src/preferences.cc:2433
+#: ../src/preferences.cc:2403
 msgid "Two pass rendering (apply HQ zoom and color correction in second pass)"
 msgstr ""
 
 #
 # src/preferences.cc:751
-#: ../src/preferences.cc:2437
+#: ../src/preferences.cc:2407
 msgid "Zoom increment:"
 msgstr "每步縮放比例："
 
 #
 # src/img-view.cc:790 src/menu.cc:945 src/menu.cc:1081
-#: ../src/preferences.cc:2444
+#: ../src/preferences.cc:2414
 #, fuzzy
 msgid "Zoom style:"
 msgstr "拉遠"
 
-#: ../src/preferences.cc:2451
+#: ../src/preferences.cc:2421
 #, no-c-format
 msgid ""
 "A keyboard shortcut for this option can be assigned in Preferences → "
 "Keyboard using the action ‘Use nearest-neighbor sampling above 200% zoom’."
 msgstr ""
 
-#: ../src/preferences.cc:2453
+#: ../src/preferences.cc:2423
 msgid "Allow panning beyond image edges"
 msgstr ""
 
 # src/preferences.cc:729
-#: ../src/preferences.cc:2459
+#: ../src/preferences.cc:2429
 #, fuzzy
 msgid "Allow enlargement of image (max. size in %)"
 msgstr "選用「圖像符合視窗尺寸」時，圖像可超過原來尺寸"
 
-#: ../src/preferences.cc:2467
+#: ../src/preferences.cc:2437
 #, no-c-format
 msgid ""
 "Enable this to allow Geeqie to increase the image size for images that are "
@@ -9847,12 +9837,12 @@ msgid ""
 "100% is full-size."
 msgstr ""
 
-#: ../src/preferences.cc:2470
+#: ../src/preferences.cc:2440
 #, c-format
 msgid "Virtual window size (%% of actual window):"
 msgstr ""
 
-#: ../src/preferences.cc:2477
+#: ../src/preferences.cc:2447
 msgid ""
 "This value will set the virtual size of the window when 'Fit image to "
 "window' is set. Instead of using the actual size of the window, the "
@@ -9862,22 +9852,22 @@ msgid ""
 msgstr ""
 
 # src/preferences.cc:368
-#: ../src/preferences.cc:2479
+#: ../src/preferences.cc:2449
 #, fuzzy
 msgid "Tile size"
 msgstr "檔案大小："
 
 # src/ui-pathsel.cc:799
-#: ../src/preferences.cc:2482
+#: ../src/preferences.cc:2452
 #, fuzzy
 msgid "Pixels"
 msgstr "檔案格式:"
 
-#: ../src/preferences.cc:2482
+#: ../src/preferences.cc:2452
 msgid "(Requires restart)"
 msgstr ""
 
-#: ../src/preferences.cc:2486
+#: ../src/preferences.cc:2456
 msgid ""
 "This value changes the size of the tiles large images are split into. "
 "Increasing the size of the tiles will reduce the tiling effect seen on image "
@@ -9886,122 +9876,122 @@ msgid ""
 msgstr ""
 
 # src/collect-dlg.cc:182
-#: ../src/preferences.cc:2488
+#: ../src/preferences.cc:2458
 msgid "Appearance"
 msgstr "外觀"
 
-#: ../src/preferences.cc:2490
+#: ../src/preferences.cc:2460
 #, fuzzy
 msgid "Use custom border color in window mode"
 msgstr "自訂印表機"
 
-#: ../src/preferences.cc:2493
+#: ../src/preferences.cc:2463
 msgid "Use custom border color in fullscreen mode"
 msgstr ""
 
-#: ../src/preferences.cc:2496
+#: ../src/preferences.cc:2466
 #, fuzzy
 msgid "Border color"
 msgstr "黑色背景"
 
-#: ../src/preferences.cc:2497
+#: ../src/preferences.cc:2467
 msgid "Alpha channel color 1"
 msgstr ""
 
-#: ../src/preferences.cc:2498
+#: ../src/preferences.cc:2468
 msgid "Alpha channel color 2"
 msgstr ""
 
 # src/preferences.cc:773
-#: ../src/preferences.cc:2563
+#: ../src/preferences.cc:2533
 msgid "Windows"
 msgstr "視窗"
 
-#: ../src/preferences.cc:2565
+#: ../src/preferences.cc:2535
 msgid "State"
 msgstr "狀態"
 
-#: ../src/preferences.cc:2567
+#: ../src/preferences.cc:2537
 msgid "Restore previous windows and layout"
 msgstr ""
 
-#: ../src/preferences.cc:2569
+#: ../src/preferences.cc:2539
 msgid ""
 "Restore open windows, their normal sizes and maximized states, layouts, and "
 "floating or hidden tools at the next startup"
 msgstr ""
 
 # src/preferences.cc:782
-#: ../src/preferences.cc:2576
+#: ../src/preferences.cc:2546
 #, fuzzy
 msgid "Remember window workspace"
 msgstr "記下視窗位置"
 
-#: ../src/preferences.cc:2578
+#: ../src/preferences.cc:2548
 msgid "Restore each window on its previous workspace (X11 only)"
 msgstr ""
 
 # src/preferences.cc:782
-#: ../src/preferences.cc:2586
+#: ../src/preferences.cc:2556
 #, fuzzy
 msgid "Remember window monitor"
 msgstr "記下視窗位置"
 
-#: ../src/preferences.cc:2588
+#: ../src/preferences.cc:2558
 msgid ""
-"Restore the main window on the monitor it was last used on, with the size it "
-"had there"
+"Restore the main window on the monitor it was last used on, with the size "
+"and divider proportions it had there"
 msgstr ""
 
-#: ../src/preferences.cc:2592
+#: ../src/preferences.cc:2562
 msgid "Restore main-window fullscreen state"
 msgstr ""
 
-#: ../src/preferences.cc:2594
+#: ../src/preferences.cc:2564
 msgid ""
 "Open the main window in fullscreen when it was fullscreen at the end of the "
 "last session"
 msgstr ""
 
-#: ../src/preferences.cc:2597
+#: ../src/preferences.cc:2567
 msgid "Keep sidebars with floating tools"
 msgstr ""
 
 # src/preferences.cc:782
-#: ../src/preferences.cc:2600
+#: ../src/preferences.cc:2570
 #, fuzzy
 msgid "Remember dialog sizes"
 msgstr "記下視窗位置"
 
-#: ../src/preferences.cc:2602
+#: ../src/preferences.cc:2572
 msgid ""
 "Remember dialog sizes independently of window restoration; dialog placement "
 "is controlled by the window manager"
 msgstr ""
 
 # src/preferences.cc:782
-#: ../src/preferences.cc:2604
+#: ../src/preferences.cc:2574
 #, fuzzy
 msgid "Hide window decorations"
 msgstr "記下視窗位置"
 
-#: ../src/preferences.cc:2606
+#: ../src/preferences.cc:2576
 msgid ""
 "Remove borders and title bar from windows. A restart of Geeqie is required "
 "for this feature to take effect on the main layout window"
 msgstr ""
 
 # src/menu.cc:711
-#: ../src/preferences.cc:2608
+#: ../src/preferences.cc:2578
 #, fuzzy
 msgid "Show window IDs"
 msgstr "新視窗(_W)"
 
-#: ../src/preferences.cc:2612
+#: ../src/preferences.cc:2582
 msgid "Use current layout for default: "
 msgstr ""
 
-#: ../src/preferences.cc:2619
+#: ../src/preferences.cc:2589
 msgid ""
 "Current window layout\n"
 "has been set as default"
@@ -10009,105 +9999,118 @@ msgstr ""
 
 #
 # src/preferences.cc:787
-#: ../src/preferences.cc:2625
+#: ../src/preferences.cc:2595
 msgid "Fit window to image when tools are hidden/floating"
 msgstr "當工具隱藏/浮動時令圖像符合視窗尺寸"
 
 # src/preferences.cc:794
-#: ../src/preferences.cc:2629
+#: ../src/preferences.cc:2599
 msgid "Limit size when auto-sizing window (%):"
 msgstr "自動調整視窗大小時不超過 (%)"
 
 # src/img-view.cc:837 src/menu.cc:1001
-#: ../src/preferences.cc:2636
+#: ../src/preferences.cc:2606
 #, fuzzy
 msgid "Fullscreen image view"
 msgstr "全螢幕"
 
 # src/preferences.cc:676
-#: ../src/preferences.cc:2642
+#: ../src/preferences.cc:2612
 msgid "Smooth image flip"
 msgstr "平順的切換影像"
 
-#: ../src/preferences.cc:2644
+#: ../src/preferences.cc:2614
 msgid "Disable screen saver"
 msgstr "關閉螢幕保護程式"
 
-#: ../src/preferences.cc:2670
+#
+# src/ui-pathsel.cc:764
+#: ../src/preferences.cc:2621
+#, fuzzy
+msgid "Show in the current space"
+msgstr "顯示隱藏檔案"
+
+#: ../src/preferences.cc:2623
+msgid ""
+"Cover the monitor in the current space instead of opening a separate "
+"fullscreen space, which avoids the macOS space animations"
+msgstr ""
+
+#: ../src/preferences.cc:2649
 msgid "Image overlay template"
 msgstr ""
 
-#: ../src/preferences.cc:2688 ../src/print.cc:324
+#: ../src/preferences.cc:2667 ../src/print.cc:324
 msgid "Extensive formatting options are shown in the Help file"
 msgstr ""
 
 # src/preferences.cc:400
-#: ../src/preferences.cc:2694 ../src/print.cc:352 ../src/print.cc:413
+#: ../src/preferences.cc:2673 ../src/print.cc:352 ../src/print.cc:413
 msgid "Font"
 msgstr "字型"
 
-#: ../src/preferences.cc:2696
+#: ../src/preferences.cc:2675
 msgid "Text"
 msgstr "文字"
 
-#: ../src/preferences.cc:2699
+#: ../src/preferences.cc:2678
 #, fuzzy
 msgid "Background"
 msgstr "黑色背景"
 
-#: ../src/preferences.cc:2708 ../src/preferences.cc:2987
-#: ../src/preferences.cc:4018
+#: ../src/preferences.cc:2687 ../src/preferences.cc:2966
+#: ../src/preferences.cc:3997
 msgid "Defaults"
 msgstr "還原預設值"
 
-#: ../src/preferences.cc:2725
+#: ../src/preferences.cc:2704
 msgid "OSD"
 msgstr ""
 
-#: ../src/preferences.cc:2747
+#: ../src/preferences.cc:2726
 msgid "Exif, XMP or IPTC tags"
 msgstr ""
 
 # src/dupe.cc:1655 src/dupe.cc:1944
-#: ../src/preferences.cc:2750
+#: ../src/preferences.cc:2729
 #, fuzzy
 msgid "%Exif.Image.Orientation%"
 msgstr "方位"
 
-#: ../src/preferences.cc:2754
+#: ../src/preferences.cc:2733
 msgid "Field separators"
 msgstr ""
 
-#: ../src/preferences.cc:2757
+#: ../src/preferences.cc:2736
 msgid ""
 "Separator shown only if both fields are non-null:\n"
 "%formatted.ShutterSpeed%|%formatted.ISOSpeedRating%"
 msgstr ""
 
-#: ../src/preferences.cc:2761
+#: ../src/preferences.cc:2740
 msgid "Field maximum length"
 msgstr ""
 
-#: ../src/preferences.cc:2764
+#: ../src/preferences.cc:2743
 msgid "%path:39%"
 msgstr ""
 
-#: ../src/preferences.cc:2768
+#: ../src/preferences.cc:2747
 msgid "Pre- and post- text"
 msgstr ""
 
-#: ../src/preferences.cc:2771
+#: ../src/preferences.cc:2750
 msgid ""
 "Text shown only if the field is non-null:\n"
 "%formatted.Aperture:F no. * setting%\n"
 " %formatted.Aperture:10:F no. * setting%"
 msgstr ""
 
-#: ../src/preferences.cc:2775
+#: ../src/preferences.cc:2754
 msgid "Pango markup"
 msgstr ""
 
-#: ../src/preferences.cc:2778
+#: ../src/preferences.cc:2757
 msgid ""
 "<b>bold</b>\n"
 "<u>underline</u>\n"
@@ -10117,213 +10120,213 @@ msgstr ""
 
 #
 # src/ui-pathsel.cc:764
-#: ../src/preferences.cc:2916
+#: ../src/preferences.cc:2895
 #, fuzzy
 msgid "File Filters"
 msgstr "顯示隱藏檔案"
 
-#: ../src/preferences.cc:2920
+#: ../src/preferences.cc:2899
 msgid "Show hidden files or folders"
 msgstr ""
 
-#: ../src/preferences.cc:2922
+#: ../src/preferences.cc:2901
 msgid "Use dot prefix as hidden file indicator"
 msgstr ""
 
 # src/ui-pathsel.cc:398 src/utilops.cc:760
-#: ../src/preferences.cc:2924
+#: ../src/preferences.cc:2903
 #, fuzzy
 msgid "Show current folder (.)"
 msgstr "刪除檔案?"
 
-#: ../src/preferences.cc:2926
+#: ../src/preferences.cc:2905
 msgid "Show parent folder (..)"
 msgstr ""
 
-#: ../src/preferences.cc:2928
+#: ../src/preferences.cc:2907
 msgid "Case sensitive sort (Search and Collection windows, and tab completion)"
 msgstr ""
 
 # src/preferences.cc:823
-#: ../src/preferences.cc:2929
+#: ../src/preferences.cc:2908
 #, fuzzy
 msgid "Disable file extension checks"
 msgstr "關閉檔案過濾器"
 
 # src/preferences.cc:823
-#: ../src/preferences.cc:2932
+#: ../src/preferences.cc:2911
 msgid "Disable File Filtering"
 msgstr "關閉檔案過濾器"
 
-#: ../src/preferences.cc:2936
+#: ../src/preferences.cc:2915
 msgid "Grouping sidecar extensions"
 msgstr ""
 
 # src/ui-pathsel.cc:799
-#: ../src/preferences.cc:2942
+#: ../src/preferences.cc:2921
 msgid "File types"
 msgstr "檔案型式"
 
 # src/preferences.cc:823
-#: ../src/preferences.cc:2944
+#: ../src/preferences.cc:2923
 #, fuzzy
 msgid "Search file extensions"
 msgstr "關閉檔案過濾器"
 
-#: ../src/preferences.cc:2968
+#: ../src/preferences.cc:2947
 msgid "Enabled"
 msgstr ""
 
-#: ../src/preferences.cc:2971 ../src/view-file/view-file.cc:2821
+#: ../src/preferences.cc:2950 ../src/view-file/view-file.cc:2821
 msgid "Class"
 msgstr ""
 
-#: ../src/preferences.cc:2972 ../src/preferences.cc:3032
+#: ../src/preferences.cc:2951 ../src/preferences.cc:3011
 msgid "Writable"
 msgstr ""
 
-#: ../src/preferences.cc:2973
+#: ../src/preferences.cc:2952
 msgid "Sidecar is allowed"
 msgstr ""
 
-#: ../src/preferences.cc:3015
+#: ../src/preferences.cc:2994
 msgid "Metadata writing sequence"
 msgstr ""
 
-#: ../src/preferences.cc:3017
+#: ../src/preferences.cc:2996
 msgid "Warning: Geeqie is built without Exiv2. Some options are disabled."
 msgstr ""
 
-#: ../src/preferences.cc:3019
+#: ../src/preferences.cc:2998
 msgid ""
 "When writing metadata, Geeqie will follow these steps, if selected. This "
 "process will stop when the first successful write occurs."
 msgstr ""
 
-#: ../src/preferences.cc:3024
+#: ../src/preferences.cc:3003
 msgid "A flowchart of the sequence is shown in the Help file"
 msgstr ""
 
-#: ../src/preferences.cc:3028
+#: ../src/preferences.cc:3007
 msgid "Step 1"
 msgstr ""
 
-#: ../src/preferences.cc:3028
+#: ../src/preferences.cc:3007
 msgid ""
 "Save metadata in either the image file or the sidecar file, according to the "
 "XMP standard"
 msgstr ""
 
-#: ../src/preferences.cc:3031
+#: ../src/preferences.cc:3010
 msgid "The destination is dependent on the settings in the "
 msgstr ""
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid " and "
 msgstr ""
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid "Sidecar Is Allowed"
 msgstr ""
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid " columns of the File Filters tab)"
 msgstr ""
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 msgid "Step 2"
 msgstr ""
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 #, fuzzy
 msgid "Save metadata in the folder"
 msgstr "附屬資料"
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 #, fuzzy
 msgid "local to the image folder (non-standard)"
 msgstr "將產生的預覽小圖存於影像檔所在的資料夾"
 
-#: ../src/preferences.cc:3045
+#: ../src/preferences.cc:3024
 msgid "Step 3"
 msgstr ""
 
-#: ../src/preferences.cc:3045
+#: ../src/preferences.cc:3024
 msgid ") Save metadata in Geeqie private directory "
 msgstr ""
 
-#: ../src/preferences.cc:3053
+#: ../src/preferences.cc:3032
 msgid "Step 1 Options:"
 msgstr ""
 
-#: ../src/preferences.cc:3061
+#: ../src/preferences.cc:3040
 msgid ""
 "Store metadata also in IPTC tags (converted according to the IPTC4XMP "
 "standard)"
 msgstr ""
 
-#: ../src/preferences.cc:3062
+#: ../src/preferences.cc:3041
 msgid "A simplified conversion list is in the Help file"
 msgstr ""
 
-#: ../src/preferences.cc:3064
+#: ../src/preferences.cc:3043
 msgid "Warn if the image or sidecar file is not writable"
 msgstr ""
 
-#: ../src/preferences.cc:3066
+#: ../src/preferences.cc:3045
 #, fuzzy
 msgid "Ask before writing to image files"
 msgstr "檔案 %s 寫入失敗"
 
-#: ../src/preferences.cc:3069
+#: ../src/preferences.cc:3048
 msgid "This file naming convention is used by Darktable"
 msgstr ""
 
 # src/utilops.cc:1151
-#: ../src/preferences.cc:3072
+#: ../src/preferences.cc:3051
 #, fuzzy
 msgid "Create sidecar files named"
 msgstr "無法建立資料夾"
 
-#: ../src/preferences.cc:3072
+#: ../src/preferences.cc:3051
 msgid "as opposed to the normal"
 msgstr ""
 
-#: ../src/preferences.cc:3076
+#: ../src/preferences.cc:3055
 msgid "Steps 2 and 3 Option:"
 msgstr ""
 
-#: ../src/preferences.cc:3081
+#: ../src/preferences.cc:3060
 msgid ""
 "Use GQview legacy metadata format instead of XMP (supports only Keywords and "
 "Descriptions)"
 msgstr ""
 
-#: ../src/preferences.cc:3085
+#: ../src/preferences.cc:3064
 msgid "Miscellaneous"
 msgstr "雜項"
 
-#: ../src/preferences.cc:3086
+#: ../src/preferences.cc:3065
 msgid "Write the same description tags to all grouped sidecars"
 msgstr ""
 
-#: ../src/preferences.cc:3087
+#: ../src/preferences.cc:3066
 msgid "See the Help file for a list of the tags used"
 msgstr ""
 
-#: ../src/preferences.cc:3089
+#: ../src/preferences.cc:3068
 msgid "Permit Keywords to be case-sensitive"
 msgstr ""
 
-#: ../src/preferences.cc:3090
+#: ../src/preferences.cc:3069
 msgid "When selected, 'Place' and 'place' are two different keywords"
 msgstr ""
 
-#: ../src/preferences.cc:3092
+#: ../src/preferences.cc:3071
 msgid "Write altered image orientation to the metadata"
 msgstr ""
 
-#: ../src/preferences.cc:3093
+#: ../src/preferences.cc:3072
 msgid ""
 "If checked, the results of orientation commands (Rotate, Mirror and Flip) "
 "issued on an image will be written to metadata\n"
@@ -10331,55 +10334,55 @@ msgid ""
 "will be lost when Geeqie closes"
 msgstr ""
 
-#: ../src/preferences.cc:3101
+#: ../src/preferences.cc:3080
 msgid "Auto-save options"
 msgstr ""
 
-#: ../src/preferences.cc:3103
+#: ../src/preferences.cc:3082
 msgid "Write metadata after timeout"
 msgstr ""
 
-#: ../src/preferences.cc:3108
+#: ../src/preferences.cc:3087
 #, fuzzy
 msgid "Timeout (seconds):"
 msgstr "曝光補償"
 
 # src/preferences.cc:628
-#: ../src/preferences.cc:3110
+#: ../src/preferences.cc:3089
 #, fuzzy
 msgid "Write metadata on image change"
 msgstr "每次變換圖像前的停頓秒數:"
 
-#: ../src/preferences.cc:3112
+#: ../src/preferences.cc:3091
 msgid "Write metadata on directory change"
 msgstr ""
 
 # src/dupe.cc:775
-#: ../src/preferences.cc:3117
+#: ../src/preferences.cc:3096
 #, fuzzy
 msgid "Spelling checks"
 msgstr "正在讀取加總值..."
 
-#: ../src/preferences.cc:3119
+#: ../src/preferences.cc:3098
 msgid "Check spelling - Requires restart"
 msgstr ""
 
-#: ../src/preferences.cc:3120
+#: ../src/preferences.cc:3099
 msgid ""
 "Spelling checks are performed on info sidebar panes Description, Headline "
 "and Title"
 msgstr ""
 
-#: ../src/preferences.cc:3125
+#: ../src/preferences.cc:3104
 #, fuzzy
 msgid "Pre-load metadata"
 msgstr "附屬資料"
 
-#: ../src/preferences.cc:3127
+#: ../src/preferences.cc:3106
 msgid "Read metadata in background"
 msgstr ""
 
-#: ../src/preferences.cc:3128
+#: ../src/preferences.cc:3107
 msgid ""
 "On folder change, read DateTimeOriginal, DateTimeDigitized and Star Rating "
 "in the idle loop.\n"
@@ -10387,117 +10390,117 @@ msgid ""
 "sorting on these items will be slower"
 msgstr ""
 
-#: ../src/preferences.cc:3304 ../src/preferences.cc:3318
+#: ../src/preferences.cc:3283 ../src/preferences.cc:3297
 #, fuzzy
 msgid "Search for keywords"
 msgstr "關鍵字"
 
-#: ../src/preferences.cc:3381
+#: ../src/preferences.cc:3360
 #, fuzzy
 msgid "Edit keywords autocompletion list"
 msgstr "在選取的檔案中加入關鍵字"
 
-#: ../src/preferences.cc:3386
+#: ../src/preferences.cc:3365
 #, fuzzy
 msgid "Search for existing keywords"
 msgstr "關鍵字"
 
-#: ../src/preferences.cc:3459
+#: ../src/preferences.cc:3438
 msgid "Relative Colorimetric"
 msgstr ""
 
-#: ../src/preferences.cc:3461
+#: ../src/preferences.cc:3440
 msgid "Absolute Colorimetric"
 msgstr ""
 
-#: ../src/preferences.cc:3473
+#: ../src/preferences.cc:3452
 msgid ""
 "Refer to the lcms documentation for the defaults used when the selected "
 "Intent is not available"
 msgstr ""
 
 # src/menu.cc:526
-#: ../src/preferences.cc:3490
+#: ../src/preferences.cc:3469
 #, fuzzy
 msgid "Color management"
 msgstr "排列管理員(_M)"
 
 # src/ui-pathsel.cc:697
-#: ../src/preferences.cc:3492
+#: ../src/preferences.cc:3471
 #, fuzzy
 msgid "Input profiles"
 msgstr "所有檔案"
 
-#: ../src/preferences.cc:3500
+#: ../src/preferences.cc:3479
 msgid "Type"
 msgstr ""
 
 #
 # src/preferences.cc:930
-#: ../src/preferences.cc:3503
+#: ../src/preferences.cc:3482
 msgid "Menu name"
 msgstr "名稱"
 
 # src/ui-pathsel.cc:799
-#: ../src/preferences.cc:3506 ../src/search.cc:3199
+#: ../src/preferences.cc:3485 ../src/search.cc:3200
 #, fuzzy
 msgid "File"
 msgstr "檔案:"
 
-#: ../src/preferences.cc:3516
+#: ../src/preferences.cc:3495
 #, c-format
 msgid "Input %d:"
 msgstr ""
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
-#: ../src/preferences.cc:3529 ../src/preferences.cc:3546
+#: ../src/preferences.cc:3508 ../src/preferences.cc:3525
 #, fuzzy
 msgid "Select color profile"
 msgstr "選擇資料夾"
 
 # src/ui-pathsel.cc:697
-#: ../src/preferences.cc:3535
+#: ../src/preferences.cc:3514
 #, fuzzy
 msgid "Screen profile"
 msgstr "所有檔案"
 
-#: ../src/preferences.cc:3539
+#: ../src/preferences.cc:3518
 msgid "Use system display profile when available"
 msgstr ""
 
-#: ../src/preferences.cc:3544
+#: ../src/preferences.cc:3523
 #, fuzzy
 msgid "Screen:"
 msgstr "螢幕"
 
 # src/ui-pathsel.cc:437 src/ui-pathsel.cc:460 src/utilops.cc:944
 # src/utilops.cc:1095
-#: ../src/preferences.cc:3549
+#: ../src/preferences.cc:3528
 #, fuzzy
 msgid "Render Intent:"
 msgstr "產生"
 
-#: ../src/preferences.cc:3604 ../src/preferences.cc:3684
+#: ../src/preferences.cc:3583 ../src/preferences.cc:3663
 msgid "Behavior"
 msgstr "行為"
 
-#: ../src/preferences.cc:3606
+#: ../src/preferences.cc:3585
 #, fuzzy
 msgid "Date and time"
 msgstr "數位化日期"
 
 # src/ui-pathsel.cc:799
-#: ../src/preferences.cc:3608
+#: ../src/preferences.cc:3587
 #, fuzzy
 msgid "Date and time format:"
 msgstr "檔案格式:"
 
-#: ../src/preferences.cc:3611
+#: ../src/preferences.cc:3590
 #, fuzzy
 msgid "Locale default"
 msgstr "還原預設值"
 
-#: ../src/preferences.cc:3612
+#: ../src/preferences.cc:3591
 msgid ""
 "Use POSIX strftime conversions, for example %Y-%m-%d %H:%M:%S. Leave empty "
 "to use the locale default."
@@ -10505,285 +10508,285 @@ msgstr ""
 
 #
 # src/preferences.cc:667
-#: ../src/preferences.cc:3625
+#: ../src/preferences.cc:3604
 #, fuzzy
 msgid "Confirm permanent file delete"
 msgstr "確認刪除檔案"
 
 #
 # src/preferences.cc:667
-#: ../src/preferences.cc:3627
+#: ../src/preferences.cc:3606
 #, fuzzy
 msgid "Confirm move file to Trash"
 msgstr "確認刪除檔案"
 
 #
 # src/preferences.cc:667
-#: ../src/preferences.cc:3629
+#: ../src/preferences.cc:3608
 #, fuzzy
 msgid "Confirm permanent folder delete"
 msgstr "確認刪除檔案"
 
 #
 # src/preferences.cc:667
-#: ../src/preferences.cc:3631
+#: ../src/preferences.cc:3610
 #, fuzzy
 msgid "Confirm move folder to Trash"
 msgstr "確認刪除檔案"
 
 #
 # src/preferences.cc:669
-#: ../src/preferences.cc:3633
+#: ../src/preferences.cc:3612
 msgid "Enable Delete key"
 msgstr "可使用刪除鍵"
 
-#: ../src/preferences.cc:3636
+#: ../src/preferences.cc:3615
 msgid "Use Geeqie trash location"
 msgstr ""
 
-#: ../src/preferences.cc:3659
+#: ../src/preferences.cc:3638
 msgid "Maximum size:"
 msgstr "最大尺寸:"
 
-#: ../src/preferences.cc:3659
+#: ../src/preferences.cc:3638
 #, fuzzy
 msgid "MiB"
 msgstr "MB"
 
-#: ../src/preferences.cc:3661
+#: ../src/preferences.cc:3640
 msgid "Set to 0 for unlimited size"
 msgstr ""
 
-#: ../src/preferences.cc:3673
+#: ../src/preferences.cc:3652
 msgid "Use system Trash bin"
 msgstr ""
 
-#: ../src/preferences.cc:3677
+#: ../src/preferences.cc:3656
 msgid "Use no trash at all"
 msgstr ""
 
-#: ../src/preferences.cc:3686
+#: ../src/preferences.cc:3665
 msgid "Check subfolders for expansion arrows"
 msgstr ""
 
 # src/preferences.cc:658
-#: ../src/preferences.cc:3689
+#: ../src/preferences.cc:3668
 #, fuzzy
 msgid "In-place renaming"
 msgstr "即時更改名稱"
 
-#: ../src/preferences.cc:3692
+#: ../src/preferences.cc:3671
 msgid "List directory view uses single click to enter"
 msgstr ""
 
 # src/collect-dlg.cc:206
-#: ../src/preferences.cc:3695
+#: ../src/preferences.cc:3674
 #, fuzzy
 msgid "Circular selection lists"
 msgstr "圖像集存在"
 
-#: ../src/preferences.cc:3697
+#: ../src/preferences.cc:3676
 msgid "Traverse selection lists in a circular manner"
 msgstr ""
 
-#: ../src/preferences.cc:3699
+#: ../src/preferences.cc:3678
 #, fuzzy
 msgid "Auto next folder"
 msgstr "新資料夾"
 
-#: ../src/preferences.cc:3701
+#: ../src/preferences.cc:3680
 msgid ""
 "Automatically advance to the next folder when reaching the last image in the "
 "current folder"
 msgstr ""
 
-#: ../src/preferences.cc:3703
+#: ../src/preferences.cc:3682
 msgid "Save marks on exit"
 msgstr ""
 
-#: ../src/preferences.cc:3705
+#: ../src/preferences.cc:3684
 msgid ""
 "Note that marks linked to a keyword will be saved irrespective of this "
 "setting"
 msgstr ""
 
-#: ../src/preferences.cc:3707
+#: ../src/preferences.cc:3686
 msgid "Use 'With Rename' as default for Copy/Move dialogs"
 msgstr ""
 
-#: ../src/preferences.cc:3709
+#: ../src/preferences.cc:3688
 msgid "Change the default button for Copy/Move dialogs"
 msgstr ""
 
-#: ../src/preferences.cc:3711
+#: ../src/preferences.cc:3690
 msgid "Permit duplicates in Collections"
 msgstr ""
 
-#: ../src/preferences.cc:3713
+#: ../src/preferences.cc:3692
 msgid "Allow the same image to be in a Collection more than once"
 msgstr ""
 
-#: ../src/preferences.cc:3715
+#: ../src/preferences.cc:3694
 msgid "Hide window in fullscreen"
 msgstr ""
 
-#: ../src/preferences.cc:3717
+#: ../src/preferences.cc:3696
 msgid ""
 "When alt-tabbing, prevent the normal Geeqie window from showing alongside "
 "the fullscreen window"
 msgstr ""
 
 # src/img-view.cc:833 src/menu.cc:1005
-#: ../src/preferences.cc:3719
+#: ../src/preferences.cc:3698
 #, fuzzy
 msgid "Hide OSD in fullscreen"
 msgstr "離開全螢幕模式(_F)"
 
-#: ../src/preferences.cc:3721
+#: ../src/preferences.cc:3700
 msgid "Hide Overlay Screen Display in fullscreen mode"
 msgstr ""
 
-#: ../src/preferences.cc:3723
+#: ../src/preferences.cc:3702
 msgid "Recent folder list maximum size"
 msgstr ""
 
 # src/collect-dlg.cc:165 src/collect-table.cc:641
-#: ../src/preferences.cc:3726
+#: ../src/preferences.cc:3705
 #, fuzzy
 msgid "Recent collections list maximum size"
 msgstr "新圖像集(_N)"
 
-#: ../src/preferences.cc:3729
+#: ../src/preferences.cc:3708
 msgid "Recent folder-image list maximum size"
 msgstr ""
 
-#: ../src/preferences.cc:3730
+#: ../src/preferences.cc:3709
 msgid ""
 "List of the last image viewed in each recent folder.\n"
 "Re-opening a folder will set focus to the last image viewed."
 msgstr ""
 
-#: ../src/preferences.cc:3732
+#: ../src/preferences.cc:3711
 msgid "Drag-and-drop icon size"
 msgstr ""
 
-#: ../src/preferences.cc:3736
+#: ../src/preferences.cc:3715
 msgid "Drag-and-drop default action:"
 msgstr ""
 
 # src/utilops.cc:592
-#: ../src/preferences.cc:3739
+#: ../src/preferences.cc:3718
 #, fuzzy
 msgid "Copy path clipboard selection:"
 msgstr "複製(_C)"
 
-#: ../src/preferences.cc:3743
+#: ../src/preferences.cc:3722
 msgid "Navigation"
 msgstr "瀏覽"
 
 #
 # src/preferences.cc:764
-#: ../src/preferences.cc:3745
+#: ../src/preferences.cc:3724
 msgid "Progressive keyboard scrolling"
 msgstr "鍵盤連續捲動圖像"
 
-#: ../src/preferences.cc:3747
+#: ../src/preferences.cc:3726
 msgid "Keyboard scrolling step multiplier:"
 msgstr ""
 
 #
 # src/preferences.cc:766
-#: ../src/preferences.cc:3749
+#: ../src/preferences.cc:3728
 msgid "Mouse wheel scrolls image"
 msgstr "滑鼠滾軸可捲動圖像"
 
-#: ../src/preferences.cc:3751
+#: ../src/preferences.cc:3730
 msgid "Show bird's-eye view when zoomed in"
 msgstr ""
 
-#: ../src/preferences.cc:3753
+#: ../src/preferences.cc:3732
 msgid "Navigation by left or middle click on image"
 msgstr ""
 
-#: ../src/preferences.cc:3755
+#: ../src/preferences.cc:3734
 msgid "Open archive by left click on image"
 msgstr ""
 
-#: ../src/preferences.cc:3757
+#: ../src/preferences.cc:3736
 msgid "Play video by left click on image"
 msgstr ""
 
-#: ../src/preferences.cc:3760
-msgid "Play with:"
+#: ../src/preferences.cc:3739
+msgid "Video player:"
 msgstr ""
 
-#: ../src/preferences.cc:3764
+#: ../src/preferences.cc:3743
 msgid "Mouse button Back:"
 msgstr ""
 
-#: ../src/preferences.cc:3766
+#: ../src/preferences.cc:3745
 msgid "Mouse button Forward:"
 msgstr ""
 
-#: ../src/preferences.cc:3771
+#: ../src/preferences.cc:3750
 msgid "Debugging"
 msgstr ""
 
-#: ../src/preferences.cc:3773
+#: ../src/preferences.cc:3752
 msgid "Debug level:"
 msgstr ""
 
-#: ../src/preferences.cc:3776
+#: ../src/preferences.cc:3755
 msgid "Show per-thread debug timing deltas"
 msgstr ""
 
 # src/preferences.cc:773
-#: ../src/preferences.cc:3779
+#: ../src/preferences.cc:3758
 #, fuzzy
 msgid "Log Window max. lines:"
 msgstr "視窗"
 
 # src/preferences.cc:773
-#: ../src/preferences.cc:3783
+#: ../src/preferences.cc:3762
 #, fuzzy
 msgid "Log Window command: "
 msgstr "視窗"
 
-#: ../src/preferences.cc:3956
+#: ../src/preferences.cc:3935
 msgid "Keyboard"
 msgstr ""
 
 # src/menu.cc:773
-#: ../src/preferences.cc:3960
+#: ../src/preferences.cc:3939
 #, fuzzy
 msgid "Keyboard Shortcuts"
 msgstr "捷徑鍵(_K)"
 
 # src/dupe.cc:871 src/dupe.cc:892
-#: ../src/preferences.cc:3962
+#: ../src/preferences.cc:3941
 #, fuzzy
 msgid "Search commands"
 msgstr "搜尋:"
 
 #
 # src/main.cc:743
-#: ../src/preferences.cc:3981
+#: ../src/preferences.cc:3960
 #, fuzzy
 msgid "Command"
 msgstr "指令列"
 
 # src/menu.cc:773
-#: ../src/preferences.cc:3982
+#: ../src/preferences.cc:3961
 #, fuzzy
 msgid "Shortcut"
 msgstr "捷徑鍵(_K)"
 
-#: ../src/preferences.cc:3983
+#: ../src/preferences.cc:3962
 #, fuzzy
 msgid "Icon"
 msgstr "圖像："
 
-#: ../src/preferences.cc:3993
+#: ../src/preferences.cc:3972
 msgid ""
 "Click here and type the required key combination \n"
 " The converted keycode is copied to the clipboard. \n"
@@ -10793,131 +10796,131 @@ msgid ""
 msgstr ""
 
 # src/utilops.cc:707
-#: ../src/preferences.cc:4017
+#: ../src/preferences.cc:3996
 #, fuzzy
 msgid "Reset selected"
 msgstr "重設過濾器"
 
 # src/preferences.cc:368
-#: ../src/preferences.cc:4024
+#: ../src/preferences.cc:4003
 #, fuzzy
 msgid "Toolbar Main"
 msgstr "工具"
 
 # src/preferences.cc:368
-#: ../src/preferences.cc:4024
+#: ../src/preferences.cc:4003
 #, fuzzy
 msgid "Toolbar Status"
 msgstr "工具"
 
-#: ../src/preferences.cc:4042
+#: ../src/preferences.cc:4021
 msgid "Advanced"
 msgstr "進階選項"
 
-#: ../src/preferences.cc:4044
+#: ../src/preferences.cc:4023
 msgid "Restore v2.x shortcuts…"
 msgstr ""
 
-#: ../src/preferences.cc:4046
+#: ../src/preferences.cc:4025
 msgid "External preview extraction"
 msgstr ""
 
-#: ../src/preferences.cc:4048
+#: ../src/preferences.cc:4027
 msgid "Use external preview extraction -  Requires restart"
 msgstr ""
 
 # src/ui-pathsel.cc:799
-#: ../src/preferences.cc:4058
+#: ../src/preferences.cc:4037
 #, fuzzy
 msgid "Usable file types:\n"
 msgstr "檔案型式"
 
 #
 # src/utilops.cc:339 src/utilops.cc:459 src/utilops.cc:826 src/utilops.cc:1032
-#: ../src/preferences.cc:4064
+#: ../src/preferences.cc:4043
 #, fuzzy
 msgid "File identification tool"
 msgstr "覆寫檔案"
 
-#: ../src/preferences.cc:4066
+#: ../src/preferences.cc:4045
 msgid "Select file identification tool"
 msgstr ""
 
 #
 # src/utilops.cc:339 src/utilops.cc:459 src/utilops.cc:826 src/utilops.cc:1032
-#: ../src/preferences.cc:4068
+#: ../src/preferences.cc:4047
 #, fuzzy
 msgid "Preview extraction tool"
 msgstr "覆寫檔案"
 
-#: ../src/preferences.cc:4070
+#: ../src/preferences.cc:4049
 msgid "Select preview extraction tool"
 msgstr ""
 
-#: ../src/preferences.cc:4076
+#: ../src/preferences.cc:4055
 msgid "Thread pool limits"
 msgstr ""
 
-#: ../src/preferences.cc:4078
+#: ../src/preferences.cc:4057
 msgid ""
 "This option limits the number of threads (or cpu cores) that Geeqie will use "
 "when running duplicate checks.\n"
 "The value 0 means all available cores will be used."
 msgstr ""
 
-#: ../src/preferences.cc:4083
+#: ../src/preferences.cc:4062
 msgid "Duplicate check:"
 msgstr ""
 
-#: ../src/preferences.cc:4083
+#: ../src/preferences.cc:4062
 msgid "max. threads"
 msgstr ""
 
-#: ../src/preferences.cc:4084
+#: ../src/preferences.cc:4063
 msgid "Set to 0 for unlimited"
 msgstr ""
 
-#: ../src/preferences.cc:4094 ../src/preferences.cc:4096
+#: ../src/preferences.cc:4073 ../src/preferences.cc:4075
 msgid "Windowed stereo mode"
 msgstr ""
 
 # src/img-view.cc:837 src/menu.cc:1001
-#: ../src/preferences.cc:4099 ../src/preferences.cc:4106
+#: ../src/preferences.cc:4078 ../src/preferences.cc:4085
 #, fuzzy
 msgid "Fullscreen stereo mode"
 msgstr "全螢幕"
 
-#: ../src/preferences.cc:4101
+#: ../src/preferences.cc:4080
 msgid "Use different settings for fullscreen"
 msgstr ""
 
-#: ../src/preferences.cc:4115
+#: ../src/preferences.cc:4094
 #, fuzzy
 msgid "Left X"
 msgstr "左邊:"
 
-#: ../src/preferences.cc:4117
+#: ../src/preferences.cc:4096
 #, fuzzy
 msgid "Left Y"
 msgstr "左邊:"
 
-#: ../src/preferences.cc:4119
+#: ../src/preferences.cc:4098
 #, fuzzy
 msgid "Right X"
 msgstr "右邊:"
 
-#: ../src/preferences.cc:4121
+#: ../src/preferences.cc:4100
 #, fuzzy
 msgid "Right Y"
 msgstr "右邊:"
 
 # src/menu.cc:748
-#: ../src/preferences.cc:4128
+#: ../src/preferences.cc:4107
 #, fuzzy
 msgid "Preferences"
 msgstr "偏好設定(_R)..."
 
-#: ../src/preferences.cc:4231
+#: ../src/preferences.cc:4210
 msgid ""
 "This program comes with absolutely no warranty.\n"
 "GNU General Public License, version 2 or later.\n"
@@ -10925,7 +10928,7 @@ msgid ""
 "\n"
 msgstr ""
 
-#: ../src/preferences.cc:4248
+#: ../src/preferences.cc:4227
 msgid ""
 "\n"
 "\n"
@@ -10933,14 +10936,14 @@ msgid ""
 "SA 2.0"
 msgstr ""
 
-#: ../src/preferences.cc:4249
+#: ../src/preferences.cc:4228
 msgid ""
 "\n"
 "\n"
 "Some icons by https://www.flaticon.com"
 msgstr ""
 
-#: ../src/preferences.cc:4274
+#: ../src/preferences.cc:4253
 msgid ""
 "Project created by John Ellis\n"
 "GQview 1998\n"
@@ -10950,35 +10953,35 @@ msgid ""
 "Development and bug reports:\n"
 msgstr ""
 
-#: ../src/preferences.cc:4275
+#: ../src/preferences.cc:4254
 msgid ""
 "\n"
 "https://github.com/BestImageViewer/geeqie/issues"
 msgstr ""
 
 # src/img-view.cc:559 src/window.cc:533
-#: ../src/preferences.cc:4283
+#: ../src/preferences.cc:4262
 #, fuzzy
 msgid "About Geeqie"
 msgstr "關於 - Geeqie"
 
-#: ../src/preferences.cc:4290
+#: ../src/preferences.cc:4269
 msgid "Website"
 msgstr ""
 
-#: ../src/preferences.cc:4341 ../src/preferences.cc:4348
+#: ../src/preferences.cc:4320 ../src/preferences.cc:4327
 msgid "Warning: Cannot open timezone database file"
 msgstr ""
 
-#: ../src/preferences.cc:4354
+#: ../src/preferences.cc:4333
 msgid "Error: Timezone database download failed"
 msgstr ""
 
-#: ../src/preferences.cc:4391
+#: ../src/preferences.cc:4370
 msgid "Timezone database download failed"
 msgstr ""
 
-#: ../src/preferences.cc:4401
+#: ../src/preferences.cc:4380
 msgid "Downloading timezone database"
 msgstr ""
 
@@ -11081,20 +11084,20 @@ msgstr "繼續(_N)"
 
 #
 # src/rcfile.cc:132
-#: ../src/rcfile.cc:136
+#: ../src/rcfile.cc:137
 #, fuzzy
 msgid "Error reading configuration file: "
 msgstr "儲存設定檔錯誤：%s\n"
 
 # src/menu.cc:711
-#: ../src/rcfile.cc:142
+#: ../src/rcfile.cc:143
 #, fuzzy
 msgid "Show log window"
 msgstr "新視窗(_W)"
 
 #
 # src/preferences.cc:667
-#: ../src/rcfile.cc:147
+#: ../src/rcfile.cc:148
 #, fuzzy
 msgid "Configuration file error"
 msgstr "確認刪除檔案"
@@ -11109,239 +11112,239 @@ msgstr ""
 msgid "Search start"
 msgstr "搜尋:"
 
-#: ../src/search.cc:248
+#: ../src/search.cc:249
 msgid "Modified"
 msgstr ""
 
-#: ../src/search.cc:249
+#: ../src/search.cc:250
 #, fuzzy
 msgid "Status Changed"
 msgstr "狀態"
 
-#: ../src/search.cc:250
+#: ../src/search.cc:251
 #, fuzzy
 msgid "Original"
 msgstr "原檔名"
 
-#: ../src/search.cc:251
+#: ../src/search.cc:252
 #, fuzzy
 msgid "Digitized"
 msgstr "數位化日期"
 
 # src/preferences.cc:368
-#: ../src/search.cc:399
+#: ../src/search.cc:400
 msgid "folder"
 msgstr "資料夾"
 
-#: ../src/search.cc:400
+#: ../src/search.cc:401
 #, fuzzy
 msgid "descriptions"
 msgstr "描述"
 
-#: ../src/search.cc:401
+#: ../src/search.cc:402
 msgid "results"
 msgstr "結果"
 
 # src/preferences.cc:897
-#: ../src/search.cc:402
+#: ../src/search.cc:403
 #, fuzzy
 msgid "collection"
 msgstr "圖像集"
 
 # src/utilops.cc:328 src/utilops.cc:394 src/utilops.cc:668
-#: ../src/search.cc:406
+#: ../src/search.cc:407
 #, fuzzy
 msgid "name contains"
 msgstr "包含"
 
 # src/utilops.cc:1090
-#: ../src/search.cc:407
+#: ../src/search.cc:408
 #, fuzzy
 msgid "name is"
 msgstr "更改檔案名稱"
 
 # src/utilops.cc:328 src/utilops.cc:394 src/utilops.cc:668
-#: ../src/search.cc:408
+#: ../src/search.cc:409
 #, fuzzy
 msgid "path contains"
 msgstr "包含"
 
-#: ../src/search.cc:412 ../src/search.cc:419
+#: ../src/search.cc:413 ../src/search.cc:420
 msgid "equal to"
 msgstr "相同於"
 
-#: ../src/search.cc:413 ../src/search.cc:444
+#: ../src/search.cc:414 ../src/search.cc:445
 msgid "less than"
 msgstr "小於"
 
-#: ../src/search.cc:414 ../src/search.cc:445
+#: ../src/search.cc:415 ../src/search.cc:446
 msgid "greater than"
 msgstr "大於"
 
-#: ../src/search.cc:415 ../src/search.cc:422
+#: ../src/search.cc:416 ../src/search.cc:423
 msgid "between"
 msgstr "介於"
 
-#: ../src/search.cc:420
+#: ../src/search.cc:421
 msgid "before"
 msgstr "較早於"
 
 # src/dupe.cc:1654 src/dupe.cc:1943
-#: ../src/search.cc:421
+#: ../src/search.cc:422
 msgid "after"
 msgstr "較晚於"
 
-#: ../src/search.cc:428
+#: ../src/search.cc:429
 msgid "match all"
 msgstr "符合所有"
 
-#: ../src/search.cc:429
+#: ../src/search.cc:430
 msgid "match any"
 msgstr "符合任一"
 
-#: ../src/search.cc:430
+#: ../src/search.cc:431
 msgid "exclude"
 msgstr "排除"
 
 # src/utilops.cc:328 src/utilops.cc:394 src/utilops.cc:668
-#: ../src/search.cc:434
+#: ../src/search.cc:435
 msgid "contains"
 msgstr "包含"
 
-#: ../src/search.cc:435
+#: ../src/search.cc:436
 msgid "miss"
 msgstr ""
 
-#: ../src/search.cc:443
+#: ../src/search.cc:444
 #, fuzzy
 msgid "not geocoded"
 msgstr "未定義"
 
-#: ../src/search.cc:449
+#: ../src/search.cc:450
 msgid "is"
 msgstr "等於"
 
-#: ../src/search.cc:450
+#: ../src/search.cc:451
 msgid "is not"
 msgstr ""
 
 # src/collect-table.cc:82
-#: ../src/search.cc:548
+#: ../src/search.cc:549
 #, fuzzy, c-format
 msgid "Results (%d)"
 msgstr "%d 個圖像 (%d)"
 
 # src/filelist.c:86
-#: ../src/search.cc:557
+#: ../src/search.cc:558
 #, c-format
 msgid "%s, %d files (%s, %d)"
 msgstr "%s, %d 個檔案 (%s, %d)"
 
 # src/filelist.c:88
-#: ../src/search.cc:561
+#: ../src/search.cc:562
 #, c-format
 msgid "%s, %d files"
 msgstr "%s, %d 個檔案"
 
 # src/dupe.cc:871 src/dupe.cc:892
-#: ../src/search.cc:574
+#: ../src/search.cc:575
 #, fuzzy
 msgid "Searching…"
 msgstr "搜尋中..."
 
-#: ../src/search.cc:1485
+#: ../src/search.cc:1486
 #, fuzzy
 msgid "Image is not geocoded"
 msgstr "未定義"
 
-#: ../src/search.cc:2377
+#: ../src/search.cc:2378
 msgid "File not found"
 msgstr "找不到檔案"
 
 # src/utilops.cc:544
-#: ../src/search.cc:2378
+#: ../src/search.cc:2379
 msgid "Please enter an existing file for image content."
 msgstr ""
 
-#: ../src/search.cc:2399
+#: ../src/search.cc:2400
 msgid "Entry does not contain a valid lat/long value"
 msgstr ""
 
-#: ../src/search.cc:2407 ../src/search.cc:3397
+#: ../src/search.cc:2408 ../src/search.cc:3398
 msgid "km"
 msgstr ""
 
 # src/preferences.cc:368
-#: ../src/search.cc:2412 ../src/search.cc:3397
+#: ../src/search.cc:2413 ../src/search.cc:3398
 #, fuzzy
 msgid "miles"
 msgstr "檔案"
 
 # src/preferences.cc:676
-#: ../src/search.cc:2461 ../src/search.cc:3423
+#: ../src/search.cc:2462 ../src/search.cc:3424
 #, fuzzy
 msgid "Raw Image"
 msgstr "影像"
 
-#: ../src/search.cc:2500 ../src/search.cc:3442
+#: ../src/search.cc:2501 ../src/search.cc:3443
 #, fuzzy
 msgid "Any mark"
 msgstr "新增書籤"
 
 # src/utilops.cc:544
-#: ../src/search.cc:2543
+#: ../src/search.cc:2544
 msgid "Please enter an existing folder to search."
 msgstr ""
 
-#: ../src/search.cc:2587
+#: ../src/search.cc:2588
 #, fuzzy
 msgid "Collection not found"
 msgstr "找不到資料夾"
 
 # src/utilops.cc:544
-#: ../src/search.cc:2587
+#: ../src/search.cc:2588
 #, fuzzy
 msgid "Please enter an existing collection name."
 msgstr "請選擇一個已存在的目錄"
 
-#: ../src/search.cc:2943
+#: ../src/search.cc:2944
 #, c-format
 msgid "Criteria (%u active)"
 msgstr ""
 
 # src/collect-dlg.cc:165 src/collect-table.cc:641
-#: ../src/search.cc:3077
+#: ../src/search.cc:3078
 #, fuzzy
 msgid "Select collection"
 msgstr "儲存圖像集"
 
-#: ../src/search.cc:3127
+#: ../src/search.cc:3128
 #, fuzzy
 msgid "Image search"
 msgstr "影像搜尋 - Geeqie"
 
 # src/dupe.cc:871 src/dupe.cc:892
-#: ../src/search.cc:3170
+#: ../src/search.cc:3171
 msgid "Search:"
 msgstr "搜尋:"
 
-#: ../src/search.cc:3182
+#: ../src/search.cc:3183
 msgid "Recurse"
 msgstr ""
 
-#: ../src/search.cc:3206 ../src/search.cc:3330 ../src/search.cc:3373
+#: ../src/search.cc:3207 ../src/search.cc:3331 ../src/search.cc:3374
 msgid "Match case"
 msgstr "符合大小寫"
 
 # src/ui-pathsel.cc:517 src/utilops.cc:1158
-#: ../src/search.cc:3208
+#: ../src/search.cc:3209
 #, fuzzy
 msgid "Symbolic link"
 msgstr ""
 "無法建立目錄：\n"
 "%s"
 
-#: ../src/search.cc:3210
+#: ../src/search.cc:3211
 msgid ""
 "When set to 'contains' or 'path contains', this field uses Perl Compatible "
 "Regular Expressions.\n"
@@ -11354,22 +11357,22 @@ msgid ""
 msgstr ""
 
 # src/preferences.cc:368
-#: ../src/search.cc:3215
+#: ../src/search.cc:3216
 msgid "File size is"
 msgstr "檔案大小為"
 
 # src/preferences.cc:645
-#: ../src/search.cc:3222 ../src/search.cc:3236 ../src/search.cc:3259
-#: ../src/search.cc:3384
+#: ../src/search.cc:3223 ../src/search.cc:3237 ../src/search.cc:3260
+#: ../src/search.cc:3385
 msgid "and"
 msgstr "且包含"
 
 # src/ui-pathsel.cc:799
-#: ../src/search.cc:3226
+#: ../src/search.cc:3227
 msgid "File date is"
 msgstr "檔案日期為"
 
-#: ../src/search.cc:3248
+#: ../src/search.cc:3249
 msgid ""
 "Modified (mtime)\n"
 "Status Changed (ctime)\n"
@@ -11378,28 +11381,28 @@ msgid ""
 msgstr ""
 
 # src/utilops.cc:539
-#: ../src/search.cc:3252
+#: ../src/search.cc:3253
 msgid "Image dimensions are"
 msgstr "影像尺寸為"
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
-#: ../src/search.cc:3265
+#: ../src/search.cc:3266
 msgid "Image content is"
 msgstr "影像內容"
 
 # src/dupe.cc:1659
-#: ../src/search.cc:3269
+#: ../src/search.cc:3270
 #, no-c-format
 msgid "% similar to"
 msgstr "% 相似於"
 
 # src/dupe.cc:1655 src/dupe.cc:1944
-#: ../src/search.cc:3277
+#: ../src/search.cc:3278
 #, fuzzy
 msgid "Ignore rotation"
 msgstr "方位"
 
-#: ../src/search.cc:3333
+#: ../src/search.cc:3334
 msgid ""
 "This field uses Perl Compatible Regular Expressions.\n"
 "e.g. use \n"
@@ -11410,7 +11413,7 @@ msgid ""
 "See the Help file."
 msgstr ""
 
-#: ../src/search.cc:3355
+#: ../src/search.cc:3356
 msgid ""
 "e.g. Exif.Image.Model\n"
 "This always case-sensitive\n"
@@ -11420,7 +11423,7 @@ msgid ""
 "See https://exiv2.org/tags.html"
 msgstr ""
 
-#: ../src/search.cc:3371
+#: ../src/search.cc:3372
 msgid ""
 "e.g. Canon EOS\n"
 "\n"
@@ -11434,26 +11437,26 @@ msgid ""
 msgstr ""
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
-#: ../src/search.cc:3376
+#: ../src/search.cc:3377
 #, fuzzy
 msgid "Image rating is"
 msgstr "影像內容"
 
 # src/preferences.cc:676
-#: ../src/search.cc:3389
+#: ../src/search.cc:3390
 #, fuzzy
 msgid "Image is"
 msgstr "影像檔"
 
-#: ../src/search.cc:3397
+#: ../src/search.cc:3398
 msgid "n.m."
 msgstr ""
 
-#: ../src/search.cc:3403
+#: ../src/search.cc:3404
 msgid "from"
 msgstr ""
 
-#: ../src/search.cc:3409
+#: ../src/search.cc:3410
 msgid ""
 "Enter a coordinate in the form:\n"
 "89.123 179.456\n"
@@ -11465,42 +11468,52 @@ msgid ""
 msgstr ""
 
 # src/preferences.cc:676
-#: ../src/search.cc:3417
+#: ../src/search.cc:3418
 #, fuzzy
 msgid "Image class"
 msgstr "影像檔"
 
-#: ../src/search.cc:3429
+#: ../src/search.cc:3430
 msgid "Broken"
 msgstr ""
 
 #
 # src/ui-pathsel.cc:764
-#: ../src/search.cc:3437 ../src/view-file/view-file.cc:1799
+#: ../src/search.cc:3438 ../src/view-file/view-file.cc:1799
 #, fuzzy
 msgid "Marks"
 msgstr "顯示隱藏檔案"
 
 # src/menu.cc:773
-#: ../src/shortcuts.cc:73
+#: ../src/shortcuts.cc:100
 #, fuzzy
 msgid "Add Shortcut - Geeqie"
 msgstr "捷徑鍵(_K)"
 
+# src/preferences.cc:897
+#: ../src/shortcuts.cc:149
+#, fuzzy
+msgid "_Add to collection"
+msgstr "新增圖像集"
+
 # src/utilops.cc:592
-#: ../src/shortcuts.cc:109 ../src/view-dir.cc:545
+#: ../src/shortcuts.cc:149 ../src/view-dir.cc:545
 #: ../src/view-file/view-file.cc:837
 msgid "_Copy"
 msgstr "複製(_C)"
 
 # src/utilops.cc:601
-#: ../src/shortcuts.cc:110 ../src/view-dir.cc:546
+#: ../src/shortcuts.cc:150 ../src/view-dir.cc:546
 #: ../src/view-file/view-file.cc:838
 msgid "_Move"
 msgstr "移動(_M)"
 
+#: ../src/shortcuts.cc:151
+msgid "Use as shortcut _icon"
+msgstr ""
+
 # src/menu.cc:773
-#: ../src/shortcuts.cc:153
+#: ../src/shortcuts.cc:211
 #, fuzzy
 msgid "Add Shortcut"
 msgstr "捷徑鍵(_K)"
@@ -11827,84 +11840,132 @@ msgstr ""
 msgid "Using system Trash bin"
 msgstr ""
 
-#: ../src/ui-bookmark.cc:203 ../src/ui-bookmark.cc:254
+#: ../src/ui-bookmark.cc:79
+msgid "Small"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:80
+msgid "Medium"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:81
+msgid "Large"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:82
+msgid "Extra large"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:495 ../src/ui-bookmark.cc:546
 msgid "New Bookmark"
 msgstr "新增書籤"
 
 # src/preferences.cc:915
-#: ../src/ui-bookmark.cc:399 ../src/ui-bookmark.cc:404
+#: ../src/ui-bookmark.cc:759 ../src/ui-bookmark.cc:764
 msgid "Edit Bookmark"
 msgstr "編輯書籤"
 
 # src/dupe.cc:1652 src/dupe.cc:1941
-#: ../src/ui-bookmark.cc:410
+#: ../src/ui-bookmark.cc:770
 msgid "Name:"
 msgstr "名稱："
 
 # src/dupe.cc:1657 src/dupe.cc:1945
-#: ../src/ui-bookmark.cc:418
+#: ../src/ui-bookmark.cc:778
 msgid "Path:"
 msgstr "路徑："
 
-#: ../src/ui-bookmark.cc:425
+#: ../src/ui-bookmark.cc:785
 msgid "Icon:"
 msgstr "圖像："
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
-#: ../src/ui-bookmark.cc:428
+#: ../src/ui-bookmark.cc:788
 msgid "Select icon"
 msgstr "選擇圖示"
 
+#: ../src/ui-bookmark.cc:793
+msgid "Use last image viewed in this folder as icon"
+msgstr ""
+
 # src/menu.cc:748
-#: ../src/ui-bookmark.cc:577
+#: ../src/ui-bookmark.cc:968
 #, fuzzy
 msgid "_Properties…"
 msgstr "選項(_)..."
 
 # src/utilops.cc:601
-#: ../src/ui-bookmark.cc:578
+#: ../src/ui-bookmark.cc:971
+#, fuzzy
+msgid "Move _back"
+msgstr "往上移動(_U)"
+
+# src/utilops.cc:601
+#: ../src/ui-bookmark.cc:972
+#, fuzzy
+msgid "Move _forward"
+msgstr "往下移動(_D)"
+
+# src/utilops.cc:601
+#: ../src/ui-bookmark.cc:976
 msgid "Move _up"
 msgstr "往上移動(_U)"
 
 # src/utilops.cc:601
-#: ../src/ui-bookmark.cc:579
+#: ../src/ui-bookmark.cc:977
 msgid "Move _down"
 msgstr "往下移動(_D)"
 
 # src/collect-table.cc:622 src/dupe.cc:1410 src/dupe.cc:1568
-#: ../src/ui-bookmark.cc:580
+#: ../src/ui-bookmark.cc:979
 msgid "_Remove"
 msgstr "移除(_R)"
 
-#: ../src/ui-bookmark.cc:616
+# src/menu.cc:513
+#: ../src/ui-bookmark.cc:1001
+#, fuzzy
+msgid "Show as _grid"
+msgstr "根據日期排列"
+
+#: ../src/ui-bookmark.cc:1002
+msgid "Icon _size"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:1040
 msgid "Move bookmark or destination up"
 msgstr ""
 
-#: ../src/ui-bookmark.cc:618
+#: ../src/ui-bookmark.cc:1042
 msgid "Move bookmark or destination down"
 msgstr ""
 
-#: ../src/ui-bookmark.cc:657 ../src/ui-tabcomp.cc:180
+#: ../src/ui-bookmark.cc:1081 ../src/ui-tabcomp.cc:180
 #, fuzzy
 msgid "Currently unavailable"
 msgstr "遠端無法連接上\n"
 
+#: ../src/ui-bookmark.cc:1348
+msgid ""
+"Drop one image here to choose whether to use it as the shortcut icon or "
+"transfer the file."
+msgstr ""
+
 # src/utilops.cc:989
-#: ../src/ui-bookmark.cc:792 ../src/ui-bookmark.cc:1163
+#: ../src/ui-bookmark.cc:1431 ../src/ui-bookmark.cc:1874
 msgid "Desktop"
 msgstr "桌面："
 
-#: ../src/ui-bookmark.cc:1199
+#: ../src/ui-bookmark.cc:1910
 #, fuzzy
 msgid "Optional name"
 msgstr "原檔名:"
 
-#: ../src/ui-bookmark.cc:1203
+#: ../src/ui-bookmark.cc:1914
 #, fuzzy
 msgid "Optional name…"
 msgstr "原檔名:"
 
-#: ../src/ui-bookmark.cc:1204
+#: ../src/ui-bookmark.cc:1915
 msgid ""
 "Optional alias name for the shortcut.\n"
 "This may be amended or added from the Sort Manager pane.\n"
@@ -11912,7 +11973,7 @@ msgid ""
 msgstr ""
 
 # src/menu.cc:513
-#: ../src/ui-bookmark.cc:1309 ../src/ui-tabcomp.cc:954
+#: ../src/ui-bookmark.cc:2020 ../src/ui-tabcomp.cc:954
 #, fuzzy
 msgid "Show history"
 msgstr "根據日期排列"
@@ -12213,15 +12274,15 @@ msgstr ""
 "無法載入：\n"
 "%s"
 
-#: ../src/ui-menu.cc:758
+#: ../src/ui-menu.cc:808
 msgid "Input 0: sRGB"
 msgstr ""
 
-#: ../src/ui-menu.cc:759
+#: ../src/ui-menu.cc:809
 msgid "Input 1: AdobeRGB compatible"
 msgstr ""
 
-#: ../src/ui-menu.cc:788 ../src/ui-menu.cc:792
+#: ../src/ui-menu.cc:838 ../src/ui-menu.cc:842
 #, c-format
 msgid "Input %d: %s"
 msgstr ""
@@ -12868,6 +12929,69 @@ msgstr "資料夾不支援"
 msgid "Geeqie - Create Folder"
 msgstr "選擇資料夾"
 
+#: ../src/video-player.cc:78 ../src/video-player.cc:186
+msgid "Ask each time"
+msgstr ""
+
+#: ../src/video-player.cc:79 ../src/video-player.cc:185
+#, fuzzy
+msgid "System default"
+msgstr "還原預設值"
+
+#: ../src/video-player.cc:108
+msgid "Choose Video Player"
+msgstr ""
+
+#: ../src/video-player.cc:114
+msgid "Video player"
+msgstr ""
+
+#: ../src/video-player.cc:115
+msgid ""
+"The desktop portal selects applications installed on your system when a "
+"video is opened."
+msgstr ""
+
+#: ../src/video-player.cc:116
+msgid ""
+"System default follows the application associated with each video's file "
+"type."
+msgstr ""
+
+# src/utilops.cc:496
+#: ../src/video-player.cc:172 ../src/video-player.cc:233
+#, fuzzy
+msgid "Unable to play video"
+msgstr ""
+"無法移動以下檔案：\n"
+"%s\n"
+"至：\n"
+"%s"
+
+#: ../src/video-player.cc:190
+msgid "Unavailable application"
+msgstr ""
+
+#: ../src/video-player.cc:193
+#, fuzzy
+msgid "Previous custom player"
+msgstr "前一個影像"
+
+#: ../src/video-player.cc:203
+msgid "Choose the system default or an application for playing videos"
+msgstr ""
+
+#: ../src/video-player.cc:236
+#, fuzzy
+msgid "Video player unavailable"
+msgstr "遠端無法連接上\n"
+
+#: ../src/video-player.cc:236
+msgid ""
+"The selected application is no longer available. Opening with the system "
+"default."
+msgstr ""
+
 #: ../src/view-dir-actions.inc:24
 #, fuzzy
 msgid "Up to parent"
@@ -12894,17 +13018,17 @@ msgstr "新資料夾(_N)..."
 msgid "Delete folder using default setting"
 msgstr ""
 
-#: ../src/view-dir-actions.inc:206 ../src/view-dir.cc:1002
+#: ../src/view-dir-actions.inc:206 ../src/view-dir.cc:959
 #: ../src/view-file-actions.inc:111 ../src/view-file/view-file.cc:1813
 msgid "Copy back to original location"
 msgstr ""
 
-#: ../src/view-dir-actions.inc:219 ../src/view-dir.cc:1003
+#: ../src/view-dir-actions.inc:219 ../src/view-dir.cc:960
 #: ../src/view-file-actions.inc:124 ../src/view-file/view-file.cc:1814
 msgid "Move back to original location"
 msgstr ""
 
-#: ../src/view-dir-actions.inc:232 ../src/view-dir.cc:1004
+#: ../src/view-dir-actions.inc:232 ../src/view-dir.cc:961
 #: ../src/view-file-actions.inc:137 ../src/view-file/view-file.cc:1815
 msgid "Restore to another folder…"
 msgstr ""
@@ -12936,26 +13060,26 @@ msgid "Invalid folder name"
 msgstr "檔案名稱無效"
 
 # src/utilops.cc:601
-#: ../src/view-dir.cc:985
+#: ../src/view-dir.cc:942
 #, fuzzy
 msgid "_Move to Trash"
 msgstr "往上移動(_U)"
 
 # src/ui-pathsel.cc:402 src/ui-pathsel.cc:461 src/utilops.cc:711
 # src/utilops.cc:764
-#: ../src/view-dir.cc:990
+#: ../src/view-dir.cc:947
 #, fuzzy
 msgid "_Permanently Delete…"
 msgstr "刪除(_D)"
 
 #
 # src/preferences.cc:667
-#: ../src/view-dir.cc:990
+#: ../src/view-dir.cc:947
 #, fuzzy
 msgid "_Permanently Delete"
 msgstr "確認刪除檔案"
 
-#: ../src/view-dir.cc:1173 ../src/view-dir.cc:1180 ../src/view-dir.cc:1204
+#: ../src/view-dir.cc:1130 ../src/view-dir.cc:1137 ../src/view-dir.cc:1161
 #, fuzzy
 msgid "new-folder"
 msgstr "新資料夾"
@@ -13243,6 +13367,11 @@ msgstr ""
 "%s\n"
 "至：\n"
 "%s"
+
+# src/utilops.cc:707
+#, fuzzy
+#~ msgid "Display videos in Geeqie"
+#~ msgstr "刪除檔案 - Geeqie"
 
 # src/collect-table.cc:1821 src/dupe.cc:2173
 #~ msgid "Add contents _recursive"
