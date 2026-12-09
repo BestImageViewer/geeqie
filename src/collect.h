@@ -99,6 +99,7 @@ gboolean collection_add(CollectionData *cd, FileData *fd, gboolean sorted, const
 gboolean collection_add_unchecked(CollectionData *cd, FileData *fd, gboolean sorted, const gchar *infotext = nullptr);
 gboolean collection_insert(CollectionData *cd, FileData *fd, CollectInfo *insert_ci, gboolean sorted);
 gboolean collection_remove(CollectionData *cd, FileData *fd);
+bool collection_move(CollectionData *cd, const GList *files, const FileData *before);
 
 gboolean is_collection(const gchar *param);
 gchar *collection_path(const gchar *param);
