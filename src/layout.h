@@ -182,6 +182,7 @@ GtkBuilder *builder;
 	gboolean main_window_was_maximized; /**< Last observed maximized state outside main-window fullscreen */
 	gboolean main_window_was_fullscreen; /**< Last observed main-window fullscreen state */
 	GtkWidget *folder_pane;            /**< Paned between shortcuts and folders, weak pointer */
+	GtkWidget *shortcuts;              /**< Shortcuts bookmark list, weak pointer */
 	gulong restore_dividers_id;        /**< Handler applying the divider ratios of restore_placement on layout */
 	GdkSurface *restore_dividers_surface; /**< Surface restore_dividers_id is connected to, weak pointer */
 	LayoutRestoredDivider restore_dividers[LAYOUT_RESTORED_DIVIDERS];
