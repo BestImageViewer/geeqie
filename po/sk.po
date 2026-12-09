@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: geeqie-1.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 12:22+0000\n"
+"POT-Creation-Date: 2026-12-09 17:34+0000\n"
 "PO-Revision-Date: 2026-04-29 23:00+0200\n"
 "Last-Translator: Jose Riha <jose1711@gmail.com>\n"
 "Language-Team: Slovak\n"
@@ -131,105 +131,105 @@ msgstr ""
 "screenshots/Screenshot_2017-08-13_12-29-44_rescaled.png"
 
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:36
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:37
 msgid "Graphics"
 msgstr "Grafika"
 
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:37
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:38
 msgid "Photography"
 msgstr "Fotografia"
 
 # src/collect-table.cc:619 src/dupe.cc:1386 src/dupe.cc:1558
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:38
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:39
 msgid "Viewer"
 msgstr "Prehliadač"
 
 # src/preferences.cc:676
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:41
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:42
 msgid "image"
 msgstr "obrázok"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:42
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:43
 msgid "photo"
 msgstr "foto"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:43
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:44
 msgid "photography"
 msgstr "fotografovanie"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:44
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:45
 msgid "viewer"
 msgstr "prehliadač"
 
 # src/menu.cc:526
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:45
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:46
 msgid "manager"
 msgstr "správca"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:46
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:47
 msgid "gallery"
 msgstr "galéria"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:47
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:48
 msgid "EXIF"
 msgstr "EXIF"
 
 # src/preferences.cc:676
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:50
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:51
 msgid "image/jpeg"
 msgstr "image/jpeg"
 
 # src/preferences.cc:676
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:51
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:52
 msgid "image/png"
 msgstr "image/png"
 
 # src/preferences.cc:676
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:52
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:53
 msgid "image/gif"
 msgstr "image/gif"
 
 # src/preferences.cc:676
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:53
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:54
 msgid "image/tiff"
 msgstr "image/tiff"
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:55
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:56
 msgid "https://www.geeqie.org"
 msgstr "https://www.geeqie.org"
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:56
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:57
 msgid "https://github.com/BestImageViewer/geeqie/issues"
 msgstr "https://github.com/BestImageViewer/geeqie/issues"
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:57
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:58
 msgid "https://github.com/BestImageViewer/geeqie"
 msgstr "https://github.com/BestImageViewer/geeqie"
 
 #. (itstool) path: component/update_contact
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:58
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:59
 msgid "geeqie@freelists.org"
 msgstr "geeqie@freelists.org"
 
 # src/img-view.cc:559 src/window.cc:533
 #. (itstool) path: component/translation
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:59
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:60
 msgid "geeqie"
 msgstr "geeqie"
 
@@ -330,15 +330,6 @@ msgstr "Kopírovať viacero súborov"
 msgid "Tethered photography"
 msgstr "Fotografovanie priamo do PC (tethered)"
 
-#: ../data/plugins/video-player/org.geeqie.video-player.desktop.in:4
-msgid "Video player"
-msgstr "Prehrávač videa"
-
-# src/utilops.cc:707
-#: ../data/plugins/video-player/org.geeqie.video-player.desktop.in:5
-msgid "Display videos in Geeqie"
-msgstr "Prehrávajte videá v Geeqie"
-
 # src/menu.cc:1087
 #: ../data/ui/menu-bar-exif.ui:7
 #, fuzzy
@@ -414,7 +405,7 @@ msgid "_Rename…"
 msgstr "_Premenovať…"
 
 # src/utilops.cc:601
-#: ../data/ui/menu-dir-popup.ui:48 ../src/view-dir.cc:985
+#: ../data/ui/menu-dir-popup.ui:48 ../src/view-dir.cc:942
 #, fuzzy
 msgid "_Move to Trash…"
 msgstr "Presunúť do koša…"
@@ -458,12 +449,12 @@ msgstr "Usporiadať podľa dátumu"
 
 # src/window.cc:87
 #: ../data/ui/menu-dir-popup.ui:89 ../data/ui/menu-view-file.ui:96
-#: ../src/layout.cc:899 ../src/view-file-actions.inc:410
+#: ../src/layout.cc:906 ../src/view-file-actions.inc:410
 msgid "Ascending"
 msgstr "Vzostupne"
 
 #: ../data/ui/menu-dir-popup.ui:93 ../data/ui/menu-view-file.ui:100
-#: ../src/layout.cc:900 ../src/view-file-actions.inc:423
+#: ../src/layout.cc:907 ../src/view-file-actions.inc:423
 #: ../src/view-file/view-file.cc:2816
 msgid "Case"
 msgstr "Veľkosť písmen"
@@ -495,7 +486,7 @@ msgstr "Nový priečinok…"
 #: ../data/ui/menu-search.ui:13 ../data/ui/menu-view-file.ui:105
 #: ../src/dupe-actions.inc:424 ../src/dupe-actions.inc:437
 #: ../src/dupe-actions.inc:531 ../src/layout-util.cc:2146
-#: ../src/preferences.cc:3668 ../src/search-actions.inc:268
+#: ../src/preferences.cc:3647 ../src/search-actions.inc:268
 msgid "View"
 msgstr "Zobraziť"
 
@@ -652,14 +643,14 @@ msgstr "Potvrdiť nevratné odstránenie súboru"
 # src/collect-table.cc:622 src/dupe.cc:1410 src/dupe.cc:1568
 #: ../data/ui/menu-dupe-main.ui:120 ../data/ui/menu-dupe-second.ui:37
 #: ../data/ui/menu-popup.ui:25 ../src/bar-exif-actions.inc:21
-#: ../src/dupe-actions.inc:294 ../src/preferences.cc:2986
+#: ../src/dupe-actions.inc:294 ../src/preferences.cc:2965
 msgid "Remove"
 msgstr "Odstrániť"
 
 # src/dupe.cc:1412 src/dupe.cc:1570
 #: ../data/ui/menu-dupe-main.ui:124 ../data/ui/menu-dupe-second.ui:41
 #: ../src/dupe-actions.inc:47 ../src/metadata-template.cc:170
-#: ../src/preferences.cc:2090 ../src/preferences.cc:2406
+#: ../src/preferences.cc:2060 ../src/preferences.cc:2376
 #: ../src/view-file/view-file.cc:2289 ../src/view-file/view-file.cc:2784
 #: ../src/window.cc:235
 msgid "Clear"
@@ -847,7 +838,7 @@ msgstr "Skryť zoznam súborov"
 # src/menu.cc:754
 #: ../data/ui/menu-layout-image.ui:128 ../data/ui/menu-main.ui:1071
 #: ../src/layout-image-actions.inc:177 ../src/layout-util-main-actions.inc:1523
-#: ../src/preferences.cc:2347
+#: ../src/preferences.cc:2317
 msgid "Hide Selectable Bars"
 msgstr "Skryť vyberateľné panely"
 
@@ -1338,7 +1329,7 @@ msgid "Show _Marks"
 msgstr "Zobraziť _značky"
 
 # src/img-view.cc:789 src/menu.cc:944 src/menu.cc:1079
-#: ../data/ui/menu-main.ui:742 ../src/osd.cc:66 ../src/preferences.cc:2428
+#: ../data/ui/menu-main.ui:742 ../src/osd.cc:66 ../src/preferences.cc:2398
 msgid "Zoom"
 msgstr "Priblíženie"
 
@@ -1503,7 +1494,7 @@ msgstr "Stere_o"
 msgid "Auto"
 msgstr "_Automaticky"
 
-#: ../data/ui/menu-main.ui:909 ../src/preferences.cc:1144
+#: ../data/ui/menu-main.ui:909 ../src/preferences.cc:1148
 msgid "Side by Side"
 msgstr "Vedľa seba"
 
@@ -1831,17 +1822,17 @@ msgstr "Zobraziť _obrázok"
 
 # src/preferences.cc:400
 #: ../data/ui/menu-pan-view.ui:100 ../src/logwindow.cc:493
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "None"
 msgstr "Žiad_na"
 
 # src/preferences.cc:368
-#: ../data/ui/menu-pan-view.ui:105 ../src/fullscreen.cc:318
+#: ../data/ui/menu-pan-view.ui:105 ../src/fullscreen.cc:328
 msgid "Full size"
 msgstr "Úplná veľkosť"
 
-#: ../data/ui/menu-pan-view.ui:110 ../src/pan-view/pan-view.cc:1883
+#: ../data/ui/menu-pan-view.ui:110 ../src/pan-view/pan-view.cc:1884
 msgid "1:2 (50%)"
 msgstr "1:2 (50%)"
 
@@ -1850,11 +1841,11 @@ msgstr "1:2 (50%)"
 msgid "1:3 (30%)"
 msgstr "1:3 (33%)"
 
-#: ../data/ui/menu-pan-view.ui:120 ../src/pan-view/pan-view.cc:1881
+#: ../data/ui/menu-pan-view.ui:120 ../src/pan-view/pan-view.cc:1882
 msgid "1:4 (25%)"
 msgstr "1:4 (25%)"
 
-#: ../data/ui/menu-pan-view.ui:125 ../src/pan-view/pan-view.cc:1880
+#: ../data/ui/menu-pan-view.ui:125 ../src/pan-view/pan-view.cc:1881
 msgid "1:10 (10%)"
 msgstr "1:10 (10%)"
 
@@ -1957,9 +1948,9 @@ msgstr "Nájdite príkazy a spustite ich"
 #: ../src/cache-maint.cc:1138 ../src/cache-maint.cc:1609
 #: ../src/cache-maint.cc:1730 ../src/cache-maint.cc:1786
 #: ../src/desktop-file.cc:276 ../src/desktop-file.cc:581
-#: ../src/diagnostic-report.cc:506 ../src/dupe.cc:3030 ../src/dupe.cc:4926
-#: ../src/editors.cc:622 ../src/preferences.cc:1805 ../src/preferences.cc:3310
-#: ../src/search.cc:3558 ../src/ui-fileops.cc:104 ../src/utilops.cc:907
+#: ../src/diagnostic-report.cc:507 ../src/dupe.cc:3030 ../src/dupe.cc:4926
+#: ../src/editors.cc:622 ../src/preferences.cc:1775 ../src/preferences.cc:3289
+#: ../src/search.cc:3559 ../src/ui-fileops.cc:104 ../src/utilops.cc:907
 #: ../src/utilops.cc:2287 ../src/utilops.cc:2330 ../src/utilops.cc:3255
 msgid "Close"
 msgstr "Zavrieť"
@@ -1971,8 +1962,8 @@ msgid "Context help"
 msgstr "Obsah"
 
 #: ../src/advanced-exif.cc:600 ../src/cache-maint.cc:1849
-#: ../src/filefilter.cc:91 ../src/logwindow.cc:506 ../src/preferences.cc:3013
-#: ../src/search.cc:2473 ../src/search.cc:3426
+#: ../src/filefilter.cc:91 ../src/logwindow.cc:506 ../src/preferences.cc:2992
+#: ../src/search.cc:2474 ../src/search.cc:3427
 msgid "Metadata"
 msgstr "Metadáta"
 
@@ -1988,30 +1979,30 @@ msgid "Choose the file whose raw metadata is displayed"
 msgstr "Určuje, či sa zobrazuje text"
 
 # src/dupe.cc:871 src/dupe.cc:892
-#: ../src/advanced-exif.cc:650 ../src/preferences.cc:3384
+#: ../src/advanced-exif.cc:650 ../src/preferences.cc:3363
 msgid "Search"
 msgstr "Hľadanie"
 
 #: ../src/advanced-exif.cc:677 ../src/bar.cc:223 ../src/metadata-template.cc:37
-#: ../src/osd.cc:72 ../src/preferences.cc:2970 ../src/preferences.cc:3984
-#: ../src/search.cc:3316
+#: ../src/osd.cc:72 ../src/preferences.cc:2949 ../src/preferences.cc:3963
+#: ../src/search.cc:3317
 msgid "Description"
 msgstr "Popis"
 
-#: ../src/advanced-exif.cc:678 ../src/search.cc:3357
+#: ../src/advanced-exif.cc:678 ../src/search.cc:3358
 msgid "Value"
 msgstr "Hodnota"
 
 # src/dupe.cc:1652 src/dupe.cc:1941
 #: ../src/advanced-exif.cc:679 ../src/desktop-file.cc:606 ../src/dupe.cc:3948
 #: ../src/dupe.cc:4380 ../src/dupe.cc:4713 ../src/osd.cc:62
-#: ../src/search.cc:3483 ../src/utilops.cc:781
+#: ../src/search.cc:3484 ../src/utilops.cc:781
 #: ../src/view-file/view-file-list.cc:2345
 #: ../src/view-file/view-file-list.cc:2349
 msgid "Name"
 msgstr "Meno"
 
-#: ../src/advanced-exif.cc:680 ../src/search.cc:3342
+#: ../src/advanced-exif.cc:680 ../src/search.cc:3343
 msgid "Tag"
 msgstr "Značka"
 
@@ -2028,10 +2019,10 @@ msgstr "Prvky"
 #: ../src/advanced-exif.cc:703 ../src/bar.cc:324 ../src/bar-sort.cc:535
 #: ../src/bar-sort.cc:831 ../src/cache-maint.cc:1788 ../src/desktop-file.cc:567
 #: ../src/dupe-actions.inc:216 ../src/dupe.cc:4920
-#: ../src/img-view-actions.inc:579 ../src/layout.cc:2981
+#: ../src/img-view-actions.inc:579 ../src/layout.cc:2991
 #: ../src/layout-util.cc:404 ../src/pan-view/pan-view-actions.inc:412
-#: ../src/preferences.cc:2707 ../src/preferences.cc:4179
-#: ../src/search-actions.inc:99 ../src/search.cc:3544 ../src/trash.cc:551
+#: ../src/preferences.cc:2686 ../src/preferences.cc:4158
+#: ../src/search-actions.inc:99 ../src/search.cc:3545 ../src/trash.cc:551
 #: ../src/view-file/view-file.cc:2269 ../src/window.cc:189
 msgid "Help"
 msgstr "Pomocník"
@@ -2067,12 +2058,12 @@ msgid "Title"
 msgstr "Názov"
 
 #: ../src/bar.cc:222 ../src/metadata-template.cc:39 ../src/osd.cc:73
-#: ../src/preferences.cc:3380 ../src/search.cc:3299
+#: ../src/preferences.cc:3359 ../src/search.cc:3300
 msgid "Keywords"
 msgstr "Kľúčové slová"
 
 # src/ui-pathsel.cc:799
-#: ../src/bar.cc:224 ../src/preferences.cc:2213
+#: ../src/bar.cc:224 ../src/preferences.cc:2183
 msgid "Star Rating"
 msgstr "Hodnotenie hviezdičkami"
 
@@ -2082,7 +2073,7 @@ msgid "Headline"
 msgstr "Nadpis"
 
 # src/main.cc:622
-#: ../src/bar.cc:226 ../src/search.cc:3337
+#: ../src/bar.cc:226 ../src/search.cc:3338
 msgid "Exif"
 msgstr "EXIF"
 
@@ -2137,7 +2128,7 @@ msgid "Automatic"
 msgstr ""
 
 #: ../src/bar.cc:429 ../src/bar-sort.cc:629 ../src/bar-sort.cc:825
-#: ../src/dupe.cc:3444 ../src/preferences.cc:2985 ../src/shortcuts.cc:152
+#: ../src/dupe.cc:3444 ../src/preferences.cc:2964 ../src/shortcuts.cc:210
 #: ../src/toolbar.cc:374
 msgid "Add"
 msgstr "Pridať"
@@ -2177,7 +2168,7 @@ msgstr "Upraviť \"%s\""
 
 # src/utilops.cc:592
 #: ../src/bar-exif-actions.inc:34 ../src/bar-sort.cc:724
-#: ../src/preferences.cc:897 ../src/utilops.cc:1890 ../src/utilops.cc:2608
+#: ../src/preferences.cc:901 ../src/utilops.cc:1890 ../src/utilops.cc:2608
 msgid "Copy"
 msgstr "Kopírovať"
 
@@ -2267,7 +2258,7 @@ msgstr "Zapísať zem. šírku/dĺžku do metadát?"
 # src/collect-dlg.cc:167 src/collect.cc:1052
 #: ../src/bar-gps.cc:232 ../src/clipboard-image.cc:145 ../src/collect-dlg.cc:98
 #: ../src/desktop-file.cc:279 ../src/dupe.cc:4566 ../src/image-crop.cc:109
-#: ../src/layout.cc:1717 ../src/view-file/view-file.cc:1389
+#: ../src/layout.cc:1724 ../src/view-file/view-file.cc:1389
 msgid "Save"
 msgstr "Uložiť"
 
@@ -2302,7 +2293,7 @@ msgid "Map Centering"
 msgstr "Centrovanie mapy"
 
 #: ../src/bar-gps.cc:814 ../src/layout-util.cc:2964 ../src/layout-util.cc:3046
-#: ../src/ui-bookmark.cc:1200
+#: ../src/ui-bookmark.cc:1911
 msgid "OK"
 msgstr "OK"
 
@@ -2502,7 +2493,7 @@ msgstr "Odmietnuté"
 msgid "Unrated"
 msgstr "Nehodnotené"
 
-#: ../src/bar-sort.cc:235 ../src/bar-sort.cc:826 ../src/ui-bookmark.cc:1196
+#: ../src/bar-sort.cc:235 ../src/bar-sort.cc:826 ../src/ui-bookmark.cc:1907
 msgid "Add Bookmark"
 msgstr "Pridať záložku"
 
@@ -2548,7 +2539,7 @@ msgid "Add Bookmark - Geeqie"
 msgstr "Pridať záložku – Geeqie"
 
 # src/collect-dlg.cc:194
-#: ../src/bar-sort.cc:635 ../src/collect-dlg.cc:103 ../src/search.cc:3075
+#: ../src/bar-sort.cc:635 ../src/collect-dlg.cc:103 ../src/search.cc:3076
 msgid "Collection files"
 msgstr "Súbory zbierok"
 
@@ -2563,13 +2554,13 @@ msgid "Sort Manager"
 msgstr "Správca triedenia"
 
 # src/preferences.cc:368
-#: ../src/bar-sort.cc:702 ../src/pan-view/pan-view.cc:1862
+#: ../src/bar-sort.cc:702 ../src/pan-view/pan-view.cc:1863
 msgid "Folders"
 msgstr "Priečinky"
 
 # src/preferences.cc:897
 #: ../src/bar-sort.cc:702 ../src/img-view-actions.inc:189
-#: ../src/logwindow.cc:506 ../src/ui-bookmark.cc:1164
+#: ../src/logwindow.cc:506 ../src/ui-bookmark.cc:1875
 msgid "Collections"
 msgstr "Zbierky"
 
@@ -2584,7 +2575,7 @@ msgid "Use destinations for this folder"
 msgstr "Vyberte cieľový priečinok."
 
 # src/utilops.cc:601
-#: ../src/bar-sort.cc:730 ../src/preferences.cc:897 ../src/utilops.cc:1890
+#: ../src/bar-sort.cc:730 ../src/preferences.cc:901 ../src/utilops.cc:1890
 #: ../src/utilops.cc:2560
 msgid "Move"
 msgstr "Presunúť"
@@ -2692,7 +2683,7 @@ msgstr "Čistím náhľady a súbory sim…"
 # src/preferences.cc:400
 #: ../src/cache-maint.cc:293 ../src/cache-maint.cc:666
 #: ../src/cache-maint.cc:775 ../src/cache-maint.cc:967
-#: ../src/cache-maint.cc:1533 ../src/editors.cc:1273 ../src/preferences.cc:3199
+#: ../src/cache-maint.cc:1533 ../src/editors.cc:1273 ../src/preferences.cc:3178
 msgid "done"
 msgstr "hotovo"
 
@@ -2717,7 +2708,7 @@ msgstr "Údržba"
 
 #: ../src/cache-maint.cc:485 ../src/cache-maint.cc:877
 #: ../src/cache-maint.cc:1142 ../src/cache-maint.cc:1613 ../src/dupe.cc:4924
-#: ../src/preferences.cc:3314 ../src/search.cc:3553 ../src/utilops.cc:903
+#: ../src/preferences.cc:3293 ../src/search.cc:3554 ../src/utilops.cc:903
 msgid "Stop"
 msgstr "Zastaviť"
 
@@ -2728,12 +2719,12 @@ msgstr "zastavené"
 
 # src/collect-dlg.cc:59
 #: ../src/cache-maint.cc:804 ../src/cache-maint.cc:1563
-#: ../src/cache-maint.cc:1688 ../src/preferences.cc:3276
+#: ../src/cache-maint.cc:1688 ../src/preferences.cc:3255
 msgid "Invalid folder"
 msgstr "Nesprávny priečinok"
 
 #: ../src/cache-maint.cc:805 ../src/cache-maint.cc:1564
-#: ../src/cache-maint.cc:1689 ../src/preferences.cc:3277
+#: ../src/cache-maint.cc:1689 ../src/preferences.cc:3256
 msgid "The specified folder can not be found."
 msgstr "Uvedený priečinok sa nenašiel."
 
@@ -2745,25 +2736,25 @@ msgstr "Vytvoriť náhľady"
 
 #: ../src/cache-maint.cc:875 ../src/cache-maint.cc:1140
 #: ../src/cache-maint.cc:1611 ../src/cache-maint.cc:1732
-#: ../src/preferences.cc:3312
+#: ../src/preferences.cc:3291
 msgid "S_tart"
 msgstr "Š_tart"
 
 # src/preferences.cc:368
 #: ../src/cache-maint.cc:888 ../src/cache-maint.cc:1624
-#: ../src/cache-maint.cc:1742 ../src/preferences.cc:3325
-#: ../src/preferences.cc:3650
+#: ../src/cache-maint.cc:1742 ../src/preferences.cc:3304
+#: ../src/preferences.cc:3629
 msgid "Folder:"
 msgstr "Priečinok:"
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
 #: ../src/cache-maint.cc:891 ../src/cache-maint.cc:1627
-#: ../src/cache-maint.cc:1745 ../src/preferences.cc:3328
+#: ../src/cache-maint.cc:1745 ../src/preferences.cc:3307
 msgid "Select folder"
 msgstr "Vybrať priečinok"
 
 # src/collect-dlg.cc:59
-#: ../src/cache-maint.cc:893 ../src/dupe.cc:3446 ../src/preferences.cc:3330
+#: ../src/cache-maint.cc:893 ../src/dupe.cc:3446 ../src/preferences.cc:3309
 #: ../src/ui-utildlg.cc:420
 msgid "Include subfolders"
 msgstr "Vrátane podpriečinkov"
@@ -2773,7 +2764,7 @@ msgid "Store thumbnails local to source images"
 msgstr "Náhľady ukladať lokálne ku zdrojovým obrázkom"
 
 #: ../src/cache-maint.cc:903 ../src/cache-maint.cc:1149
-#: ../src/cache-maint.cc:1635 ../src/preferences.cc:3338
+#: ../src/cache-maint.cc:1635 ../src/preferences.cc:3317
 msgid "click start to begin"
 msgstr "spustíte kliknutím na štart"
 
@@ -2932,7 +2923,7 @@ msgid "Remove orphaned keywords and descriptions."
 msgstr "Odstrániť neaktuálne kľúčové slová a poznámky."
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
-#: ../src/cache-maint.cc:1864
+#: ../src/cache-maint.cc:1864 ../src/video-player.cc:138
 msgid "Select"
 msgstr "Výber"
 
@@ -2993,19 +2984,19 @@ msgid "PNG images"
 msgstr "Žiadne obrázky"
 
 # src/collect.cc:329 src/image.cc:1058
-#: ../src/collect.cc:443 ../src/image.cc:639 ../src/image-overlay.cc:274
+#: ../src/collect.cc:440 ../src/image.cc:639 ../src/image-overlay.cc:274
 #: ../src/image-overlay.cc:352
 msgid "Untitled"
 msgstr "Nepomenovaný"
 
 # src/collect.cc:333
-#: ../src/collect.cc:447
+#: ../src/collect.cc:444
 #, c-format
 msgid "Untitled (%d)"
 msgstr "Nepomenovaný (%d)"
 
 # src/collect-dlg.cc:82 src/collect.cc:1011
-#: ../src/collect-dlg.cc:46 ../src/collect-dlg.cc:69 ../src/layout.cc:1684
+#: ../src/collect-dlg.cc:46 ../src/collect-dlg.cc:69 ../src/layout.cc:1691
 #: ../src/view-file/view-file.cc:1220 ../src/view-file/view-file.cc:1316
 #, c-format
 msgid ""
@@ -3016,7 +3007,7 @@ msgstr ""
 "%s"
 
 # src/collect-dlg.cc:83 src/collect.cc:1012
-#: ../src/collect-dlg.cc:47 ../src/collect-dlg.cc:70 ../src/layout.cc:1685
+#: ../src/collect-dlg.cc:47 ../src/collect-dlg.cc:70 ../src/layout.cc:1692
 #: ../src/view-file/view-file.cc:1221
 msgid "Save Failed"
 msgstr "Nepodarilo sa uložiť"
@@ -3273,8 +3264,8 @@ msgid ""
 msgstr ""
 
 # src/menu.cc:773
-#: ../src/desktop-file.cc:145 ../src/preferences.cc:1915
-#: ../src/preferences.cc:1918
+#: ../src/desktop-file.cc:145 ../src/preferences.cc:1885
+#: ../src/preferences.cc:1888
 #, fuzzy
 msgid "Shortcut conflict"
 msgstr "Pridať skratku"
@@ -3313,7 +3304,7 @@ msgstr "Odstrániť súbor"
 # src/ui-pathsel.cc:402 src/ui-pathsel.cc:461 src/utilops.cc:711
 # src/utilops.cc:764
 #: ../src/desktop-file.cc:382 ../src/desktop-file.cc:577
-#: ../src/dupe-actions.inc:125 ../src/preferences.cc:3623
+#: ../src/dupe-actions.inc:125 ../src/preferences.cc:3602
 #: ../src/search-actions.inc:73
 msgid "Delete"
 msgstr "Odstrániť"
@@ -3352,7 +3343,7 @@ msgstr "Skryté"
 
 # src/dupe.cc:1657 src/dupe.cc:1945
 #: ../src/desktop-file.cc:619 ../src/dupe.cc:3954 ../src/dupe.cc:4380
-#: ../src/dupe.cc:4717 ../src/osd.cc:63 ../src/search.cc:3487
+#: ../src/dupe.cc:4717 ../src/osd.cc:63 ../src/search.cc:3488
 #: ../src/utilops.cc:777
 msgid "Path"
 msgstr "Cesta"
@@ -3363,15 +3354,15 @@ msgstr "Cesta"
 msgid "Unable to save diagnostic report"
 msgstr "Nepodarilo sa otvoriť zbierku"
 
-#: ../src/diagnostic-report.cc:481
+#: ../src/diagnostic-report.cc:482
 msgid "Diagnostic report"
 msgstr ""
 
-#: ../src/diagnostic-report.cc:485 ../src/diagnostic-report.cc:499
+#: ../src/diagnostic-report.cc:486 ../src/diagnostic-report.cc:500
 msgid "Save diagnostic report"
 msgstr ""
 
-#: ../src/diagnostic-report.cc:486
+#: ../src/diagnostic-report.cc:487
 msgid ""
 "Review the technical settings and recent action names below before saving a "
 "report to attach to an issue. Filenames, folders, browsing history, "
@@ -3380,7 +3371,7 @@ msgid ""
 msgstr ""
 
 # src/collect-dlg.cc:165 src/collect-table.cc:641
-#: ../src/diagnostic-report.cc:495 ../src/signal-handler.cc:340
+#: ../src/diagnostic-report.cc:496 ../src/signal-handler.cc:340
 #, fuzzy
 msgid "Save a copy…"
 msgstr "Uložiť zbierku _ako…"
@@ -3426,8 +3417,8 @@ msgstr "Odstrániť výber"
 
 # src/dupe.cc:2054 src/preferences.cc:586
 #: ../src/dupe-actions.inc:411 ../src/dupe.cc:4791 ../src/logwindow.cc:506
-#: ../src/preferences.cc:2129 ../src/search-actions.inc:255
-#: ../src/search.cc:3507
+#: ../src/preferences.cc:2099 ../src/search-actions.inc:255
+#: ../src/search.cc:3508
 msgid "Thumbnails"
 msgstr "Náhľady"
 
@@ -3453,7 +3444,7 @@ msgid "[set 1]"
 msgstr "[sada 1]"
 
 # src/collect-table.cc:100 src/dupe.cc:668 src/filelist.c:1811
-#: ../src/dupe.cc:2034 ../src/search.cc:576 ../src/view-file/view-file.cc:2973
+#: ../src/dupe.cc:2034 ../src/search.cc:577 ../src/view-file/view-file.cc:2973
 #: ../src/view-file/view-file.cc:3098
 msgid "Loading thumbs…"
 msgstr "Načítavam náhľady…"
@@ -3519,7 +3510,7 @@ msgstr "Názov nerozlišujúci veľkosť znakov"
 
 # src/dupe.cc:1653 src/dupe.cc:1942
 #: ../src/dupe.cc:3950 ../src/dupe.cc:4380 ../src/dupe.cc:4714 ../src/osd.cc:65
-#: ../src/preferences.cc:2623 ../src/search.cc:3484
+#: ../src/preferences.cc:2593 ../src/search.cc:3485
 #: ../src/view-file/view-file-list.cc:2357
 #: ../src/view-file/view-file-list.cc:2365
 msgid "Size"
@@ -3528,13 +3519,13 @@ msgstr "Veľkosť"
 # src/dupe.cc:1654 src/dupe.cc:1943
 #: ../src/dupe.cc:3951 ../src/dupe.cc:4380 ../src/dupe.cc:4715
 #: ../src/exif.cc:337 ../src/exif-common.cc:814 ../src/osd.cc:64
-#: ../src/search.cc:3485 ../src/view-file/view-file-list.cc:2361
+#: ../src/search.cc:3486 ../src/view-file/view-file-list.cc:2361
 msgid "Date"
 msgstr "Dátum"
 
 # src/dupe.cc:1655 src/dupe.cc:1944
 #: ../src/dupe.cc:3952 ../src/dupe.cc:4716 ../src/osd.cc:67
-#: ../src/search.cc:3486
+#: ../src/search.cc:3487
 msgid "Dimensions"
 msgstr "Rozmery"
 
@@ -3572,12 +3563,12 @@ msgstr "Názov ≠ obsah"
 msgid "Name case-insensitive ≠ content"
 msgstr "Názov nerozlišujúci veľkosť znakov ≠ obsah"
 
-#: ../src/dupe.cc:4138 ../src/preferences.cc:3458 ../src/search.cc:2851
+#: ../src/dupe.cc:4138 ../src/preferences.cc:3437 ../src/search.cc:2852
 msgid "Perceptual"
 msgstr "Perceptuálny"
 
 # src/dupe.cc:1412 src/dupe.cc:1570
-#: ../src/dupe.cc:4138 ../src/search.cc:2851
+#: ../src/dupe.cc:4138 ../src/search.cc:2852
 #, fuzzy
 msgid "Standard"
 msgstr "štandard"
@@ -3605,11 +3596,11 @@ msgstr "Nastaviť"
 msgid "Thumbnail"
 msgstr "Náhľad"
 
-#: ../src/dupe.cc:4380 ../src/exif.cc:376 ../src/preferences.cc:4111
+#: ../src/dupe.cc:4380 ../src/exif.cc:376 ../src/preferences.cc:4090
 msgid "Width"
 msgstr "Šírka"
 
-#: ../src/dupe.cc:4380 ../src/exif.cc:377 ../src/preferences.cc:4113
+#: ../src/dupe.cc:4380 ../src/exif.cc:377 ../src/preferences.cc:4092
 msgid "Height"
 msgstr "Výška"
 
@@ -3690,17 +3681,17 @@ msgstr "Slnko"
 
 # src/collect-table.cc:644 src/menu.cc:885
 #: ../src/dupe.cc:4650 ../src/dupe.cc:5000 ../src/dupe.cc:5082
-#: ../src/view-dir.cc:736
+#: ../src/view-dir.cc:693
 msgid "Find duplicates"
 msgstr "Hľadať duplicity"
 
 # src/preferences.cc:645
-#: ../src/dupe.cc:4711 ../src/search.cc:3481
+#: ../src/dupe.cc:4711 ../src/search.cc:3482
 msgid "Rank"
 msgstr "Trieda"
 
 # src/dupe.cc:2054 src/preferences.cc:586
-#: ../src/dupe.cc:4712 ../src/search.cc:3482
+#: ../src/dupe.cc:4712 ../src/search.cc:3483
 msgid "Thumb"
 msgstr "Náhľ"
 
@@ -3715,16 +3706,16 @@ msgid "Compare by:"
 msgstr "Porovnať podľa:"
 
 # src/preferences.cc:163 src/preferences.cc:604
-#: ../src/dupe.cc:4822 ../src/search.cc:3280
+#: ../src/dupe.cc:4822 ../src/search.cc:3281
 #, fuzzy
 msgid "Standard similarity algorithm"
 msgstr "Alternatívny algoritmus hľadania podobnosti"
 
-#: ../src/dupe.cc:4822 ../src/search.cc:3280
+#: ../src/dupe.cc:4822 ../src/search.cc:3281
 msgid "Perceptual hash algorithm"
 msgstr ""
 
-#: ../src/dupe.cc:4836 ../src/search.cc:3294
+#: ../src/dupe.cc:4836 ../src/search.cc:3295
 msgid ""
 "Perceptual hash can be significantly faster than the standard algorithm. "
 "Similarity percentages differ between algorithms; verify the threshold with "
@@ -3779,7 +3770,7 @@ msgid "Dropped list includes folders"
 msgstr "Umiestnený zoznam obsahuje priečinky."
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
-#: ../src/dupe.cc:5000 ../src/img-view.cc:1316
+#: ../src/dupe.cc:5000 ../src/img-view.cc:1317
 #: ../src/view-file/view-file.cc:752
 msgid "_Add contents"
 msgstr "_Pridať obsah"
@@ -4474,7 +4465,7 @@ msgstr "Ovládanie zisku"
 msgid "Contrast"
 msgstr "Kontrast"
 
-#: ../src/exif.cc:400 ../src/preferences.cc:3460
+#: ../src/exif.cc:400 ../src/preferences.cc:3439
 msgid "Saturation"
 msgstr "Sýtosť"
 
@@ -4725,13 +4716,13 @@ msgid "another destination file has the same filename"
 msgstr "iný cieľový súbor má rovnaké meno"
 
 # src/menu.cc:432 src/menu.cc:461
-#: ../src/filefilter.cc:88 ../src/search.cc:2481 ../src/search.cc:3428
+#: ../src/filefilter.cc:88 ../src/search.cc:2482 ../src/search.cc:3429
 msgid "Unknown"
 msgstr "Neznáme"
 
 # src/preferences.cc:676
 #: ../src/filefilter.cc:89 ../src/layout-config.cc:85
-#: ../src/preferences.cc:2426 ../src/search.cc:2457 ../src/search.cc:3422
+#: ../src/preferences.cc:2396 ../src/search.cc:2458 ../src/search.cc:3423
 msgid "Image"
 msgstr "Obrázok"
 
@@ -4740,16 +4731,16 @@ msgstr "Obrázok"
 msgid "RAW Image"
 msgstr "Obrázok RAW"
 
-#: ../src/filefilter.cc:92 ../src/search.cc:2465 ../src/search.cc:3424
+#: ../src/filefilter.cc:92 ../src/search.cc:2466 ../src/search.cc:3425
 msgid "Video"
 msgstr "Video"
 
 # src/dupe.cc:1948
-#: ../src/filefilter.cc:94 ../src/search.cc:2469 ../src/search.cc:3425
+#: ../src/filefilter.cc:94 ../src/search.cc:2470 ../src/search.cc:3426
 msgid "Document"
 msgstr "Dokument"
 
-#: ../src/filefilter.cc:95 ../src/search.cc:2477 ../src/search.cc:3427
+#: ../src/filefilter.cc:95 ../src/search.cc:2478 ../src/search.cc:3428
 msgid "Archive"
 msgstr "Archív"
 
@@ -4881,29 +4872,29 @@ msgstr "Nepodarilo sa odstrániť súbor"
 msgid "Preparing…"
 msgstr "Porovnávam…"
 
-#: ../src/fullscreen.cc:324
+#: ../src/fullscreen.cc:334
 #, fuzzy, c-format
 msgid "Monitor %d"
 msgstr "Monitor"
 
-#: ../src/fullscreen.cc:329
+#: ../src/fullscreen.cc:339
 msgid "Screen"
 msgstr "Obrazovka"
 
 # src/img-view.cc:837 src/menu.cc:1001
-#: ../src/fullscreen.cc:526
+#: ../src/fullscreen.cc:536
 msgid "Full screen"
 msgstr "Režim celej obrazovky"
 
-#: ../src/fullscreen.cc:668
+#: ../src/fullscreen.cc:715
 msgid "Determined by Window Manager"
 msgstr "Nech rozhodne správca okien"
 
-#: ../src/fullscreen.cc:669
+#: ../src/fullscreen.cc:716
 msgid "Active screen"
 msgstr "Aktívna obrazovka"
 
-#: ../src/fullscreen.cc:670
+#: ../src/fullscreen.cc:717
 msgid "Active monitor"
 msgstr "Aktívny monitor"
 
@@ -5255,16 +5246,16 @@ msgid "Toggle fullscreen/Close window"
 msgstr "/File/Zavrieť okno"
 
 # src/menu.cc:584
-#: ../src/img-view-actions.inc:293 ../src/layout-image.cc:928
+#: ../src/img-view-actions.inc:293 ../src/layout-image.cc:929
 msgid "Flip"
 msgstr "Preklopiť"
 
 # src/menu.cc:581
-#: ../src/img-view-actions.inc:332 ../src/layout-image.cc:927
+#: ../src/img-view-actions.inc:332 ../src/layout-image.cc:928
 msgid "Mirror"
 msgstr "Zrkadliť"
 
-#: ../src/img-view-actions.inc:358 ../src/layout-image.cc:929
+#: ../src/img-view-actions.inc:358 ../src/layout-image.cc:930
 msgid "Original state"
 msgstr "Pôvodný stav"
 
@@ -5283,18 +5274,18 @@ msgid "Image reload"
 msgstr "Obrázkov celkom"
 
 # src/menu.cc:578
-#: ../src/img-view-actions.inc:436 ../src/layout-image.cc:926
+#: ../src/img-view-actions.inc:436 ../src/layout-image.cc:927
 msgid "Rotate 180°"
 msgstr "Otočiť o 1_80°"
 
 # src/menu.cc:575
-#: ../src/img-view-actions.inc:449 ../src/layout-image.cc:925
+#: ../src/img-view-actions.inc:449 ../src/layout-image.cc:926
 #: ../src/layout-util-main-actions.inc:2342
 msgid "Rotate counterclockwise 90°"
 msgstr "Otočiť o 90° proti _smeru hodinových ručičiek"
 
 # src/menu.cc:572
-#: ../src/img-view-actions.inc:462 ../src/layout-image.cc:924
+#: ../src/img-view-actions.inc:462 ../src/layout-image.cc:925
 msgid "Rotate clockwise 90°"
 msgstr "Otočiť o 90° v smere hodinových ručičiek"
 
@@ -5344,37 +5335,37 @@ msgid "Zoom fill vertical"
 msgstr "Zmestiť zvisle"
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
-#: ../src/img-view.cc:1316 ../src/view-file/view-file.cc:752
+#: ../src/img-view.cc:1317 ../src/view-file/view-file.cc:752
 #, fuzzy
 msgid "Add folder contents"
 msgstr "_Pridať obsah"
 
-#: ../src/img-view.cc:1316 ../src/view-file/view-file.cc:752
+#: ../src/img-view.cc:1317 ../src/view-file/view-file.cc:752
 msgid "Select whether subfolders should be included."
 msgstr ""
 
 # src/collect-table.cc:1818 src/dupe.cc:2170
-#: ../src/img-view.cc:1378
+#: ../src/img-view.cc:1379
 msgid "Dropped list includes folders."
 msgstr "Umiestnený zoznam obsahuje priečinky."
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
-#: ../src/img-view.cc:1381 ../src/view-file/view-file.cc:809
+#: ../src/img-view.cc:1382 ../src/view-file/view-file.cc:809
 #, fuzzy
 msgid "_Add contents…"
 msgstr "_Pridať obsah"
 
 # src/collect-table.cc:1822 src/dupe.cc:2174
-#: ../src/img-view.cc:1382 ../src/ui-utildlg.cc:433
+#: ../src/img-view.cc:1383 ../src/ui-utildlg.cc:433
 #: ../src/view-file/view-file.cc:810
 msgid "_Skip folders"
 msgstr "P_reskočiť priečinky"
 
 # src/collect-table.cc:1824 src/dupe.cc:2176 src/preferences.cc:536
 # src/ui-utildlg.cc:105
-#: ../src/img-view.cc:1385 ../src/layout.cc:2987
-#: ../src/pan-view/pan-view.cc:1971 ../src/preferences.cc:4182
-#: ../src/shortcuts.cc:111 ../src/shortcut-upgrade.cc:143
+#: ../src/img-view.cc:1386 ../src/layout.cc:2997
+#: ../src/pan-view/pan-view.cc:1972 ../src/preferences.cc:4161
+#: ../src/shortcuts.cc:152 ../src/shortcut-upgrade.cc:143
 #: ../src/ui-utildlg.cc:383 ../src/view-dir.cc:556
 #: ../src/view-file/view-file.cc:811 ../src/view-file/view-file.cc:839
 msgid "Cancel"
@@ -5458,108 +5449,108 @@ msgid "Location History"
 msgstr "Umiestnenie: %s"
 
 # src/collect-dlg.cc:82 src/collect.cc:1011
-#: ../src/layout.cc:520
+#: ../src/layout.cc:525
 #, fuzzy
 msgid "Unable to open collection"
 msgstr "Nepodarilo sa otvoriť zbierku"
 
 # src/preferences.cc:897
-#: ../src/layout.cc:893 ../src/view-file/view-file.cc:1847
+#: ../src/layout.cc:900 ../src/view-file/view-file.cc:1847
 #, fuzzy
 msgid "Collection order"
 msgstr "Zbierka"
 
 # src/preferences.cc:710
-#: ../src/layout.cc:992
+#: ../src/layout.cc:999
 msgid "Zoom to original size"
 msgstr "Nastaviť mierku na originálny rozmer"
 
 # src/img-view.cc:792 src/menu.cc:947 src/menu.cc:1083 src/preferences.cc:716
-#: ../src/layout.cc:993 ../src/preferences.cc:2456
+#: ../src/layout.cc:1000 ../src/preferences.cc:2426
 msgid "Fit image to window"
 msgstr "Prispôsobiť obrázok oknu"
 
 # src/preferences.cc:722
-#: ../src/layout.cc:994
+#: ../src/layout.cc:1001
 msgid "Leave Zoom at previous setting"
 msgstr "Ponechať mierku na predchádzajúcom nastavení"
 
-#: ../src/layout.cc:997
+#: ../src/layout.cc:1004
 msgid "Scroll to top left corner"
 msgstr "Posunúť do ľavého horného rohu"
 
-#: ../src/layout.cc:998
+#: ../src/layout.cc:1005
 msgid "Scroll to image center"
 msgstr "Posunúť na stred"
 
-#: ../src/layout.cc:999
+#: ../src/layout.cc:1006
 msgid "Keep the region from previous image"
 msgstr "Zachovať oblasť z predchádzajúceho obrázka"
 
 # src/filelist.c:76
-#: ../src/layout.cc:1091
+#: ../src/layout.cc:1098
 msgid " Slideshow ["
 msgstr " Prezentácia ["
 
 # src/filelist.c:80
-#: ../src/layout.cc:1095
+#: ../src/layout.cc:1102
 msgid " Paused ["
 msgstr " Pozastavené ["
 
 # src/filelist.c:86
-#: ../src/layout.cc:1130
+#: ../src/layout.cc:1137
 #, fuzzy, c-format
 msgid "%s, %d / %u files (%s, %u)%s"
 msgstr "%s, %d súborov (%s, %d)%s"
 
 # src/filelist.c:88
-#: ../src/layout.cc:1134
+#: ../src/layout.cc:1141
 #, fuzzy, c-format
 msgid "%s, %d / %u files%s"
 msgstr "%s, %d súborov%s"
 
 # src/filelist.c:86
-#: ../src/layout.cc:1139
+#: ../src/layout.cc:1146
 #, fuzzy, c-format
 msgid "%s, %u files (%s, %u)%s"
 msgstr "%s, %d súborov (%s, %d)%s"
 
 # src/filelist.c:88
-#: ../src/layout.cc:1143
+#: ../src/layout.cc:1150
 #, fuzzy, c-format
 msgid "%s, %u files%s"
 msgstr "%s, %d súborov%s"
 
-#: ../src/layout.cc:1213
+#: ../src/layout.cc:1220
 #, c-format
 msgid "(no read permission) %s bytes"
 msgstr "(chýbajúce práva na čítanie) %s bajtov"
 
 # src/window.cc:379
-#: ../src/layout.cc:1217
+#: ../src/layout.cc:1224
 #, c-format
 msgid "( ? x ? ) %s bytes"
 msgstr "( ? x ? ) %s bajtov"
 
 # src/window.cc:383
-#: ../src/layout.cc:1231
+#: ../src/layout.cc:1238
 #, c-format
 msgid "( %d x %d ) %s bytes [%d/%d]"
 msgstr "( %d x %d ) %s bajtov [%d/%d]"
 
 # src/window.cc:383
-#: ../src/layout.cc:1235
+#: ../src/layout.cc:1242
 #, c-format
 msgid "( %d x %d ) %s bytes"
 msgstr "( %d x %d ) %s bajtov"
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
-#: ../src/layout.cc:1324
+#: ../src/layout.cc:1331
 msgid "Select sort order"
 msgstr "Vybrať poradie triedenia"
 
 # src/collect-dlg.cc:59
-#: ../src/layout.cc:1328
+#: ../src/layout.cc:1335
 msgid ""
 "Folder contents (files selected)\n"
 "Slideshow [time interval]"
@@ -5568,102 +5559,102 @@ msgstr ""
 "Prezentácia [časový interval]"
 
 # src/utilops.cc:539
-#: ../src/layout.cc:1338
+#: ../src/layout.cc:1345
 msgid "(Image dimensions) Image size [page n of m]"
 msgstr "(Rozmery obrázka) Veľkosť obrázka [strana n z m]"
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
-#: ../src/layout.cc:1363
+#: ../src/layout.cc:1370
 msgid "Select zoom and scroll mode"
 msgstr "Vybrať režim priblíženia a posúvania"
 
-#: ../src/layout.cc:1385
+#: ../src/layout.cc:1392
 msgid "[Pixel x,y coord]: (Pixel R,G,B value)"
 msgstr "[Pixel x,y súradn]: (Pixel R,G,B hodnota)"
 
 # src/collect.cc:1048
-#: ../src/layout.cc:1713
+#: ../src/layout.cc:1720
 msgid "Close collection"
 msgstr "Zatvoriť zbierku"
 
 # src/collect-dlg.cc:165 src/collect-table.cc:641
-#: ../src/layout.cc:1715
+#: ../src/layout.cc:1722
 #, fuzzy, c-format
 msgid "Save changes to collection %s?"
 msgstr "Uložiť zbierku ako"
 
 # src/main.cc:619
-#: ../src/layout.cc:1716
+#: ../src/layout.cc:1723
 #, fuzzy
 msgid "Collection has been modified"
 msgstr "Zbierky boli zmenené.\n"
 
-#: ../src/layout.cc:1718
+#: ../src/layout.cc:1725
 msgid "_Discard"
 msgstr "_Zahodiť"
 
 # src/preferences.cc:368
-#: ../src/layout.cc:2242 ../src/layout-config.cc:85
+#: ../src/layout.cc:2249 ../src/layout-config.cc:85
 msgid "Tools"
 msgstr "Nástroje"
 
-#: ../src/layout.cc:2958
+#: ../src/layout.cc:2968
 msgid "Window options and layout"
 msgstr "Voľby okien a rozloženie"
 
-#: ../src/layout.cc:2984 ../src/preferences.cc:2099 ../src/preferences.cc:2614
+#: ../src/layout.cc:2994 ../src/preferences.cc:2069 ../src/preferences.cc:2584
 msgid "Apply"
 msgstr "Použiť"
 
 # src/preferences.cc:551
-#: ../src/layout.cc:2998
+#: ../src/layout.cc:3008
 msgid "General options"
 msgstr "Všeobecné možnosti"
 
-#: ../src/layout.cc:3000
+#: ../src/layout.cc:3010
 msgid "Home path (empty to use your home directory)"
 msgstr ""
 "Domovský adresár (prázdne, ak chcete použiť domovský adresár používateľa)"
 
 # src/preferences.cc:581
-#: ../src/layout.cc:3006
+#: ../src/layout.cc:3016
 msgid "Use current"
 msgstr "Použiť aktuálny"
 
-#: ../src/layout.cc:3009
+#: ../src/layout.cc:3019
 msgid "Show date in directories list view"
 msgstr "Zobraziť dátum v zobrazení zoznamu adresárov"
 
 # src/preferences.cc:559
-#: ../src/layout.cc:3012
+#: ../src/layout.cc:3022
 msgid "Start-up directory:"
 msgstr "Začiatočný adresár:"
 
-#: ../src/layout.cc:3014
+#: ../src/layout.cc:3024
 msgid "No change"
 msgstr "Bez zmeny"
 
 # src/collect-table.cc:627 src/dupe.cc:1391 src/dupe.cc:1563
-#: ../src/layout.cc:3017
+#: ../src/layout.cc:3027
 msgid "Restore last path"
 msgstr "Obnoviť minulú cestu"
 
 # src/utilops.cc:592
-#: ../src/layout.cc:3020
+#: ../src/layout.cc:3030
 msgid "Home path"
 msgstr "Domovský adresár"
 
-#: ../src/layout.cc:3024 ../src/print.cc:608
+#: ../src/layout.cc:3034 ../src/print.cc:608
 msgid "Layout"
 msgstr "Rozloženie"
 
 # src/utilops.cc:1151
-#: ../src/layout.cc:3694
+#: ../src/layout.cc:3836
 msgid "Cannot open archive file"
 msgstr "Nemôžem otvoriť súbor s archívom"
 
 # src/preferences.cc:773
-#: ../src/layout.cc:3694 ../src/preferences.cc:4341 ../src/preferences.cc:4348
+#: ../src/layout.cc:3836 ../src/preferences.cc:4320 ../src/preferences.cc:4327
 msgid "See the Log Window"
 msgstr "Skontrolujte okno so záznamom"
 
@@ -5690,27 +5681,27 @@ msgid ""
 "buttons."
 msgstr ""
 
-#: ../src/layout-image.cc:2271
+#: ../src/layout-image.cc:2272
 #, c-format
 msgid "[%*d,%*d]: RGBA(%3d,%3d,%3d,%3d)"
 msgstr "[%*d,%*d]: RGBA(%3d,%3d,%3d,%3d)"
 
-#: ../src/layout-image.cc:2278
+#: ../src/layout-image.cc:2279
 #, c-format
 msgid "[%*d,%*d]: RGB(%3d,%3d,%3d)"
 msgstr "[%*d,%*d]: RGB(%3d,%3d,%3d)"
 
-#: ../src/layout-image.cc:2286
+#: ../src/layout-image.cc:2287
 #, c-format
 msgid "[%*d,%*d]: RGB(---,---,---)"
 msgstr "[%*d,%*d]: RGB(---,---,---)"
 
-#: ../src/layout-image.cc:2293
+#: ../src/layout-image.cc:2294
 #, c-format
 msgid "[%*s,%*s]: RGB(---,---,---)"
 msgstr "[%*s,%*s]: RGB(---,---,---)"
 
-#: ../src/layout-image.cc:2419 ../src/layout-image.cc:2421
+#: ../src/layout-image.cc:2420 ../src/layout-image.cc:2422
 msgid "Select this image for file operations"
 msgstr ""
 
@@ -5749,7 +5740,7 @@ msgid "On-line help search"
 msgstr "Prehľadávať pomocníka online"
 
 # src/menu.cc:773
-#: ../src/layout-util-app-actions.inc:112 ../src/preferences.cc:4043
+#: ../src/layout-util-app-actions.inc:112 ../src/preferences.cc:4022
 #, fuzzy
 msgid "Keyboard shortcuts"
 msgstr "_Klávesové skratky"
@@ -5840,7 +5831,7 @@ msgstr "Orientácia obrázka"
 msgid "Unable to open file"
 msgstr "Súbor sa nepodarilo otvoriť: "
 
-#: ../src/layout-util.cc:1210 ../src/search.cc:3069 ../src/ui-bookmark.cc:1229
+#: ../src/layout-util.cc:1210 ../src/search.cc:3070 ../src/ui-bookmark.cc:1940
 #: ../src/ui-file-chooser.cc:939 ../src/ui-tabcomp.cc:1102
 msgid "Open"
 msgstr "Otvoriť"
@@ -6202,7 +6193,7 @@ msgstr "nasledujúci obrázok"
 msgid "Crop rectangle"
 msgstr "Obdĺžnik pre orez"
 
-#: ../src/layout-util-main-actions.inc:925 ../src/preferences.cc:2447
+#: ../src/layout-util-main-actions.inc:925 ../src/preferences.cc:2417
 #, no-c-format
 msgid "Use nearest-neighbor sampling above 200% zoom"
 msgstr ""
@@ -6379,8 +6370,8 @@ msgid "Cycle through histogram modes"
 msgstr "Prepínať medzi režimami histogramu"
 
 # src/ui-pathsel.cc:754
-#: ../src/layout-util-main-actions.inc:1601 ../src/ui-bookmark.cc:779
-#: ../src/ui-bookmark.cc:1162
+#: ../src/layout-util-main-actions.inc:1601 ../src/ui-bookmark.cc:1418
+#: ../src/ui-bookmark.cc:1873
 msgid "Home"
 msgstr "Domov"
 
@@ -6507,7 +6498,7 @@ msgstr "Ďalšia strana viacstranového obrázka"
 msgid "Image rotate Original state"
 msgstr "Otočiť obrázok do pôvodného stavu"
 
-#: ../src/layout-util-main-actions.inc:2056 ../src/preferences.cc:2727
+#: ../src/layout-util-main-actions.inc:2056 ../src/preferences.cc:2706
 msgid "Overlay Screen Display"
 msgstr "Informácie v okne obrázka (OSD)"
 
@@ -6810,7 +6801,7 @@ msgstr "Predchádzajúce podokno"
 msgid "Up Split Pane"
 msgstr "Vrchné podokno"
 
-#: ../src/layout-util-main-actions.inc:3083 ../src/preferences.cc:4092
+#: ../src/layout-util-main-actions.inc:3083 ../src/preferences.cc:4071
 msgid "Stereo"
 msgstr "Stereo"
 
@@ -6996,7 +6987,7 @@ msgid "All"
 msgstr "Všetko"
 
 # src/preferences.cc:551
-#: ../src/logwindow.cc:506 ../src/preferences.cc:2127
+#: ../src/logwindow.cc:506 ../src/preferences.cc:2097
 msgid "General"
 msgstr "Hlavné"
 
@@ -7874,8 +7865,8 @@ msgstr ""
 msgid "Leave unchanged"
 msgstr ""
 
-#: ../src/metadata-template.cc:170 ../src/preferences.cc:1919
-#: ../src/preferences.cc:1947
+#: ../src/metadata-template.cc:170 ../src/preferences.cc:1889
+#: ../src/preferences.cc:1917
 #, fuzzy
 msgid "Replace"
 msgstr "Zámok"
@@ -8083,7 +8074,7 @@ msgstr ""
 msgid "Apply to selection"
 msgstr "Pridať výber"
 
-#: ../src/options.cc:307 ../src/search.cc:490
+#: ../src/options.cc:308 ../src/search.cc:491
 #: ../src/view-file/view-file.cc:2274
 msgid "Mark "
 msgstr "Značka "
@@ -8233,86 +8224,86 @@ msgstr "_Zobraziť Exif informácie"
 msgid "Image zoom"
 msgstr "Orezanie obrázka"
 
-#: ../src/pan-view/pan-view.cc:394
+#: ../src/pan-view/pan-view.cc:395
 #, c-format
 msgid "The pan view does not support the folder \"%s\"."
 msgstr "Rozšírený pohľad nepodporuje priečinok \"%s\"."
 
-#: ../src/pan-view/pan-view.cc:396
+#: ../src/pan-view/pan-view.cc:397
 msgid "Folder not supported"
 msgstr "Priečinok nie je podporovaný"
 
 # src/dupe.cc:841
-#: ../src/pan-view/pan-view.cc:803
+#: ../src/pan-view/pan-view.cc:804
 #, fuzzy, c-format
 msgid "Reading image data… %d / %d"
 msgstr "Načítavam dáta obrázka…"
 
-#: ../src/pan-view/pan-view.cc:816
+#: ../src/pan-view/pan-view.cc:817
 msgid "Building layout…"
 msgstr ""
 
 # src/dupe.cc:841
-#: ../src/pan-view/pan-view.cc:837
+#: ../src/pan-view/pan-view.cc:838
 #, fuzzy
 msgid "Building image index…"
 msgstr "Načítavam dáta obrázka…"
 
 # src/collect-table.cc:86
-#: ../src/pan-view/pan-view.cc:900
+#: ../src/pan-view/pan-view.cc:901
 #, c-format
 msgid "%d images, %s"
 msgstr "%d obrázkov, %s"
 
 # src/ui-pathsel.cc:344 src/utilops.cc:728
-#: ../src/pan-view/pan-view.cc:931
+#: ../src/pan-view/pan-view.cc:932
 #, fuzzy
 msgid "Indexing canceled"
 msgstr "Operácia bola zrušená"
 
 # src/collect-table.cc:1822 src/dupe.cc:2174
-#: ../src/pan-view/pan-view.cc:944
+#: ../src/pan-view/pan-view.cc:945
 #, fuzzy
 msgid "Scanning folders…"
 msgstr "P_reskočiť priečinky"
 
 # src/utilops.cc:980
-#: ../src/pan-view/pan-view.cc:1021
+#: ../src/pan-view/pan-view.cc:1022
 msgid "Filename:"
 msgstr "Názov súboru:"
 
-#: ../src/pan-view/pan-view.cc:1024 ../src/pan-view/pan-view.cc:1853
-#: ../src/preferences.cc:2639
+#: ../src/pan-view/pan-view.cc:1025 ../src/pan-view/pan-view.cc:1854
+#: ../src/preferences.cc:2609
 msgid "Location:"
 msgstr "Umiestnenie:"
 
 # src/dupe.cc:1654 src/dupe.cc:1943
-#: ../src/pan-view/pan-view.cc:1026 ../src/pan-view/pan-view-search.cc:326
+#: ../src/pan-view/pan-view.cc:1027 ../src/pan-view/pan-view-search.cc:326
 msgid "Date:"
 msgstr "Dátum:"
 
 # src/preferences.cc:595
-#: ../src/pan-view/pan-view.cc:1029 ../src/preferences.cc:2132
+#: ../src/pan-view/pan-view.cc:1030 ../src/preferences.cc:2102
 msgid "Size:"
 msgstr "Rozmer:"
 
-#: ../src/pan-view/pan-view.cc:1391 ../src/search.cc:2542
+#: ../src/pan-view/pan-view.cc:1392 ../src/search.cc:2543
 msgid "Folder not found"
 msgstr "Priečinok sa nenašiel"
 
-#: ../src/pan-view/pan-view.cc:1392
+#: ../src/pan-view/pan-view.cc:1393
 msgid "The entered path is not a folder"
 msgstr "Zadaná cesta nie je priečinok"
 
-#: ../src/pan-view/pan-view.cc:1485
+#: ../src/pan-view/pan-view.cc:1486
 msgid "Pan View Performance"
 msgstr "Výkon rozšíreného pohľadu"
 
-#: ../src/pan-view/pan-view.cc:1492
+#: ../src/pan-view/pan-view.cc:1493
 msgid "Pan view performance may be poor."
 msgstr "Výkon rozšíreného pohľadu môže byť slabý."
 
-#: ../src/pan-view/pan-view.cc:1493
+#: ../src/pan-view/pan-view.cc:1494
 msgid ""
 "Enable thumbnail caching to reuse thumbnails in Pan View.\n"
 "Either Geeqie's own cache or the shared thumbnail cache can be used.\n"
@@ -8320,71 +8311,71 @@ msgid ""
 msgstr ""
 
 # src/preferences.cc:603
-#: ../src/pan-view/pan-view.cc:1499
+#: ../src/pan-view/pan-view.cc:1500
 msgid "Cache thumbnails"
 msgstr "Kešovať náhľady"
 
-#: ../src/pan-view/pan-view.cc:1501
+#: ../src/pan-view/pan-view.cc:1502
 msgid "Use shared thumbnail cache"
 msgstr "Použiť zdieľanú vyrovnávaciu pamäť pre náhľady"
 
-#: ../src/pan-view/pan-view.cc:1507
+#: ../src/pan-view/pan-view.cc:1508
 msgid "Do not show this dialog again"
 msgstr "Tento dialóg už nezobrazovať"
 
-#: ../src/pan-view/pan-view.cc:1834
+#: ../src/pan-view/pan-view.cc:1835
 msgid "Pan View"
 msgstr "Rozšírený pohľad"
 
 # src/preferences.cc:369
-#: ../src/pan-view/pan-view.cc:1860
+#: ../src/pan-view/pan-view.cc:1861
 msgid "Timeline"
 msgstr "Časová os"
 
 # src/dupe.cc:1412 src/dupe.cc:1570
-#: ../src/pan-view/pan-view.cc:1861
+#: ../src/pan-view/pan-view.cc:1862
 msgid "Calendar"
 msgstr "Kalendár"
 
 # src/preferences.cc:368
-#: ../src/pan-view/pan-view.cc:1863
+#: ../src/pan-view/pan-view.cc:1864
 msgid "Folders (flower)"
 msgstr "Priečinky (kvet)"
 
-#: ../src/pan-view/pan-view.cc:1864
+#: ../src/pan-view/pan-view.cc:1865
 msgid "Grid"
 msgstr "Mriežka"
 
 # src/main.cc:561
-#: ../src/pan-view/pan-view.cc:1875
+#: ../src/pan-view/pan-view.cc:1876
 msgid "Dots"
 msgstr "Bodky"
 
 # src/preferences.cc:676
-#: ../src/pan-view/pan-view.cc:1876
+#: ../src/pan-view/pan-view.cc:1877
 msgid "No Images"
 msgstr "Žiadne obrázky"
 
 # src/dupe.cc:2054 src/preferences.cc:586
-#: ../src/pan-view/pan-view.cc:1877
+#: ../src/pan-view/pan-view.cc:1878
 msgid "Small Thumbnails"
 msgstr "Malé náhľady"
 
 # src/dupe.cc:2054 src/preferences.cc:586
-#: ../src/pan-view/pan-view.cc:1878
+#: ../src/pan-view/pan-view.cc:1879
 msgid "Normal Thumbnails"
 msgstr "Normálne náhľady"
 
 # src/cache-maint.cc:252
-#: ../src/pan-view/pan-view.cc:1879
+#: ../src/pan-view/pan-view.cc:1880
 msgid "Large Thumbnails"
 msgstr "Veľké náhľady"
 
-#: ../src/pan-view/pan-view.cc:1882
+#: ../src/pan-view/pan-view.cc:1883
 msgid "1:3 (33%)"
 msgstr "1:3 (33%)"
 
-#: ../src/pan-view/pan-view.cc:1884
+#: ../src/pan-view/pan-view.cc:1885
 msgid "1:1 (100%)"
 msgstr "1:1 (100%)"
 
@@ -8425,7 +8416,7 @@ msgid "Keyword Filter:"
 msgstr "Filter kľúčových slov:"
 
 # src/ui-pathsel.cc:799
-#: ../src/pan-view/pan-view-filter.cc:273 ../src/preferences.cc:2969
+#: ../src/pan-view/pan-view-filter.cc:273 ../src/preferences.cc:2948
 msgid "Filter"
 msgstr "Filter"
 
@@ -8434,7 +8425,7 @@ msgstr "Filter"
 msgid "Find:"
 msgstr "Hľadať:"
 
-#: ../src/pan-view/pan-view-search.cc:77 ../src/search.cc:3549
+#: ../src/pan-view/pan-view-search.cc:77 ../src/search.cc:3550
 msgid "Find"
 msgstr "Hľadať"
 
@@ -8457,175 +8448,175 @@ msgid "no match"
 msgstr "žiadna zhoda"
 
 # src/utilops.cc:543
-#: ../src/preferences.cc:771 ../src/preferences.cc:3581
+#: ../src/preferences.cc:775 ../src/preferences.cc:3560
 #, fuzzy
 msgid "Invalid date and time format"
 msgstr "Neplatný formát vstupu\n"
 
-#: ../src/preferences.cc:772
+#: ../src/preferences.cc:776
 msgid ""
 "Use supported strftime conversions, or leave the format empty to use the "
 "locale default."
 msgstr ""
 
 # src/utilops.cc:450
-#: ../src/preferences.cc:780
+#: ../src/preferences.cc:784
 #, fuzzy
 msgid "Choose a cache parent folder"
 msgstr "Vyberte cieľový priečinok."
 
 # src/utilops.cc:544
-#: ../src/preferences.cc:780
+#: ../src/preferences.cc:784
 #, fuzzy
 msgid "Please select a parent folder for the custom Geeqie cache."
 msgstr "Prosím zadajte existujúci priečinok pre vyhľadávanie."
 
 # src/ui-pathsel.cc:517 src/utilops.cc:1158
-#: ../src/preferences.cc:790
+#: ../src/preferences.cc:794
 #, fuzzy
 msgid "Unable to use cache folder"
 msgstr ""
 "Nemožno vytvoriť priečinok:\n"
 "%s"
 
-#: ../src/preferences.cc:791
+#: ../src/preferences.cc:795
 msgid ""
 "Geeqie could not create its cache folder, or an existing geeqie-cache folder "
 "is not identified as a Geeqie cache. Choose another parent folder."
 msgstr ""
 
 # src/preferences.cc:367
-#: ../src/preferences.cc:872
+#: ../src/preferences.cc:876
 msgid "Nearest (worst, but fastest)"
 msgstr "Najbližšie (najhoršie, ale najrýchlejšie)"
 
 # src/preferences.cc:368
-#: ../src/preferences.cc:873
+#: ../src/preferences.cc:877
 msgid "Tiles"
 msgstr "Dlaždice"
 
 # src/preferences.cc:370
-#: ../src/preferences.cc:874
+#: ../src/preferences.cc:878
 msgid "Bilinear (best, but slowest)"
 msgstr "Bilineárne (najlepšie, ale najpomalšie)"
 
-#: ../src/preferences.cc:897
+#: ../src/preferences.cc:901
 msgid "Ask"
 msgstr "Spýtať sa"
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Primary"
 msgstr "Primárny"
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Clipboard"
 msgstr "Schránka"
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Both"
 msgstr "Obe"
 
-#: ../src/preferences.cc:957
+#: ../src/preferences.cc:961
 msgid "Geometric"
 msgstr "Geometrické"
 
-#: ../src/preferences.cc:957
+#: ../src/preferences.cc:961
 msgid "Arithmetic"
 msgstr "Aritmetické"
 
-#: ../src/preferences.cc:1055
+#: ../src/preferences.cc:1059
 msgid "Custom"
 msgstr "Vlastné"
 
 # src/preferences.cc:660
-#: ../src/preferences.cc:1134
+#: ../src/preferences.cc:1138
 msgid "Single image"
 msgstr "Samostatný obrázok"
 
-#: ../src/preferences.cc:1135
+#: ../src/preferences.cc:1139
 msgid "Anaglyph Red-Cyan"
 msgstr "Anaglyf Červená-Zelenomodrá"
 
-#: ../src/preferences.cc:1136
+#: ../src/preferences.cc:1140
 msgid "Anaglyph Green-Magenta"
 msgstr "Anaglyf Zelená-Purpurová"
 
-#: ../src/preferences.cc:1137
+#: ../src/preferences.cc:1141
 msgid "Anaglyph Yellow-Blue"
 msgstr "Anaglyf Žltá-Modrá"
 
-#: ../src/preferences.cc:1138
+#: ../src/preferences.cc:1142
 msgid "Anaglyph Gray Red-Cyan"
 msgstr "Šedý anaglyf Červená-Zelenomodrá"
 
-#: ../src/preferences.cc:1139
+#: ../src/preferences.cc:1143
 msgid "Anaglyph Gray Green-Magenta"
 msgstr "Šedý anaglyf Zelený-Purpurová"
 
-#: ../src/preferences.cc:1140
+#: ../src/preferences.cc:1144
 msgid "Anaglyph Gray Yellow-Blue"
 msgstr "Šedý anaglyf Žltá-Modrá"
 
-#: ../src/preferences.cc:1141
+#: ../src/preferences.cc:1145
 msgid "Anaglyph Dubois Red-Cyan"
 msgstr "Duboisov anaglyf Červená-Zelenomodrá"
 
-#: ../src/preferences.cc:1142
+#: ../src/preferences.cc:1146
 msgid "Anaglyph Dubois Green-Magenta"
 msgstr "Duboisov anaglyf Zelená-Purpurová"
 
-#: ../src/preferences.cc:1143
+#: ../src/preferences.cc:1147
 msgid "Anaglyph Dubois Yellow-Blue"
 msgstr "Duboisov anaglyf Žltá-Modrá"
 
-#: ../src/preferences.cc:1145
+#: ../src/preferences.cc:1149
 msgid "Side by Side Half size"
 msgstr "Vedľa seba, polovičná veľkosť"
 
 # src/utilops.cc:989
-#: ../src/preferences.cc:1146
+#: ../src/preferences.cc:1150
 msgid "Top - Bottom"
 msgstr "Vrch – spodok"
 
-#: ../src/preferences.cc:1147
+#: ../src/preferences.cc:1151
 msgid "Top - Bottom Half size"
 msgstr "Vrch – spodok, polovičná veľkosť"
 
-#: ../src/preferences.cc:1177 ../src/preferences.cc:4109
+#: ../src/preferences.cc:1181 ../src/preferences.cc:4088
 msgid "Fixed position"
 msgstr "Fixné umiestnenie"
 
-#: ../src/preferences.cc:1198
+#: ../src/preferences.cc:1202
 msgid "Mirror left image"
 msgstr "Zrkadliť obrázok vľavo"
 
 # src/preferences.cc:660
-#: ../src/preferences.cc:1201
+#: ../src/preferences.cc:1205
 msgid "Flip left image"
 msgstr "Preklopiť obrázok vľavo"
 
-#: ../src/preferences.cc:1204
+#: ../src/preferences.cc:1208
 msgid "Mirror right image"
 msgstr "Zrkadliť obrázok vpravo"
 
-#: ../src/preferences.cc:1207
+#: ../src/preferences.cc:1211
 msgid "Flip right image"
 msgstr "Preklopiť obrázok vpravo"
 
-#: ../src/preferences.cc:1209
+#: ../src/preferences.cc:1213
 msgid "Swap left and right images"
 msgstr "Vymeniť ľavý a pravý obrázok"
 
-#: ../src/preferences.cc:1211
+#: ../src/preferences.cc:1215
 msgid "Disable stereo mode on single image source"
 msgstr "Vypnúť mód sterea pri zdroji s jedným obrázkom"
 
 # src/utilops.cc:707
-#: ../src/preferences.cc:1334 ../src/preferences.cc:1337
+#: ../src/preferences.cc:1304 ../src/preferences.cc:1307
 msgid "Reset filters"
 msgstr "Vynulovať filtre"
 
-#: ../src/preferences.cc:1338
+#: ../src/preferences.cc:1308
 msgid ""
 "This will reset the file filters to the defaults.\n"
 "Continue?"
@@ -8634,19 +8625,19 @@ msgstr ""
 "Pokračovať?"
 
 # src/preferences.cc:163 src/preferences.cc:604
-#: ../src/preferences.cc:1365 ../src/preferences.cc:1368 ../src/trash.cc:260
+#: ../src/preferences.cc:1335 ../src/preferences.cc:1338 ../src/trash.cc:260
 msgid "Clear trash"
 msgstr "Vyčistiť kôš"
 
-#: ../src/preferences.cc:1369
+#: ../src/preferences.cc:1339
 msgid "This will remove the trash contents."
 msgstr "Týmto sa odstráni obsah koša."
 
-#: ../src/preferences.cc:1403 ../src/preferences.cc:1406
+#: ../src/preferences.cc:1373 ../src/preferences.cc:1376
 msgid "Reset image overlay template string"
 msgstr "Vynulovať reťazec šablóny prekrytia obrázka"
 
-#: ../src/preferences.cc:1407
+#: ../src/preferences.cc:1377
 msgid ""
 "This will reset the image overlay template string to the default.\n"
 "Continue?"
@@ -8655,45 +8646,45 @@ msgstr ""
 "hodnoty.\n"
 "Pokračovať?"
 
-#: ../src/preferences.cc:1436
+#: ../src/preferences.cc:1406
 msgid "Image Overlay Font"
 msgstr "Písmo v prekrytí obrázka"
 
-#: ../src/preferences.cc:1483
+#: ../src/preferences.cc:1453
 msgid "Image Overlay Text Color"
 msgstr "Farba textu v prekrytí obrázka"
 
-#: ../src/preferences.cc:1500
+#: ../src/preferences.cc:1470
 msgid "Image Overlay Background Color"
 msgstr "Farba pozadia v prekrytí obrázka"
 
-#: ../src/preferences.cc:1754
+#: ../src/preferences.cc:1724
 msgid "No conflicting shortcuts."
 msgstr ""
 
 # src/menu.cc:773
-#: ../src/preferences.cc:1762
+#: ../src/preferences.cc:1732
 #, fuzzy
 msgid "Shortcut conflicts"
 msgstr "Pridať skratku"
 
-#: ../src/preferences.cc:1782
+#: ../src/preferences.cc:1752
 msgid "The following keyboard shortcuts have conflicting assignments:"
 msgstr ""
 
 # src/collect-dlg.cc:59
-#: ../src/preferences.cc:1892
+#: ../src/preferences.cc:1862
 #, fuzzy
 msgid "Invalid shortcut"
 msgstr "Nesprávny priečinok"
 
-#: ../src/preferences.cc:1892
+#: ../src/preferences.cc:1862
 msgid ""
 "The shortcut must use GTK accelerator syntax. Separate multiple shortcuts "
 "with semicolons."
 msgstr ""
 
-#: ../src/preferences.cc:1913
+#: ../src/preferences.cc:1883
 #, c-format
 msgid ""
 "The shortcut is already assigned to:\n"
@@ -8703,18 +8694,18 @@ msgid ""
 msgstr ""
 
 # src/menu.cc:773
-#: ../src/preferences.cc:1938
+#: ../src/preferences.cc:1908
 #, fuzzy
 msgid "Unable to replace keyboard shortcuts"
 msgstr "_Klávesové skratky"
 
 # src/menu.cc:773
-#: ../src/preferences.cc:1944 ../src/preferences.cc:1945
+#: ../src/preferences.cc:1914 ../src/preferences.cc:1915
 #, fuzzy
 msgid "Replace keyboard shortcuts?"
 msgstr "_Klávesové skratky"
 
-#: ../src/preferences.cc:1946
+#: ../src/preferences.cc:1916
 msgid ""
 "Restore the keyboard shortcuts from Geeqie v2.9, including your saved custom "
 "shortcuts if the old accels file is available? Commands introduced later "
@@ -8725,7 +8716,7 @@ msgid ""
 "effect immediately, even if you cancel Preferences."
 msgstr ""
 
-#: ../src/preferences.cc:2086
+#: ../src/preferences.cc:2056
 msgid ""
 "Hexadecimal representation of a Unicode character. A list of all Unicode "
 "characters may be found on the Internet."
@@ -8733,296 +8724,296 @@ msgstr ""
 "Hexadecimálna reprezentácia Unicode znaku. Zoznam znakov Unicode nájdete na "
 "Internete."
 
-#: ../src/preferences.cc:2094 ../src/preferences.cc:2410
+#: ../src/preferences.cc:2064 ../src/preferences.cc:2380
 msgid "Default"
 msgstr "Predvolené"
 
-#: ../src/preferences.cc:2101
+#: ../src/preferences.cc:2071
 msgid "Display selected character"
 msgstr "Zobraziť vybraný znak"
 
 # src/preferences.cc:597
-#: ../src/preferences.cc:2133 ../src/preferences.cc:2431
+#: ../src/preferences.cc:2103 ../src/preferences.cc:2401
 msgid "Quality:"
 msgstr "Kvalita:"
 
-#: ../src/preferences.cc:2135
+#: ../src/preferences.cc:2105
 msgid "Thumbnail memory (MiB):"
 msgstr ""
 
 # src/preferences.cc:875
-#: ../src/preferences.cc:2139
+#: ../src/preferences.cc:2109
 msgid "Custom size: "
 msgstr "Vlastná veľkosť: "
 
-#: ../src/preferences.cc:2140
+#: ../src/preferences.cc:2110
 msgid "Width:"
 msgstr "Šírka:"
 
-#: ../src/preferences.cc:2141 ../src/print.cc:619
+#: ../src/preferences.cc:2111 ../src/print.cc:619
 msgid "Height:"
 msgstr "Výška:"
 
 # src/preferences.cc:610
-#: ../src/preferences.cc:2143
+#: ../src/preferences.cc:2113
 msgid "Cache thumbnails and sim. files"
 msgstr "Kešovať náhľady a .sim súbory"
 
-#: ../src/preferences.cc:2151
+#: ../src/preferences.cc:2121
 msgid "Use Geeqie thumbnail style and cache"
 msgstr "Použiť zdieľanú vyrovnávaciu pamäť pre štýly a náhľady"
 
-#: ../src/preferences.cc:2160
+#: ../src/preferences.cc:2130
 msgid "Store thumbnails local to image folder (non-standard)"
 msgstr ""
 "Náhľady ukladať do podpriečinka v rovnakom priečinku ako obrázky "
 "(neštandardné)"
 
-#: ../src/preferences.cc:2167
+#: ../src/preferences.cc:2137
 msgid "Use standard thumbnail style and cache, shared with other applications"
 msgstr ""
 "Použiť štandardnú vyrovnávaciu pamäť náhľadov a štýlov, zdieľanú s inými "
 "aplikáciami"
 
-#: ../src/preferences.cc:2173 ../src/preferences.cc:2180
+#: ../src/preferences.cc:2143 ../src/preferences.cc:2150
 #, fuzzy
 msgid "Use Geeqie thumbnail style and custom folder"
 msgstr "Použiť zdieľanú vyrovnávaciu pamäť pre štýly a náhľady"
 
 # src/ui-pathsel.cc:398 src/utilops.cc:760
-#: ../src/preferences.cc:2182
+#: ../src/preferences.cc:2152
 #, fuzzy
 msgid "Parent folder"
 msgstr "Vytvoriť priečinok?"
 
-#: ../src/preferences.cc:2183
+#: ../src/preferences.cc:2153
 msgid ""
 "Choose a parent folder. Geeqie creates a dedicated geeqie-cache subfolder "
 "for thumbnails and similarity data. Shared thumbnails keep their standard "
 "location. Existing cache files are not moved."
 msgstr ""
 
-#: ../src/preferences.cc:2186
+#: ../src/preferences.cc:2156
 msgid "Use EXIF thumbnails when available (EXIF thumbnails may be outdated)"
 msgstr ""
 "Používať náhľady z EXIFu, ak sú dostupné (náhľady z EXIFu nemusia byť "
 "aktuálne)"
 
 # src/menu.cc:526
-#: ../src/preferences.cc:2189
+#: ../src/preferences.cc:2159
 msgid "Thumbnail color management"
 msgstr "Správa farieb náhľadov"
 
-#: ../src/preferences.cc:2193
+#: ../src/preferences.cc:2163
 msgid "Use embedded metadata in video files as thumbnails when available"
 msgstr "Použiť vstavané metadáta vo video súboroch ako náhľady, ak sú dostupné"
 
 # src/ui-pathsel.cc:697
-#: ../src/preferences.cc:2199
+#: ../src/preferences.cc:2169
 #, fuzzy
 msgid "Color labels"
 msgstr "Farebný profil"
 
-#: ../src/preferences.cc:2200
+#: ../src/preferences.cc:2170
 msgid "Show color labels"
 msgstr ""
 
-#: ../src/preferences.cc:2201
+#: ../src/preferences.cc:2171
 msgid "Stored label text for each color:"
 msgstr ""
 
-#: ../src/preferences.cc:2217
+#: ../src/preferences.cc:2187
 msgid "Star character: "
 msgstr "Znak hviezdičky: "
 
-#: ../src/preferences.cc:2219
+#: ../src/preferences.cc:2189
 msgid "Rejected character: "
 msgstr "Znak odmietnutia: "
 
 # src/preferences.cc:615
-#: ../src/preferences.cc:2224
+#: ../src/preferences.cc:2194
 msgid "Slide show"
 msgstr "Prezentácia"
 
 # src/preferences.cc:628
-#: ../src/preferences.cc:2235
+#: ../src/preferences.cc:2205
 msgid "Delay between image change hrs:mins:secs.dec"
 msgstr "Oneskorenie pri zmene obrázka hod:min:sek.milisek"
 
 # src/preferences.cc:645
-#: ../src/preferences.cc:2251
+#: ../src/preferences.cc:2221
 msgid "Random"
 msgstr "Náhodne"
 
 # src/preferences.cc:647
-#: ../src/preferences.cc:2252
+#: ../src/preferences.cc:2222
 msgid "Repeat"
 msgstr "Opakovane"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Cross-fade"
 msgstr "_Prekrížiť"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide right"
 msgstr "Skrolovať doprava"
 
 # src/ui-pathsel.cc:402 src/ui-pathsel.cc:461 src/utilops.cc:711
 # src/utilops.cc:764
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide left"
 msgstr "Skrolovať doľava"
 
 # src/preferences.cc:615
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide up"
 msgstr "Prezentácia"
 
 # src/preferences.cc:615
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "Slide down"
 msgstr "Prezentácia"
 
-#: ../src/preferences.cc:2255
+#: ../src/preferences.cc:2225
 msgid "Slide left/right"
 msgstr ""
 
 # src/preferences.cc:615
-#: ../src/preferences.cc:2255
+#: ../src/preferences.cc:2225
 #, fuzzy
 msgid "Slide up/down"
 msgstr "Prezentácia"
 
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 msgid "Over up"
 msgstr ""
 
 # src/utilops.cc:601
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over down"
 msgstr "Presunúť _nižšie"
 
 # src/collect-dlg.cc:69
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over left"
 msgstr "Prepísať súbor"
 
 # src/collect-dlg.cc:73 src/utilops.cc:463 src/utilops.cc:830 src/utilops.cc:1036
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over right"
 msgstr "Prepísať"
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 msgid "Under up"
 msgstr ""
 
 # src/utilops.cc:601
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 #, fuzzy
 msgid "Under down"
 msgstr "Presunúť _nižšie"
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 msgid "Under left"
 msgstr ""
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 #, fuzzy
 msgid "Under right"
 msgstr "stredovo vyvážené"
 
 # src/utilops.cc:601
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over up/down"
 msgstr "Presunúť _nižšie"
 
 # src/utilops.cc:601
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over down/up"
 msgstr "Presunúť _nižšie"
 
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 msgid "Over left/right"
 msgstr ""
 
 # src/collect-dlg.cc:73 src/utilops.cc:463 src/utilops.cc:830 src/utilops.cc:1036
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over right/left"
 msgstr "Prepísať"
 
 # src/preferences.cc:676
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 #, fuzzy
 msgid "Rotate left"
 msgstr "Otočiť a preklopiť"
 
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 #, fuzzy
 msgid "Rotate right"
 msgstr "dole vpravo"
 
 # src/preferences.cc:676
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 #, fuzzy
 msgid "Rotate left/right"
 msgstr "Otočiť a preklopiť"
 
 # src/dupe.cc:1655 src/dupe.cc:1944
-#: ../src/preferences.cc:2263
+#: ../src/preferences.cc:2233
 #, fuzzy
 msgid "Transition:"
 msgstr "Orientácia:"
 
-#: ../src/preferences.cc:2268
+#: ../src/preferences.cc:2238
 #, fuzzy
 msgid "Transition duration (milliseconds):"
 msgstr "Čas (sekundy)"
 
-#: ../src/preferences.cc:2281
+#: ../src/preferences.cc:2251
 msgid ""
 "Animate automatic slide changes after the next image is ready. Paired "
 "directions alternate between slides. Manual navigation cancels the "
 "transition."
 msgstr ""
 
-#: ../src/preferences.cc:2285
+#: ../src/preferences.cc:2255
 msgid "Image loading and caching"
 msgstr "Načítavanie a kešovanie obrázkov"
 
 # src/preferences.cc:735
-#: ../src/preferences.cc:2287
+#: ../src/preferences.cc:2257
 msgid "Decoded image cache size (MiB):"
 msgstr "Veľkosť vyrovnávacej pamäte dekódovaného obrázka (MiB):"
 
 # src/preferences.cc:735
-#: ../src/preferences.cc:2289
+#: ../src/preferences.cc:2259
 #, fuzzy
 msgid "Display tile cache per image (MiB):"
 msgstr "Veľkosť vyrovnávacej pamäte dekódovaného obrázka (MiB):"
 
-#: ../src/preferences.cc:2292
+#: ../src/preferences.cc:2262
 msgid ""
 "Maximum memory used to cache rendered image tiles for each image view. "
 "Larger values may improve panning and repaint performance, particularly on "
 "high-resolution displays. A value of 64 MiB is recommended."
 msgstr ""
 
-#: ../src/preferences.cc:2293
+#: ../src/preferences.cc:2263
 msgid "JPEG decode memory limit (MiB):"
 msgstr ""
 
-#: ../src/preferences.cc:2296
+#: ../src/preferences.cc:2266
 msgid ""
 "Maximum estimated memory for decoding one JPEG image. Increase this to open "
 "very large images. Additional memory is needed for rendering, caches, and "
@@ -9030,16 +9021,16 @@ msgid ""
 msgstr ""
 
 # src/preferences.cc:660
-#: ../src/preferences.cc:2297
+#: ../src/preferences.cc:2267
 #, fuzzy
 msgid "Preload nearby images"
 msgstr "Predčítať nasledujúci obrázok"
 
-#: ../src/preferences.cc:2300
+#: ../src/preferences.cc:2270
 msgid "Preload until cache is full"
 msgstr ""
 
-#: ../src/preferences.cc:2303
+#: ../src/preferences.cc:2273
 msgid ""
 "Preload images in the navigation direction until the decoded image cache "
 "budget is reached or no more images remain. The entire folder may not fit. "
@@ -9047,49 +9038,49 @@ msgid ""
 msgstr ""
 
 # src/utilops.cc:539
-#: ../src/preferences.cc:2304
+#: ../src/preferences.cc:2274
 #, fuzzy
 msgid "Images to preload:"
 msgstr "Obrázkov celkom"
 
 # src/menu.cc:1077
-#: ../src/preferences.cc:2309
+#: ../src/preferences.cc:2279
 msgid "Refresh on file change"
 msgstr "Obnoviť pri zmene súboru"
 
 # src/collect.cc:1053 src/ui-help.cc:302
-#: ../src/preferences.cc:2315
+#: ../src/preferences.cc:2285
 #, fuzzy
 msgid "Color scheme"
 msgstr "Farebný priestor"
 
 # src/utilops.cc:989
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 #, fuzzy
 msgid "Follow desktop"
 msgstr "novy.desktop"
 
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 #, fuzzy
 msgid "Light"
 msgstr "Svetlá"
 
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 msgid "Dark"
 msgstr ""
 
-#: ../src/preferences.cc:2321
+#: ../src/preferences.cc:2291
 msgid ""
 "Choose the interface color scheme. A command-line override remains active "
 "until Geeqie exits. Custom themes may not provide both variants."
 msgstr ""
 
 # src/preferences.cc:930
-#: ../src/preferences.cc:2331
+#: ../src/preferences.cc:2301
 msgid "Menu style"
 msgstr "Štýl ponuky"
 
-#: ../src/preferences.cc:2333
+#: ../src/preferences.cc:2303
 msgid ""
 "☰ style menu button (NOTE! Geeqie must be restarted for change to take "
 "effect)"
@@ -9097,18 +9088,18 @@ msgstr ""
 "Štýl tlačidla ponuky ☰ (POZNÁMKA! Na použitie zmien musíte reštartovať "
 "Geeqie)"
 
-#: ../src/preferences.cc:2335
+#: ../src/preferences.cc:2305
 msgid ""
 "Use a ☰ style menu button instead of the classic style across the top of the "
 "frame"
 msgstr ""
 "Použiť hamburgerovú ponuku (☰) miesto klasickej ponuky v hornej časti okna"
 
-#: ../src/preferences.cc:2339
+#: ../src/preferences.cc:2309
 msgid "Expand toolbar"
 msgstr "Roztiahnuť nástrojovú lištu"
 
-#: ../src/preferences.cc:2341
+#: ../src/preferences.cc:2311
 msgid ""
 "Expand menu/toolbar (NOTE! Geeqie must be restarted for change to take "
 "effect)"
@@ -9116,25 +9107,25 @@ msgstr ""
 "Roztiahnuť ponuku/nástrojovú lištu (POZNÁMKA! Na použitie zmien musíte "
 "reštartovať Geeqie)"
 
-#: ../src/preferences.cc:2343
+#: ../src/preferences.cc:2313
 msgid "Expand the menu/toolbar to the full width of the window"
 msgstr "Roztiahnuť ponuku/nástrojovú lištu na celú šírku okna"
 
 # src/preferences.cc:930
-#: ../src/preferences.cc:2349
+#: ../src/preferences.cc:2319
 msgid "Menu bar"
 msgstr "Lišta ponuky"
 
 # src/preferences.cc:368
-#: ../src/preferences.cc:2352
+#: ../src/preferences.cc:2322
 msgid "Tool bar"
 msgstr "Nástrojová lišta"
 
-#: ../src/preferences.cc:2355
+#: ../src/preferences.cc:2325
 msgid "Status bar"
 msgstr "Stavová lišta"
 
-#: ../src/preferences.cc:2357
+#: ../src/preferences.cc:2327
 msgid ""
 "The Hide Selectable Bars menu item (default keystroke is control-backtick) "
 "will toggle the display of the bars selected here"
@@ -9143,19 +9134,19 @@ msgstr ""
 "prepne zobrazenie tu vybraných pruhov"
 
 # src/ui-pathsel.cc:799
-#: ../src/preferences.cc:2369 ../src/preferences.cc:4399
+#: ../src/preferences.cc:2339 ../src/preferences.cc:4378
 msgid "Timezone database"
 msgstr "Databáza časových pásiem"
 
-#: ../src/preferences.cc:2377 ../src/preferences.cc:4410
+#: ../src/preferences.cc:2347 ../src/preferences.cc:4389
 msgid "Update"
 msgstr "Aktualizovať"
 
-#: ../src/preferences.cc:2377
+#: ../src/preferences.cc:2347
 msgid "Install"
 msgstr "Nainštalovať"
 
-#: ../src/preferences.cc:2383
+#: ../src/preferences.cc:2353
 msgid ""
 "No Internet connection!\n"
 "The timezone database is used to display exif time and date\n"
@@ -9165,7 +9156,7 @@ msgstr ""
 "Databáza časových pásiem sa používa na zobrazenie exif času a dátumu\n"
 "upraveného o posun UTC a letný čas"
 
-#: ../src/preferences.cc:2387
+#: ../src/preferences.cc:2357
 msgid ""
 "The timezone database is used to display exif time and date\n"
 "corrected for UTC offset and Daylight Saving Time"
@@ -9173,15 +9164,15 @@ msgstr ""
 "Databáza časových pásiem sa používa na zobrazenie exif času a dátumu\n"
 "upraveného o posun UTC a letný čas"
 
-#: ../src/preferences.cc:2390
+#: ../src/preferences.cc:2360
 msgid "Download database from: "
 msgstr "Stiahnuť databázu z: "
 
-#: ../src/preferences.cc:2395
+#: ../src/preferences.cc:2365
 msgid "On-line help search engine"
 msgstr "Online vyhľadávač pomoci"
 
-#: ../src/preferences.cc:2401
+#: ../src/preferences.cc:2371
 msgid ""
 "The format varies between search engines, e.g the format may be:\n"
 "https://www.search_engine.com/search?q=site:geeqie.org/help\n"
@@ -9191,39 +9182,39 @@ msgstr ""
 "https://www.vyhladavac.com/search?q=site:geeqie.org/help\n"
 "https://www.vyhladavac.com/?q=site:geeqie.org/help"
 
-#: ../src/preferences.cc:2433
+#: ../src/preferences.cc:2403
 msgid "Two pass rendering (apply HQ zoom and color correction in second pass)"
 msgstr ""
 "Dvojprechodové vykresľovanie (kvalitný zoom a korekcia farieb bude "
 "aplikovaná pri druhom prechode)"
 
 # src/preferences.cc:751
-#: ../src/preferences.cc:2437
+#: ../src/preferences.cc:2407
 msgid "Zoom increment:"
 msgstr "Krok zväčšenia/zmenšenia:"
 
 # src/img-view.cc:790 src/menu.cc:945 src/menu.cc:1081
-#: ../src/preferences.cc:2444
+#: ../src/preferences.cc:2414
 msgid "Zoom style:"
 msgstr "Štýl priblíženia:"
 
-#: ../src/preferences.cc:2451
+#: ../src/preferences.cc:2421
 #, no-c-format
 msgid ""
 "A keyboard shortcut for this option can be assigned in Preferences → "
 "Keyboard using the action ‘Use nearest-neighbor sampling above 200% zoom’."
 msgstr ""
 
-#: ../src/preferences.cc:2453
+#: ../src/preferences.cc:2423
 msgid "Allow panning beyond image edges"
 msgstr ""
 
 # src/preferences.cc:729
-#: ../src/preferences.cc:2459
+#: ../src/preferences.cc:2429
 msgid "Allow enlargement of image (max. size in %)"
 msgstr "Povoliť zväčšenie obrázka (max. veľkosť v %)"
 
-#: ../src/preferences.cc:2467
+#: ../src/preferences.cc:2437
 #, no-c-format
 msgid ""
 "Enable this to allow Geeqie to increase the image size for images that are "
@@ -9236,12 +9227,12 @@ msgstr ""
 "Táto voľba nastavuje maximálne povolené zväčšenie v percentách, to znamená, "
 "že 100% je plná veľkosť."
 
-#: ../src/preferences.cc:2470
+#: ../src/preferences.cc:2440
 #, c-format
 msgid "Virtual window size (%% of actual window):"
 msgstr "Virtuálna veľkosť okna (vyjadrená v %% aktuálneho okna):"
 
-#: ../src/preferences.cc:2477
+#: ../src/preferences.cc:2447
 msgid ""
 "This value will set the virtual size of the window when 'Fit image to "
 "window' is set. Instead of using the actual size of the window, the "
@@ -9256,20 +9247,20 @@ msgstr ""
 "100%). Nastavenie sa použije aj pri zobrazení na celú obrazovku."
 
 # src/preferences.cc:368
-#: ../src/preferences.cc:2479
+#: ../src/preferences.cc:2449
 msgid "Tile size"
 msgstr "Veľkosť dlaždice"
 
 # src/ui-pathsel.cc:799
-#: ../src/preferences.cc:2482
+#: ../src/preferences.cc:2452
 msgid "Pixels"
 msgstr "Pixely"
 
-#: ../src/preferences.cc:2482
+#: ../src/preferences.cc:2452
 msgid "(Requires restart)"
 msgstr "(Vyžaduje reštart)"
 
-#: ../src/preferences.cc:2486
+#: ../src/preferences.cc:2456
 msgid ""
 "This value changes the size of the tiles large images are split into. "
 "Increasing the size of the tiles will reduce the tiling effect seen on image "
@@ -9282,104 +9273,104 @@ msgstr ""
 "časť veľkého obrázka."
 
 # src/collect-dlg.cc:182
-#: ../src/preferences.cc:2488
+#: ../src/preferences.cc:2458
 msgid "Appearance"
 msgstr "Vzhľad"
 
 # src/preferences.cc:875
-#: ../src/preferences.cc:2490
+#: ../src/preferences.cc:2460
 msgid "Use custom border color in window mode"
 msgstr "Použiť vlastnú farbu okraja v režime okna"
 
-#: ../src/preferences.cc:2493
+#: ../src/preferences.cc:2463
 msgid "Use custom border color in fullscreen mode"
 msgstr "Použiť vlastnú farbu okraja v režime celej obrazovky"
 
-#: ../src/preferences.cc:2496
+#: ../src/preferences.cc:2466
 msgid "Border color"
 msgstr "Farba okraja"
 
-#: ../src/preferences.cc:2497
+#: ../src/preferences.cc:2467
 msgid "Alpha channel color 1"
 msgstr "Farba alfa kanálu 1"
 
-#: ../src/preferences.cc:2498
+#: ../src/preferences.cc:2468
 msgid "Alpha channel color 2"
 msgstr "Farba alfa kanálu 2"
 
 # src/preferences.cc:773
-#: ../src/preferences.cc:2563
+#: ../src/preferences.cc:2533
 msgid "Windows"
 msgstr "Okná"
 
-#: ../src/preferences.cc:2565
+#: ../src/preferences.cc:2535
 msgid "State"
 msgstr "Stav"
 
-#: ../src/preferences.cc:2567
+#: ../src/preferences.cc:2537
 #, fuzzy
 msgid "Restore previous windows and layout"
 msgstr "Odstrániť rozloženie okien"
 
-#: ../src/preferences.cc:2569
+#: ../src/preferences.cc:2539
 msgid ""
 "Restore open windows, their normal sizes and maximized states, layouts, and "
 "floating or hidden tools at the next startup"
 msgstr ""
 
 # src/preferences.cc:782
-#: ../src/preferences.cc:2576
+#: ../src/preferences.cc:2546
 msgid "Remember window workspace"
 msgstr "Pamätať si plochu"
 
-#: ../src/preferences.cc:2578
+#: ../src/preferences.cc:2548
 msgid "Restore each window on its previous workspace (X11 only)"
 msgstr ""
 
 # src/preferences.cc:782
-#: ../src/preferences.cc:2586
+#: ../src/preferences.cc:2556
 #, fuzzy
 msgid "Remember window monitor"
 msgstr "Pamätať si pozície okien"
 
-#: ../src/preferences.cc:2588
+#: ../src/preferences.cc:2558
 msgid ""
-"Restore the main window on the monitor it was last used on, with the size it "
-"had there"
+"Restore the main window on the monitor it was last used on, with the size "
+"and divider proportions it had there"
 msgstr ""
 
-#: ../src/preferences.cc:2592
+#: ../src/preferences.cc:2562
 #, fuzzy
 msgid "Restore main-window fullscreen state"
 msgstr "Skryť okno pri zobrazení na celú obrazovku"
 
-#: ../src/preferences.cc:2594
+#: ../src/preferences.cc:2564
 msgid ""
 "Open the main window in fullscreen when it was fullscreen at the end of the "
 "last session"
 msgstr ""
 
-#: ../src/preferences.cc:2597
+#: ../src/preferences.cc:2567
 msgid "Keep sidebars with floating tools"
 msgstr ""
 
 # src/preferences.cc:782
-#: ../src/preferences.cc:2600
+#: ../src/preferences.cc:2570
 #, fuzzy
 msgid "Remember dialog sizes"
 msgstr "Pamätať si pozície dialógových okien"
 
-#: ../src/preferences.cc:2602
+#: ../src/preferences.cc:2572
 msgid ""
 "Remember dialog sizes independently of window restoration; dialog placement "
 "is controlled by the window manager"
 msgstr ""
 
-#: ../src/preferences.cc:2604
+#: ../src/preferences.cc:2574
 msgid "Hide window decorations"
 msgstr "Skryť dekorácie okien"
 
-#: ../src/preferences.cc:2606
+#: ../src/preferences.cc:2576
 msgid ""
 "Remove borders and title bar from windows. A restart of Geeqie is required "
 "for this feature to take effect on the main layout window"
@@ -9388,15 +9379,15 @@ msgstr ""
 "v hlavnom okne Geeqie je potrebné aplikáciu reštartovať"
 
 # src/menu.cc:711
-#: ../src/preferences.cc:2608
+#: ../src/preferences.cc:2578
 msgid "Show window IDs"
 msgstr "Zobraziť ID okien"
 
-#: ../src/preferences.cc:2612
+#: ../src/preferences.cc:2582
 msgid "Use current layout for default: "
 msgstr "Použiť aktuálne rozdelenie ako predvolené: "
 
-#: ../src/preferences.cc:2619
+#: ../src/preferences.cc:2589
 msgid ""
 "Current window layout\n"
 "has been set as default"
@@ -9405,74 +9396,86 @@ msgstr ""
 "bolo nastavené ako predvolené"
 
 # src/preferences.cc:787
-#: ../src/preferences.cc:2625
+#: ../src/preferences.cc:2595
 msgid "Fit window to image when tools are hidden/floating"
 msgstr "Prispôsobiť okno veľkosti obrázka, ak sú nástroje skryté/plávajúce"
 
 # src/preferences.cc:794
-#: ../src/preferences.cc:2629
+#: ../src/preferences.cc:2599
 msgid "Limit size when auto-sizing window (%):"
 msgstr "Obmedziť veľkosť pri automatickej úprave veľkosti okna (%):"
 
 # src/img-view.cc:837 src/menu.cc:1001
-#: ../src/preferences.cc:2636
+#: ../src/preferences.cc:2606
 #, fuzzy
 msgid "Fullscreen image view"
 msgstr "Celá obrazovka"
 
 # src/preferences.cc:676
-#: ../src/preferences.cc:2642
+#: ../src/preferences.cc:2612
 msgid "Smooth image flip"
 msgstr "Plynulé preklopenie obrázka"
 
-#: ../src/preferences.cc:2644
+#: ../src/preferences.cc:2614
 msgid "Disable screen saver"
 msgstr "Vypnúť šetrič obrazovky"
 
-#: ../src/preferences.cc:2670
+# src/ui-pathsel.cc:764
+#: ../src/preferences.cc:2621
+#, fuzzy
+msgid "Show in the current space"
+msgstr "Zobraziť _obrázok"
+
+#: ../src/preferences.cc:2623
+msgid ""
+"Cover the monitor in the current space instead of opening a separate "
+"fullscreen space, which avoids the macOS space animations"
+msgstr ""
+
+#: ../src/preferences.cc:2649
 msgid "Image overlay template"
 msgstr "Šablóna prekrytia obrázka"
 
-#: ../src/preferences.cc:2688 ../src/print.cc:324
+#: ../src/preferences.cc:2667 ../src/print.cc:324
 msgid "Extensive formatting options are shown in the Help file"
 msgstr "Podrobnejšie možnosti formátovania nájdete v súbore Pomocníka"
 
 # src/preferences.cc:400
-#: ../src/preferences.cc:2694 ../src/print.cc:352 ../src/print.cc:413
+#: ../src/preferences.cc:2673 ../src/print.cc:352 ../src/print.cc:413
 msgid "Font"
 msgstr "Písmo"
 
-#: ../src/preferences.cc:2696
+#: ../src/preferences.cc:2675
 msgid "Text"
 msgstr "Text"
 
-#: ../src/preferences.cc:2699
+#: ../src/preferences.cc:2678
 msgid "Background"
 msgstr "Pozadie"
 
-#: ../src/preferences.cc:2708 ../src/preferences.cc:2987
-#: ../src/preferences.cc:4018
+#: ../src/preferences.cc:2687 ../src/preferences.cc:2966
+#: ../src/preferences.cc:3997
 msgid "Defaults"
 msgstr "Predvolené"
 
-#: ../src/preferences.cc:2725
+#: ../src/preferences.cc:2704
 msgid "OSD"
 msgstr "OSD"
 
-#: ../src/preferences.cc:2747
+#: ../src/preferences.cc:2726
 msgid "Exif, XMP or IPTC tags"
 msgstr "Exif, XMP alebo IPTC značky"
 
 # src/dupe.cc:1655 src/dupe.cc:1944
-#: ../src/preferences.cc:2750
+#: ../src/preferences.cc:2729
 msgid "%Exif.Image.Orientation%"
 msgstr "%Exif.Image.Orientation%"
 
-#: ../src/preferences.cc:2754
+#: ../src/preferences.cc:2733
 msgid "Field separators"
 msgstr "Oddeľovač polí"
 
-#: ../src/preferences.cc:2757
+#: ../src/preferences.cc:2736
 msgid ""
 "Separator shown only if both fields are non-null:\n"
 "%formatted.ShutterSpeed%|%formatted.ISOSpeedRating%"
@@ -9480,20 +9483,20 @@ msgstr ""
 "Oddeľovač zobrazený iba vtedy, ak obe polia obsahujú hodnoty:\n"
 "%formatted.ShutterSpeed%|%formatted.ISOSpeedRating%"
 
-#: ../src/preferences.cc:2761
+#: ../src/preferences.cc:2740
 msgid "Field maximum length"
 msgstr "Maximálna dĺžka poľa"
 
 # src/dupe.cc:1657 src/dupe.cc:1945
-#: ../src/preferences.cc:2764
+#: ../src/preferences.cc:2743
 msgid "%path:39%"
 msgstr "%path:39%"
 
-#: ../src/preferences.cc:2768
+#: ../src/preferences.cc:2747
 msgid "Pre- and post- text"
 msgstr "Text pred a za"
 
-#: ../src/preferences.cc:2771
+#: ../src/preferences.cc:2750
 msgid ""
 "Text shown only if the field is non-null:\n"
 "%formatted.Aperture:F no. * setting%\n"
@@ -9503,11 +9506,11 @@ msgstr ""
 "%formatted.Aperture:F no. * setting%\n"
 " %formatted.Aperture:10:F no. * setting%"
 
-#: ../src/preferences.cc:2775
+#: ../src/preferences.cc:2754
 msgid "Pango markup"
 msgstr "Značkovací jazyk Pango"
 
-#: ../src/preferences.cc:2778
+#: ../src/preferences.cc:2757
 msgid ""
 "<b>bold</b>\n"
 "<u>underline</u>\n"
@@ -9520,84 +9523,84 @@ msgstr ""
 "<s>prečiarknuté</s>"
 
 # src/ui-pathsel.cc:764
-#: ../src/preferences.cc:2916
+#: ../src/preferences.cc:2895
 msgid "File Filters"
 msgstr "Filtre súborov"
 
-#: ../src/preferences.cc:2920
+#: ../src/preferences.cc:2899
 msgid "Show hidden files or folders"
 msgstr "Zobraziť skryté súbory alebo priečinky"
 
-#: ../src/preferences.cc:2922
+#: ../src/preferences.cc:2901
 msgid "Use dot prefix as hidden file indicator"
 msgstr "Použiť bodku ako prefix pre skryté súbory"
 
-#: ../src/preferences.cc:2924
+#: ../src/preferences.cc:2903
 #, fuzzy
 msgid "Show current folder (.)"
 msgstr "Zobraziť nadradený priečinok (..)"
 
-#: ../src/preferences.cc:2926
+#: ../src/preferences.cc:2905
 msgid "Show parent folder (..)"
 msgstr "Zobraziť nadradený priečinok (..)"
 
-#: ../src/preferences.cc:2928
+#: ../src/preferences.cc:2907
 msgid "Case sensitive sort (Search and Collection windows, and tab completion)"
 msgstr ""
 "Triedenie so zohľadením veľkosti písmen (okná hľadania a zbierok a dopĺňanie "
 "tabulátorom)"
 
 # src/preferences.cc:823
-#: ../src/preferences.cc:2929
+#: ../src/preferences.cc:2908
 msgid "Disable file extension checks"
 msgstr "Vypnúť kontrolu prípon súborov"
 
 # src/preferences.cc:823
-#: ../src/preferences.cc:2932
+#: ../src/preferences.cc:2911
 msgid "Disable File Filtering"
 msgstr "Vypnúť filtrovanie súborov"
 
-#: ../src/preferences.cc:2936
+#: ../src/preferences.cc:2915
 msgid "Grouping sidecar extensions"
 msgstr "Zoskupovanie prípon pomocných súborov"
 
 # src/ui-pathsel.cc:799
-#: ../src/preferences.cc:2942
+#: ../src/preferences.cc:2921
 msgid "File types"
 msgstr "Typy súborov"
 
 # src/preferences.cc:823
-#: ../src/preferences.cc:2944
+#: ../src/preferences.cc:2923
 #, fuzzy
 msgid "Search file extensions"
 msgstr "Žiadna prípona súboru\n"
 
-#: ../src/preferences.cc:2968
+#: ../src/preferences.cc:2947
 msgid "Enabled"
 msgstr "Zapnuté"
 
-#: ../src/preferences.cc:2971 ../src/view-file/view-file.cc:2821
+#: ../src/preferences.cc:2950 ../src/view-file/view-file.cc:2821
 msgid "Class"
 msgstr "Trieda"
 
-#: ../src/preferences.cc:2972 ../src/preferences.cc:3032
+#: ../src/preferences.cc:2951 ../src/preferences.cc:3011
 msgid "Writable"
 msgstr "Zapisovateľný"
 
-#: ../src/preferences.cc:2973
+#: ../src/preferences.cc:2952
 msgid "Sidecar is allowed"
 msgstr "Pomocný súbor je povolený"
 
-#: ../src/preferences.cc:3015
+#: ../src/preferences.cc:2994
 msgid "Metadata writing sequence"
 msgstr "Postup zápisu metadát"
 
-#: ../src/preferences.cc:3017
+#: ../src/preferences.cc:2996
 msgid "Warning: Geeqie is built without Exiv2. Some options are disabled."
 msgstr ""
 "Varovanie: Geeqie je zostavené bez Exiv2. Niektoré možnosti sú vypnuté."
 
-#: ../src/preferences.cc:3019
+#: ../src/preferences.cc:2998
 msgid ""
 "When writing metadata, Geeqie will follow these steps, if selected. This "
 "process will stop when the first successful write occurs."
@@ -9605,15 +9608,15 @@ msgstr ""
 "Ak túto možnosť aktivujete bude Geeqie pri zapisovaní metadát postupovať "
 "podľa týchto krokov. Tento proces skončí pri prvom úspešnom zápise."
 
-#: ../src/preferences.cc:3024
+#: ../src/preferences.cc:3003
 msgid "A flowchart of the sequence is shown in the Help file"
 msgstr "Diagram postupnosti sa nachádza v súbore Pomocníka"
 
-#: ../src/preferences.cc:3028
+#: ../src/preferences.cc:3007
 msgid "Step 1"
 msgstr "Krok č. 1"
 
-#: ../src/preferences.cc:3028
+#: ../src/preferences.cc:3007
 #, fuzzy
 msgid ""
 "Save metadata in either the image file or the sidecar file, according to the "
@@ -9622,87 +9625,87 @@ msgstr ""
 "1) Ukladať metadáta buď do súboru obrázka alebo pomocného súboru, podľa "
 "štandardu XMP"
 
-#: ../src/preferences.cc:3031
+#: ../src/preferences.cc:3010
 msgid "The destination is dependent on the settings in the "
 msgstr "Cieľ závisí na nastaveniach v "
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid " and "
 msgstr " a "
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid "Sidecar Is Allowed"
 msgstr "Pomocný súbor je povolený"
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid " columns of the File Filters tab)"
 msgstr " stĺpce na karte Filtre súborov)"
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 msgid "Step 2"
 msgstr "Krok č. 2"
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 #, fuzzy
 msgid "Save metadata in the folder"
 msgstr ") Uložiť metadáta do priečinka "
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 #, fuzzy
 msgid "local to the image folder (non-standard)"
 msgstr " do priečinka obrázka (nie podľa štandardu)"
 
-#: ../src/preferences.cc:3045
+#: ../src/preferences.cc:3024
 msgid "Step 3"
 msgstr "Krok č. 3"
 
-#: ../src/preferences.cc:3045
+#: ../src/preferences.cc:3024
 msgid ") Save metadata in Geeqie private directory "
 msgstr ") Uložiť metadáta do súkromného adresára Geeqie "
 
-#: ../src/preferences.cc:3053
+#: ../src/preferences.cc:3032
 msgid "Step 1 Options:"
 msgstr "Možnosti pre krok č. 1:"
 
-#: ../src/preferences.cc:3061
+#: ../src/preferences.cc:3040
 msgid ""
 "Store metadata also in IPTC tags (converted according to the IPTC4XMP "
 "standard)"
 msgstr ""
 "Uložiť metadáta aj do IPTC značiek (konvertované podľa štandardu IPTC4XMP)"
 
-#: ../src/preferences.cc:3062
+#: ../src/preferences.cc:3041
 msgid "A simplified conversion list is in the Help file"
 msgstr "Zjednodušený zoznam konverzií nájdete v súbore Pomocníka"
 
-#: ../src/preferences.cc:3064
+#: ../src/preferences.cc:3043
 msgid "Warn if the image or sidecar file is not writable"
 msgstr "Upozorniť, ak nie je možné zapísať do obrázka alebo pomocného súboru"
 
-#: ../src/preferences.cc:3066
+#: ../src/preferences.cc:3045
 msgid "Ask before writing to image files"
 msgstr "Spýtať sa pred zápisom do súborov s obrázkami"
 
-#: ../src/preferences.cc:3069
+#: ../src/preferences.cc:3048
 msgid "This file naming convention is used by Darktable"
 msgstr "Tento spôsob pomenovania súborov používa program Darktable"
 
 # src/utilops.cc:1151
-#: ../src/preferences.cc:3072
+#: ../src/preferences.cc:3051
 #, fuzzy
 msgid "Create sidecar files named"
 msgstr "Vytvoriť pomocné súbory s menom "
 
-#: ../src/preferences.cc:3072
+#: ../src/preferences.cc:3051
 #, fuzzy
 msgid "as opposed to the normal"
 msgstr " (na rozdiel od bežného "
 
-#: ../src/preferences.cc:3076
+#: ../src/preferences.cc:3055
 msgid "Steps 2 and 3 Option:"
 msgstr "Možnosti pre krok č. 2 a 3:"
 
-#: ../src/preferences.cc:3081
+#: ../src/preferences.cc:3060
 #, fuzzy
 msgid ""
 "Use GQview legacy metadata format instead of XMP (supports only Keywords and "
@@ -9711,33 +9714,33 @@ msgstr ""
 "Použiť starý formát metadát GQview (podporuje iba kľúčové slová a komentáre) "
 "miesto XMP"
 
-#: ../src/preferences.cc:3085
+#: ../src/preferences.cc:3064
 msgid "Miscellaneous"
 msgstr "Rôzne"
 
-#: ../src/preferences.cc:3086
+#: ../src/preferences.cc:3065
 msgid "Write the same description tags to all grouped sidecars"
 msgstr ""
 "Zapisovať rovnaké popisné značky do všetkých združených pomocných súborov"
 
-#: ../src/preferences.cc:3087
+#: ../src/preferences.cc:3066
 msgid "See the Help file for a list of the tags used"
 msgstr "Zoznam použitých značiek nájdete v súbore Pomocníka"
 
-#: ../src/preferences.cc:3089
+#: ../src/preferences.cc:3068
 msgid "Permit Keywords to be case-sensitive"
 msgstr "Povoliť rozlišovanie veľkosti písmen v kľúčových slovách"
 
-#: ../src/preferences.cc:3090
+#: ../src/preferences.cc:3069
 msgid "When selected, 'Place' and 'place' are two different keywords"
 msgstr ""
 "Ak je zapnuté, 'Miesto' a 'miesto' budú považované za rozdielne kľúčové slová"
 
-#: ../src/preferences.cc:3092
+#: ../src/preferences.cc:3071
 msgid "Write altered image orientation to the metadata"
 msgstr "Zapisovať zmenenú orientáciu obrázka do metadát"
 
-#: ../src/preferences.cc:3093
+#: ../src/preferences.cc:3072
 msgid ""
 "If checked, the results of orientation commands (Rotate, Mirror and Flip) "
 "issued on an image will be written to metadata\n"
@@ -9749,37 +9752,37 @@ msgstr ""
 "Poznámka: ak táto možnosť nie je povolená, výsledky príkazov na zmenu "
 "orientácie sa stratia, keď Geeqie zatvoríte"
 
-#: ../src/preferences.cc:3101
+#: ../src/preferences.cc:3080
 msgid "Auto-save options"
 msgstr "Voľby pre automatické ukladanie"
 
-#: ../src/preferences.cc:3103
+#: ../src/preferences.cc:3082
 msgid "Write metadata after timeout"
 msgstr "Zapísať metadáta po uplynutí času"
 
-#: ../src/preferences.cc:3108
+#: ../src/preferences.cc:3087
 msgid "Timeout (seconds):"
 msgstr "Čas (sekundy)"
 
 # src/preferences.cc:628
-#: ../src/preferences.cc:3110
+#: ../src/preferences.cc:3089
 msgid "Write metadata on image change"
 msgstr "Zapísať metadáta pri prechode na iný obrázok"
 
-#: ../src/preferences.cc:3112
+#: ../src/preferences.cc:3091
 msgid "Write metadata on directory change"
 msgstr "Zapísať metadáta pri zmene adresára"
 
 # src/dupe.cc:775
-#: ../src/preferences.cc:3117
+#: ../src/preferences.cc:3096
 msgid "Spelling checks"
 msgstr "Kontroly pravopisu"
 
-#: ../src/preferences.cc:3119
+#: ../src/preferences.cc:3098
 msgid "Check spelling - Requires restart"
 msgstr "Kontroly pravopisu – vyžaduje reštart"
 
-#: ../src/preferences.cc:3120
+#: ../src/preferences.cc:3099
 #, fuzzy
 msgid ""
 "Spelling checks are performed on info sidebar panes Description, Headline "
@@ -9788,15 +9791,15 @@ msgstr ""
 "Kontrola pravopisu sa vykonáva v informačných podoknách bočného panela "
 "Poznámka, Nadpis a Názov"
 
-#: ../src/preferences.cc:3125
+#: ../src/preferences.cc:3104
 msgid "Pre-load metadata"
 msgstr "Predčítať metadáta"
 
-#: ../src/preferences.cc:3127
+#: ../src/preferences.cc:3106
 msgid "Read metadata in background"
 msgstr "Čítať metadáta na pozadí"
 
-#: ../src/preferences.cc:3128
+#: ../src/preferences.cc:3107
 msgid ""
 "On folder change, read DateTimeOriginal, DateTimeDigitized and Star Rating "
 "in the idle loop.\n"
@@ -9808,27 +9811,27 @@ msgstr ""
 "Ak táto možnosť nie je aktivovaná, počiatočné načítanie priečinka bude "
 "rýchlejšie, ale triedenie jeho položiek bude pomalšie"
 
-#: ../src/preferences.cc:3304 ../src/preferences.cc:3318
+#: ../src/preferences.cc:3283 ../src/preferences.cc:3297
 msgid "Search for keywords"
 msgstr "Hľadať kľúčové slová"
 
-#: ../src/preferences.cc:3381
+#: ../src/preferences.cc:3360
 msgid "Edit keywords autocompletion list"
 msgstr "Upraviť zoznam na automatické dokončovanie kľúčových slov"
 
-#: ../src/preferences.cc:3386
+#: ../src/preferences.cc:3365
 msgid "Search for existing keywords"
 msgstr "Hľadať existujúce kľúčové slová"
 
-#: ../src/preferences.cc:3459
+#: ../src/preferences.cc:3438
 msgid "Relative Colorimetric"
 msgstr "Relatívny kolorimetrický"
 
-#: ../src/preferences.cc:3461
+#: ../src/preferences.cc:3440
 msgid "Absolute Colorimetric"
 msgstr "Absolútny kolorimetrický"
 
-#: ../src/preferences.cc:3473
+#: ../src/preferences.cc:3452
 msgid ""
 "Refer to the lcms documentation for the defaults used when the selected "
 "Intent is not available"
@@ -9837,174 +9840,174 @@ msgstr ""
 "nájdete v dokumentácií lcms"
 
 # src/menu.cc:526
-#: ../src/preferences.cc:3490
+#: ../src/preferences.cc:3469
 msgid "Color management"
 msgstr "Správa farieb"
 
 # src/ui-pathsel.cc:697
-#: ../src/preferences.cc:3492
+#: ../src/preferences.cc:3471
 msgid "Input profiles"
 msgstr "Vstupné profily"
 
-#: ../src/preferences.cc:3500
+#: ../src/preferences.cc:3479
 msgid "Type"
 msgstr "Typ"
 
 # src/preferences.cc:930
-#: ../src/preferences.cc:3503
+#: ../src/preferences.cc:3482
 msgid "Menu name"
 msgstr "Názov ponuky"
 
 # src/ui-pathsel.cc:799
-#: ../src/preferences.cc:3506 ../src/search.cc:3199
+#: ../src/preferences.cc:3485 ../src/search.cc:3200
 msgid "File"
 msgstr "Súbor"
 
-#: ../src/preferences.cc:3516
+#: ../src/preferences.cc:3495
 #, c-format
 msgid "Input %d:"
 msgstr "Vstup %d:"
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
-#: ../src/preferences.cc:3529 ../src/preferences.cc:3546
+#: ../src/preferences.cc:3508 ../src/preferences.cc:3525
 msgid "Select color profile"
 msgstr "Vybrať farebný profil"
 
-#: ../src/preferences.cc:3535
+#: ../src/preferences.cc:3514
 msgid "Screen profile"
 msgstr "Profil zobrazenia"
 
-#: ../src/preferences.cc:3539
+#: ../src/preferences.cc:3518
 #, fuzzy
 msgid "Use system display profile when available"
 msgstr "Použiť systémový profil monitoru, ak je k dispozícii"
 
-#: ../src/preferences.cc:3544
+#: ../src/preferences.cc:3523
 msgid "Screen:"
 msgstr "Obrazovka:"
 
 # src/ui-pathsel.cc:437 src/ui-pathsel.cc:460 src/utilops.cc:944
 # src/utilops.cc:1095
-#: ../src/preferences.cc:3549
+#: ../src/preferences.cc:3528
 msgid "Render Intent:"
 msgstr "Zámer pri vykresľovaní:"
 
-#: ../src/preferences.cc:3604 ../src/preferences.cc:3684
+#: ../src/preferences.cc:3583 ../src/preferences.cc:3663
 msgid "Behavior"
 msgstr "Správanie"
 
-#: ../src/preferences.cc:3606
+#: ../src/preferences.cc:3585
 #, fuzzy
 msgid "Date and time"
 msgstr "Zmenšiť veľkosť obrázka"
 
-#: ../src/preferences.cc:3608
+#: ../src/preferences.cc:3587
 #, fuzzy
 msgid "Date and time format:"
 msgstr "Zmenšiť veľkosť obrázka"
 
-#: ../src/preferences.cc:3611
+#: ../src/preferences.cc:3590
 #, fuzzy
 msgid "Locale default"
 msgstr "predvolené"
 
-#: ../src/preferences.cc:3612
+#: ../src/preferences.cc:3591
 msgid ""
 "Use POSIX strftime conversions, for example %Y-%m-%d %H:%M:%S. Leave empty "
 "to use the locale default."
 msgstr ""
 
 # src/preferences.cc:667
-#: ../src/preferences.cc:3625
+#: ../src/preferences.cc:3604
 msgid "Confirm permanent file delete"
 msgstr "Potvrdiť nevratné odstránenie súboru"
 
 # src/preferences.cc:667
-#: ../src/preferences.cc:3627
+#: ../src/preferences.cc:3606
 msgid "Confirm move file to Trash"
 msgstr "Potvrdiť presun súboru do koša"
 
 # src/preferences.cc:667
-#: ../src/preferences.cc:3629
+#: ../src/preferences.cc:3608
 #, fuzzy
 msgid "Confirm permanent folder delete"
 msgstr "Potvrdiť nevratné odstránenie súboru"
 
 # src/preferences.cc:667
-#: ../src/preferences.cc:3631
+#: ../src/preferences.cc:3610
 #, fuzzy
 msgid "Confirm move folder to Trash"
 msgstr "Potvrdiť presun súboru do koša"
 
 # src/preferences.cc:669
-#: ../src/preferences.cc:3633
+#: ../src/preferences.cc:3612
 msgid "Enable Delete key"
 msgstr "Povoliť klávesu Delete"
 
-#: ../src/preferences.cc:3636
+#: ../src/preferences.cc:3615
 msgid "Use Geeqie trash location"
 msgstr "Použiť umiestnenie koša Geeqie"
 
-#: ../src/preferences.cc:3659
+#: ../src/preferences.cc:3638
 msgid "Maximum size:"
 msgstr "Maximálna veľkosť:"
 
-#: ../src/preferences.cc:3659
+#: ../src/preferences.cc:3638
 msgid "MiB"
 msgstr "MiB"
 
-#: ../src/preferences.cc:3661
+#: ../src/preferences.cc:3640
 msgid "Set to 0 for unlimited size"
 msgstr "Ak chcete neobmedzenú veľkosť, nastavte na 0"
 
-#: ../src/preferences.cc:3673
+#: ../src/preferences.cc:3652
 msgid "Use system Trash bin"
 msgstr "Použiť systémový kôš"
 
-#: ../src/preferences.cc:3677
+#: ../src/preferences.cc:3656
 msgid "Use no trash at all"
 msgstr "Vôbec nepoužívať kôš"
 
-#: ../src/preferences.cc:3686
+#: ../src/preferences.cc:3665
 msgid "Check subfolders for expansion arrows"
 msgstr ""
 
 # src/preferences.cc:658
-#: ../src/preferences.cc:3689
+#: ../src/preferences.cc:3668
 #, fuzzy
 msgid "In-place renaming"
 msgstr "Premenovanie na mieste"
 
-#: ../src/preferences.cc:3692
+#: ../src/preferences.cc:3671
 msgid "List directory view uses single click to enter"
 msgstr ""
 "Používať jednoduché kliknutie na zmenu adresára v zobrazení zoznamu adresárov"
 
 # src/collect-dlg.cc:206
-#: ../src/preferences.cc:3695
+#: ../src/preferences.cc:3674
 msgid "Circular selection lists"
 msgstr "Výbery v nekonečnej slučke"
 
-#: ../src/preferences.cc:3697
+#: ../src/preferences.cc:3676
 msgid "Traverse selection lists in a circular manner"
 msgstr "Prechádzať zoznamy s výberom v nekonečnej slučke"
 
-#: ../src/preferences.cc:3699
+#: ../src/preferences.cc:3678
 #, fuzzy
 msgid "Auto next folder"
 msgstr "O priečinok vyššie"
 
-#: ../src/preferences.cc:3701
+#: ../src/preferences.cc:3680
 msgid ""
 "Automatically advance to the next folder when reaching the last image in the "
 "current folder"
 msgstr ""
 
-#: ../src/preferences.cc:3703
+#: ../src/preferences.cc:3682
 msgid "Save marks on exit"
 msgstr "Uložiť značky pri ukončení"
 
-#: ../src/preferences.cc:3705
+#: ../src/preferences.cc:3684
 msgid ""
 "Note that marks linked to a keyword will be saved irrespective of this "
 "setting"
@@ -10012,56 +10015,56 @@ msgstr ""
 "Upozorňujeme, že značky spojené s kľúčovým slovom budú uložené bez ohľadu na "
 "toto nastavenie"
 
-#: ../src/preferences.cc:3707
+#: ../src/preferences.cc:3686
 msgid "Use 'With Rename' as default for Copy/Move dialogs"
 msgstr ""
 "Použiť „S premenovaním“ ako predvolené pre dialógové okná Kopírovať/Presunúť"
 
-#: ../src/preferences.cc:3709
+#: ../src/preferences.cc:3688
 msgid "Change the default button for Copy/Move dialogs"
 msgstr "Zmeniť predvolené tlačidlo pre dialógové okná Kopírovať/Presunúť"
 
-#: ../src/preferences.cc:3711
+#: ../src/preferences.cc:3690
 msgid "Permit duplicates in Collections"
 msgstr "Povoliť duplicity v zbierkach"
 
-#: ../src/preferences.cc:3713
+#: ../src/preferences.cc:3692
 msgid "Allow the same image to be in a Collection more than once"
 msgstr "Povoliť uloženie toho istého obrázka v zbierke viac ako raz"
 
-#: ../src/preferences.cc:3715
+#: ../src/preferences.cc:3694
 msgid "Hide window in fullscreen"
 msgstr "Skryť okno pri zobrazení na celú obrazovku"
 
-#: ../src/preferences.cc:3717
+#: ../src/preferences.cc:3696
 #, fuzzy
 msgid ""
 "When alt-tabbing, prevent the normal Geeqie window from showing alongside "
 "the fullscreen window"
 msgstr "Zabrániť dvojitému zobrazeniu okna Geeqie pri použití alt-tab"
 
-#: ../src/preferences.cc:3719
+#: ../src/preferences.cc:3698
 msgid "Hide OSD in fullscreen"
 msgstr "Skryť OSD pri zobrazení na celú obrazovku"
 
-#: ../src/preferences.cc:3721
+#: ../src/preferences.cc:3700
 msgid "Hide Overlay Screen Display in fullscreen mode"
 msgstr "Skryť informácie v okne obrázka pri zobrazení na celú obrazovku"
 
-#: ../src/preferences.cc:3723
+#: ../src/preferences.cc:3702
 msgid "Recent folder list maximum size"
 msgstr "Maximálna veľkosť zoznamu naposledy otvorených priečinkov"
 
-#: ../src/preferences.cc:3726
+#: ../src/preferences.cc:3705
 #, fuzzy
 msgid "Recent collections list maximum size"
 msgstr "Maximálna veľkosť zoznamu naposledy otvorených priečinkov"
 
-#: ../src/preferences.cc:3729
+#: ../src/preferences.cc:3708
 msgid "Recent folder-image list maximum size"
 msgstr "Maximálna veľkosť zoznamu nedávnych priečinkov s obrázkami"
 
-#: ../src/preferences.cc:3730
+#: ../src/preferences.cc:3709
 msgid ""
 "List of the last image viewed in each recent folder.\n"
 "Re-opening a folder will set focus to the last image viewed."
@@ -10069,123 +10072,124 @@ msgstr ""
 "Zoznam naposledy zobrazených obrázkov v každom nedávnom priečinku.\n"
 "Opätovné otvorenie priečinka nastaví kurzor na naposledy zobrazený obrázok."
 
-#: ../src/preferences.cc:3732
+#: ../src/preferences.cc:3711
 #, fuzzy
 msgid "Drag-and-drop icon size"
 msgstr "Veľkosť ikony pre ťahaj-a-pusť"
 
-#: ../src/preferences.cc:3736
+#: ../src/preferences.cc:3715
 #, fuzzy
 msgid "Drag-and-drop default action:"
 msgstr "Predvolená operácia pri pretiahnutí myši:"
 
 # src/utilops.cc:592
-#: ../src/preferences.cc:3739
+#: ../src/preferences.cc:3718
 msgid "Copy path clipboard selection:"
 msgstr "Kopírovať výber cesty do schránky:"
 
-#: ../src/preferences.cc:3743
+#: ../src/preferences.cc:3722
 msgid "Navigation"
 msgstr "Navigácia"
 
 # src/preferences.cc:764
-#: ../src/preferences.cc:3745
+#: ../src/preferences.cc:3724
 msgid "Progressive keyboard scrolling"
 msgstr "Postupné posúvanie klávesnicou"
 
-#: ../src/preferences.cc:3747
+#: ../src/preferences.cc:3726
 msgid "Keyboard scrolling step multiplier:"
 msgstr "Faktor násobenia kroku pri skrolovaní klávesnicou:"
 
 # src/preferences.cc:766
-#: ../src/preferences.cc:3749
+#: ../src/preferences.cc:3728
 msgid "Mouse wheel scrolls image"
 msgstr "Obrázok posúvať kolieskom myši"
 
-#: ../src/preferences.cc:3751
+#: ../src/preferences.cc:3730
 msgid "Show bird's-eye view when zoomed in"
 msgstr ""
 
-#: ../src/preferences.cc:3753
+#: ../src/preferences.cc:3732
 msgid "Navigation by left or middle click on image"
 msgstr "Navigácia kliknutím na obrázok ľavým alebo stredným tlačidlom"
 
-#: ../src/preferences.cc:3755
+#: ../src/preferences.cc:3734
 msgid "Open archive by left click on image"
 msgstr "Otvoriť archív kliknutím ľavým tlačidlom na obrázok"
 
-#: ../src/preferences.cc:3757
+#: ../src/preferences.cc:3736
 msgid "Play video by left click on image"
 msgstr "Prehratie videa ľavým kliknutím na obrázok"
 
-#: ../src/preferences.cc:3760
-msgid "Play with:"
-msgstr "Prehrať s:"
+#: ../src/preferences.cc:3739
+#, fuzzy
+msgid "Video player:"
+msgstr "Prehrávač videa"
 
-#: ../src/preferences.cc:3764
+#: ../src/preferences.cc:3743
 msgid "Mouse button Back:"
 msgstr "Tlačidlo myši Späť:"
 
-#: ../src/preferences.cc:3766
+#: ../src/preferences.cc:3745
 msgid "Mouse button Forward:"
 msgstr "Tlačidlo myši Vpred:"
 
-#: ../src/preferences.cc:3771
+#: ../src/preferences.cc:3750
 msgid "Debugging"
 msgstr "Ladenie"
 
-#: ../src/preferences.cc:3773
+#: ../src/preferences.cc:3752
 msgid "Debug level:"
 msgstr "Úroveň ladenia:"
 
-#: ../src/preferences.cc:3776
+#: ../src/preferences.cc:3755
 msgid "Show per-thread debug timing deltas"
 msgstr ""
 
 # src/preferences.cc:773
-#: ../src/preferences.cc:3779
+#: ../src/preferences.cc:3758
 msgid "Log Window max. lines:"
 msgstr "Max. počet riadkov okna so záznamom:"
 
 # src/preferences.cc:773
-#: ../src/preferences.cc:3783
+#: ../src/preferences.cc:3762
 #, fuzzy
 msgid "Log Window command: "
 msgstr "Príkaz F1 okna so záznamom: "
 
-#: ../src/preferences.cc:3956
+#: ../src/preferences.cc:3935
 msgid "Keyboard"
 msgstr "Klávesnica"
 
 # src/menu.cc:773
-#: ../src/preferences.cc:3960
+#: ../src/preferences.cc:3939
 #, fuzzy
 msgid "Keyboard Shortcuts"
 msgstr "Klávesové skratky"
 
-#: ../src/preferences.cc:3962
+#: ../src/preferences.cc:3941
 #, fuzzy
 msgid "Search commands"
 msgstr "Nájsť a spustiť príkaz"
 
 # src/main.cc:743
-#: ../src/preferences.cc:3981
+#: ../src/preferences.cc:3960
 #, fuzzy
 msgid "Command"
 msgstr "Príkazový riadok"
 
 # src/menu.cc:773
-#: ../src/preferences.cc:3982
+#: ../src/preferences.cc:3961
 #, fuzzy
 msgid "Shortcut"
 msgstr "Pridať skratku"
 
-#: ../src/preferences.cc:3983
+#: ../src/preferences.cc:3962
 #, fuzzy
 msgid "Icon"
 msgstr "Ikona:"
 
-#: ../src/preferences.cc:3993
+#: ../src/preferences.cc:3972
 msgid ""
 "Click here and type the required key combination \n"
 " The converted keycode is copied to the clipboard. \n"
@@ -10195,64 +10199,64 @@ msgid ""
 msgstr ""
 
 # src/utilops.cc:707
-#: ../src/preferences.cc:4017
+#: ../src/preferences.cc:3996
 msgid "Reset selected"
 msgstr "Vynulovať vybrané"
 
 # src/preferences.cc:368
-#: ../src/preferences.cc:4024
+#: ../src/preferences.cc:4003
 msgid "Toolbar Main"
 msgstr "Hlavná nástrojová lišta"
 
 # src/preferences.cc:368
-#: ../src/preferences.cc:4024
+#: ../src/preferences.cc:4003
 msgid "Toolbar Status"
 msgstr "Stavová lišta"
 
-#: ../src/preferences.cc:4042
+#: ../src/preferences.cc:4021
 msgid "Advanced"
 msgstr "Pokročilé"
 
-#: ../src/preferences.cc:4044
+#: ../src/preferences.cc:4023
 msgid "Restore v2.x shortcuts…"
 msgstr ""
 
-#: ../src/preferences.cc:4046
+#: ../src/preferences.cc:4025
 msgid "External preview extraction"
 msgstr "Externý príkaz na extrakciu"
 
-#: ../src/preferences.cc:4048
+#: ../src/preferences.cc:4027
 msgid "Use external preview extraction -  Requires restart"
 msgstr "Použiť externý extraktor náhľadov – vyžaduje reštart"
 
 # src/preferences.cc:825
-#: ../src/preferences.cc:4058
+#: ../src/preferences.cc:4037
 msgid "Usable file types:\n"
 msgstr "Použiteľné typy súborov:\n"
 
 # src/utilops.cc:339 src/utilops.cc:459 src/utilops.cc:826 src/utilops.cc:1032
-#: ../src/preferences.cc:4064
+#: ../src/preferences.cc:4043
 msgid "File identification tool"
 msgstr "Nástroj na identifikáciu súborov"
 
-#: ../src/preferences.cc:4066
+#: ../src/preferences.cc:4045
 msgid "Select file identification tool"
 msgstr "Vyberte nástroj na identifikáciu súborov"
 
 # src/utilops.cc:339 src/utilops.cc:459 src/utilops.cc:826 src/utilops.cc:1032
-#: ../src/preferences.cc:4068
+#: ../src/preferences.cc:4047
 msgid "Preview extraction tool"
 msgstr "Nástroj na extrakciu náhľadov"
 
-#: ../src/preferences.cc:4070
+#: ../src/preferences.cc:4049
 msgid "Select preview extraction tool"
 msgstr "Vyberte nástroj na extrakciu náhľadov"
 
-#: ../src/preferences.cc:4076
+#: ../src/preferences.cc:4055
 msgid "Thread pool limits"
 msgstr "Limit veľkosti zásoby vlákien"
 
-#: ../src/preferences.cc:4078
+#: ../src/preferences.cc:4057
 msgid ""
 "This option limits the number of threads (or cpu cores) that Geeqie will use "
 "when running duplicate checks.\n"
@@ -10262,53 +10266,53 @@ msgstr ""
 "Geeqie použije pri vykonávaní kontrol na duplicity.\n"
 "Hodnota 0 znamená, že sa použijú všetky dostupné jadrá."
 
-#: ../src/preferences.cc:4083
+#: ../src/preferences.cc:4062
 msgid "Duplicate check:"
 msgstr "Kontrola duplicít:"
 
-#: ../src/preferences.cc:4083
+#: ../src/preferences.cc:4062
 msgid "max. threads"
 msgstr "max. vlákien"
 
-#: ../src/preferences.cc:4084
+#: ../src/preferences.cc:4063
 msgid "Set to 0 for unlimited"
 msgstr "Nastavte 0 pre neobmedzené"
 
-#: ../src/preferences.cc:4094 ../src/preferences.cc:4096
+#: ../src/preferences.cc:4073 ../src/preferences.cc:4075
 msgid "Windowed stereo mode"
 msgstr "Stereo mód v okne"
 
 # src/img-view.cc:837 src/menu.cc:1001
-#: ../src/preferences.cc:4099 ../src/preferences.cc:4106
+#: ../src/preferences.cc:4078 ../src/preferences.cc:4085
 msgid "Fullscreen stereo mode"
 msgstr "Celooobrazovkový stereo mód"
 
-#: ../src/preferences.cc:4101
+#: ../src/preferences.cc:4080
 msgid "Use different settings for fullscreen"
 msgstr "Použiť rozličné nastavenia pre celú obrazovku"
 
-#: ../src/preferences.cc:4115
+#: ../src/preferences.cc:4094
 msgid "Left X"
 msgstr "Vľavo X"
 
-#: ../src/preferences.cc:4117
+#: ../src/preferences.cc:4096
 msgid "Left Y"
 msgstr "Vľavo Y"
 
-#: ../src/preferences.cc:4119
+#: ../src/preferences.cc:4098
 msgid "Right X"
 msgstr "Vpravo X"
 
-#: ../src/preferences.cc:4121
+#: ../src/preferences.cc:4100
 msgid "Right Y"
 msgstr "Vpravo Y"
 
 # src/menu.cc:748
-#: ../src/preferences.cc:4128
+#: ../src/preferences.cc:4107
 msgid "Preferences"
 msgstr "Predvoľby"
 
-#: ../src/preferences.cc:4231
+#: ../src/preferences.cc:4210
 msgid ""
 "This program comes with absolutely no warranty.\n"
 "GNU General Public License, version 2 or later.\n"
@@ -10320,7 +10324,7 @@ msgstr ""
 "Pozri https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\n"
 "\n"
 
-#: ../src/preferences.cc:4248
+#: ../src/preferences.cc:4227
 msgid ""
 "\n"
 "\n"
@@ -10328,7 +10332,7 @@ msgid ""
 "SA 2.0"
 msgstr ""
 
-#: ../src/preferences.cc:4249
+#: ../src/preferences.cc:4228
 msgid ""
 "\n"
 "\n"
@@ -10338,7 +10342,7 @@ msgstr ""
 "\n"
 "Niektoré ikony z https://www.flaticon.com"
 
-#: ../src/preferences.cc:4274
+#: ../src/preferences.cc:4253
 msgid ""
 "Project created by John Ellis\n"
 "GQview 1998\n"
@@ -10354,7 +10358,7 @@ msgstr ""
 "\n"
 "Vývoj a hlásenia chýb:\n"
 
-#: ../src/preferences.cc:4275
+#: ../src/preferences.cc:4254
 msgid ""
 "\n"
 "https://github.com/BestImageViewer/geeqie/issues"
@@ -10363,27 +10367,27 @@ msgstr ""
 "https://github.com/BestImageViewer/geeqie/issues"
 
 # src/img-view.cc:559 src/window.cc:533
-#: ../src/preferences.cc:4283
+#: ../src/preferences.cc:4262
 msgid "About Geeqie"
 msgstr "O Geeqie"
 
-#: ../src/preferences.cc:4290
+#: ../src/preferences.cc:4269
 msgid "Website"
 msgstr "Webová stránka"
 
-#: ../src/preferences.cc:4341 ../src/preferences.cc:4348
+#: ../src/preferences.cc:4320 ../src/preferences.cc:4327
 msgid "Warning: Cannot open timezone database file"
 msgstr "Upozornenie: Nemôžem otvoriť súbor s databázou časových pásiem"
 
-#: ../src/preferences.cc:4354
+#: ../src/preferences.cc:4333
 msgid "Error: Timezone database download failed"
 msgstr "Chyba: Zlyhalo sťahovanie databázy časových pásiem"
 
-#: ../src/preferences.cc:4391
+#: ../src/preferences.cc:4370
 msgid "Timezone database download failed"
 msgstr "Zlyhalo sťahovanie databázy časových pásiem"
 
-#: ../src/preferences.cc:4401
+#: ../src/preferences.cc:4380
 msgid "Downloading timezone database"
 msgstr "Sťahujem databázu časových pásiem"
 
@@ -10480,17 +10484,17 @@ msgid "_Continue"
 msgstr "_Pokračovať"
 
 # src/rcfile.cc:132
-#: ../src/rcfile.cc:136
+#: ../src/rcfile.cc:137
 msgid "Error reading configuration file: "
 msgstr "Chyba pri čítaní konfiguračného súboru: "
 
 # src/menu.cc:711
-#: ../src/rcfile.cc:142
+#: ../src/rcfile.cc:143
 msgid "Show log window"
 msgstr "Zobraziť okno so záznamom"
 
 # src/preferences.cc:667
-#: ../src/rcfile.cc:147
+#: ../src/rcfile.cc:148
 msgid "Configuration file error"
 msgstr "Chyba súboru s konfiguráciou"
 
@@ -10504,219 +10508,219 @@ msgstr ""
 msgid "Search start"
 msgstr "Vyhľadávací reťazec:"
 
-#: ../src/search.cc:248
+#: ../src/search.cc:249
 msgid "Modified"
 msgstr "Zmenený"
 
-#: ../src/search.cc:249
+#: ../src/search.cc:250
 msgid "Status Changed"
 msgstr "Stav zmenený"
 
-#: ../src/search.cc:250
+#: ../src/search.cc:251
 msgid "Original"
 msgstr "Pôvodné"
 
-#: ../src/search.cc:251
+#: ../src/search.cc:252
 msgid "Digitized"
 msgstr "Digitalizované"
 
 # src/preferences.cc:368
-#: ../src/search.cc:399
+#: ../src/search.cc:400
 msgid "folder"
 msgstr "priečinok"
 
-#: ../src/search.cc:400
+#: ../src/search.cc:401
 #, fuzzy
 msgid "descriptions"
 msgstr "Popis"
 
-#: ../src/search.cc:401
+#: ../src/search.cc:402
 msgid "results"
 msgstr "výsledky"
 
 # src/preferences.cc:897
-#: ../src/search.cc:402
+#: ../src/search.cc:403
 msgid "collection"
 msgstr "zbierka"
 
 # src/utilops.cc:328 src/utilops.cc:394 src/utilops.cc:668
-#: ../src/search.cc:406
+#: ../src/search.cc:407
 msgid "name contains"
 msgstr "názov obsahuje"
 
 # src/utilops.cc:1090
-#: ../src/search.cc:407
+#: ../src/search.cc:408
 msgid "name is"
 msgstr "názov je"
 
 # src/utilops.cc:328 src/utilops.cc:394 src/utilops.cc:668
-#: ../src/search.cc:408
+#: ../src/search.cc:409
 msgid "path contains"
 msgstr "cesta obsahuje"
 
-#: ../src/search.cc:412 ../src/search.cc:419
+#: ../src/search.cc:413 ../src/search.cc:420
 msgid "equal to"
 msgstr "rovnaký ako"
 
-#: ../src/search.cc:413 ../src/search.cc:444
+#: ../src/search.cc:414 ../src/search.cc:445
 msgid "less than"
 msgstr "menší než"
 
 # src/menu.cc:1066
-#: ../src/search.cc:414 ../src/search.cc:445
+#: ../src/search.cc:415 ../src/search.cc:446
 msgid "greater than"
 msgstr "väčší než"
 
-#: ../src/search.cc:415 ../src/search.cc:422
+#: ../src/search.cc:416 ../src/search.cc:423
 msgid "between"
 msgstr "medzi"
 
-#: ../src/search.cc:420
+#: ../src/search.cc:421
 msgid "before"
 msgstr "pred"
 
 # src/ui-pathsel.cc:799
-#: ../src/search.cc:421
+#: ../src/search.cc:422
 msgid "after"
 msgstr "po"
 
-#: ../src/search.cc:428
+#: ../src/search.cc:429
 msgid "match all"
 msgstr "úplná zhoda"
 
-#: ../src/search.cc:429
+#: ../src/search.cc:430
 msgid "match any"
 msgstr "akákoľvek zhoda"
 
-#: ../src/search.cc:430
+#: ../src/search.cc:431
 msgid "exclude"
 msgstr "okrem"
 
 # src/utilops.cc:328 src/utilops.cc:394 src/utilops.cc:668
-#: ../src/search.cc:434
+#: ../src/search.cc:435
 msgid "contains"
 msgstr "obsahuje"
 
-#: ../src/search.cc:435
+#: ../src/search.cc:436
 msgid "miss"
 msgstr "neobsahuje"
 
-#: ../src/search.cc:443
+#: ../src/search.cc:444
 msgid "not geocoded"
 msgstr "nie je geokódované"
 
-#: ../src/search.cc:449
+#: ../src/search.cc:450
 msgid "is"
 msgstr "je"
 
-#: ../src/search.cc:450
+#: ../src/search.cc:451
 msgid "is not"
 msgstr "nie je"
 
 # src/collect-table.cc:82
-#: ../src/search.cc:548
+#: ../src/search.cc:549
 #, fuzzy, c-format
 msgid "Results (%d)"
 msgstr "%d obrázkov (%d)"
 
 # src/filelist.c:86
-#: ../src/search.cc:557
+#: ../src/search.cc:558
 #, c-format
 msgid "%s, %d files (%s, %d)"
 msgstr "%s, %d súborov (%s, %d)"
 
 # src/filelist.c:88
-#: ../src/search.cc:561
+#: ../src/search.cc:562
 #, c-format
 msgid "%s, %d files"
 msgstr "%s, %d súborov"
 
 # src/dupe.cc:871 src/dupe.cc:892
-#: ../src/search.cc:574
+#: ../src/search.cc:575
 msgid "Searching…"
 msgstr "Hľadám…"
 
-#: ../src/search.cc:1485
+#: ../src/search.cc:1486
 msgid "Image is not geocoded"
 msgstr "Obrázok nie je geokódovaný"
 
-#: ../src/search.cc:2377
+#: ../src/search.cc:2378
 msgid "File not found"
 msgstr "Súbor sa nenašiel"
 
 # src/utilops.cc:544
-#: ../src/search.cc:2378
+#: ../src/search.cc:2379
 msgid "Please enter an existing file for image content."
 msgstr "Prosím zadajte existujúci súbor pre obsah obrázka."
 
-#: ../src/search.cc:2399
+#: ../src/search.cc:2400
 msgid "Entry does not contain a valid lat/long value"
 msgstr "Položka neobsahuje platnú hodnotu zem. šírky/dĺžky"
 
-#: ../src/search.cc:2407 ../src/search.cc:3397
+#: ../src/search.cc:2408 ../src/search.cc:3398
 msgid "km"
 msgstr "km"
 
 # src/preferences.cc:368
-#: ../src/search.cc:2412 ../src/search.cc:3397
+#: ../src/search.cc:2413 ../src/search.cc:3398
 msgid "miles"
 msgstr "míle"
 
 # src/preferences.cc:676
-#: ../src/search.cc:2461 ../src/search.cc:3423
+#: ../src/search.cc:2462 ../src/search.cc:3424
 msgid "Raw Image"
 msgstr "Obrázok RAW"
 
-#: ../src/search.cc:2500 ../src/search.cc:3442
+#: ../src/search.cc:2501 ../src/search.cc:3443
 msgid "Any mark"
 msgstr "Ľubovoľná značka"
 
 # src/utilops.cc:544
-#: ../src/search.cc:2543
+#: ../src/search.cc:2544
 msgid "Please enter an existing folder to search."
 msgstr "Prosím zadajte existujúci priečinok pre vyhľadávanie."
 
-#: ../src/search.cc:2587
+#: ../src/search.cc:2588
 msgid "Collection not found"
 msgstr "Zbierka nebola nájdená"
 
 # src/utilops.cc:544
-#: ../src/search.cc:2587
+#: ../src/search.cc:2588
 msgid "Please enter an existing collection name."
 msgstr "Prosím zadajte existujúci názov zbierky."
 
-#: ../src/search.cc:2943
+#: ../src/search.cc:2944
 #, c-format
 msgid "Criteria (%u active)"
 msgstr ""
 
 # src/collect-dlg.cc:165 src/collect-table.cc:641
-#: ../src/search.cc:3077
+#: ../src/search.cc:3078
 msgid "Select collection"
 msgstr "Vybrať zbierku"
 
-#: ../src/search.cc:3127
+#: ../src/search.cc:3128
 msgid "Image search"
 msgstr "Hľadať obrázok"
 
 # src/dupe.cc:871 src/dupe.cc:892
-#: ../src/search.cc:3170
+#: ../src/search.cc:3171
 msgid "Search:"
 msgstr "Hľadať:"
 
-#: ../src/search.cc:3182
+#: ../src/search.cc:3183
 msgid "Recurse"
 msgstr "Rekurzívne"
 
-#: ../src/search.cc:3206 ../src/search.cc:3330 ../src/search.cc:3373
+#: ../src/search.cc:3207 ../src/search.cc:3331 ../src/search.cc:3374
 msgid "Match case"
 msgstr "Citlivé na veľkosť písmen"
 
-#: ../src/search.cc:3208
+#: ../src/search.cc:3209
 msgid "Symbolic link"
 msgstr "Symbolický odkaz"
 
-#: ../src/search.cc:3210
+#: ../src/search.cc:3211
 msgid ""
 "When set to 'contains' or 'path contains', this field uses Perl Compatible "
 "Regular Expressions.\n"
@@ -10737,22 +10741,22 @@ msgstr ""
 "Viac nájdete v súbore Pomocníka."
 
 # src/preferences.cc:368
-#: ../src/search.cc:3215
+#: ../src/search.cc:3216
 msgid "File size is"
 msgstr "Veľkosť súboru je"
 
 # src/preferences.cc:645
-#: ../src/search.cc:3222 ../src/search.cc:3236 ../src/search.cc:3259
-#: ../src/search.cc:3384
+#: ../src/search.cc:3223 ../src/search.cc:3237 ../src/search.cc:3260
+#: ../src/search.cc:3385
 msgid "and"
 msgstr "a"
 
 # src/ui-pathsel.cc:799
-#: ../src/search.cc:3226
+#: ../src/search.cc:3227
 msgid "File date is"
 msgstr "Dátum súboru je"
 
-#: ../src/search.cc:3248
+#: ../src/search.cc:3249
 msgid ""
 "Modified (mtime)\n"
 "Status Changed (ctime)\n"
@@ -10761,27 +10765,27 @@ msgid ""
 msgstr ""
 
 # src/utilops.cc:539
-#: ../src/search.cc:3252
+#: ../src/search.cc:3253
 msgid "Image dimensions are"
 msgstr "Rozmery obrázka sú"
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
-#: ../src/search.cc:3265
+#: ../src/search.cc:3266
 msgid "Image content is"
 msgstr "Obsah obrázka je"
 
 # src/dupe.cc:1659
-#: ../src/search.cc:3269
+#: ../src/search.cc:3270
 #, no-c-format
 msgid "% similar to"
 msgstr "% podobnosť s"
 
 # src/dupe.cc:1655 src/dupe.cc:1944
-#: ../src/search.cc:3277
+#: ../src/search.cc:3278
 msgid "Ignore rotation"
 msgstr "Ignorovať orientáciu"
 
-#: ../src/search.cc:3333
+#: ../src/search.cc:3334
 msgid ""
 "This field uses Perl Compatible Regular Expressions.\n"
 "e.g. use \n"
@@ -10799,7 +10803,7 @@ msgstr ""
 "\n"
 "Viac nájdete v súbore Pomocníka."
 
-#: ../src/search.cc:3355
+#: ../src/search.cc:3356
 msgid ""
 "e.g. Exif.Image.Model\n"
 "This always case-sensitive\n"
@@ -10815,7 +10819,7 @@ msgstr ""
 "\n"
 "Viac nájdete na https://exiv2.org/tags.html"
 
-#: ../src/search.cc:3371
+#: ../src/search.cc:3372
 msgid ""
 "e.g. Canon EOS\n"
 "\n"
@@ -10838,24 +10842,24 @@ msgstr ""
 "Viac nájdete v súbore Pomocníka."
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
-#: ../src/search.cc:3376
+#: ../src/search.cc:3377
 msgid "Image rating is"
 msgstr "Hodnotenie obrázka je"
 
 # src/preferences.cc:676
-#: ../src/search.cc:3389
+#: ../src/search.cc:3390
 msgid "Image is"
 msgstr "Obrázok je"
 
-#: ../src/search.cc:3397
+#: ../src/search.cc:3398
 msgid "n.m."
 msgstr "n. m."
 
-#: ../src/search.cc:3403
+#: ../src/search.cc:3404
 msgid "from"
 msgstr "od"
 
-#: ../src/search.cc:3409
+#: ../src/search.cc:3410
 msgid ""
 "Enter a coordinate in the form:\n"
 "89.123 179.456\n"
@@ -10874,38 +10878,48 @@ msgstr ""
 "Pre viac pozrite Pomocníka"
 
 # src/preferences.cc:676
-#: ../src/search.cc:3417
+#: ../src/search.cc:3418
 msgid "Image class"
 msgstr "Trieda obrázka"
 
-#: ../src/search.cc:3429
+#: ../src/search.cc:3430
 msgid "Broken"
 msgstr "Rozbitý"
 
 # src/ui-pathsel.cc:764
-#: ../src/search.cc:3437 ../src/view-file/view-file.cc:1799
+#: ../src/search.cc:3438 ../src/view-file/view-file.cc:1799
 msgid "Marks"
 msgstr "Značky"
 
 # src/menu.cc:773
-#: ../src/shortcuts.cc:73
+#: ../src/shortcuts.cc:100
 msgid "Add Shortcut - Geeqie"
 msgstr "Pridať skratku – Geeqie"
 
+# src/preferences.cc:897
+#: ../src/shortcuts.cc:149
+#, fuzzy
+msgid "_Add to collection"
+msgstr "Pridať do _zbierky"
+
 # src/utilops.cc:592
-#: ../src/shortcuts.cc:109 ../src/view-dir.cc:545
+#: ../src/shortcuts.cc:149 ../src/view-dir.cc:545
 #: ../src/view-file/view-file.cc:837
 msgid "_Copy"
 msgstr "_Kopírovať"
 
 # src/utilops.cc:601
-#: ../src/shortcuts.cc:110 ../src/view-dir.cc:546
+#: ../src/shortcuts.cc:150 ../src/view-dir.cc:546
 #: ../src/view-file/view-file.cc:838
 msgid "_Move"
 msgstr "_Presunúť"
 
+#: ../src/shortcuts.cc:151
+msgid "Use as shortcut _icon"
+msgstr ""
+
 # src/menu.cc:773
-#: ../src/shortcuts.cc:153
+#: ../src/shortcuts.cc:211
 msgid "Add Shortcut"
 msgstr "Pridať skratku"
 
@@ -11223,82 +11237,132 @@ msgstr ""
 msgid "Using system Trash bin"
 msgstr "Používa sa systémový kôš"
 
-#: ../src/ui-bookmark.cc:203 ../src/ui-bookmark.cc:254
+#: ../src/ui-bookmark.cc:79
+msgid "Small"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:80
+msgid "Medium"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:81
+msgid "Large"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:82
+msgid "Extra large"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:495 ../src/ui-bookmark.cc:546
 msgid "New Bookmark"
 msgstr "Nová záložka"
 
 # src/preferences.cc:915
-#: ../src/ui-bookmark.cc:399 ../src/ui-bookmark.cc:404
+#: ../src/ui-bookmark.cc:759 ../src/ui-bookmark.cc:764
 msgid "Edit Bookmark"
 msgstr "Upraviť záložku"
 
 # src/dupe.cc:1652 src/dupe.cc:1941
-#: ../src/ui-bookmark.cc:410
+#: ../src/ui-bookmark.cc:770
 msgid "Name:"
 msgstr "Meno:"
 
 # src/dupe.cc:1657 src/dupe.cc:1945
-#: ../src/ui-bookmark.cc:418
+#: ../src/ui-bookmark.cc:778
 msgid "Path:"
 msgstr "Cesta:"
 
-#: ../src/ui-bookmark.cc:425
+#: ../src/ui-bookmark.cc:785
 msgid "Icon:"
 msgstr "Ikona:"
 
 # src/collect-table.cc:628 src/dupe.cc:1393 src/dupe.cc:1565
-#: ../src/ui-bookmark.cc:428
+#: ../src/ui-bookmark.cc:788
 msgid "Select icon"
 msgstr "Vybrať ikonu"
 
+#: ../src/ui-bookmark.cc:793
+msgid "Use last image viewed in this folder as icon"
+msgstr ""
+
 # src/menu.cc:748
-#: ../src/ui-bookmark.cc:577
+#: ../src/ui-bookmark.cc:968
 msgid "_Properties…"
 msgstr "_Vlastnosti…"
 
 # src/utilops.cc:601
-#: ../src/ui-bookmark.cc:578
+#: ../src/ui-bookmark.cc:971
+#, fuzzy
+msgid "Move _back"
+msgstr "Presunúť _vyššie"
+
+# src/utilops.cc:601
+#: ../src/ui-bookmark.cc:972
+#, fuzzy
+msgid "Move _forward"
+msgstr "Presunúť _nižšie"
+
+# src/utilops.cc:601
+#: ../src/ui-bookmark.cc:976
 msgid "Move _up"
 msgstr "Presunúť _vyššie"
 
 # src/utilops.cc:601
-#: ../src/ui-bookmark.cc:579
+#: ../src/ui-bookmark.cc:977
 msgid "Move _down"
 msgstr "Presunúť _nižšie"
 
 # src/collect-table.cc:622 src/dupe.cc:1410 src/dupe.cc:1568
-#: ../src/ui-bookmark.cc:580
+#: ../src/ui-bookmark.cc:979
 msgid "_Remove"
 msgstr "_Odobrať"
 
-#: ../src/ui-bookmark.cc:616
+# src/menu.cc:513
+#: ../src/ui-bookmark.cc:1001
+#, fuzzy
+msgid "Show as _grid"
+msgstr "Zobraziť hodnotenie hviezdičkami"
+
+# src/preferences.cc:368
+#: ../src/ui-bookmark.cc:1002
+#, fuzzy
+msgid "Icon _size"
+msgstr "Veľkosť súboru:"
+
+#: ../src/ui-bookmark.cc:1040
 msgid "Move bookmark or destination up"
 msgstr ""
 
-#: ../src/ui-bookmark.cc:618
+#: ../src/ui-bookmark.cc:1042
 msgid "Move bookmark or destination down"
 msgstr ""
 
-#: ../src/ui-bookmark.cc:657 ../src/ui-tabcomp.cc:180
+#: ../src/ui-bookmark.cc:1081 ../src/ui-tabcomp.cc:180
 #, fuzzy
 msgid "Currently unavailable"
 msgstr "Použiť systémový profil monitoru, ak je k dispozícii"
 
+#: ../src/ui-bookmark.cc:1348
+msgid ""
+"Drop one image here to choose whether to use it as the shortcut icon or "
+"transfer the file."
+msgstr ""
+
 # src/utilops.cc:989
-#: ../src/ui-bookmark.cc:792 ../src/ui-bookmark.cc:1163
+#: ../src/ui-bookmark.cc:1431 ../src/ui-bookmark.cc:1874
 msgid "Desktop"
 msgstr "Plocha"
 
-#: ../src/ui-bookmark.cc:1199
+#: ../src/ui-bookmark.cc:1910
 #, fuzzy
 msgid "Optional name"
 msgstr "Voliteľný názov…"
 
-#: ../src/ui-bookmark.cc:1203
+#: ../src/ui-bookmark.cc:1914
 msgid "Optional name…"
 msgstr "Voliteľný názov…"
 
-#: ../src/ui-bookmark.cc:1204
+#: ../src/ui-bookmark.cc:1915
 msgid ""
 "Optional alias name for the shortcut.\n"
 "This may be amended or added from the Sort Manager pane.\n"
@@ -11308,7 +11372,7 @@ msgstr ""
 "Môžete ho opraviť alebo pridať v podokne správcu triedenia.\n"
 "Ak nič nezadáte, použije sa meno priečinka"
 
-#: ../src/ui-bookmark.cc:1309 ../src/ui-tabcomp.cc:954
+#: ../src/ui-bookmark.cc:2020 ../src/ui-tabcomp.cc:954
 #, fuzzy
 msgid "Show history"
 msgstr "Zobraziť histogram"
@@ -11612,15 +11676,15 @@ msgstr ""
 "Nemožno načítať súbor:\n"
 "%s"
 
-#: ../src/ui-menu.cc:758
+#: ../src/ui-menu.cc:808
 msgid "Input 0: sRGB"
 msgstr "Vstup 0: sRGB"
 
-#: ../src/ui-menu.cc:759
+#: ../src/ui-menu.cc:809
 msgid "Input 1: AdobeRGB compatible"
 msgstr "Vstup 1: Kompatibilné s AdobeRGB"
 
-#: ../src/ui-menu.cc:788 ../src/ui-menu.cc:792
+#: ../src/ui-menu.cc:838 ../src/ui-menu.cc:842
 #, fuzzy, c-format
 msgid "Input %d: %s"
 msgstr "Vstup _%d: %s"
@@ -12212,6 +12276,66 @@ msgstr "Priečinok nebol vytvorený"
 msgid "Geeqie - Create Folder"
 msgstr "Geeqie – Vytvoriť priečinok"
 
+#: ../src/video-player.cc:78 ../src/video-player.cc:186
+msgid "Ask each time"
+msgstr ""
+
+#: ../src/video-player.cc:79 ../src/video-player.cc:185
+#, fuzzy
+msgid "System default"
+msgstr "predvolené"
+
+#: ../src/video-player.cc:108
+#, fuzzy
+msgid "Choose Video Player"
+msgstr "Prehrávač videa"
+
+#: ../src/video-player.cc:114
+msgid "Video player"
+msgstr "Prehrávač videa"
+
+#: ../src/video-player.cc:115
+msgid ""
+"The desktop portal selects applications installed on your system when a "
+"video is opened."
+msgstr ""
+
+#: ../src/video-player.cc:116
+msgid ""
+"System default follows the application associated with each video's file "
+"type."
+msgstr ""
+
+# src/utilops.cc:496
+#: ../src/video-player.cc:172 ../src/video-player.cc:233
+#, fuzzy
+msgid "Unable to play video"
+msgstr "Súbor sa nepodarilo otvoriť: "
+
+#: ../src/video-player.cc:190
+msgid "Unavailable application"
+msgstr ""
+
+#: ../src/video-player.cc:193
+#, fuzzy
+msgid "Previous custom player"
+msgstr "Predchádzajúca strana"
+
+#: ../src/video-player.cc:203
+msgid "Choose the system default or an application for playing videos"
+msgstr ""
+
+#: ../src/video-player.cc:236
+#, fuzzy
+msgid "Video player unavailable"
+msgstr "Prehrávač videa"
+
+#: ../src/video-player.cc:236
+msgid ""
+"The selected application is no longer available. Opening with the system "
+"default."
+msgstr ""
+
 #: ../src/view-dir-actions.inc:24
 #, fuzzy
 msgid "Up to parent"
@@ -12238,17 +12362,17 @@ msgstr "Nový priečinok..."
 msgid "Delete folder using default setting"
 msgstr ""
 
-#: ../src/view-dir-actions.inc:206 ../src/view-dir.cc:1002
+#: ../src/view-dir-actions.inc:206 ../src/view-dir.cc:959
 #: ../src/view-file-actions.inc:111 ../src/view-file/view-file.cc:1813
 msgid "Copy back to original location"
 msgstr ""
 
-#: ../src/view-dir-actions.inc:219 ../src/view-dir.cc:1003
+#: ../src/view-dir-actions.inc:219 ../src/view-dir.cc:960
 #: ../src/view-file-actions.inc:124 ../src/view-file/view-file.cc:1814
 msgid "Move back to original location"
 msgstr ""
 
-#: ../src/view-dir-actions.inc:232 ../src/view-dir.cc:1004
+#: ../src/view-dir-actions.inc:232 ../src/view-dir.cc:961
 #: ../src/view-file-actions.inc:137 ../src/view-file/view-file.cc:1815
 msgid "Restore to another folder…"
 msgstr ""
@@ -12279,25 +12403,25 @@ msgid "Invalid folder name"
 msgstr "Nesprávne meno súboru"
 
 # src/utilops.cc:601
-#: ../src/view-dir.cc:985
+#: ../src/view-dir.cc:942
 #, fuzzy
 msgid "_Move to Trash"
 msgstr "Presunúť do koša"
 
 # src/ui-pathsel.cc:402 src/ui-pathsel.cc:461 src/utilops.cc:711
 # src/utilops.cc:764
-#: ../src/view-dir.cc:990
+#: ../src/view-dir.cc:947
 #, fuzzy
 msgid "_Permanently Delete…"
 msgstr "_Odstrániť…"
 
 # src/preferences.cc:667
-#: ../src/view-dir.cc:990
+#: ../src/view-dir.cc:947
 #, fuzzy
 msgid "_Permanently Delete"
 msgstr "Potvrdiť nevratné odstránenie súboru"
 
-#: ../src/view-dir.cc:1173 ../src/view-dir.cc:1180 ../src/view-dir.cc:1204
+#: ../src/view-dir.cc:1130 ../src/view-dir.cc:1137 ../src/view-dir.cc:1161
 #, fuzzy
 msgid "new-folder"
 msgstr "nový_priečinok"
@@ -12559,6 +12683,13 @@ msgstr "Vyhľadávací reťazec:"
 #, fuzzy, c-format
 msgid "Failed to open help: %s"
 msgstr "Súbor sa nepodarilo otvoriť: "
+
+# src/utilops.cc:707
+#~ msgid "Display videos in Geeqie"
+#~ msgstr "Prehrávajte videá v Geeqie"
+
+#~ msgid "Play with:"
+#~ msgstr "Prehrať s:"
 
 # src/collect-table.cc:1821 src/dupe.cc:2173
 #~ msgid "Add contents _recursive"
@@ -15504,11 +15635,6 @@ msgstr "Súbor sa nepodarilo otvoriť: "
 # src/preferences.cc:805
 #~ msgid "Place dialogs under mouse"
 #~ msgstr "Umiestňovať dialógy pod ukazovateľ myši"
-
-# src/preferences.cc:368
-#, fuzzy
-#~ msgid "Point size:"
-#~ msgstr "Veľkosť súboru:"
 
 # src/utilops.cc:338
 #~ msgid ""

@@ -1,3 +1,13 @@
+Geeqie 3.6
+============
+
+- Shortcuts pane: added a grid layout, enabled by default with an option to retain the vertical list; selectable icon sizes; sharper HiDPI icons; and optional thumbnails of the last image viewed in each folder.
+- Shortcut icon drag-and-drop: drop a single image onto a shortcut icon and choose Use as shortcut icon to set or replace its image. The target highlights during dragging, and file-browser drops no longer freeze input.
+- Video playback: replaced the bundled video-player plugin with System default, an installed application, or Ask each time. Snap and Flatpak use desktop portals, and existing custom plugin selections are preserved.
+- macOS fullscreen and window restoration: added an option to show fullscreen images in the current space without switching spaces, and restored pane divider proportions separately for each monitor.
+- Release and documentation tooling: AppImage preparation accepts different commit IDs when their source trees are identical. PlantUML is optional for documentation builds, with improved dependency detection.
+- Maintenance: simplified collection list access, fixed a build warning, updated help, and expanded regression tests.
+
 Geeqie 3.5
 ============
 

@@ -8,7 +8,7 @@
 <refentrytitle>GEEQIE</refentrytitle>
 <manvolnum>1</manvolnum>
 <refmiscinfo class='source'>December 2026</refmiscinfo>
-<refmiscinfo class='manual'>Geeqie 3.5 GTK4</refmiscinfo>
+<refmiscinfo class='manual'>Geeqie 3.6 GTK4</refmiscinfo>
 </refmeta>
 <refnamediv>
 <refname>Geeqie</refname>
@@ -28,7 +28,7 @@ zooming, panning, thumbnails and sorting images into collections.</para>
 
 <para>Geeqie is an image viewer.</para>
 
-<para>Version: Geeqie 3.5</para>
+<para>Version: Geeqie 3.6</para>
 </refsect2>
 
 <refsect2 id='help_options'><title>Help Options:</title>

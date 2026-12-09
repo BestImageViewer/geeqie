@@ -14,7 +14,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: geeqie-1.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 12:22+0000\n"
+"POT-Creation-Date: 2026-12-09 17:34+0000\n"
 "PO-Revision-Date: 2026-11-15 14:10-0300\n"
 "Last-Translator: Nicolás Gal <nialegal@yandex.com>\n"
 "Language-Team: Spanish\n"
@@ -134,97 +134,97 @@ msgstr ""
 "screenshots/Screenshot_2017-08-13_12-29-44_rescaled.png"
 
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:36
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:37
 msgid "Graphics"
 msgstr "Gráficos"
 
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:37
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:38
 msgid "Photography"
 msgstr "Fotografía"
 
 #. (itstool) path: categories/category
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:38
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:39
 msgid "Viewer"
 msgstr "Visor"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:41
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:42
 msgid "image"
 msgstr "imagen"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:42
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:43
 msgid "photo"
 msgstr "foto"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:43
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:44
 msgid "photography"
 msgstr "fotografía"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:44
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:45
 msgid "viewer"
 msgstr "visor"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:45
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:46
 msgid "manager"
 msgstr "administrador"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:46
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:47
 msgid "gallery"
 msgstr "galería"
 
 #. (itstool) path: keywords/keyword
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:47
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:48
 msgid "EXIF"
 msgstr "EXIF"
 
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:50
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:51
 msgid "image/jpeg"
 msgstr "image/jpeg"
 
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:51
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:52
 msgid "image/png"
 msgstr "image/png"
 
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:52
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:53
 msgid "image/gif"
 msgstr "image/gif"
 
 #. (itstool) path: provides/mime-type
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:53
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:54
 msgid "image/tiff"
 msgstr "image/tiff"
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:55
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:56
 msgid "https://www.geeqie.org"
 msgstr "https://www.geeqie.org"
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:56
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:57
 msgid "https://github.com/BestImageViewer/geeqie/issues"
 msgstr "https://github.com/BestImageViewer/geeqie/issues"
 
 #. (itstool) path: component/url
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:57
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:58
 msgid "https://github.com/BestImageViewer/geeqie"
 msgstr "https://github.com/BestImageViewer/geeqie"
 
 #. (itstool) path: component/update_contact
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:58
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:59
 msgid "geeqie@freelists.org"
 msgstr "geeqie@freelists.org"
 
 #. (itstool) path: component/translation
-#: ../data/org.geeqie.Geeqie.metainfo.xml.in:59
+#: ../data/org.geeqie.Geeqie.metainfo.xml.in:60
 msgid "geeqie"
 msgstr "geeqie"
 
@@ -314,14 +314,6 @@ msgstr "Agrupar archivos mediante enlaces simbólicos"
 msgid "Tethered photography"
 msgstr "Fotografía con conexión"
 
-#: ../data/plugins/video-player/org.geeqie.video-player.desktop.in:4
-msgid "Video player"
-msgstr "Reproductor de video"
-
-#: ../data/plugins/video-player/org.geeqie.video-player.desktop.in:5
-msgid "Display videos in Geeqie"
-msgstr "Muestra videos en Geeqie"
-
 #: ../data/ui/menu-bar-exif.ui:7
 msgid "Configure "
 msgstr "Configurar "
@@ -379,7 +371,7 @@ msgstr "_Cortar al portapapeles"
 msgid "_Rename…"
 msgstr "_Renombrar…"
 
-#: ../data/ui/menu-dir-popup.ui:48 ../src/view-dir.cc:985
+#: ../data/ui/menu-dir-popup.ui:48 ../src/view-dir.cc:942
 msgid "_Move to Trash…"
 msgstr "_Mover a la Papelera…"
 
@@ -413,12 +405,12 @@ msgid "Sort by date"
 msgstr "Ordenar por fecha"
 
 #: ../data/ui/menu-dir-popup.ui:89 ../data/ui/menu-view-file.ui:96
-#: ../src/layout.cc:899 ../src/view-file-actions.inc:410
+#: ../src/layout.cc:906 ../src/view-file-actions.inc:410
 msgid "Ascending"
 msgstr "Ascendente"
 
 #: ../data/ui/menu-dir-popup.ui:93 ../data/ui/menu-view-file.ui:100
-#: ../src/layout.cc:900 ../src/view-file-actions.inc:423
+#: ../src/layout.cc:907 ../src/view-file-actions.inc:423
 #: ../src/view-file/view-file.cc:2816
 msgid "Case"
 msgstr "Mayuśculas / Minúsculas"
@@ -445,7 +437,7 @@ msgstr "Añadir carpeta…"
 #: ../data/ui/menu-search.ui:13 ../data/ui/menu-view-file.ui:105
 #: ../src/dupe-actions.inc:424 ../src/dupe-actions.inc:437
 #: ../src/dupe-actions.inc:531 ../src/layout-util.cc:2146
-#: ../src/preferences.cc:3668 ../src/search-actions.inc:268
+#: ../src/preferences.cc:3647 ../src/search-actions.inc:268
 msgid "View"
 msgstr "Ver"
 
@@ -581,13 +573,13 @@ msgstr "Borrar permanente"
 
 #: ../data/ui/menu-dupe-main.ui:120 ../data/ui/menu-dupe-second.ui:37
 #: ../data/ui/menu-popup.ui:25 ../src/bar-exif-actions.inc:21
-#: ../src/dupe-actions.inc:294 ../src/preferences.cc:2986
+#: ../src/dupe-actions.inc:294 ../src/preferences.cc:2965
 msgid "Remove"
 msgstr "Quitar"
 
 #: ../data/ui/menu-dupe-main.ui:124 ../data/ui/menu-dupe-second.ui:41
 #: ../src/dupe-actions.inc:47 ../src/metadata-template.cc:170
-#: ../src/preferences.cc:2090 ../src/preferences.cc:2406
+#: ../src/preferences.cc:2060 ../src/preferences.cc:2376
 #: ../src/view-file/view-file.cc:2289 ../src/view-file/view-file.cc:2784
 #: ../src/window.cc:235
 msgid "Clear"
@@ -746,7 +738,7 @@ msgstr "Ocultar la lista de archivos"
 
 #: ../data/ui/menu-layout-image.ui:128 ../data/ui/menu-main.ui:1071
 #: ../src/layout-image-actions.inc:177 ../src/layout-util-main-actions.inc:1523
-#: ../src/preferences.cc:2347
+#: ../src/preferences.cc:2317
 msgid "Hide Selectable Bars"
 msgstr "Ocultar barras seleccionables"
 
@@ -1143,7 +1135,7 @@ msgstr "Mostrar filtro de archivos"
 msgid "Show _Marks"
 msgstr "Mostrar _marcas"
 
-#: ../data/ui/menu-main.ui:742 ../src/osd.cc:66 ../src/preferences.cc:2428
+#: ../data/ui/menu-main.ui:742 ../src/osd.cc:66 ../src/preferences.cc:2398
 msgid "Zoom"
 msgstr "Zoom"
 
@@ -1282,7 +1274,7 @@ msgstr "Estére_o"
 msgid "Auto"
 msgstr "Automático"
 
-#: ../data/ui/menu-main.ui:909 ../src/preferences.cc:1144
+#: ../data/ui/menu-main.ui:909 ../src/preferences.cc:1148
 msgid "Side by Side"
 msgstr "Lado a lado"
 
@@ -1562,16 +1554,16 @@ msgid "Show image"
 msgstr "Mostrar imagen"
 
 #: ../data/ui/menu-pan-view.ui:100 ../src/logwindow.cc:493
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 #, fuzzy
 msgid "None"
 msgstr "Ninguno"
 
-#: ../data/ui/menu-pan-view.ui:105 ../src/fullscreen.cc:318
+#: ../data/ui/menu-pan-view.ui:105 ../src/fullscreen.cc:328
 msgid "Full size"
 msgstr "Tamaño real"
 
-#: ../data/ui/menu-pan-view.ui:110 ../src/pan-view/pan-view.cc:1883
+#: ../data/ui/menu-pan-view.ui:110 ../src/pan-view/pan-view.cc:1884
 msgid "1:2 (50%)"
 msgstr "1:2 (50%)"
 
@@ -1579,11 +1571,11 @@ msgstr "1:2 (50%)"
 msgid "1:3 (30%)"
 msgstr "1:3 (30%)"
 
-#: ../data/ui/menu-pan-view.ui:120 ../src/pan-view/pan-view.cc:1881
+#: ../data/ui/menu-pan-view.ui:120 ../src/pan-view/pan-view.cc:1882
 msgid "1:4 (25%)"
 msgstr "1:4 (25%)"
 
-#: ../data/ui/menu-pan-view.ui:125 ../src/pan-view/pan-view.cc:1880
+#: ../data/ui/menu-pan-view.ui:125 ../src/pan-view/pan-view.cc:1881
 msgid "1:10 (10%)"
 msgstr "1:10 (10%)"
 
@@ -1666,9 +1658,9 @@ msgstr "Buscar comandos y ejecutarlos"
 #: ../src/cache-maint.cc:1138 ../src/cache-maint.cc:1609
 #: ../src/cache-maint.cc:1730 ../src/cache-maint.cc:1786
 #: ../src/desktop-file.cc:276 ../src/desktop-file.cc:581
-#: ../src/diagnostic-report.cc:506 ../src/dupe.cc:3030 ../src/dupe.cc:4926
-#: ../src/editors.cc:622 ../src/preferences.cc:1805 ../src/preferences.cc:3310
-#: ../src/search.cc:3558 ../src/ui-fileops.cc:104 ../src/utilops.cc:907
+#: ../src/diagnostic-report.cc:507 ../src/dupe.cc:3030 ../src/dupe.cc:4926
+#: ../src/editors.cc:622 ../src/preferences.cc:1775 ../src/preferences.cc:3289
+#: ../src/search.cc:3559 ../src/ui-fileops.cc:104 ../src/utilops.cc:907
 #: ../src/utilops.cc:2287 ../src/utilops.cc:2330 ../src/utilops.cc:3255
 msgid "Close"
 msgstr "Cerrar"
@@ -1678,8 +1670,8 @@ msgid "Context help"
 msgstr "Ayuda contextual"
 
 #: ../src/advanced-exif.cc:600 ../src/cache-maint.cc:1849
-#: ../src/filefilter.cc:91 ../src/logwindow.cc:506 ../src/preferences.cc:3013
-#: ../src/search.cc:2473 ../src/search.cc:3426
+#: ../src/filefilter.cc:91 ../src/logwindow.cc:506 ../src/preferences.cc:2992
+#: ../src/search.cc:2474 ../src/search.cc:3427
 msgid "Metadata"
 msgstr "Metadatos"
 
@@ -1692,29 +1684,29 @@ msgstr "Fuente:"
 msgid "Choose the file whose raw metadata is displayed"
 msgstr "Elija el archivo cuyos metadatos en bruto se estén mostrando"
 
-#: ../src/advanced-exif.cc:650 ../src/preferences.cc:3384
+#: ../src/advanced-exif.cc:650 ../src/preferences.cc:3363
 msgid "Search"
 msgstr "Buscar"
 
 #: ../src/advanced-exif.cc:677 ../src/bar.cc:223 ../src/metadata-template.cc:37
-#: ../src/osd.cc:72 ../src/preferences.cc:2970 ../src/preferences.cc:3984
-#: ../src/search.cc:3316
+#: ../src/osd.cc:72 ../src/preferences.cc:2949 ../src/preferences.cc:3963
+#: ../src/search.cc:3317
 msgid "Description"
 msgstr "Descripción"
 
-#: ../src/advanced-exif.cc:678 ../src/search.cc:3357
+#: ../src/advanced-exif.cc:678 ../src/search.cc:3358
 msgid "Value"
 msgstr "Valor"
 
 #: ../src/advanced-exif.cc:679 ../src/desktop-file.cc:606 ../src/dupe.cc:3948
 #: ../src/dupe.cc:4380 ../src/dupe.cc:4713 ../src/osd.cc:62
-#: ../src/search.cc:3483 ../src/utilops.cc:781
+#: ../src/search.cc:3484 ../src/utilops.cc:781
 #: ../src/view-file/view-file-list.cc:2345
 #: ../src/view-file/view-file-list.cc:2349
 msgid "Name"
 msgstr "Nombre"
 
-#: ../src/advanced-exif.cc:680 ../src/search.cc:3342
+#: ../src/advanced-exif.cc:680 ../src/search.cc:3343
 msgid "Tag"
 msgstr "Etiqueta"
 
@@ -1729,10 +1721,10 @@ msgstr "Elementos"
 #: ../src/advanced-exif.cc:703 ../src/bar.cc:324 ../src/bar-sort.cc:535
 #: ../src/bar-sort.cc:831 ../src/cache-maint.cc:1788 ../src/desktop-file.cc:567
 #: ../src/dupe-actions.inc:216 ../src/dupe.cc:4920
-#: ../src/img-view-actions.inc:579 ../src/layout.cc:2981
+#: ../src/img-view-actions.inc:579 ../src/layout.cc:2991
 #: ../src/layout-util.cc:404 ../src/pan-view/pan-view-actions.inc:412
-#: ../src/preferences.cc:2707 ../src/preferences.cc:4179
-#: ../src/search-actions.inc:99 ../src/search.cc:3544 ../src/trash.cc:551
+#: ../src/preferences.cc:2686 ../src/preferences.cc:4158
+#: ../src/search-actions.inc:99 ../src/search.cc:3545 ../src/trash.cc:551
 #: ../src/view-file/view-file.cc:2269 ../src/window.cc:189
 msgid "Help"
 msgstr "Ayuda"
@@ -1766,11 +1758,11 @@ msgid "Title"
 msgstr "Título"
 
 #: ../src/bar.cc:222 ../src/metadata-template.cc:39 ../src/osd.cc:73
-#: ../src/preferences.cc:3380 ../src/search.cc:3299
+#: ../src/preferences.cc:3359 ../src/search.cc:3300
 msgid "Keywords"
 msgstr "Palabras clave"
 
-#: ../src/bar.cc:224 ../src/preferences.cc:2213
+#: ../src/bar.cc:224 ../src/preferences.cc:2183
 msgid "Star Rating"
 msgstr "Valoración"
 
@@ -1778,7 +1770,7 @@ msgstr "Valoración"
 msgid "Headline"
 msgstr "Encabezado"
 
-#: ../src/bar.cc:226 ../src/search.cc:3337
+#: ../src/bar.cc:226 ../src/search.cc:3338
 msgid "Exif"
 msgstr "Exif"
 
@@ -1827,7 +1819,7 @@ msgid "Automatic"
 msgstr "Automático"
 
 #: ../src/bar.cc:429 ../src/bar-sort.cc:629 ../src/bar-sort.cc:825
-#: ../src/dupe.cc:3444 ../src/preferences.cc:2985 ../src/shortcuts.cc:152
+#: ../src/dupe.cc:3444 ../src/preferences.cc:2964 ../src/shortcuts.cc:210
 #: ../src/toolbar.cc:374
 msgid "Add"
 msgstr "Añadir"
@@ -1861,7 +1853,7 @@ msgid "Configure"
 msgstr "Configurar"
 
 #: ../src/bar-exif-actions.inc:34 ../src/bar-sort.cc:724
-#: ../src/preferences.cc:897 ../src/utilops.cc:1890 ../src/utilops.cc:2608
+#: ../src/preferences.cc:901 ../src/utilops.cc:1890 ../src/utilops.cc:2608
 msgid "Copy"
 msgstr "Copiar"
 
@@ -1948,7 +1940,7 @@ msgstr "¿Desea escribir la latitud/longitud en los metadatos?"
 
 #: ../src/bar-gps.cc:232 ../src/clipboard-image.cc:145 ../src/collect-dlg.cc:98
 #: ../src/desktop-file.cc:279 ../src/dupe.cc:4566 ../src/image-crop.cc:109
-#: ../src/layout.cc:1717 ../src/view-file/view-file.cc:1389
+#: ../src/layout.cc:1724 ../src/view-file/view-file.cc:1389
 msgid "Save"
 msgstr "Guardar"
 
@@ -1981,7 +1973,7 @@ msgid "Map Centering"
 msgstr "Centrado del Mapa"
 
 #: ../src/bar-gps.cc:814 ../src/layout-util.cc:2964 ../src/layout-util.cc:3046
-#: ../src/ui-bookmark.cc:1200
+#: ../src/ui-bookmark.cc:1911
 msgid "OK"
 msgstr "OK"
 
@@ -2172,7 +2164,7 @@ msgstr "Rechazado"
 msgid "Unrated"
 msgstr "Sin calificar"
 
-#: ../src/bar-sort.cc:235 ../src/bar-sort.cc:826 ../src/ui-bookmark.cc:1196
+#: ../src/bar-sort.cc:235 ../src/bar-sort.cc:826 ../src/ui-bookmark.cc:1907
 msgid "Add Bookmark"
 msgstr "Añadir marcador"
 
@@ -2215,7 +2207,7 @@ msgstr ""
 msgid "Add Bookmark - Geeqie"
 msgstr "Añadir marcador - Geeqie"
 
-#: ../src/bar-sort.cc:635 ../src/collect-dlg.cc:103 ../src/search.cc:3075
+#: ../src/bar-sort.cc:635 ../src/collect-dlg.cc:103 ../src/search.cc:3076
 msgid "Collection files"
 msgstr "Archivos de colección"
 
@@ -2227,12 +2219,12 @@ msgstr "Sin_nombre.gqv"
 msgid "Sort Manager"
 msgstr "Clasificador"
 
-#: ../src/bar-sort.cc:702 ../src/pan-view/pan-view.cc:1862
+#: ../src/bar-sort.cc:702 ../src/pan-view/pan-view.cc:1863
 msgid "Folders"
 msgstr "Carpetas"
 
 #: ../src/bar-sort.cc:702 ../src/img-view-actions.inc:189
-#: ../src/logwindow.cc:506 ../src/ui-bookmark.cc:1164
+#: ../src/logwindow.cc:506 ../src/ui-bookmark.cc:1875
 msgid "Collections"
 msgstr "Colecciones"
 
@@ -2244,7 +2236,7 @@ msgstr "Consulte el archivo de ayuda para obtener funciones adicionales"
 msgid "Use destinations for this folder"
 msgstr "Usar destinos para esta carpeta"
 
-#: ../src/bar-sort.cc:730 ../src/preferences.cc:897 ../src/utilops.cc:1890
+#: ../src/bar-sort.cc:730 ../src/preferences.cc:901 ../src/utilops.cc:1890
 #: ../src/utilops.cc:2560
 msgid "Move"
 msgstr "Mover"
@@ -2338,7 +2330,7 @@ msgstr "Borrando miniaturas y sims…"
 
 #: ../src/cache-maint.cc:293 ../src/cache-maint.cc:666
 #: ../src/cache-maint.cc:775 ../src/cache-maint.cc:967
-#: ../src/cache-maint.cc:1533 ../src/editors.cc:1273 ../src/preferences.cc:3199
+#: ../src/cache-maint.cc:1533 ../src/editors.cc:1273 ../src/preferences.cc:3178
 msgid "done"
 msgstr "hecho"
 
@@ -2360,7 +2352,7 @@ msgstr "Mantenimiento"
 
 #: ../src/cache-maint.cc:485 ../src/cache-maint.cc:877
 #: ../src/cache-maint.cc:1142 ../src/cache-maint.cc:1613 ../src/dupe.cc:4924
-#: ../src/preferences.cc:3314 ../src/search.cc:3553 ../src/utilops.cc:903
+#: ../src/preferences.cc:3293 ../src/search.cc:3554 ../src/utilops.cc:903
 msgid "Stop"
 msgstr "Detener"
 
@@ -2369,12 +2361,12 @@ msgid "stopped"
 msgstr "detenido"
 
 #: ../src/cache-maint.cc:804 ../src/cache-maint.cc:1563
-#: ../src/cache-maint.cc:1688 ../src/preferences.cc:3276
+#: ../src/cache-maint.cc:1688 ../src/preferences.cc:3255
 msgid "Invalid folder"
 msgstr "Carpeta no válida"
 
 #: ../src/cache-maint.cc:805 ../src/cache-maint.cc:1564
-#: ../src/cache-maint.cc:1689 ../src/preferences.cc:3277
+#: ../src/cache-maint.cc:1689 ../src/preferences.cc:3256
 msgid "The specified folder can not be found."
 msgstr "La carpeta especificada no se puede encontrar."
 
@@ -2385,22 +2377,22 @@ msgstr "Crear miniaturas"
 
 #: ../src/cache-maint.cc:875 ../src/cache-maint.cc:1140
 #: ../src/cache-maint.cc:1611 ../src/cache-maint.cc:1732
-#: ../src/preferences.cc:3312
+#: ../src/preferences.cc:3291
 msgid "S_tart"
 msgstr "_Iniciar"
 
 #: ../src/cache-maint.cc:888 ../src/cache-maint.cc:1624
-#: ../src/cache-maint.cc:1742 ../src/preferences.cc:3325
-#: ../src/preferences.cc:3650
+#: ../src/cache-maint.cc:1742 ../src/preferences.cc:3304
+#: ../src/preferences.cc:3629
 msgid "Folder:"
 msgstr "Carpeta:"
 
 #: ../src/cache-maint.cc:891 ../src/cache-maint.cc:1627
-#: ../src/cache-maint.cc:1745 ../src/preferences.cc:3328
+#: ../src/cache-maint.cc:1745 ../src/preferences.cc:3307
 msgid "Select folder"
 msgstr "Seleccionar carpeta"
 
-#: ../src/cache-maint.cc:893 ../src/dupe.cc:3446 ../src/preferences.cc:3330
+#: ../src/cache-maint.cc:893 ../src/dupe.cc:3446 ../src/preferences.cc:3309
 #: ../src/ui-utildlg.cc:420
 msgid "Include subfolders"
 msgstr "Incluir subcarpetas"
@@ -2410,7 +2402,7 @@ msgid "Store thumbnails local to source images"
 msgstr "Almacenar miniaturas junto a las imágenes de origen"
 
 #: ../src/cache-maint.cc:903 ../src/cache-maint.cc:1149
-#: ../src/cache-maint.cc:1635 ../src/preferences.cc:3338
+#: ../src/cache-maint.cc:1635 ../src/preferences.cc:3317
 msgid "click start to begin"
 msgstr "haga clic en iniciar para comenzar"
 
@@ -2548,7 +2540,7 @@ msgstr "Generar archivos .sim recursivamente."
 msgid "Remove orphaned keywords and descriptions."
 msgstr "Borrar palabras clave y descripciones huérfanas."
 
-#: ../src/cache-maint.cc:1864
+#: ../src/cache-maint.cc:1864 ../src/video-player.cc:138
 msgid "Select"
 msgstr "Seleccionar"
 
@@ -2610,17 +2602,17 @@ msgstr "Guardar imagen del portapapeles"
 msgid "PNG images"
 msgstr "Imágenes PNG"
 
-#: ../src/collect.cc:443 ../src/image.cc:639 ../src/image-overlay.cc:274
+#: ../src/collect.cc:440 ../src/image.cc:639 ../src/image-overlay.cc:274
 #: ../src/image-overlay.cc:352
 msgid "Untitled"
 msgstr "Sin nombre"
 
-#: ../src/collect.cc:447
+#: ../src/collect.cc:444
 #, c-format
 msgid "Untitled (%d)"
 msgstr "Sin nombre (%d)"
 
-#: ../src/collect-dlg.cc:46 ../src/collect-dlg.cc:69 ../src/layout.cc:1684
+#: ../src/collect-dlg.cc:46 ../src/collect-dlg.cc:69 ../src/layout.cc:1691
 #: ../src/view-file/view-file.cc:1220 ../src/view-file/view-file.cc:1316
 #, c-format
 msgid ""
@@ -2630,7 +2622,7 @@ msgstr ""
 "Error al guardar la colección:\n"
 "%s"
 
-#: ../src/collect-dlg.cc:47 ../src/collect-dlg.cc:70 ../src/layout.cc:1685
+#: ../src/collect-dlg.cc:47 ../src/collect-dlg.cc:70 ../src/layout.cc:1692
 #: ../src/view-file/view-file.cc:1221
 msgid "Save Failed"
 msgstr "Error al guardar"
@@ -2870,8 +2862,8 @@ msgstr ""
 "\n"
 "No se ha podido completar la operación."
 
-#: ../src/desktop-file.cc:145 ../src/preferences.cc:1915
-#: ../src/preferences.cc:1918
+#: ../src/desktop-file.cc:145 ../src/preferences.cc:1885
+#: ../src/preferences.cc:1888
 msgid "Shortcut conflict"
 msgstr "Conflicto de atajos"
 
@@ -2902,7 +2894,7 @@ msgid "Delete file"
 msgstr "Borrar archivo"
 
 #: ../src/desktop-file.cc:382 ../src/desktop-file.cc:577
-#: ../src/dupe-actions.inc:125 ../src/preferences.cc:3623
+#: ../src/dupe-actions.inc:125 ../src/preferences.cc:3602
 #: ../src/search-actions.inc:73
 msgid "Delete"
 msgstr "Borrar"
@@ -2937,7 +2929,7 @@ msgid "Hidden"
 msgstr "Oculto"
 
 #: ../src/desktop-file.cc:619 ../src/dupe.cc:3954 ../src/dupe.cc:4380
-#: ../src/dupe.cc:4717 ../src/osd.cc:63 ../src/search.cc:3487
+#: ../src/dupe.cc:4717 ../src/osd.cc:63 ../src/search.cc:3488
 #: ../src/utilops.cc:777
 msgid "Path"
 msgstr "Ruta"
@@ -2947,15 +2939,15 @@ msgstr "Ruta"
 msgid "Unable to save diagnostic report"
 msgstr "No se pudo guardar la imagen del portapapeles"
 
-#: ../src/diagnostic-report.cc:481
+#: ../src/diagnostic-report.cc:482
 msgid "Diagnostic report"
 msgstr ""
 
-#: ../src/diagnostic-report.cc:485 ../src/diagnostic-report.cc:499
+#: ../src/diagnostic-report.cc:486 ../src/diagnostic-report.cc:500
 msgid "Save diagnostic report"
 msgstr ""
 
-#: ../src/diagnostic-report.cc:486
+#: ../src/diagnostic-report.cc:487
 msgid ""
 "Review the technical settings and recent action names below before saving a "
 "report to attach to an issue. Filenames, folders, browsing history, "
@@ -2963,7 +2955,7 @@ msgid ""
 "variable contents are excluded. Nothing is uploaded automatically."
 msgstr ""
 
-#: ../src/diagnostic-report.cc:495 ../src/signal-handler.cc:340
+#: ../src/diagnostic-report.cc:496 ../src/signal-handler.cc:340
 #, fuzzy
 msgid "Save a copy…"
 msgstr "Guardar copia recortada…"
@@ -3002,8 +2994,8 @@ msgid "Remove selection"
 msgstr "Quitar selección"
 
 #: ../src/dupe-actions.inc:411 ../src/dupe.cc:4791 ../src/logwindow.cc:506
-#: ../src/preferences.cc:2129 ../src/search-actions.inc:255
-#: ../src/search.cc:3507
+#: ../src/preferences.cc:2099 ../src/search-actions.inc:255
+#: ../src/search.cc:3508
 msgid "Thumbnails"
 msgstr "Miniaturas"
 
@@ -3025,7 +3017,7 @@ msgstr "%d coincidencias encontradas en %d archivos"
 msgid "[set 1]"
 msgstr "[set 1]"
 
-#: ../src/dupe.cc:2034 ../src/search.cc:576 ../src/view-file/view-file.cc:2973
+#: ../src/dupe.cc:2034 ../src/search.cc:577 ../src/view-file/view-file.cc:2973
 #: ../src/view-file/view-file.cc:3098
 msgid "Loading thumbs…"
 msgstr "Cargando miniaturas…"
@@ -3080,7 +3072,7 @@ msgid "Name case-insensitive"
 msgstr "Nombre sin distinguir entre mayúsculas y minúsculas"
 
 #: ../src/dupe.cc:3950 ../src/dupe.cc:4380 ../src/dupe.cc:4714 ../src/osd.cc:65
-#: ../src/preferences.cc:2623 ../src/search.cc:3484
+#: ../src/preferences.cc:2593 ../src/search.cc:3485
 #: ../src/view-file/view-file-list.cc:2357
 #: ../src/view-file/view-file-list.cc:2365
 msgid "Size"
@@ -3088,12 +3080,12 @@ msgstr "Tamaño"
 
 #: ../src/dupe.cc:3951 ../src/dupe.cc:4380 ../src/dupe.cc:4715
 #: ../src/exif.cc:337 ../src/exif-common.cc:814 ../src/osd.cc:64
-#: ../src/search.cc:3485 ../src/view-file/view-file-list.cc:2361
+#: ../src/search.cc:3486 ../src/view-file/view-file-list.cc:2361
 msgid "Date"
 msgstr "Fecha"
 
 #: ../src/dupe.cc:3952 ../src/dupe.cc:4716 ../src/osd.cc:67
-#: ../src/search.cc:3486
+#: ../src/search.cc:3487
 msgid "Dimensions"
 msgstr "Dimensiones"
 
@@ -3125,11 +3117,11 @@ msgstr "Nombre ≠ contenido"
 msgid "Name case-insensitive ≠ content"
 msgstr "Nombre sin distinción entre may. y min. ≠ contenido"
 
-#: ../src/dupe.cc:4138 ../src/preferences.cc:3458 ../src/search.cc:2851
+#: ../src/dupe.cc:4138 ../src/preferences.cc:3437 ../src/search.cc:2852
 msgid "Perceptual"
 msgstr "Perceptivo"
 
-#: ../src/dupe.cc:4138 ../src/search.cc:2851
+#: ../src/dupe.cc:4138 ../src/search.cc:2852
 msgid "Standard"
 msgstr "Estándar"
 
@@ -3153,11 +3145,11 @@ msgstr "Grupo"
 msgid "Thumbnail"
 msgstr "Miniatura"
 
-#: ../src/dupe.cc:4380 ../src/exif.cc:376 ../src/preferences.cc:4111
+#: ../src/dupe.cc:4380 ../src/exif.cc:376 ../src/preferences.cc:4090
 msgid "Width"
 msgstr "Ancho"
 
-#: ../src/dupe.cc:4380 ../src/exif.cc:377 ../src/preferences.cc:4113
+#: ../src/dupe.cc:4380 ../src/exif.cc:377 ../src/preferences.cc:4092
 msgid "Height"
 msgstr "Alto"
 
@@ -3225,15 +3217,15 @@ msgid "Run"
 msgstr "Ejecutar"
 
 #: ../src/dupe.cc:4650 ../src/dupe.cc:5000 ../src/dupe.cc:5082
-#: ../src/view-dir.cc:736
+#: ../src/view-dir.cc:693
 msgid "Find duplicates"
 msgstr "Encontrar duplicados"
 
-#: ../src/dupe.cc:4711 ../src/search.cc:3481
+#: ../src/dupe.cc:4711 ../src/search.cc:3482
 msgid "Rank"
 msgstr "Similitud"
 
-#: ../src/dupe.cc:4712 ../src/search.cc:3482
+#: ../src/dupe.cc:4712 ../src/search.cc:3483
 msgid "Thumb"
 msgstr "Miniaturas"
 
@@ -3245,15 +3237,15 @@ msgstr "Comparar con:"
 msgid "Compare by:"
 msgstr "Comparar por:"
 
-#: ../src/dupe.cc:4822 ../src/search.cc:3280
+#: ../src/dupe.cc:4822 ../src/search.cc:3281
 msgid "Standard similarity algorithm"
 msgstr "Algoritmo de similitud estándar"
 
-#: ../src/dupe.cc:4822 ../src/search.cc:3280
+#: ../src/dupe.cc:4822 ../src/search.cc:3281
 msgid "Perceptual hash algorithm"
 msgstr "Algoritmo de hash perceptual"
 
-#: ../src/dupe.cc:4836 ../src/search.cc:3294
+#: ../src/dupe.cc:4836 ../src/search.cc:3295
 msgid ""
 "Perceptual hash can be significantly faster than the standard algorithm. "
 "Similarity percentages differ between algorithms; verify the threshold with "
@@ -3306,7 +3298,7 @@ msgstr "Comparar dos conjuntos de archivos"
 msgid "Dropped list includes folders"
 msgstr "La lista desplegable incluye carpetas"
 
-#: ../src/dupe.cc:5000 ../src/img-view.cc:1316
+#: ../src/dupe.cc:5000 ../src/img-view.cc:1317
 #: ../src/view-file/view-file.cc:752
 msgid "_Add contents"
 msgstr "_Añadir contenido"
@@ -3968,7 +3960,7 @@ msgstr "Control de ganancia"
 msgid "Contrast"
 msgstr "Contraste"
 
-#: ../src/exif.cc:400 ../src/preferences.cc:3460
+#: ../src/exif.cc:400 ../src/preferences.cc:3439
 msgid "Saturation"
 msgstr "Saturación"
 
@@ -4202,12 +4194,12 @@ msgstr "hay cambios de metadatos sin guardar para el archivo"
 msgid "another destination file has the same filename"
 msgstr "otro archivo tiene el mismo nombre en el destino"
 
-#: ../src/filefilter.cc:88 ../src/search.cc:2481 ../src/search.cc:3428
+#: ../src/filefilter.cc:88 ../src/search.cc:2482 ../src/search.cc:3429
 msgid "Unknown"
 msgstr "Desconocida"
 
 #: ../src/filefilter.cc:89 ../src/layout-config.cc:85
-#: ../src/preferences.cc:2426 ../src/search.cc:2457 ../src/search.cc:3422
+#: ../src/preferences.cc:2396 ../src/search.cc:2458 ../src/search.cc:3423
 msgid "Image"
 msgstr "Imagen"
 
@@ -4215,15 +4207,15 @@ msgstr "Imagen"
 msgid "RAW Image"
 msgstr "Imagen RAW"
 
-#: ../src/filefilter.cc:92 ../src/search.cc:2465 ../src/search.cc:3424
+#: ../src/filefilter.cc:92 ../src/search.cc:2466 ../src/search.cc:3425
 msgid "Video"
 msgstr "Video"
 
-#: ../src/filefilter.cc:94 ../src/search.cc:2469 ../src/search.cc:3425
+#: ../src/filefilter.cc:94 ../src/search.cc:2470 ../src/search.cc:3426
 msgid "Document"
 msgstr "Documento"
 
-#: ../src/filefilter.cc:95 ../src/search.cc:2477 ../src/search.cc:3427
+#: ../src/filefilter.cc:95 ../src/search.cc:2478 ../src/search.cc:3428
 msgid "Archive"
 msgstr "Archivador"
 
@@ -4353,28 +4345,28 @@ msgstr "Error en la operación de carpeta"
 msgid "Preparing…"
 msgstr "Preparando…"
 
-#: ../src/fullscreen.cc:324
+#: ../src/fullscreen.cc:334
 #, c-format
 msgid "Monitor %d"
 msgstr "Monitor %d"
 
-#: ../src/fullscreen.cc:329
+#: ../src/fullscreen.cc:339
 msgid "Screen"
 msgstr "Pantalla"
 
-#: ../src/fullscreen.cc:526
+#: ../src/fullscreen.cc:536
 msgid "Full screen"
 msgstr "Pantalla completa"
 
-#: ../src/fullscreen.cc:668
+#: ../src/fullscreen.cc:715
 msgid "Determined by Window Manager"
 msgstr "Determinado por el administrador de ventanas"
 
-#: ../src/fullscreen.cc:669
+#: ../src/fullscreen.cc:716
 msgid "Active screen"
 msgstr "Pantalla activa"
 
-#: ../src/fullscreen.cc:670
+#: ../src/fullscreen.cc:717
 msgid "Active monitor"
 msgstr "Monitor activo"
 
@@ -4699,15 +4691,15 @@ msgstr "Mover a la Papelera"
 msgid "Toggle fullscreen/Close window"
 msgstr "Activar o desactivar pantalla completa/Cerrar ventana"
 
-#: ../src/img-view-actions.inc:293 ../src/layout-image.cc:928
+#: ../src/img-view-actions.inc:293 ../src/layout-image.cc:929
 msgid "Flip"
 msgstr "Voltear verticalmente"
 
-#: ../src/img-view-actions.inc:332 ../src/layout-image.cc:927
+#: ../src/img-view-actions.inc:332 ../src/layout-image.cc:928
 msgid "Mirror"
 msgstr "Voltear horizontalmente"
 
-#: ../src/img-view-actions.inc:358 ../src/layout-image.cc:929
+#: ../src/img-view-actions.inc:358 ../src/layout-image.cc:930
 msgid "Original state"
 msgstr "Estado original"
 
@@ -4722,16 +4714,16 @@ msgstr "Ejecutar complemento"
 msgid "Image reload"
 msgstr "Recargar imagen"
 
-#: ../src/img-view-actions.inc:436 ../src/layout-image.cc:926
+#: ../src/img-view-actions.inc:436 ../src/layout-image.cc:927
 msgid "Rotate 180°"
 msgstr "Rotar 180°"
 
-#: ../src/img-view-actions.inc:449 ../src/layout-image.cc:925
+#: ../src/img-view-actions.inc:449 ../src/layout-image.cc:926
 #: ../src/layout-util-main-actions.inc:2342
 msgid "Rotate counterclockwise 90°"
 msgstr "Rotar en sentido antihorario 90º"
 
-#: ../src/img-view-actions.inc:462 ../src/layout-image.cc:924
+#: ../src/img-view-actions.inc:462 ../src/layout-image.cc:925
 msgid "Rotate clockwise 90°"
 msgstr "Rotar en sentido horario 90º"
 
@@ -4771,30 +4763,30 @@ msgstr "Zoom de ajuste horizontal"
 msgid "Zoom fill vertical"
 msgstr "Zoom de ajuste vertical"
 
-#: ../src/img-view.cc:1316 ../src/view-file/view-file.cc:752
+#: ../src/img-view.cc:1317 ../src/view-file/view-file.cc:752
 msgid "Add folder contents"
 msgstr "Añadir contenido de carpeta"
 
-#: ../src/img-view.cc:1316 ../src/view-file/view-file.cc:752
+#: ../src/img-view.cc:1317 ../src/view-file/view-file.cc:752
 msgid "Select whether subfolders should be included."
 msgstr "Elija si las subcarpetas deberían ser añadidas."
 
-#: ../src/img-view.cc:1378
+#: ../src/img-view.cc:1379
 msgid "Dropped list includes folders."
 msgstr "La lista desplegable incluye carpetas."
 
-#: ../src/img-view.cc:1381 ../src/view-file/view-file.cc:809
+#: ../src/img-view.cc:1382 ../src/view-file/view-file.cc:809
 msgid "_Add contents…"
 msgstr "_Añadir contenidos…"
 
-#: ../src/img-view.cc:1382 ../src/ui-utildlg.cc:433
+#: ../src/img-view.cc:1383 ../src/ui-utildlg.cc:433
 #: ../src/view-file/view-file.cc:810
 msgid "_Skip folders"
 msgstr "_Omitir carpetas"
 
-#: ../src/img-view.cc:1385 ../src/layout.cc:2987
-#: ../src/pan-view/pan-view.cc:1971 ../src/preferences.cc:4182
-#: ../src/shortcuts.cc:111 ../src/shortcut-upgrade.cc:143
+#: ../src/img-view.cc:1386 ../src/layout.cc:2997
+#: ../src/pan-view/pan-view.cc:1972 ../src/preferences.cc:4161
+#: ../src/shortcuts.cc:152 ../src/shortcut-upgrade.cc:143
 #: ../src/ui-utildlg.cc:383 ../src/view-dir.cc:556
 #: ../src/view-file/view-file.cc:811 ../src/view-file/view-file.cc:839
 msgid "Cancel"
@@ -4859,91 +4851,91 @@ msgstr "Marcadores y destinos"
 msgid "Location History"
 msgstr "Ubicación: %s"
 
-#: ../src/layout.cc:520
+#: ../src/layout.cc:525
 msgid "Unable to open collection"
 msgstr "No se pudo abrir la colección"
 
-#: ../src/layout.cc:893 ../src/view-file/view-file.cc:1847
+#: ../src/layout.cc:900 ../src/view-file/view-file.cc:1847
 msgid "Collection order"
 msgstr "Orden de la colección"
 
-#: ../src/layout.cc:992
+#: ../src/layout.cc:999
 msgid "Zoom to original size"
 msgstr "Hacer zoom al tamaño original"
 
-#: ../src/layout.cc:993 ../src/preferences.cc:2456
+#: ../src/layout.cc:1000 ../src/preferences.cc:2426
 msgid "Fit image to window"
 msgstr "Ajustar imagen a la ventana"
 
-#: ../src/layout.cc:994
+#: ../src/layout.cc:1001
 msgid "Leave Zoom at previous setting"
 msgstr "Dejar zoom en la configuración anterior"
 
-#: ../src/layout.cc:997
+#: ../src/layout.cc:1004
 msgid "Scroll to top left corner"
 msgstr "Deslizar a la esquina superior izquierda"
 
-#: ../src/layout.cc:998
+#: ../src/layout.cc:1005
 msgid "Scroll to image center"
 msgstr "Deslizar al centro de la imagen"
 
-#: ../src/layout.cc:999
+#: ../src/layout.cc:1006
 msgid "Keep the region from previous image"
 msgstr "Mantener la zona de la imagen anterior"
 
-#: ../src/layout.cc:1091
+#: ../src/layout.cc:1098
 msgid " Slideshow ["
 msgstr " Diapositiva ["
 
-#: ../src/layout.cc:1095
+#: ../src/layout.cc:1102
 msgid " Paused ["
 msgstr " Pausado ["
 
-#: ../src/layout.cc:1130
+#: ../src/layout.cc:1137
 #, c-format
 msgid "%s, %d / %u files (%s, %u)%s"
 msgstr "%s, %d / %u archivo(s) (%s, %u)%s"
 
-#: ../src/layout.cc:1134
+#: ../src/layout.cc:1141
 #, c-format
 msgid "%s, %d / %u files%s"
 msgstr "%s, %d / %u archivo(s)%s"
 
-#: ../src/layout.cc:1139
+#: ../src/layout.cc:1146
 #, c-format
 msgid "%s, %u files (%s, %u)%s"
 msgstr "%s, %u archivo(s) (%s, %u)%s"
 
-#: ../src/layout.cc:1143
+#: ../src/layout.cc:1150
 #, c-format
 msgid "%s, %u files%s"
 msgstr "%s, %u archivo(s)%s"
 
-#: ../src/layout.cc:1213
+#: ../src/layout.cc:1220
 #, c-format
 msgid "(no read permission) %s bytes"
 msgstr "(sin permiso de lectura) %s byte(s)"
 
-#: ../src/layout.cc:1217
+#: ../src/layout.cc:1224
 #, c-format
 msgid "( ? x ? ) %s bytes"
 msgstr "( ? x ? ) %s byte(s)"
 
-#: ../src/layout.cc:1231
+#: ../src/layout.cc:1238
 #, c-format
 msgid "( %d x %d ) %s bytes [%d/%d]"
 msgstr "( %d x %d ) %s byte(s) [%d/%d]"
 
-#: ../src/layout.cc:1235
+#: ../src/layout.cc:1242
 #, c-format
 msgid "( %d x %d ) %s bytes"
 msgstr "( %d x %d ) %s byte(s)"
 
-#: ../src/layout.cc:1324
+#: ../src/layout.cc:1331
 msgid "Select sort order"
 msgstr "Seleccionar el orden de clasificación"
 
-#: ../src/layout.cc:1328
+#: ../src/layout.cc:1335
 msgid ""
 "Folder contents (files selected)\n"
 "Slideshow [time interval]"
@@ -4951,88 +4943,88 @@ msgstr ""
 "Contenido de la carpeta (archivos seleccionados)\n"
 "Diapositivas [intervalo de tiempo]"
 
-#: ../src/layout.cc:1338
+#: ../src/layout.cc:1345
 msgid "(Image dimensions) Image size [page n of m]"
 msgstr "(Dimensiones de la imagen) Tamaño de la imagen [página n de m]"
 
-#: ../src/layout.cc:1363
+#: ../src/layout.cc:1370
 msgid "Select zoom and scroll mode"
 msgstr "Seleccionar modo de ampliación y desplazamiento"
 
-#: ../src/layout.cc:1385
+#: ../src/layout.cc:1392
 msgid "[Pixel x,y coord]: (Pixel R,G,B value)"
 msgstr "[Píxel x,y coord]: (Valor R,G,B del píxel)"
 
-#: ../src/layout.cc:1713
+#: ../src/layout.cc:1720
 msgid "Close collection"
 msgstr "Cerrar colección"
 
-#: ../src/layout.cc:1715
+#: ../src/layout.cc:1722
 #, c-format
 msgid "Save changes to collection %s?"
 msgstr "¿Desea guardar los cambios a la colección %s?"
 
-#: ../src/layout.cc:1716
+#: ../src/layout.cc:1723
 msgid "Collection has been modified"
 msgstr "La colección ha sido modificada"
 
-#: ../src/layout.cc:1718
+#: ../src/layout.cc:1725
 msgid "_Discard"
 msgstr "_Desechar"
 
-#: ../src/layout.cc:2242 ../src/layout-config.cc:85
+#: ../src/layout.cc:2249 ../src/layout-config.cc:85
 msgid "Tools"
 msgstr "Herramientas"
 
-#: ../src/layout.cc:2958
+#: ../src/layout.cc:2968
 msgid "Window options and layout"
 msgstr "Opciones de ventana y diseño"
 
-#: ../src/layout.cc:2984 ../src/preferences.cc:2099 ../src/preferences.cc:2614
+#: ../src/layout.cc:2994 ../src/preferences.cc:2069 ../src/preferences.cc:2584
 msgid "Apply"
 msgstr "Aplicar"
 
-#: ../src/layout.cc:2998
+#: ../src/layout.cc:3008
 msgid "General options"
 msgstr "Opciones generales"
 
-#: ../src/layout.cc:3000
+#: ../src/layout.cc:3010
 msgid "Home path (empty to use your home directory)"
 msgstr "Carpeta inicial (vacío para usar su directorio personal)"
 
-#: ../src/layout.cc:3006
+#: ../src/layout.cc:3016
 msgid "Use current"
 msgstr "Utilizar la actual"
 
-#: ../src/layout.cc:3009
+#: ../src/layout.cc:3019
 msgid "Show date in directories list view"
 msgstr "Mostrar fechas en la vista de directorios"
 
-#: ../src/layout.cc:3012
+#: ../src/layout.cc:3022
 msgid "Start-up directory:"
 msgstr "Directorio de inicio:"
 
-#: ../src/layout.cc:3014
+#: ../src/layout.cc:3024
 msgid "No change"
 msgstr "Sin cambios"
 
-#: ../src/layout.cc:3017
+#: ../src/layout.cc:3027
 msgid "Restore last path"
 msgstr "Restaurar la última ruta"
 
-#: ../src/layout.cc:3020
+#: ../src/layout.cc:3030
 msgid "Home path"
 msgstr "Carpeta personal"
 
-#: ../src/layout.cc:3024 ../src/print.cc:608
+#: ../src/layout.cc:3034 ../src/print.cc:608
 msgid "Layout"
 msgstr "Disposición"
 
-#: ../src/layout.cc:3694
+#: ../src/layout.cc:3836
 msgid "Cannot open archive file"
 msgstr "No se puede abrir el archivo"
 
-#: ../src/layout.cc:3694 ../src/preferences.cc:4341 ../src/preferences.cc:4348
+#: ../src/layout.cc:3836 ../src/preferences.cc:4320 ../src/preferences.cc:4327
 msgid "See the Log Window"
 msgstr "Ver la ventana de registro"
 
@@ -5056,27 +5048,27 @@ msgstr ""
 "Arrastre para cambiar el orden o elija un panel y use Ctrl+Arriba/Ctrl+Abajo "
 "o los botones para mover."
 
-#: ../src/layout-image.cc:2271
+#: ../src/layout-image.cc:2272
 #, c-format
 msgid "[%*d,%*d]: RGBA(%3d,%3d,%3d,%3d)"
 msgstr "[%*d,%*d]: RGBA(%3d,%3d,%3d,%3d)"
 
-#: ../src/layout-image.cc:2278
+#: ../src/layout-image.cc:2279
 #, c-format
 msgid "[%*d,%*d]: RGB(%3d,%3d,%3d)"
 msgstr "[%*d,%*d]: RGB(%3d,%3d,%3d)"
 
-#: ../src/layout-image.cc:2286
+#: ../src/layout-image.cc:2287
 #, c-format
 msgid "[%*d,%*d]: RGB(---,---,---)"
 msgstr "[%*d,%*d]: RGB(---,---,---)"
 
-#: ../src/layout-image.cc:2293
+#: ../src/layout-image.cc:2294
 #, c-format
 msgid "[%*s,%*s]: RGB(---,---,---)"
 msgstr "[%*s,%*s]: RGB(---,---,---)"
 
-#: ../src/layout-image.cc:2419 ../src/layout-image.cc:2421
+#: ../src/layout-image.cc:2420 ../src/layout-image.cc:2422
 msgid "Select this image for file operations"
 msgstr "Elegir esta imagen para operaciones de archivo"
 
@@ -5108,7 +5100,7 @@ msgstr "Manual de ayuda (pdf)"
 msgid "On-line help search"
 msgstr "Búsqueda de ayuda en línea"
 
-#: ../src/layout-util-app-actions.inc:112 ../src/preferences.cc:4043
+#: ../src/layout-util-app-actions.inc:112 ../src/preferences.cc:4022
 msgid "Keyboard shortcuts"
 msgstr "Atajos de teclado"
 
@@ -5182,7 +5174,7 @@ msgstr "Orientación de la imagen"
 msgid "Unable to open file"
 msgstr "Error al abrir el archivo: "
 
-#: ../src/layout-util.cc:1210 ../src/search.cc:3069 ../src/ui-bookmark.cc:1229
+#: ../src/layout-util.cc:1210 ../src/search.cc:3070 ../src/ui-bookmark.cc:1940
 #: ../src/ui-file-chooser.cc:939 ../src/ui-tabcomp.cc:1102
 msgid "Open"
 msgstr "Abrir"
@@ -5476,7 +5468,7 @@ msgstr "Menú contextual"
 msgid "Crop rectangle"
 msgstr "Recortar al rectángulo"
 
-#: ../src/layout-util-main-actions.inc:925 ../src/preferences.cc:2447
+#: ../src/layout-util-main-actions.inc:925 ../src/preferences.cc:2417
 #, no-c-format
 msgid "Use nearest-neighbor sampling above 200% zoom"
 msgstr "Usar muestreo por vecino más cercano por arriba del 200% de zoom"
@@ -5621,8 +5613,8 @@ msgstr "Alternar entre los canales del histograma"
 msgid "Cycle through histogram modes"
 msgstr "Alternar entre los modos del histograma"
 
-#: ../src/layout-util-main-actions.inc:1601 ../src/ui-bookmark.cc:779
-#: ../src/ui-bookmark.cc:1162
+#: ../src/layout-util-main-actions.inc:1601 ../src/ui-bookmark.cc:1418
+#: ../src/ui-bookmark.cc:1873
 msgid "Home"
 msgstr "Inicio"
 
@@ -5731,7 +5723,7 @@ msgstr "Página siguiente de imagen de varias páginas"
 msgid "Image rotate Original state"
 msgstr "Estado original de rotación de imagen"
 
-#: ../src/layout-util-main-actions.inc:2056 ../src/preferences.cc:2727
+#: ../src/layout-util-main-actions.inc:2056 ../src/preferences.cc:2706
 msgid "Overlay Screen Display"
 msgstr "Pantalla de superposición"
 
@@ -5979,7 +5971,7 @@ msgstr "Panel dividido anterior"
 msgid "Up Split Pane"
 msgstr "Subir panel dividido"
 
-#: ../src/layout-util-main-actions.inc:3083 ../src/preferences.cc:4092
+#: ../src/layout-util-main-actions.inc:3083 ../src/preferences.cc:4071
 msgid "Stereo"
 msgstr "Estéreo"
 
@@ -6145,7 +6137,7 @@ msgstr ""
 msgid "All"
 msgstr "Todo"
 
-#: ../src/logwindow.cc:506 ../src/preferences.cc:2127
+#: ../src/logwindow.cc:506 ../src/preferences.cc:2097
 msgid "General"
 msgstr "General"
 
@@ -6999,8 +6991,8 @@ msgstr "Campo borrado. Guarde la plantilla para mantener los cambios."
 msgid "Leave unchanged"
 msgstr "No modificar"
 
-#: ../src/metadata-template.cc:170 ../src/preferences.cc:1919
-#: ../src/preferences.cc:1947
+#: ../src/metadata-template.cc:170 ../src/preferences.cc:1889
+#: ../src/preferences.cc:1917
 msgid "Replace"
 msgstr "Reemplazar"
 
@@ -7194,7 +7186,7 @@ msgstr "Lista de valores (uno por línea)"
 msgid "Apply to selection"
 msgstr "Aplicar a la selección"
 
-#: ../src/options.cc:307 ../src/search.cc:490
+#: ../src/options.cc:308 ../src/search.cc:491
 #: ../src/view-file/view-file.cc:2274
 msgid "Mark "
 msgstr "Marca "
@@ -7323,75 +7315,75 @@ msgstr "Mostrar información Exif"
 msgid "Image zoom"
 msgstr "Zoom de imagen"
 
-#: ../src/pan-view/pan-view.cc:394
+#: ../src/pan-view/pan-view.cc:395
 #, c-format
 msgid "The pan view does not support the folder \"%s\"."
 msgstr "La vista panorámica no admite la carpeta \"%s\"."
 
-#: ../src/pan-view/pan-view.cc:396
+#: ../src/pan-view/pan-view.cc:397
 msgid "Folder not supported"
 msgstr "Carpeta no admitida"
 
-#: ../src/pan-view/pan-view.cc:803
+#: ../src/pan-view/pan-view.cc:804
 #, c-format
 msgid "Reading image data… %d / %d"
 msgstr "Leyendo datos de imagen… %d / %d"
 
-#: ../src/pan-view/pan-view.cc:816
+#: ../src/pan-view/pan-view.cc:817
 msgid "Building layout…"
 msgstr "Creando diseño…"
 
-#: ../src/pan-view/pan-view.cc:837
+#: ../src/pan-view/pan-view.cc:838
 msgid "Building image index…"
 msgstr "Creando índice de imágenes…"
 
-#: ../src/pan-view/pan-view.cc:900
+#: ../src/pan-view/pan-view.cc:901
 #, c-format
 msgid "%d images, %s"
 msgstr "%d imágenes, %s"
 
-#: ../src/pan-view/pan-view.cc:931
+#: ../src/pan-view/pan-view.cc:932
 msgid "Indexing canceled"
 msgstr "Indexación cancelada"
 
-#: ../src/pan-view/pan-view.cc:944
+#: ../src/pan-view/pan-view.cc:945
 msgid "Scanning folders…"
 msgstr "Escaneando carpetas…"
 
-#: ../src/pan-view/pan-view.cc:1021
+#: ../src/pan-view/pan-view.cc:1022
 msgid "Filename:"
 msgstr "Nombre de archivo:"
 
-#: ../src/pan-view/pan-view.cc:1024 ../src/pan-view/pan-view.cc:1853
-#: ../src/preferences.cc:2639
+#: ../src/pan-view/pan-view.cc:1025 ../src/pan-view/pan-view.cc:1854
+#: ../src/preferences.cc:2609
 msgid "Location:"
 msgstr "Ubicación:"
 
-#: ../src/pan-view/pan-view.cc:1026 ../src/pan-view/pan-view-search.cc:326
+#: ../src/pan-view/pan-view.cc:1027 ../src/pan-view/pan-view-search.cc:326
 msgid "Date:"
 msgstr "Fecha:"
 
-#: ../src/pan-view/pan-view.cc:1029 ../src/preferences.cc:2132
+#: ../src/pan-view/pan-view.cc:1030 ../src/preferences.cc:2102
 msgid "Size:"
 msgstr "Tamaño:"
 
-#: ../src/pan-view/pan-view.cc:1391 ../src/search.cc:2542
+#: ../src/pan-view/pan-view.cc:1392 ../src/search.cc:2543
 msgid "Folder not found"
 msgstr "No se encuentra la carpeta"
 
-#: ../src/pan-view/pan-view.cc:1392
+#: ../src/pan-view/pan-view.cc:1393
 msgid "The entered path is not a folder"
 msgstr "La ruta introducida no es de una carpeta"
 
-#: ../src/pan-view/pan-view.cc:1485
+#: ../src/pan-view/pan-view.cc:1486
 msgid "Pan View Performance"
 msgstr "Rendimiento de vista panorámica"
 
-#: ../src/pan-view/pan-view.cc:1492
+#: ../src/pan-view/pan-view.cc:1493
 msgid "Pan view performance may be poor."
 msgstr "El rendimiento de la vista panorámica podría ser bajo."
 
-#: ../src/pan-view/pan-view.cc:1493
+#: ../src/pan-view/pan-view.cc:1494
 msgid ""
 "Enable thumbnail caching to reuse thumbnails in Pan View.\n"
 "Either Geeqie's own cache or the shared thumbnail cache can be used.\n"
@@ -7402,63 +7394,63 @@ msgstr ""
 "miniaturas.\n"
 "La primera vez podría tomar un tiempo mientras se crean las miniaturas."
 
-#: ../src/pan-view/pan-view.cc:1499
+#: ../src/pan-view/pan-view.cc:1500
 msgid "Cache thumbnails"
 msgstr "Hacer caché de miniaturas"
 
-#: ../src/pan-view/pan-view.cc:1501
+#: ../src/pan-view/pan-view.cc:1502
 msgid "Use shared thumbnail cache"
 msgstr "Utilizar caché de miniaturas compartido"
 
-#: ../src/pan-view/pan-view.cc:1507
+#: ../src/pan-view/pan-view.cc:1508
 msgid "Do not show this dialog again"
 msgstr "No mostrar más este aviso"
 
-#: ../src/pan-view/pan-view.cc:1834
+#: ../src/pan-view/pan-view.cc:1835
 msgid "Pan View"
 msgstr "Vista panorámica"
 
-#: ../src/pan-view/pan-view.cc:1860
+#: ../src/pan-view/pan-view.cc:1861
 msgid "Timeline"
 msgstr "Linea de tiempo"
 
-#: ../src/pan-view/pan-view.cc:1861
+#: ../src/pan-view/pan-view.cc:1862
 msgid "Calendar"
 msgstr "Calendario"
 
-#: ../src/pan-view/pan-view.cc:1863
+#: ../src/pan-view/pan-view.cc:1864
 msgid "Folders (flower)"
 msgstr "Carpetas (flor)"
 
-#: ../src/pan-view/pan-view.cc:1864
+#: ../src/pan-view/pan-view.cc:1865
 msgid "Grid"
 msgstr "Rejilla"
 
-#: ../src/pan-view/pan-view.cc:1875
+#: ../src/pan-view/pan-view.cc:1876
 msgid "Dots"
 msgstr "Puntos"
 
-#: ../src/pan-view/pan-view.cc:1876
+#: ../src/pan-view/pan-view.cc:1877
 msgid "No Images"
 msgstr "No hay imágenes"
 
-#: ../src/pan-view/pan-view.cc:1877
+#: ../src/pan-view/pan-view.cc:1878
 msgid "Small Thumbnails"
 msgstr "Miniaturas pequeñas"
 
-#: ../src/pan-view/pan-view.cc:1878
+#: ../src/pan-view/pan-view.cc:1879
 msgid "Normal Thumbnails"
 msgstr "Miniaturas normales"
 
-#: ../src/pan-view/pan-view.cc:1879
+#: ../src/pan-view/pan-view.cc:1880
 msgid "Large Thumbnails"
 msgstr "Miniaturas grandes"
 
-#: ../src/pan-view/pan-view.cc:1882
+#: ../src/pan-view/pan-view.cc:1883
 msgid "1:3 (33%)"
 msgstr "1:3 (33%)"
 
-#: ../src/pan-view/pan-view.cc:1884
+#: ../src/pan-view/pan-view.cc:1885
 msgid "1:1 (100%)"
 msgstr "1:1 (100%)"
 
@@ -7498,7 +7490,7 @@ msgstr "G"
 msgid "Keyword Filter:"
 msgstr "Filtro de palabra clave:"
 
-#: ../src/pan-view/pan-view-filter.cc:273 ../src/preferences.cc:2969
+#: ../src/pan-view/pan-view-filter.cc:273 ../src/preferences.cc:2948
 msgid "Filter"
 msgstr "Filtro"
 
@@ -7506,7 +7498,7 @@ msgstr "Filtro"
 msgid "Find:"
 msgstr "Buscar:"
 
-#: ../src/pan-view/pan-view-search.cc:77 ../src/search.cc:3549
+#: ../src/pan-view/pan-view-search.cc:77 ../src/search.cc:3550
 msgid "Find"
 msgstr "Buscar"
 
@@ -7527,11 +7519,11 @@ msgstr "coincidencia parcial"
 msgid "no match"
 msgstr "sin coincidencias"
 
-#: ../src/preferences.cc:771 ../src/preferences.cc:3581
+#: ../src/preferences.cc:775 ../src/preferences.cc:3560
 msgid "Invalid date and time format"
 msgstr "Formato de fecha y hora no válido"
 
-#: ../src/preferences.cc:772
+#: ../src/preferences.cc:776
 msgid ""
 "Use supported strftime conversions, or leave the format empty to use the "
 "locale default."
@@ -7539,19 +7531,19 @@ msgstr ""
 "Use conversiones strftime compatibles o deje el formato vacío para usar la "
 "localización por defecto."
 
-#: ../src/preferences.cc:780
+#: ../src/preferences.cc:784
 msgid "Choose a cache parent folder"
 msgstr "Elija una carpeta raíz de caché"
 
-#: ../src/preferences.cc:780
+#: ../src/preferences.cc:784
 msgid "Please select a parent folder for the custom Geeqie cache."
 msgstr "Elija una carpeta raíz para la caché personalizada de Geeqie."
 
-#: ../src/preferences.cc:790
+#: ../src/preferences.cc:794
 msgid "Unable to use cache folder"
 msgstr "No se puede usar la carpeta de caché"
 
-#: ../src/preferences.cc:791
+#: ../src/preferences.cc:795
 msgid ""
 "Geeqie could not create its cache folder, or an existing geeqie-cache folder "
 "is not identified as a Geeqie cache. Choose another parent folder."
@@ -7560,131 +7552,131 @@ msgstr ""
 "cache que no fue identificada como caché de Geeqie. Por favor elija otra "
 "carpeta raíz."
 
-#: ../src/preferences.cc:872
+#: ../src/preferences.cc:876
 msgid "Nearest (worst, but fastest)"
 msgstr "Más cercano (la peor, pero más rápida)"
 
-#: ../src/preferences.cc:873
+#: ../src/preferences.cc:877
 msgid "Tiles"
 msgstr "Cúbica"
 
-#: ../src/preferences.cc:874
+#: ../src/preferences.cc:878
 msgid "Bilinear (best, but slowest)"
 msgstr "Bilinear (la mejor, pero más lenta)"
 
-#: ../src/preferences.cc:897
+#: ../src/preferences.cc:901
 msgid "Ask"
 msgstr "Preguntar"
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Primary"
 msgstr "Primaro"
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Clipboard"
 msgstr "Portapapeles"
 
-#: ../src/preferences.cc:919
+#: ../src/preferences.cc:923
 msgid "Both"
 msgstr "Ambos"
 
-#: ../src/preferences.cc:957
+#: ../src/preferences.cc:961
 msgid "Geometric"
 msgstr "Geométrico"
 
-#: ../src/preferences.cc:957
+#: ../src/preferences.cc:961
 msgid "Arithmetic"
 msgstr "Aritmético"
 
-#: ../src/preferences.cc:1055
+#: ../src/preferences.cc:1059
 msgid "Custom"
 msgstr "Personalizado"
 
-#: ../src/preferences.cc:1134
+#: ../src/preferences.cc:1138
 msgid "Single image"
 msgstr "Una sola imagen"
 
-#: ../src/preferences.cc:1135
+#: ../src/preferences.cc:1139
 msgid "Anaglyph Red-Cyan"
 msgstr "Anaglifo Rojo-Cian"
 
-#: ../src/preferences.cc:1136
+#: ../src/preferences.cc:1140
 msgid "Anaglyph Green-Magenta"
 msgstr "Anaglifo Verde-Magenta"
 
-#: ../src/preferences.cc:1137
+#: ../src/preferences.cc:1141
 msgid "Anaglyph Yellow-Blue"
 msgstr "Anaglifo Amarillo-Azul"
 
-#: ../src/preferences.cc:1138
+#: ../src/preferences.cc:1142
 msgid "Anaglyph Gray Red-Cyan"
 msgstr "Anaglifo Gris Rojo-Cian"
 
-#: ../src/preferences.cc:1139
+#: ../src/preferences.cc:1143
 msgid "Anaglyph Gray Green-Magenta"
 msgstr "Anaglifo Gris Verde-Magenta"
 
-#: ../src/preferences.cc:1140
+#: ../src/preferences.cc:1144
 msgid "Anaglyph Gray Yellow-Blue"
 msgstr "Anaglifo Gris Amarillo-Azul"
 
-#: ../src/preferences.cc:1141
+#: ../src/preferences.cc:1145
 msgid "Anaglyph Dubois Red-Cyan"
 msgstr "Anaglifo Dubois Rojo-Cian"
 
-#: ../src/preferences.cc:1142
+#: ../src/preferences.cc:1146
 msgid "Anaglyph Dubois Green-Magenta"
 msgstr "Anaglifo Dubois Verde-Magenta"
 
-#: ../src/preferences.cc:1143
+#: ../src/preferences.cc:1147
 msgid "Anaglyph Dubois Yellow-Blue"
 msgstr "Anaglifo Dubois Amarillo-Azul"
 
-#: ../src/preferences.cc:1145
+#: ../src/preferences.cc:1149
 msgid "Side by Side Half size"
 msgstr "Lado a lado a mitad de tamaño"
 
-#: ../src/preferences.cc:1146
+#: ../src/preferences.cc:1150
 msgid "Top - Bottom"
 msgstr "Arriba - Izquierda"
 
-#: ../src/preferences.cc:1147
+#: ../src/preferences.cc:1151
 msgid "Top - Bottom Half size"
 msgstr "Arriba - Abajo mitad de tamaño"
 
-#: ../src/preferences.cc:1177 ../src/preferences.cc:4109
+#: ../src/preferences.cc:1181 ../src/preferences.cc:4088
 msgid "Fixed position"
 msgstr "Posición fija"
 
-#: ../src/preferences.cc:1198
+#: ../src/preferences.cc:1202
 msgid "Mirror left image"
 msgstr "Reflejar la imagen izquierda"
 
-#: ../src/preferences.cc:1201
+#: ../src/preferences.cc:1205
 msgid "Flip left image"
 msgstr "Voltear la imagen izquierda"
 
-#: ../src/preferences.cc:1204
+#: ../src/preferences.cc:1208
 msgid "Mirror right image"
 msgstr "Reflejar la imagen derecha"
 
-#: ../src/preferences.cc:1207
+#: ../src/preferences.cc:1211
 msgid "Flip right image"
 msgstr "Voltear la imagen derecha"
 
-#: ../src/preferences.cc:1209
+#: ../src/preferences.cc:1213
 msgid "Swap left and right images"
 msgstr "Intercambiar las imágenes izquierda y derecha"
 
-#: ../src/preferences.cc:1211
+#: ../src/preferences.cc:1215
 msgid "Disable stereo mode on single image source"
 msgstr "Desactivar el modo estéreo para fuentes con una sola imagen"
 
-#: ../src/preferences.cc:1334 ../src/preferences.cc:1337
+#: ../src/preferences.cc:1304 ../src/preferences.cc:1307
 msgid "Reset filters"
 msgstr "Reiniciar filtros"
 
-#: ../src/preferences.cc:1338
+#: ../src/preferences.cc:1308
 msgid ""
 "This will reset the file filters to the defaults.\n"
 "Continue?"
@@ -7692,19 +7684,19 @@ msgstr ""
 "Esto reiniciará los filtros de archivos a lo predeterminado.\n"
 "¿Desea continuar?"
 
-#: ../src/preferences.cc:1365 ../src/preferences.cc:1368 ../src/trash.cc:260
+#: ../src/preferences.cc:1335 ../src/preferences.cc:1338 ../src/trash.cc:260
 msgid "Clear trash"
 msgstr "Vaciar Papelera"
 
-#: ../src/preferences.cc:1369
+#: ../src/preferences.cc:1339
 msgid "This will remove the trash contents."
 msgstr "Esto borrará el contenido de la Papelera."
 
-#: ../src/preferences.cc:1403 ../src/preferences.cc:1406
+#: ../src/preferences.cc:1373 ../src/preferences.cc:1376
 msgid "Reset image overlay template string"
 msgstr "Restablecer cadena de plantilla de la información superpuesta"
 
-#: ../src/preferences.cc:1407
+#: ../src/preferences.cc:1377
 msgid ""
 "This will reset the image overlay template string to the default.\n"
 "Continue?"
@@ -7712,35 +7704,35 @@ msgstr ""
 "Esto restablecerá la cadena de plantilla a su estado inicial.\n"
 "¿Desea continuar?"
 
-#: ../src/preferences.cc:1436
+#: ../src/preferences.cc:1406
 msgid "Image Overlay Font"
 msgstr "Fuente de la información superpuesta"
 
-#: ../src/preferences.cc:1483
+#: ../src/preferences.cc:1453
 msgid "Image Overlay Text Color"
 msgstr "Color de texto de la información superpuesta"
 
-#: ../src/preferences.cc:1500
+#: ../src/preferences.cc:1470
 msgid "Image Overlay Background Color"
 msgstr "Color de fondo de la información superpuesta"
 
-#: ../src/preferences.cc:1754
+#: ../src/preferences.cc:1724
 msgid "No conflicting shortcuts."
 msgstr "Ningún atajo en conflicto."
 
-#: ../src/preferences.cc:1762
+#: ../src/preferences.cc:1732
 msgid "Shortcut conflicts"
 msgstr "Conflictos de atajos"
 
-#: ../src/preferences.cc:1782
+#: ../src/preferences.cc:1752
 msgid "The following keyboard shortcuts have conflicting assignments:"
 msgstr "Los siguientes atajos de teclado tienen asignaciones conflictivas:"
 
-#: ../src/preferences.cc:1892
+#: ../src/preferences.cc:1862
 msgid "Invalid shortcut"
 msgstr "Atajo no válido"
 
-#: ../src/preferences.cc:1892
+#: ../src/preferences.cc:1862
 msgid ""
 "The shortcut must use GTK accelerator syntax. Separate multiple shortcuts "
 "with semicolons."
@@ -7748,7 +7740,7 @@ msgstr ""
 "El atajo debe usar la sintaxis de GTK. Separe múltiples atajos con punto y "
 "coma."
 
-#: ../src/preferences.cc:1913
+#: ../src/preferences.cc:1883
 #, c-format
 msgid ""
 "The shortcut is already assigned to:\n"
@@ -7761,17 +7753,17 @@ msgstr ""
 "\n"
 "¿Desea reemplazar el atajo existente?"
 
-#: ../src/preferences.cc:1938
+#: ../src/preferences.cc:1908
 #, fuzzy
 msgid "Unable to replace keyboard shortcuts"
 msgstr "Atajos de teclado"
 
-#: ../src/preferences.cc:1944 ../src/preferences.cc:1945
+#: ../src/preferences.cc:1914 ../src/preferences.cc:1915
 #, fuzzy
 msgid "Replace keyboard shortcuts?"
 msgstr "Atajos de teclado"
 
-#: ../src/preferences.cc:1946
+#: ../src/preferences.cc:1916
 msgid ""
 "Restore the keyboard shortcuts from Geeqie v2.9, including your saved custom "
 "shortcuts if the old accels file is available? Commands introduced later "
@@ -7782,7 +7774,7 @@ msgid ""
 "effect immediately, even if you cancel Preferences."
 msgstr ""
 
-#: ../src/preferences.cc:2086
+#: ../src/preferences.cc:2056
 msgid ""
 "Hexadecimal representation of a Unicode character. A list of all Unicode "
 "characters may be found on the Internet."
@@ -7790,61 +7782,61 @@ msgstr ""
 "Representación hexadecimal de un carácter Unicode. En Internet se puede "
 "encontrar una lista de todos los caracteres Unicode."
 
-#: ../src/preferences.cc:2094 ../src/preferences.cc:2410
+#: ../src/preferences.cc:2064 ../src/preferences.cc:2380
 msgid "Default"
 msgstr "Por defecto"
 
-#: ../src/preferences.cc:2101
+#: ../src/preferences.cc:2071
 msgid "Display selected character"
 msgstr "Mostrar caracter seleccionado"
 
-#: ../src/preferences.cc:2133 ../src/preferences.cc:2431
+#: ../src/preferences.cc:2103 ../src/preferences.cc:2401
 msgid "Quality:"
 msgstr "Calidad:"
 
-#: ../src/preferences.cc:2135
+#: ../src/preferences.cc:2105
 msgid "Thumbnail memory (MiB):"
 msgstr "Memoria de miniaturas (MiB):"
 
-#: ../src/preferences.cc:2139
+#: ../src/preferences.cc:2109
 msgid "Custom size: "
 msgstr "Tamaño personalizado: "
 
-#: ../src/preferences.cc:2140
+#: ../src/preferences.cc:2110
 msgid "Width:"
 msgstr "Ancho:"
 
-#: ../src/preferences.cc:2141 ../src/print.cc:619
+#: ../src/preferences.cc:2111 ../src/print.cc:619
 msgid "Height:"
 msgstr "Alto:"
 
-#: ../src/preferences.cc:2143
+#: ../src/preferences.cc:2113
 msgid "Cache thumbnails and sim. files"
 msgstr "Miniaturas de archivos .sim y caché"
 
-#: ../src/preferences.cc:2151
+#: ../src/preferences.cc:2121
 msgid "Use Geeqie thumbnail style and cache"
 msgstr "Utilizar estilo de miniaturas y caché de Geeqie"
 
-#: ../src/preferences.cc:2160
+#: ../src/preferences.cc:2130
 msgid "Store thumbnails local to image folder (non-standard)"
 msgstr "Almacenar miniaturas en la carpeta de las imágenes (no estándar)"
 
-#: ../src/preferences.cc:2167
+#: ../src/preferences.cc:2137
 msgid "Use standard thumbnail style and cache, shared with other applications"
 msgstr ""
 "Usar estilo de miniaturas y caché estándares, compartido con otras "
 "aplicaciones"
 
-#: ../src/preferences.cc:2173 ../src/preferences.cc:2180
+#: ../src/preferences.cc:2143 ../src/preferences.cc:2150
 msgid "Use Geeqie thumbnail style and custom folder"
 msgstr "Usar estilo de miniaturas de Geeqie y carpeta personalizada"
 
-#: ../src/preferences.cc:2182
+#: ../src/preferences.cc:2152
 msgid "Parent folder"
 msgstr "Carpeta raíz"
 
-#: ../src/preferences.cc:2183
+#: ../src/preferences.cc:2153
 msgid ""
 "Choose a parent folder. Geeqie creates a dedicated geeqie-cache subfolder "
 "for thumbnails and similarity data. Shared thumbnails keep their standard "
@@ -7855,164 +7847,164 @@ msgstr ""
 "mantienen su ubicación corriente. No se moverán los archivos de caché "
 "existentes."
 
-#: ../src/preferences.cc:2186
+#: ../src/preferences.cc:2156
 msgid "Use EXIF thumbnails when available (EXIF thumbnails may be outdated)"
 msgstr ""
 "Usar miniaturas EXIF si están disponibles (podrían estar desactualizadas)"
 
-#: ../src/preferences.cc:2189
+#: ../src/preferences.cc:2159
 msgid "Thumbnail color management"
 msgstr "Gestión de color de las miniaturas"
 
-#: ../src/preferences.cc:2193
+#: ../src/preferences.cc:2163
 msgid "Use embedded metadata in video files as thumbnails when available"
 msgstr ""
 "Usar metadatos embebidos en archivos de video como miniaturas cuando sea "
 "posible"
 
-#: ../src/preferences.cc:2199
+#: ../src/preferences.cc:2169
 msgid "Color labels"
 msgstr "Etiquetas de color"
 
-#: ../src/preferences.cc:2200
+#: ../src/preferences.cc:2170
 msgid "Show color labels"
 msgstr "Mostrar etiquetas de color"
 
-#: ../src/preferences.cc:2201
+#: ../src/preferences.cc:2171
 msgid "Stored label text for each color:"
 msgstr "Texto de la etiqueta almacenado para cada color:"
 
-#: ../src/preferences.cc:2217
+#: ../src/preferences.cc:2187
 msgid "Star character: "
 msgstr "Caracter de estrella: "
 
-#: ../src/preferences.cc:2219
+#: ../src/preferences.cc:2189
 msgid "Rejected character: "
 msgstr "Caracter de rechazado: "
 
-#: ../src/preferences.cc:2224
+#: ../src/preferences.cc:2194
 msgid "Slide show"
 msgstr "Diapositivas"
 
-#: ../src/preferences.cc:2235
+#: ../src/preferences.cc:2205
 msgid "Delay between image change hrs:mins:secs.dec"
 msgstr "Espera entre cambios de imagen hrs:mins:segs.dec"
 
-#: ../src/preferences.cc:2251
+#: ../src/preferences.cc:2221
 msgid "Random"
 msgstr "Aleatorio"
 
-#: ../src/preferences.cc:2252
+#: ../src/preferences.cc:2222
 msgid "Repeat"
 msgstr "Repetir"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 msgid "Cross-fade"
 msgstr "Fundido cruzado"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 msgid "Slide right"
 msgstr "Desplazarse hacia la derecha"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 msgid "Slide left"
 msgstr "Desplazarse hacia la izquierda"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 msgid "Slide up"
 msgstr "Desplazarse hacia arriba"
 
-#: ../src/preferences.cc:2254
+#: ../src/preferences.cc:2224
 msgid "Slide down"
 msgstr "Desplazarse hacia abajo"
 
-#: ../src/preferences.cc:2255
+#: ../src/preferences.cc:2225
 msgid "Slide left/right"
 msgstr "Desplazarse hacia la izquierda/derecha"
 
-#: ../src/preferences.cc:2255
+#: ../src/preferences.cc:2225
 msgid "Slide up/down"
 msgstr "Desplazarse hacia arriba/abajo"
 
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over up"
 msgstr "Arriba hacia arriba"
 
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over down"
 msgstr "Arriba hacia abajo"
 
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over left"
 msgstr "Arriba hacia la izquierda"
 
-#: ../src/preferences.cc:2256
+#: ../src/preferences.cc:2226
 #, fuzzy
 msgid "Over right"
 msgstr "Arriba hacia la derecha"
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 msgid "Under up"
 msgstr "Abajo hacia arriba"
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 msgid "Under down"
 msgstr "Abajo hacia abajo"
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 #, fuzzy
 msgid "Under left"
 msgstr "Abajo hacia la izquierda"
 
-#: ../src/preferences.cc:2257
+#: ../src/preferences.cc:2227
 #, fuzzy
 msgid "Under right"
 msgstr "Abajo hacia la derecha"
 
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over up/down"
 msgstr "Arriba hacia arriba/abajo"
 
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over down/up"
 msgstr "Arriba hacia abajo/arriba"
 
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over left/right"
 msgstr "Arriba hacia la izquierda/derecha"
 
-#: ../src/preferences.cc:2258
+#: ../src/preferences.cc:2228
 #, fuzzy
 msgid "Over right/left"
 msgstr "Arriba hacia la derecha/izquierda"
 
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 msgid "Rotate left"
 msgstr "Rotar a la izquierda"
 
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 msgid "Rotate right"
 msgstr "Rotar a la derecha"
 
-#: ../src/preferences.cc:2259
+#: ../src/preferences.cc:2229
 msgid "Rotate left/right"
 msgstr "Rotar a la izquierda/derecha"
 
-#: ../src/preferences.cc:2263
+#: ../src/preferences.cc:2233
 msgid "Transition:"
 msgstr "Transición:"
 
-#: ../src/preferences.cc:2268
+#: ../src/preferences.cc:2238
 msgid "Transition duration (milliseconds):"
 msgstr "Duración de la transición (milisegundos):"
 
-#: ../src/preferences.cc:2281
+#: ../src/preferences.cc:2251
 msgid ""
 "Animate automatic slide changes after the next image is ready. Paired "
 "directions alternate between slides. Manual navigation cancels the "
@@ -8022,19 +8014,19 @@ msgstr ""
 "imagen esté lista. Las direcciones emparejadas alternan entre diapositivas. "
 "La navegación manual cancela la transición."
 
-#: ../src/preferences.cc:2285
+#: ../src/preferences.cc:2255
 msgid "Image loading and caching"
 msgstr "Carga y almacenamiento en caché de imágenes"
 
-#: ../src/preferences.cc:2287
+#: ../src/preferences.cc:2257
 msgid "Decoded image cache size (MiB):"
 msgstr "Tamaño de caché de imagen decodificada (MiB):"
 
-#: ../src/preferences.cc:2289
+#: ../src/preferences.cc:2259
 msgid "Display tile cache per image (MiB):"
 msgstr "Caché de mosaicos por imagen (MiB):"
 
-#: ../src/preferences.cc:2292
+#: ../src/preferences.cc:2262
 msgid ""
 "Maximum memory used to cache rendered image tiles for each image view. "
 "Larger values may improve panning and repaint performance, particularly on "
@@ -8045,11 +8037,11 @@ msgstr ""
 "mejorar el desplazamiento y la performance, particularmente en pantallas de "
 "alta resolución. Se recomienda un valor de 64 MiB."
 
-#: ../src/preferences.cc:2293
+#: ../src/preferences.cc:2263
 msgid "JPEG decode memory limit (MiB):"
 msgstr "Límite de memoria de decodificación JPEG (MiB):"
 
-#: ../src/preferences.cc:2296
+#: ../src/preferences.cc:2266
 msgid ""
 "Maximum estimated memory for decoding one JPEG image. Increase this to open "
 "very large images. Additional memory is needed for rendering, caches, and "
@@ -8059,46 +8051,46 @@ msgstr ""
 "valor para abrir imágenes muy grandes. Se necesita memoria adicional para "
 "renderización, cachés y otras imágenes. Por defecto son 1024 MiB."
 
-#: ../src/preferences.cc:2297
+#: ../src/preferences.cc:2267
 msgid "Preload nearby images"
 msgstr "Precargar imágenes cercanas"
 
-#: ../src/preferences.cc:2300
+#: ../src/preferences.cc:2270
 msgid "Preload until cache is full"
 msgstr ""
 
-#: ../src/preferences.cc:2303
+#: ../src/preferences.cc:2273
 msgid ""
 "Preload images in the navigation direction until the decoded image cache "
 "budget is reached or no more images remain. The entire folder may not fit. "
 "This does not increase the cache size."
 msgstr ""
 
-#: ../src/preferences.cc:2304
+#: ../src/preferences.cc:2274
 msgid "Images to preload:"
 msgstr "Imágenes a precargar:"
 
-#: ../src/preferences.cc:2309
+#: ../src/preferences.cc:2279
 msgid "Refresh on file change"
 msgstr "Actualizar si cambian los archivos"
 
-#: ../src/preferences.cc:2315
+#: ../src/preferences.cc:2285
 msgid "Color scheme"
 msgstr "Esquema de colores"
 
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 msgid "Follow desktop"
 msgstr "Seguir el escritorio"
 
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 msgid "Light"
 msgstr "Claro"
 
-#: ../src/preferences.cc:2316
+#: ../src/preferences.cc:2286
 msgid "Dark"
 msgstr "Oscuro"
 
-#: ../src/preferences.cc:2321
+#: ../src/preferences.cc:2291
 msgid ""
 "Choose the interface color scheme. A command-line override remains active "
 "until Geeqie exits. Custom themes may not provide both variants."
@@ -8107,11 +8099,11 @@ msgstr ""
 "se mantiene activa hasta salir de Geeqie. Los temas personalizados podrían "
 "no ofrecer ambas variantes."
 
-#: ../src/preferences.cc:2331
+#: ../src/preferences.cc:2301
 msgid "Menu style"
 msgstr "Estilo de menú"
 
-#: ../src/preferences.cc:2333
+#: ../src/preferences.cc:2303
 msgid ""
 "☰ style menu button (NOTE! Geeqie must be restarted for change to take "
 "effect)"
@@ -8119,7 +8111,7 @@ msgstr ""
 "Botón de menú de estilo ☰ (¡NOTA! Geeqie debe reiniciarse para que el cambio "
 "surta efecto)"
 
-#: ../src/preferences.cc:2335
+#: ../src/preferences.cc:2305
 msgid ""
 "Use a ☰ style menu button instead of the classic style across the top of the "
 "frame"
@@ -8127,11 +8119,11 @@ msgstr ""
 "Usar un botón de menú de estilo ☰ en lugar del clásico en la parte superior "
 "del marco"
 
-#: ../src/preferences.cc:2339
+#: ../src/preferences.cc:2309
 msgid "Expand toolbar"
 msgstr "Expandir barra de herramientas"
 
-#: ../src/preferences.cc:2341
+#: ../src/preferences.cc:2311
 msgid ""
 "Expand menu/toolbar (NOTE! Geeqie must be restarted for change to take "
 "effect)"
@@ -8139,23 +8131,23 @@ msgstr ""
 "Expandir menú/barra de herramientas (¡NOTA! Geeqie debe reiniciarse para que "
 "el cambio surta efecto)"
 
-#: ../src/preferences.cc:2343
+#: ../src/preferences.cc:2313
 msgid "Expand the menu/toolbar to the full width of the window"
 msgstr "Expandir menú/barra de herramientas al ancho completo de la ventana"
 
-#: ../src/preferences.cc:2349
+#: ../src/preferences.cc:2319
 msgid "Menu bar"
 msgstr "Barra de menú"
 
-#: ../src/preferences.cc:2352
+#: ../src/preferences.cc:2322
 msgid "Tool bar"
 msgstr "Barra de herramientas"
 
-#: ../src/preferences.cc:2355
+#: ../src/preferences.cc:2325
 msgid "Status bar"
 msgstr "Barra de estado"
 
-#: ../src/preferences.cc:2357
+#: ../src/preferences.cc:2327
 msgid ""
 "The Hide Selectable Bars menu item (default keystroke is control-backtick) "
 "will toggle the display of the bars selected here"
@@ -8164,19 +8156,19 @@ msgstr ""
 "predeterminada es control-acento invertido) alternará la visualización de "
 "las barras aquí seleccionadas"
 
-#: ../src/preferences.cc:2369 ../src/preferences.cc:4399
+#: ../src/preferences.cc:2339 ../src/preferences.cc:4378
 msgid "Timezone database"
 msgstr "Base de datos de zonas horarias"
 
-#: ../src/preferences.cc:2377 ../src/preferences.cc:4410
+#: ../src/preferences.cc:2347 ../src/preferences.cc:4389
 msgid "Update"
 msgstr "Actualizar"
 
-#: ../src/preferences.cc:2377
+#: ../src/preferences.cc:2347
 msgid "Install"
 msgstr "Instalar"
 
-#: ../src/preferences.cc:2383
+#: ../src/preferences.cc:2353
 msgid ""
 "No Internet connection!\n"
 "The timezone database is used to display exif time and date\n"
@@ -8186,7 +8178,7 @@ msgstr ""
 "La base de datos de zonas horarias se utiliza para mostrar hora y fecha\n"
 "Exif corregidas para la diferencia horaria UTC y el horario de verano"
 
-#: ../src/preferences.cc:2387
+#: ../src/preferences.cc:2357
 msgid ""
 "The timezone database is used to display exif time and date\n"
 "corrected for UTC offset and Daylight Saving Time"
@@ -8194,15 +8186,15 @@ msgstr ""
 "La base de datos de zona horaria se utiliza para mostrar hora y\n"
 "fecha Exif corregidas para la diferencia UTC y el horario de verano"
 
-#: ../src/preferences.cc:2390
+#: ../src/preferences.cc:2360
 msgid "Download database from: "
 msgstr "Descargar base de datos desde: "
 
-#: ../src/preferences.cc:2395
+#: ../src/preferences.cc:2365
 msgid "On-line help search engine"
 msgstr "Motor de búsqueda de ayuda en línea"
 
-#: ../src/preferences.cc:2401
+#: ../src/preferences.cc:2371
 msgid ""
 "The format varies between search engines, e.g the format may be:\n"
 "https://www.search_engine.com/search?q=site:geeqie.org/help\n"
@@ -8213,21 +8205,21 @@ msgstr ""
 "https://www.motor_de_búsqueda.com/search?q=site:geeqie.org/help\n"
 "https://www.motor_de_búsqueda.com/?q=site:geeqie.org/help"
 
-#: ../src/preferences.cc:2433
+#: ../src/preferences.cc:2403
 msgid "Two pass rendering (apply HQ zoom and color correction in second pass)"
 msgstr ""
 "Renderizar en dos pasos (aplicar zoom de alta calidad y luego corrección de "
 "color en el segundo paso)"
 
-#: ../src/preferences.cc:2437
+#: ../src/preferences.cc:2407
 msgid "Zoom increment:"
 msgstr "Incremento del zoom:"
 
-#: ../src/preferences.cc:2444
+#: ../src/preferences.cc:2414
 msgid "Zoom style:"
 msgstr "Estilo de zoom:"
 
-#: ../src/preferences.cc:2451
+#: ../src/preferences.cc:2421
 #, no-c-format
 msgid ""
 "A keyboard shortcut for this option can be assigned in Preferences → "
@@ -8237,15 +8229,15 @@ msgstr ""
 "Teclado, eligiendo la opción ‘Usar muestreo por vecino más cercano por "
 "arriba del 200% de zoom’."
 
-#: ../src/preferences.cc:2453
+#: ../src/preferences.cc:2423
 msgid "Allow panning beyond image edges"
 msgstr "Permitir desplazamiento por fuera de los bordes de la imagen"
 
-#: ../src/preferences.cc:2459
+#: ../src/preferences.cc:2429
 msgid "Allow enlargement of image (max. size in %)"
 msgstr "Permitir agrandar la imagen (tamaño máximo en %)"
 
-#: ../src/preferences.cc:2467
+#: ../src/preferences.cc:2437
 #, no-c-format
 msgid ""
 "Enable this to allow Geeqie to increase the image size for images that are "
@@ -8259,12 +8251,12 @@ msgstr ""
 "establece la expansión máxima permitida en porcentaje, es decir, 100% "
 "implica tamaño completo."
 
-#: ../src/preferences.cc:2470
+#: ../src/preferences.cc:2440
 #, c-format
 msgid "Virtual window size (%% of actual window):"
 msgstr "Tamaño de ventana virtual (%% de la ventana actual):"
 
-#: ../src/preferences.cc:2477
+#: ../src/preferences.cc:2447
 msgid ""
 "This value will set the virtual size of the window when 'Fit image to "
 "window' is set. Instead of using the actual size of the window, the "
@@ -8279,19 +8271,19 @@ msgstr ""
 "la imagen (valores mayores que 100%). También afecta al modo pantalla "
 "completa."
 
-#: ../src/preferences.cc:2479
+#: ../src/preferences.cc:2449
 msgid "Tile size"
 msgstr "Tamaño del mosaico"
 
-#: ../src/preferences.cc:2482
+#: ../src/preferences.cc:2452
 msgid "Pixels"
 msgstr "Píxeles"
 
-#: ../src/preferences.cc:2482
+#: ../src/preferences.cc:2452
 msgid "(Requires restart)"
 msgstr "(Requiere reiniciar)"
 
-#: ../src/preferences.cc:2486
+#: ../src/preferences.cc:2456
 msgid ""
 "This value changes the size of the tiles large images are split into. "
 "Increasing the size of the tiles will reduce the tiling effect seen on image "
@@ -8303,99 +8295,99 @@ msgstr ""
 "los cambios de imagen, pero también aumentará ligeramente el retraso antes "
 "de que se vea la primera parte de una imagen grande."
 
-#: ../src/preferences.cc:2488
+#: ../src/preferences.cc:2458
 msgid "Appearance"
 msgstr "Apariencia"
 
-#: ../src/preferences.cc:2490
+#: ../src/preferences.cc:2460
 msgid "Use custom border color in window mode"
 msgstr "Usar borde de color personalizado en modo ventana"
 
-#: ../src/preferences.cc:2493
+#: ../src/preferences.cc:2463
 msgid "Use custom border color in fullscreen mode"
 msgstr "Usar borde de color personalizado en pantalla completa"
 
-#: ../src/preferences.cc:2496
+#: ../src/preferences.cc:2466
 msgid "Border color"
 msgstr "Color del borde"
 
-#: ../src/preferences.cc:2497
+#: ../src/preferences.cc:2467
 msgid "Alpha channel color 1"
 msgstr "Color 1 del canal alfa"
 
-#: ../src/preferences.cc:2498
+#: ../src/preferences.cc:2468
 msgid "Alpha channel color 2"
 msgstr "Color 2 del canal alfa"
 
-#: ../src/preferences.cc:2563
+#: ../src/preferences.cc:2533
 msgid "Windows"
 msgstr "Ventanas"
 
-#: ../src/preferences.cc:2565
+#: ../src/preferences.cc:2535
 msgid "State"
 msgstr "Estado"
 
-#: ../src/preferences.cc:2567
+#: ../src/preferences.cc:2537
 #, fuzzy
 msgid "Restore previous windows and layout"
 msgstr "Eliminar diseño de ventana"
 
-#: ../src/preferences.cc:2569
+#: ../src/preferences.cc:2539
 msgid ""
 "Restore open windows, their normal sizes and maximized states, layouts, and "
 "floating or hidden tools at the next startup"
 msgstr ""
 
-#: ../src/preferences.cc:2576
+#: ../src/preferences.cc:2546
 msgid "Remember window workspace"
 msgstr "Recordar espacio de trabajo de la ventana"
 
-#: ../src/preferences.cc:2578
+#: ../src/preferences.cc:2548
 msgid "Restore each window on its previous workspace (X11 only)"
 msgstr ""
 
-#: ../src/preferences.cc:2586
+#: ../src/preferences.cc:2556
 #, fuzzy
 msgid "Remember window monitor"
 msgstr "Recordar espacio de trabajo de la ventana"
 
-#: ../src/preferences.cc:2588
+#: ../src/preferences.cc:2558
 msgid ""
-"Restore the main window on the monitor it was last used on, with the size it "
-"had there"
+"Restore the main window on the monitor it was last used on, with the size "
+"and divider proportions it had there"
 msgstr ""
 
-#: ../src/preferences.cc:2592
+#: ../src/preferences.cc:2562
 #, fuzzy
 msgid "Restore main-window fullscreen state"
 msgstr "Ocultar ventana en pantalla completa"
 
-#: ../src/preferences.cc:2594
+#: ../src/preferences.cc:2564
 msgid ""
 "Open the main window in fullscreen when it was fullscreen at the end of the "
 "last session"
 msgstr ""
 
-#: ../src/preferences.cc:2597
+#: ../src/preferences.cc:2567
 msgid "Keep sidebars with floating tools"
 msgstr "Mantener barras laterales con herramientas flotantes"
 
-#: ../src/preferences.cc:2600
+#: ../src/preferences.cc:2570
 #, fuzzy
 msgid "Remember dialog sizes"
 msgstr "Recordar posiciones de las ventanas de diálogo"
 
-#: ../src/preferences.cc:2602
+#: ../src/preferences.cc:2572
 msgid ""
 "Remember dialog sizes independently of window restoration; dialog placement "
 "is controlled by the window manager"
 msgstr ""
 
-#: ../src/preferences.cc:2604
+#: ../src/preferences.cc:2574
 msgid "Hide window decorations"
 msgstr "Ocultar decoraciones de ventanas"
 
-#: ../src/preferences.cc:2606
+#: ../src/preferences.cc:2576
 msgid ""
 "Remove borders and title bar from windows. A restart of Geeqie is required "
 "for this feature to take effect on the main layout window"
@@ -8403,15 +8395,15 @@ msgstr ""
 "Eliminar bordes y barra de título de las ventanas. Es necesario reiniciar "
 "Geeqie para que esta función surta efecto en la ventana de diseño principal"
 
-#: ../src/preferences.cc:2608
+#: ../src/preferences.cc:2578
 msgid "Show window IDs"
 msgstr "Mostrar ID de ventanas"
 
-#: ../src/preferences.cc:2612
+#: ../src/preferences.cc:2582
 msgid "Use current layout for default: "
 msgstr "Usar diseño actual como predeterminado: "
 
-#: ../src/preferences.cc:2619
+#: ../src/preferences.cc:2589
 msgid ""
 "Current window layout\n"
 "has been set as default"
@@ -8419,71 +8411,82 @@ msgstr ""
 "El diseño de la ventana actual\n"
 "se ha establecido como predeterminado"
 
-#: ../src/preferences.cc:2625
+#: ../src/preferences.cc:2595
 msgid "Fit window to image when tools are hidden/floating"
 msgstr ""
 "Ajustar ventana a la imagen cuando las herramientas están escondidas o "
 "flotando"
 
-#: ../src/preferences.cc:2629
+#: ../src/preferences.cc:2599
 msgid "Limit size when auto-sizing window (%):"
 msgstr "Tamaño límite cuando se autoredimensione la ventana (%):"
 
-#: ../src/preferences.cc:2636
+#: ../src/preferences.cc:2606
 #, fuzzy
 msgid "Fullscreen image view"
 msgstr "Activar/desactivar pantalla completa"
 
-#: ../src/preferences.cc:2642
+#: ../src/preferences.cc:2612
 msgid "Smooth image flip"
 msgstr "Voltear imagen suavemente"
 
-#: ../src/preferences.cc:2644
+#: ../src/preferences.cc:2614
 msgid "Disable screen saver"
 msgstr "Deshabilitar el salvapantallas"
 
-#: ../src/preferences.cc:2670
+#: ../src/preferences.cc:2621
+#, fuzzy
+msgid "Show in the current space"
+msgstr "Mostrar imagen actual"
+
+#: ../src/preferences.cc:2623
+msgid ""
+"Cover the monitor in the current space instead of opening a separate "
+"fullscreen space, which avoids the macOS space animations"
+msgstr ""
+
+#: ../src/preferences.cc:2649
 msgid "Image overlay template"
 msgstr "Plantilla de información superpuesta"
 
-#: ../src/preferences.cc:2688 ../src/print.cc:324
+#: ../src/preferences.cc:2667 ../src/print.cc:324
 msgid "Extensive formatting options are shown in the Help file"
 msgstr "En el archivo de ayuda se muestran amplias opciones de formato"
 
-#: ../src/preferences.cc:2694 ../src/print.cc:352 ../src/print.cc:413
+#: ../src/preferences.cc:2673 ../src/print.cc:352 ../src/print.cc:413
 msgid "Font"
 msgstr "Fuente"
 
-#: ../src/preferences.cc:2696
+#: ../src/preferences.cc:2675
 msgid "Text"
 msgstr "Texto"
 
-#: ../src/preferences.cc:2699
+#: ../src/preferences.cc:2678
 msgid "Background"
 msgstr "Fondo"
 
-#: ../src/preferences.cc:2708 ../src/preferences.cc:2987
-#: ../src/preferences.cc:4018
+#: ../src/preferences.cc:2687 ../src/preferences.cc:2966
+#: ../src/preferences.cc:3997
 msgid "Defaults"
 msgstr "Predeterminados"
 
-#: ../src/preferences.cc:2725
+#: ../src/preferences.cc:2704
 msgid "OSD"
 msgstr "Información superpuesta"
 
-#: ../src/preferences.cc:2747
+#: ../src/preferences.cc:2726
 msgid "Exif, XMP or IPTC tags"
 msgstr "Etiquetas Exif, XMP o IPTC"
 
-#: ../src/preferences.cc:2750
+#: ../src/preferences.cc:2729
 msgid "%Exif.Image.Orientation%"
 msgstr "%Exif.Image.Orientation%"
 
-#: ../src/preferences.cc:2754
+#: ../src/preferences.cc:2733
 msgid "Field separators"
 msgstr "Separadores de campo"
 
-#: ../src/preferences.cc:2757
+#: ../src/preferences.cc:2736
 msgid ""
 "Separator shown only if both fields are non-null:\n"
 "%formatted.ShutterSpeed%|%formatted.ISOSpeedRating%"
@@ -8491,19 +8494,19 @@ msgstr ""
 "El separador se muestra solo si ambos campos no son nulos:\n"
 "%formatted.ShutterSpeed%|%formatted.ISOSpeedRating%"
 
-#: ../src/preferences.cc:2761
+#: ../src/preferences.cc:2740
 msgid "Field maximum length"
 msgstr "Longitud máxima del campo"
 
-#: ../src/preferences.cc:2764
+#: ../src/preferences.cc:2743
 msgid "%path:39%"
 msgstr "%path:39%"
 
-#: ../src/preferences.cc:2768
+#: ../src/preferences.cc:2747
 msgid "Pre- and post- text"
 msgstr "Texto pre- y post-"
 
-#: ../src/preferences.cc:2771
+#: ../src/preferences.cc:2750
 msgid ""
 "Text shown only if the field is non-null:\n"
 "%formatted.Aperture:F no. * setting%\n"
@@ -8513,11 +8516,11 @@ msgstr ""
 "%formatted.Aperture:F no. * setting%\n"
 "%formatted.Aperture:10:F no. * setting%"
 
-#: ../src/preferences.cc:2775
+#: ../src/preferences.cc:2754
 msgid "Pango markup"
 msgstr "Marcado de Pango"
 
-#: ../src/preferences.cc:2778
+#: ../src/preferences.cc:2757
 msgid ""
 "<b>bold</b>\n"
 "<u>underline</u>\n"
@@ -8529,80 +8532,80 @@ msgstr ""
 "<i>cursiva</i>\n"
 "<s>tachado</s>"
 
-#: ../src/preferences.cc:2916
+#: ../src/preferences.cc:2895
 msgid "File Filters"
 msgstr "Filtros de archivo"
 
-#: ../src/preferences.cc:2920
+#: ../src/preferences.cc:2899
 msgid "Show hidden files or folders"
 msgstr "Mostrar archivos y carpetas ocultos"
 
-#: ../src/preferences.cc:2922
+#: ../src/preferences.cc:2901
 msgid "Use dot prefix as hidden file indicator"
 msgstr "Usar punto como prefijo para archivos ocultos"
 
-#: ../src/preferences.cc:2924
+#: ../src/preferences.cc:2903
 #, fuzzy
 msgid "Show current folder (.)"
 msgstr "Mostrar el directorio padre (..)"
 
-#: ../src/preferences.cc:2926
+#: ../src/preferences.cc:2905
 msgid "Show parent folder (..)"
 msgstr "Mostrar el directorio padre (..)"
 
-#: ../src/preferences.cc:2928
+#: ../src/preferences.cc:2907
 msgid "Case sensitive sort (Search and Collection windows, and tab completion)"
 msgstr ""
 "Orden distingue entre mayúsculas y minúsculas (en en autocompletado con "
 "tabulación y en ventanas de búsqueda y colecciones)"
 
-#: ../src/preferences.cc:2929
+#: ../src/preferences.cc:2908
 msgid "Disable file extension checks"
 msgstr "Desactivar la comprobación de extensiones de archivo"
 
-#: ../src/preferences.cc:2932
+#: ../src/preferences.cc:2911
 msgid "Disable File Filtering"
 msgstr "Desactivar el filtrado de archivos"
 
-#: ../src/preferences.cc:2936
+#: ../src/preferences.cc:2915
 msgid "Grouping sidecar extensions"
 msgstr "Agrupación de extensiones de adjuntos (sidecars)"
 
-#: ../src/preferences.cc:2942
+#: ../src/preferences.cc:2921
 msgid "File types"
 msgstr "Tipos de archivo"
 
-#: ../src/preferences.cc:2944
+#: ../src/preferences.cc:2923
 msgid "Search file extensions"
 msgstr "Buscar extensiones de archivo"
 
-#: ../src/preferences.cc:2968
+#: ../src/preferences.cc:2947
 msgid "Enabled"
 msgstr "Activado"
 
-#: ../src/preferences.cc:2971 ../src/view-file/view-file.cc:2821
+#: ../src/preferences.cc:2950 ../src/view-file/view-file.cc:2821
 msgid "Class"
 msgstr "Clase"
 
-#: ../src/preferences.cc:2972 ../src/preferences.cc:3032
+#: ../src/preferences.cc:2951 ../src/preferences.cc:3011
 msgid "Writable"
 msgstr "Se puede escribir"
 
-#: ../src/preferences.cc:2973
+#: ../src/preferences.cc:2952
 msgid "Sidecar is allowed"
 msgstr "Se admiten adjuntos (sidecar)"
 
-#: ../src/preferences.cc:3015
+#: ../src/preferences.cc:2994
 msgid "Metadata writing sequence"
 msgstr "Secuencia de escritura de metadatos"
 
-#: ../src/preferences.cc:3017
+#: ../src/preferences.cc:2996
 msgid "Warning: Geeqie is built without Exiv2. Some options are disabled."
 msgstr ""
 "Aviso: Geeqie se ha compilado sin Exiv2. Algunas opciones están "
 "deshabilitadas."
 
-#: ../src/preferences.cc:3019
+#: ../src/preferences.cc:2998
 msgid ""
 "When writing metadata, Geeqie will follow these steps, if selected. This "
 "process will stop when the first successful write occurs."
@@ -8610,15 +8613,15 @@ msgstr ""
 "Al escribir metadatos, Geeqie seguirá estos pasos si se seleccionan. Este "
 "proceso se detendrá cuando se produzca la primera escritura exitosa."
 
-#: ../src/preferences.cc:3024
+#: ../src/preferences.cc:3003
 msgid "A flowchart of the sequence is shown in the Help file"
 msgstr "En el archivo de ayuda se muestra un diagrama de flujo de la secuencia"
 
-#: ../src/preferences.cc:3028
+#: ../src/preferences.cc:3007
 msgid "Step 1"
 msgstr "Paso 1"
 
-#: ../src/preferences.cc:3028
+#: ../src/preferences.cc:3007
 msgid ""
 "Save metadata in either the image file or the sidecar file, according to the "
 "XMP standard"
@@ -8626,47 +8629,47 @@ msgstr ""
 "Guardar metadatos ya sea en el archivo de imagen o el adjunto (sidecar) "
 "conforme al estándar XMP"
 
-#: ../src/preferences.cc:3031
+#: ../src/preferences.cc:3010
 msgid "The destination is dependent on the settings in the "
 msgstr "El destino depende de la configuración en "
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid " and "
 msgstr " y "
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid "Sidecar Is Allowed"
 msgstr "Adjuntos (sidecar) admitidos"
 
-#: ../src/preferences.cc:3032
+#: ../src/preferences.cc:3011
 msgid " columns of the File Filters tab)"
 msgstr " columnas de la pestaña Filtros de archivos)"
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 msgid "Step 2"
 msgstr "Paso 2"
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 msgid "Save metadata in the folder"
 msgstr "Guardar metadatos en la carpeta"
 
-#: ../src/preferences.cc:3041
+#: ../src/preferences.cc:3020
 msgid "local to the image folder (non-standard)"
 msgstr "en la carpeta de las imágenes (no estándar)"
 
-#: ../src/preferences.cc:3045
+#: ../src/preferences.cc:3024
 msgid "Step 3"
 msgstr "Paso 3"
 
-#: ../src/preferences.cc:3045
+#: ../src/preferences.cc:3024
 msgid ") Save metadata in Geeqie private directory "
 msgstr ") Guardar metadatos en el directorio privado de Geeqie "
 
-#: ../src/preferences.cc:3053
+#: ../src/preferences.cc:3032
 msgid "Step 1 Options:"
 msgstr "Opciones del paso 1:"
 
-#: ../src/preferences.cc:3061
+#: ../src/preferences.cc:3040
 msgid ""
 "Store metadata also in IPTC tags (converted according to the IPTC4XMP "
 "standard)"
@@ -8674,37 +8677,37 @@ msgstr ""
 "Guardar metadatos también en etiquetas IPCT (convertidas según el estándar "
 "IPTC4XMP)"
 
-#: ../src/preferences.cc:3062
+#: ../src/preferences.cc:3041
 msgid "A simplified conversion list is in the Help file"
 msgstr ""
 "En el archivo de ayuda se incluye una lista de conversiones simplificada"
 
-#: ../src/preferences.cc:3064
+#: ../src/preferences.cc:3043
 msgid "Warn if the image or sidecar file is not writable"
 msgstr ""
 "Avisar si el archivo de imagen o adjunto (sidecar) no se puede escribir"
 
-#: ../src/preferences.cc:3066
+#: ../src/preferences.cc:3045
 msgid "Ask before writing to image files"
 msgstr "Preguntar antes de escribir en archivos de imagen"
 
-#: ../src/preferences.cc:3069
+#: ../src/preferences.cc:3048
 msgid "This file naming convention is used by Darktable"
 msgstr "Esta convención de nombres de archivos es usada por Darktable"
 
-#: ../src/preferences.cc:3072
+#: ../src/preferences.cc:3051
 msgid "Create sidecar files named"
 msgstr "Crear archivos adjuntos (sidecars) con el nombre"
 
-#: ../src/preferences.cc:3072
+#: ../src/preferences.cc:3051
 msgid "as opposed to the normal"
 msgstr "a diferencia de lo normal"
 
-#: ../src/preferences.cc:3076
+#: ../src/preferences.cc:3055
 msgid "Steps 2 and 3 Option:"
 msgstr "Opción de pasos 2 y 3:"
 
-#: ../src/preferences.cc:3081
+#: ../src/preferences.cc:3060
 msgid ""
 "Use GQview legacy metadata format instead of XMP (supports only Keywords and "
 "Descriptions)"
@@ -8712,36 +8715,36 @@ msgstr ""
 "Usar el formato heredado de metadatos de GQview en lugar de XMP (solo "
 "permite palabras clave y descripciones)"
 
-#: ../src/preferences.cc:3085
+#: ../src/preferences.cc:3064
 msgid "Miscellaneous"
 msgstr "Misceláneos"
 
-#: ../src/preferences.cc:3086
+#: ../src/preferences.cc:3065
 msgid "Write the same description tags to all grouped sidecars"
 msgstr ""
 "Escribir las mismas etiquetas de descripción (palabras clave, comentarios, "
 "etc.) en todos los adjuntos (sidecars) agrupados"
 
-#: ../src/preferences.cc:3087
+#: ../src/preferences.cc:3066
 msgid "See the Help file for a list of the tags used"
 msgstr ""
 "Consulte el archivo de ayuda para obtener una lista de las etiquetas "
 "utilizadas"
 
-#: ../src/preferences.cc:3089
+#: ../src/preferences.cc:3068
 msgid "Permit Keywords to be case-sensitive"
 msgstr "Permitir que palabras clave distingan entre mayúsculas y minúsculas"
 
-#: ../src/preferences.cc:3090
+#: ../src/preferences.cc:3069
 msgid "When selected, 'Place' and 'place' are two different keywords"
 msgstr ""
 "Cuando se seleccionan, 'Lugar' y 'lugar' son dos palabras clave diferentes"
 
-#: ../src/preferences.cc:3092
+#: ../src/preferences.cc:3071
 msgid "Write altered image orientation to the metadata"
 msgstr "Escribir en metadatos el cambio de orientación de la imagen"
 
-#: ../src/preferences.cc:3093
+#: ../src/preferences.cc:3072
 msgid ""
 "If checked, the results of orientation commands (Rotate, Mirror and Flip) "
 "issued on an image will be written to metadata\n"
@@ -8754,35 +8757,35 @@ msgstr ""
 "resultados de los comandos de orientación se\n"
 "perderán cuando Geeqie se cierre"
 
-#: ../src/preferences.cc:3101
+#: ../src/preferences.cc:3080
 msgid "Auto-save options"
 msgstr "Opciones de autoguardado"
 
-#: ../src/preferences.cc:3103
+#: ../src/preferences.cc:3082
 msgid "Write metadata after timeout"
 msgstr "Guardar metadatos después de un tiempo"
 
-#: ../src/preferences.cc:3108
+#: ../src/preferences.cc:3087
 msgid "Timeout (seconds):"
 msgstr "Tiempo límite (segundos):"
 
-#: ../src/preferences.cc:3110
+#: ../src/preferences.cc:3089
 msgid "Write metadata on image change"
 msgstr "Grabar los metadatos al cambiar de imagen"
 
-#: ../src/preferences.cc:3112
+#: ../src/preferences.cc:3091
 msgid "Write metadata on directory change"
 msgstr "Guardar metadatos al cambiar de directorio"
 
-#: ../src/preferences.cc:3117
+#: ../src/preferences.cc:3096
 msgid "Spelling checks"
 msgstr "Verificación ortográfica"
 
-#: ../src/preferences.cc:3119
+#: ../src/preferences.cc:3098
 msgid "Check spelling - Requires restart"
 msgstr "Verificar ortografía - Requiere reinicio"
 
-#: ../src/preferences.cc:3120
+#: ../src/preferences.cc:3099
 msgid ""
 "Spelling checks are performed on info sidebar panes Description, Headline "
 "and Title"
@@ -8790,15 +8793,15 @@ msgstr ""
 "Las comprobaciones ortográficas se realizan sobre los paneles de la barra "
 "lateral de información Comentario, Encabezado y Título"
 
-#: ../src/preferences.cc:3125
+#: ../src/preferences.cc:3104
 msgid "Pre-load metadata"
 msgstr "Precargar metadatos"
 
-#: ../src/preferences.cc:3127
+#: ../src/preferences.cc:3106
 msgid "Read metadata in background"
 msgstr "Leer metadatos en segundo plano"
 
-#: ../src/preferences.cc:3128
+#: ../src/preferences.cc:3107
 msgid ""
 "On folder change, read DateTimeOriginal, DateTimeDigitized and Star Rating "
 "in the idle loop.\n"
@@ -8811,27 +8814,27 @@ msgstr ""
 "la carpeta será más rápida\n"
 "pero la clasificación de estos elementos será más lenta"
 
-#: ../src/preferences.cc:3304 ../src/preferences.cc:3318
+#: ../src/preferences.cc:3283 ../src/preferences.cc:3297
 msgid "Search for keywords"
 msgstr "Buscar palabras clave"
 
-#: ../src/preferences.cc:3381
+#: ../src/preferences.cc:3360
 msgid "Edit keywords autocompletion list"
 msgstr "Editar la lista de autocompletado de palabras clave"
 
-#: ../src/preferences.cc:3386
+#: ../src/preferences.cc:3365
 msgid "Search for existing keywords"
 msgstr "Buscar palabras clave existentes"
 
-#: ../src/preferences.cc:3459
+#: ../src/preferences.cc:3438
 msgid "Relative Colorimetric"
 msgstr "Colorimétrico relativo"
 
-#: ../src/preferences.cc:3461
+#: ../src/preferences.cc:3440
 msgid "Absolute Colorimetric"
 msgstr "Colorimétrico absoluto"
 
-#: ../src/preferences.cc:3473
+#: ../src/preferences.cc:3452
 msgid ""
 "Refer to the lcms documentation for the defaults used when the selected "
 "Intent is not available"
@@ -8839,68 +8842,68 @@ msgstr ""
 "Consulte la documentación de lcms para conocer los valores predeterminados "
 "utilizados cuando la intención seleccionada no está disponible"
 
-#: ../src/preferences.cc:3490
+#: ../src/preferences.cc:3469
 msgid "Color management"
 msgstr "Gestión de color"
 
-#: ../src/preferences.cc:3492
+#: ../src/preferences.cc:3471
 msgid "Input profiles"
 msgstr "Perfiles de entrada"
 
-#: ../src/preferences.cc:3500
+#: ../src/preferences.cc:3479
 msgid "Type"
 msgstr "Tipo"
 
-#: ../src/preferences.cc:3503
+#: ../src/preferences.cc:3482
 msgid "Menu name"
 msgstr "Nombre en el menú"
 
-#: ../src/preferences.cc:3506 ../src/search.cc:3199
+#: ../src/preferences.cc:3485 ../src/search.cc:3200
 msgid "File"
 msgstr "Archivo"
 
-#: ../src/preferences.cc:3516
+#: ../src/preferences.cc:3495
 #, c-format
 msgid "Input %d:"
 msgstr "Entrada %d:"
 
-#: ../src/preferences.cc:3529 ../src/preferences.cc:3546
+#: ../src/preferences.cc:3508 ../src/preferences.cc:3525
 msgid "Select color profile"
 msgstr "Seleccionar perfil de color"
 
-#: ../src/preferences.cc:3535
+#: ../src/preferences.cc:3514
 msgid "Screen profile"
 msgstr "Perfil de pantalla"
 
-#: ../src/preferences.cc:3539
+#: ../src/preferences.cc:3518
 msgid "Use system display profile when available"
 msgstr "Usar el perfil de pantalla del sistema si está disponible"
 
-#: ../src/preferences.cc:3544
+#: ../src/preferences.cc:3523
 msgid "Screen:"
 msgstr "Pantalla:"
 
-#: ../src/preferences.cc:3549
+#: ../src/preferences.cc:3528
 msgid "Render Intent:"
 msgstr "Propuesta de visualización:"
 
-#: ../src/preferences.cc:3604 ../src/preferences.cc:3684
+#: ../src/preferences.cc:3583 ../src/preferences.cc:3663
 msgid "Behavior"
 msgstr "Comportamiento"
 
-#: ../src/preferences.cc:3606
+#: ../src/preferences.cc:3585
 msgid "Date and time"
 msgstr "Fecha y hora"
 
-#: ../src/preferences.cc:3608
+#: ../src/preferences.cc:3587
 msgid "Date and time format:"
 msgstr "Formato de fecha y hora:"
 
-#: ../src/preferences.cc:3611
+#: ../src/preferences.cc:3590
 msgid "Locale default"
 msgstr "Localización por defecto"
 
-#: ../src/preferences.cc:3612
+#: ../src/preferences.cc:3591
 msgid ""
 "Use POSIX strftime conversions, for example %Y-%m-%d %H:%M:%S. Leave empty "
 "to use the locale default."
@@ -8908,76 +8911,76 @@ msgstr ""
 "Usar conversiones strftime POSIX, por ejemplo %Y-%m-%d %H:%M:%S. Dejarlo "
 "vacío para usar valores de localización por defecto."
 
-#: ../src/preferences.cc:3625
+#: ../src/preferences.cc:3604
 msgid "Confirm permanent file delete"
 msgstr "Confirmar el borrado permanente de archivos"
 
-#: ../src/preferences.cc:3627
+#: ../src/preferences.cc:3606
 msgid "Confirm move file to Trash"
 msgstr "Confirmar mover archivos a la Papelera"
 
-#: ../src/preferences.cc:3629
+#: ../src/preferences.cc:3608
 msgid "Confirm permanent folder delete"
 msgstr "Confirmar el borrado permanente de carpeta"
 
-#: ../src/preferences.cc:3631
+#: ../src/preferences.cc:3610
 msgid "Confirm move folder to Trash"
 msgstr "Confirmar mover carpeta a la Papelera"
 
-#: ../src/preferences.cc:3633
+#: ../src/preferences.cc:3612
 msgid "Enable Delete key"
 msgstr "Activar la tecla Suprimir"
 
-#: ../src/preferences.cc:3636
+#: ../src/preferences.cc:3615
 msgid "Use Geeqie trash location"
 msgstr "Usar la ubicación de Papelera de Geeqie"
 
-#: ../src/preferences.cc:3659
+#: ../src/preferences.cc:3638
 msgid "Maximum size:"
 msgstr "Tamaño máximo:"
 
-#: ../src/preferences.cc:3659
+#: ../src/preferences.cc:3638
 msgid "MiB"
 msgstr "MiB"
 
-#: ../src/preferences.cc:3661
+#: ../src/preferences.cc:3640
 msgid "Set to 0 for unlimited size"
 msgstr "Establecer en 0 para tamaño ilimitado"
 
-#: ../src/preferences.cc:3673
+#: ../src/preferences.cc:3652
 msgid "Use system Trash bin"
 msgstr "Usar la Papelera del sistema"
 
-#: ../src/preferences.cc:3677
+#: ../src/preferences.cc:3656
 msgid "Use no trash at all"
 msgstr "No usar nunca la Papelera"
 
-#: ../src/preferences.cc:3686
+#: ../src/preferences.cc:3665
 #, fuzzy
 msgid "Check subfolders for expansion arrows"
 msgstr "Analizar flechas de expansión en subcarpetas"
 
-#: ../src/preferences.cc:3689
+#: ../src/preferences.cc:3668
 msgid "In-place renaming"
 msgstr "Renombrar in situ"
 
-#: ../src/preferences.cc:3692
+#: ../src/preferences.cc:3671
 msgid "List directory view uses single click to enter"
 msgstr "La vista de lista de directorios usa un clic para entrar"
 
-#: ../src/preferences.cc:3695
+#: ../src/preferences.cc:3674
 msgid "Circular selection lists"
 msgstr "Listas de selección circulares"
 
-#: ../src/preferences.cc:3697
+#: ../src/preferences.cc:3676
 msgid "Traverse selection lists in a circular manner"
 msgstr "Recorrer listas de selección de forma circular"
 
-#: ../src/preferences.cc:3699
+#: ../src/preferences.cc:3678
 msgid "Auto next folder"
 msgstr "Siguiente carpeta automáticamente"
 
-#: ../src/preferences.cc:3701
+#: ../src/preferences.cc:3680
 msgid ""
 "Automatically advance to the next folder when reaching the last image in the "
 "current folder"
@@ -8985,11 +8988,11 @@ msgstr ""
 "Avanzar a la siguiente carpeta automáticamente cuando se alcance la última "
 "imagen en la actual"
 
-#: ../src/preferences.cc:3703
+#: ../src/preferences.cc:3682
 msgid "Save marks on exit"
 msgstr "Guardar las marcas al salir"
 
-#: ../src/preferences.cc:3705
+#: ../src/preferences.cc:3684
 msgid ""
 "Note that marks linked to a keyword will be saved irrespective of this "
 "setting"
@@ -8997,29 +9000,29 @@ msgstr ""
 "Tenga en cuenta que las marcas vinculadas a una palabra clave se guardarán "
 "independientemente de esta configuración"
 
-#: ../src/preferences.cc:3707
+#: ../src/preferences.cc:3686
 msgid "Use 'With Rename' as default for Copy/Move dialogs"
 msgstr ""
 "Usar \"Renombrar\" como predeterminado para los cuadros de diálogo copiar/"
 "mover"
 
-#: ../src/preferences.cc:3709
+#: ../src/preferences.cc:3688
 msgid "Change the default button for Copy/Move dialogs"
 msgstr "Cambiar botón predeterminado para los cuadros de diálogo Copiar/Mover"
 
-#: ../src/preferences.cc:3711
+#: ../src/preferences.cc:3690
 msgid "Permit duplicates in Collections"
 msgstr "Permitir duplicados en Colecciones"
 
-#: ../src/preferences.cc:3713
+#: ../src/preferences.cc:3692
 msgid "Allow the same image to be in a Collection more than once"
 msgstr "Permitir que la misma imagen esté en una colección más de una vez"
 
-#: ../src/preferences.cc:3715
+#: ../src/preferences.cc:3694
 msgid "Hide window in fullscreen"
 msgstr "Ocultar ventana en pantalla completa"
 
-#: ../src/preferences.cc:3717
+#: ../src/preferences.cc:3696
 msgid ""
 "When alt-tabbing, prevent the normal Geeqie window from showing alongside "
 "the fullscreen window"
@@ -9027,27 +9030,27 @@ msgstr ""
 "Evitar que la ventana normal de Geeqie se muestre junto a la de pantalla "
 "completa al presionar Alt+Tab"
 
-#: ../src/preferences.cc:3719
+#: ../src/preferences.cc:3698
 msgid "Hide OSD in fullscreen"
 msgstr "Ocultar OSD en pantalla completa"
 
-#: ../src/preferences.cc:3721
+#: ../src/preferences.cc:3700
 msgid "Hide Overlay Screen Display in fullscreen mode"
 msgstr "Ocultar información superpuesta en modo de pantalla completa"
 
-#: ../src/preferences.cc:3723
+#: ../src/preferences.cc:3702
 msgid "Recent folder list maximum size"
 msgstr "Tamaño máximo de la lista de carpetas recientes"
 
-#: ../src/preferences.cc:3726
+#: ../src/preferences.cc:3705
 msgid "Recent collections list maximum size"
 msgstr "Tamaño máximo de la lista de colecciones"
 
-#: ../src/preferences.cc:3729
+#: ../src/preferences.cc:3708
 msgid "Recent folder-image list maximum size"
 msgstr "Tamaño máximo de la lista de carpetas recientes"
 
-#: ../src/preferences.cc:3730
+#: ../src/preferences.cc:3709
 msgid ""
 "List of the last image viewed in each recent folder.\n"
 "Re-opening a folder will set focus to the last image viewed."
@@ -9056,107 +9059,108 @@ msgstr ""
 "Al volver a abrir una carpeta, se establecerá el foco en la última imagen "
 "vista."
 
-#: ../src/preferences.cc:3732
+#: ../src/preferences.cc:3711
 msgid "Drag-and-drop icon size"
 msgstr "Tamaño del icono de arrastrar y soltar"
 
-#: ../src/preferences.cc:3736
+#: ../src/preferences.cc:3715
 msgid "Drag-and-drop default action:"
 msgstr "Acción predeterminada de arrastrar y soltar:"
 
-#: ../src/preferences.cc:3739
+#: ../src/preferences.cc:3718
 msgid "Copy path clipboard selection:"
 msgstr "Selección del portapapeles para copia de rutas:"
 
-#: ../src/preferences.cc:3743
+#: ../src/preferences.cc:3722
 msgid "Navigation"
 msgstr "Navegación"
 
-#: ../src/preferences.cc:3745
+#: ../src/preferences.cc:3724
 msgid "Progressive keyboard scrolling"
 msgstr "Desplazamiento progresivo con el teclado"
 
-#: ../src/preferences.cc:3747
+#: ../src/preferences.cc:3726
 msgid "Keyboard scrolling step multiplier:"
 msgstr "Multiplicador de paso al desplazarse con el teclado:"
 
-#: ../src/preferences.cc:3749
+#: ../src/preferences.cc:3728
 msgid "Mouse wheel scrolls image"
 msgstr "La rueda del ratón desplaza la imagen"
 
-#: ../src/preferences.cc:3751
+#: ../src/preferences.cc:3730
 msgid "Show bird's-eye view when zoomed in"
 msgstr "Modo vista de pájaro cuando esté activo el zoom"
 
-#: ../src/preferences.cc:3753
+#: ../src/preferences.cc:3732
 msgid "Navigation by left or middle click on image"
 msgstr "Navegar mediante clic derecho o central en la imagen"
 
-#: ../src/preferences.cc:3755
+#: ../src/preferences.cc:3734
 msgid "Open archive by left click on image"
 msgstr "Abrir archivo comprimido haciendo clic izquierdo en la imagen"
 
-#: ../src/preferences.cc:3757
+#: ../src/preferences.cc:3736
 msgid "Play video by left click on image"
 msgstr "Reproducir vídeos haciendo clic izquierdo en la imagen"
 
-#: ../src/preferences.cc:3760
-msgid "Play with:"
-msgstr "Reproducir con:"
+#: ../src/preferences.cc:3739
+#, fuzzy
+msgid "Video player:"
+msgstr "Reproductor de video"
 
-#: ../src/preferences.cc:3764
+#: ../src/preferences.cc:3743
 msgid "Mouse button Back:"
 msgstr "Botón del ratón atrás:"
 
-#: ../src/preferences.cc:3766
+#: ../src/preferences.cc:3745
 msgid "Mouse button Forward:"
 msgstr "Botón del ratón adelante:"
 
-#: ../src/preferences.cc:3771
+#: ../src/preferences.cc:3750
 msgid "Debugging"
 msgstr "Depuración"
 
-#: ../src/preferences.cc:3773
+#: ../src/preferences.cc:3752
 msgid "Debug level:"
 msgstr "Nivel de depuración:"
 
-#: ../src/preferences.cc:3776
+#: ../src/preferences.cc:3755
 msgid "Show per-thread debug timing deltas"
 msgstr ""
 
-#: ../src/preferences.cc:3779
+#: ../src/preferences.cc:3758
 msgid "Log Window max. lines:"
 msgstr "Número máximo de líneas en la ventana del registro:"
 
-#: ../src/preferences.cc:3783
+#: ../src/preferences.cc:3762
 msgid "Log Window command: "
 msgstr "Comando de ventana de registro: "
 
-#: ../src/preferences.cc:3956
+#: ../src/preferences.cc:3935
 msgid "Keyboard"
 msgstr "Teclado"
 
-#: ../src/preferences.cc:3960
+#: ../src/preferences.cc:3939
 msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"
 
-#: ../src/preferences.cc:3962
+#: ../src/preferences.cc:3941
 msgid "Search commands"
 msgstr "Comandos de búsqueda"
 
-#: ../src/preferences.cc:3981
+#: ../src/preferences.cc:3960
 msgid "Command"
 msgstr "Comando"
 
-#: ../src/preferences.cc:3982
+#: ../src/preferences.cc:3961
 msgid "Shortcut"
 msgstr "Atajo"
 
-#: ../src/preferences.cc:3983
+#: ../src/preferences.cc:3962
 msgid "Icon"
 msgstr "Icono"
 
-#: ../src/preferences.cc:3993
+#: ../src/preferences.cc:3972
 msgid ""
 "Click here and type the required key combination \n"
 " The converted keycode is copied to the clipboard. \n"
@@ -9170,60 +9174,60 @@ msgstr ""
 " Use punto y coma para separar varias entradas. \n"
 " Haga doble clic en la columna Tecla y añada o modifique el texto.\n"
 
-#: ../src/preferences.cc:4017
+#: ../src/preferences.cc:3996
 msgid "Reset selected"
 msgstr "Reiniciar selección"
 
-#: ../src/preferences.cc:4024
+#: ../src/preferences.cc:4003
 msgid "Toolbar Main"
 msgstr "Barra de herramientas principal"
 
-#: ../src/preferences.cc:4024
+#: ../src/preferences.cc:4003
 msgid "Toolbar Status"
 msgstr "Estado de la barra de herramientas"
 
-#: ../src/preferences.cc:4042
+#: ../src/preferences.cc:4021
 msgid "Advanced"
 msgstr "Avanzado"
 
-#: ../src/preferences.cc:4044
+#: ../src/preferences.cc:4023
 #, fuzzy
 msgid "Restore v2.x shortcuts…"
 msgstr "Atajos de teclado"
 
-#: ../src/preferences.cc:4046
+#: ../src/preferences.cc:4025
 msgid "External preview extraction"
 msgstr "Extracción de vista previa externa"
 
-#: ../src/preferences.cc:4048
+#: ../src/preferences.cc:4027
 msgid "Use external preview extraction -  Requires restart"
 msgstr "Usar extracción de vista previa externa: -  Requiere reinicio"
 
-#: ../src/preferences.cc:4058
+#: ../src/preferences.cc:4037
 msgid "Usable file types:\n"
 msgstr "Tipos de archivos utilizables:\n"
 
-#: ../src/preferences.cc:4064
+#: ../src/preferences.cc:4043
 msgid "File identification tool"
 msgstr "Herramienta de identificación de archivos"
 
-#: ../src/preferences.cc:4066
+#: ../src/preferences.cc:4045
 msgid "Select file identification tool"
 msgstr "Seleccionar herramienta de identificación de archivos"
 
-#: ../src/preferences.cc:4068
+#: ../src/preferences.cc:4047
 msgid "Preview extraction tool"
 msgstr "Herramienta de extracción de vista previa"
 
-#: ../src/preferences.cc:4070
+#: ../src/preferences.cc:4049
 msgid "Select preview extraction tool"
 msgstr "Seleccionar herramienta de extracción de vista previa"
 
-#: ../src/preferences.cc:4076
+#: ../src/preferences.cc:4055
 msgid "Thread pool limits"
 msgstr "Límites de grupo de hilos"
 
-#: ../src/preferences.cc:4078
+#: ../src/preferences.cc:4057
 msgid ""
 "This option limits the number of threads (or cpu cores) that Geeqie will use "
 "when running duplicate checks.\n"
@@ -9234,51 +9238,51 @@ msgstr ""
 "de duplicados. El valor 0 significa que se utilizarán todos los núcleos "
 "disponibles."
 
-#: ../src/preferences.cc:4083
+#: ../src/preferences.cc:4062
 msgid "Duplicate check:"
 msgstr "Verificación de duplicados:"
 
-#: ../src/preferences.cc:4083
+#: ../src/preferences.cc:4062
 msgid "max. threads"
 msgstr "hilos máx"
 
-#: ../src/preferences.cc:4084
+#: ../src/preferences.cc:4063
 msgid "Set to 0 for unlimited"
 msgstr "Establecer en 0 para tamaño ilimitado"
 
-#: ../src/preferences.cc:4094 ../src/preferences.cc:4096
+#: ../src/preferences.cc:4073 ../src/preferences.cc:4075
 msgid "Windowed stereo mode"
 msgstr "Modo estéreo en ventana"
 
-#: ../src/preferences.cc:4099 ../src/preferences.cc:4106
+#: ../src/preferences.cc:4078 ../src/preferences.cc:4085
 msgid "Fullscreen stereo mode"
 msgstr "Modo estéreo en pantalla completa"
 
-#: ../src/preferences.cc:4101
+#: ../src/preferences.cc:4080
 msgid "Use different settings for fullscreen"
 msgstr "Usar una configuración distinta para pantalla completa"
 
-#: ../src/preferences.cc:4115
+#: ../src/preferences.cc:4094
 msgid "Left X"
 msgstr "X izquierdo"
 
-#: ../src/preferences.cc:4117
+#: ../src/preferences.cc:4096
 msgid "Left Y"
 msgstr "Y izquierdo"
 
-#: ../src/preferences.cc:4119
+#: ../src/preferences.cc:4098
 msgid "Right X"
 msgstr "X derecho"
 
-#: ../src/preferences.cc:4121
+#: ../src/preferences.cc:4100
 msgid "Right Y"
 msgstr "Y derecho"
 
-#: ../src/preferences.cc:4128
+#: ../src/preferences.cc:4107
 msgid "Preferences"
 msgstr "Preferencias"
 
-#: ../src/preferences.cc:4231
+#: ../src/preferences.cc:4210
 msgid ""
 "This program comes with absolutely no warranty.\n"
 "GNU General Public License, version 2 or later.\n"
@@ -9290,7 +9294,7 @@ msgstr ""
 "Consulte https://www.gnu.org/licenses/old-licenses/gpl-2.0.html\n"
 "\n"
 
-#: ../src/preferences.cc:4248
+#: ../src/preferences.cc:4227
 msgid ""
 "\n"
 "\n"
@@ -9301,7 +9305,7 @@ msgstr ""
 "\n"
 "Contribuidores de OpenStreetMap CC-BY-SA 2.0"
 
-#: ../src/preferences.cc:4249
+#: ../src/preferences.cc:4228
 msgid ""
 "\n"
 "\n"
@@ -9311,7 +9315,7 @@ msgstr ""
 "\n"
 "Algunos iconos de https://www.flaticon.com"
 
-#: ../src/preferences.cc:4274
+#: ../src/preferences.cc:4253
 msgid ""
 "Project created by John Ellis\n"
 "GQview 1998\n"
@@ -9327,7 +9331,7 @@ msgstr ""
 "\n"
 "Desarrollo e informes de errores:\n"
 
-#: ../src/preferences.cc:4275
+#: ../src/preferences.cc:4254
 msgid ""
 "\n"
 "https://github.com/BestImageViewer/geeqie/issues"
@@ -9335,28 +9339,28 @@ msgstr ""
 "\n"
 "https://github.com/BestImageViewer/geeqie/issues"
 
-#: ../src/preferences.cc:4283
+#: ../src/preferences.cc:4262
 msgid "About Geeqie"
 msgstr "Acerca de Geeqie"
 
-#: ../src/preferences.cc:4290
+#: ../src/preferences.cc:4269
 msgid "Website"
 msgstr "Página web"
 
-#: ../src/preferences.cc:4341 ../src/preferences.cc:4348
+#: ../src/preferences.cc:4320 ../src/preferences.cc:4327
 msgid "Warning: Cannot open timezone database file"
 msgstr ""
 "Advertencia: No se puede abrir el archivo de base de datos de zonas horarias"
 
-#: ../src/preferences.cc:4354
+#: ../src/preferences.cc:4333
 msgid "Error: Timezone database download failed"
 msgstr "Error: Falló la descarga de base de datos de zonas horarias"
 
-#: ../src/preferences.cc:4391
+#: ../src/preferences.cc:4370
 msgid "Timezone database download failed"
 msgstr "Error en la descarga de base de datos de zonas horarias"
 
-#: ../src/preferences.cc:4401
+#: ../src/preferences.cc:4380
 msgid "Downloading timezone database"
 msgstr "Descargando base de datos de zonas horarias"
 
@@ -9439,15 +9443,15 @@ msgstr "Opciones de impresión"
 msgid "_Continue"
 msgstr "_Continuar"
 
-#: ../src/rcfile.cc:136
+#: ../src/rcfile.cc:137
 msgid "Error reading configuration file: "
 msgstr "Error al leer el archivo de configuración: "
 
-#: ../src/rcfile.cc:142
+#: ../src/rcfile.cc:143
 msgid "Show log window"
 msgstr "Mostrar ventana del registro"
 
-#: ../src/rcfile.cc:147
+#: ../src/rcfile.cc:148
 msgid "Configuration file error"
 msgstr "Eror en el archivo de configuración"
 
@@ -9459,199 +9463,199 @@ msgstr "Menú de resultados de búsqueda"
 msgid "Search start"
 msgstr "Inicio de búsqueda"
 
-#: ../src/search.cc:248
+#: ../src/search.cc:249
 msgid "Modified"
 msgstr "Modificado"
 
-#: ../src/search.cc:249
+#: ../src/search.cc:250
 msgid "Status Changed"
 msgstr "Estado cambiado"
 
-#: ../src/search.cc:250
+#: ../src/search.cc:251
 msgid "Original"
 msgstr "Original"
 
-#: ../src/search.cc:251
+#: ../src/search.cc:252
 msgid "Digitized"
 msgstr "Digitalizado"
 
-#: ../src/search.cc:399
+#: ../src/search.cc:400
 msgid "folder"
 msgstr "carpeta"
 
-#: ../src/search.cc:400
+#: ../src/search.cc:401
 msgid "descriptions"
 msgstr "descripciones"
 
-#: ../src/search.cc:401
+#: ../src/search.cc:402
 msgid "results"
 msgstr "resultados"
 
-#: ../src/search.cc:402
+#: ../src/search.cc:403
 msgid "collection"
 msgstr "colección"
 
-#: ../src/search.cc:406
+#: ../src/search.cc:407
 msgid "name contains"
 msgstr "el nombre contiene"
 
-#: ../src/search.cc:407
+#: ../src/search.cc:408
 msgid "name is"
 msgstr "el nombre es"
 
-#: ../src/search.cc:408
+#: ../src/search.cc:409
 msgid "path contains"
 msgstr "la ruta contiene"
 
-#: ../src/search.cc:412 ../src/search.cc:419
+#: ../src/search.cc:413 ../src/search.cc:420
 msgid "equal to"
 msgstr "igual a"
 
-#: ../src/search.cc:413 ../src/search.cc:444
+#: ../src/search.cc:414 ../src/search.cc:445
 msgid "less than"
 msgstr "menor que"
 
-#: ../src/search.cc:414 ../src/search.cc:445
+#: ../src/search.cc:415 ../src/search.cc:446
 msgid "greater than"
 msgstr "mayor que"
 
-#: ../src/search.cc:415 ../src/search.cc:422
+#: ../src/search.cc:416 ../src/search.cc:423
 msgid "between"
 msgstr "entre"
 
-#: ../src/search.cc:420
+#: ../src/search.cc:421
 msgid "before"
 msgstr "antes del"
 
-#: ../src/search.cc:421
+#: ../src/search.cc:422
 msgid "after"
 msgstr "después del"
 
-#: ../src/search.cc:428
+#: ../src/search.cc:429
 msgid "match all"
 msgstr "coinciden con todo"
 
-#: ../src/search.cc:429
+#: ../src/search.cc:430
 msgid "match any"
 msgstr "coinciden con cualquiera"
 
-#: ../src/search.cc:430
+#: ../src/search.cc:431
 msgid "exclude"
 msgstr "no incluyen"
 
-#: ../src/search.cc:434
+#: ../src/search.cc:435
 msgid "contains"
 msgstr "contiene"
 
-#: ../src/search.cc:435
+#: ../src/search.cc:436
 msgid "miss"
 msgstr "no contiene"
 
-#: ../src/search.cc:443
+#: ../src/search.cc:444
 msgid "not geocoded"
 msgstr "no geocodificada"
 
-#: ../src/search.cc:449
+#: ../src/search.cc:450
 msgid "is"
 msgstr "es"
 
-#: ../src/search.cc:450
+#: ../src/search.cc:451
 msgid "is not"
 msgstr "no es"
 
-#: ../src/search.cc:548
+#: ../src/search.cc:549
 #, c-format
 msgid "Results (%d)"
 msgstr "Resultados (%d)"
 
-#: ../src/search.cc:557
+#: ../src/search.cc:558
 #, c-format
 msgid "%s, %d files (%s, %d)"
 msgstr "%s, %d archivo(s) (%s, %d)"
 
-#: ../src/search.cc:561
+#: ../src/search.cc:562
 #, c-format
 msgid "%s, %d files"
 msgstr "%s, %d archivo(s)"
 
-#: ../src/search.cc:574
+#: ../src/search.cc:575
 msgid "Searching…"
 msgstr "Buscando…"
 
-#: ../src/search.cc:1485
+#: ../src/search.cc:1486
 msgid "Image is not geocoded"
 msgstr "La imagen no está geocodificada"
 
-#: ../src/search.cc:2377
+#: ../src/search.cc:2378
 msgid "File not found"
 msgstr "No se encuentra el archivo"
 
-#: ../src/search.cc:2378
+#: ../src/search.cc:2379
 msgid "Please enter an existing file for image content."
 msgstr "Introduzca un archivo existente para el contenido de la imagen."
 
-#: ../src/search.cc:2399
+#: ../src/search.cc:2400
 msgid "Entry does not contain a valid lat/long value"
 msgstr "La entrada no contiene un valor de latitud/longitud válido"
 
-#: ../src/search.cc:2407 ../src/search.cc:3397
+#: ../src/search.cc:2408 ../src/search.cc:3398
 msgid "km"
 msgstr "kilómetro(s)"
 
-#: ../src/search.cc:2412 ../src/search.cc:3397
+#: ../src/search.cc:2413 ../src/search.cc:3398
 msgid "miles"
 msgstr "milla(s)"
 
-#: ../src/search.cc:2461 ../src/search.cc:3423
+#: ../src/search.cc:2462 ../src/search.cc:3424
 msgid "Raw Image"
 msgstr "Imagen Raw"
 
-#: ../src/search.cc:2500 ../src/search.cc:3442
+#: ../src/search.cc:2501 ../src/search.cc:3443
 msgid "Any mark"
 msgstr "Cualquier marca"
 
-#: ../src/search.cc:2543
+#: ../src/search.cc:2544
 msgid "Please enter an existing folder to search."
 msgstr "Introduzca una carpeta existente para buscar."
 
-#: ../src/search.cc:2587
+#: ../src/search.cc:2588
 msgid "Collection not found"
 msgstr "No se encuentra la colección"
 
-#: ../src/search.cc:2587
+#: ../src/search.cc:2588
 msgid "Please enter an existing collection name."
 msgstr "Ingrese un nombre de colección existente."
 
-#: ../src/search.cc:2943
+#: ../src/search.cc:2944
 #, c-format
 msgid "Criteria (%u active)"
 msgstr "Criterios (%u activo(s))"
 
-#: ../src/search.cc:3077
+#: ../src/search.cc:3078
 msgid "Select collection"
 msgstr "Elegir colección"
 
-#: ../src/search.cc:3127
+#: ../src/search.cc:3128
 msgid "Image search"
 msgstr "Búsqueda de imagen"
 
-#: ../src/search.cc:3170
+#: ../src/search.cc:3171
 msgid "Search:"
 msgstr "Buscar:"
 
-#: ../src/search.cc:3182
+#: ../src/search.cc:3183
 msgid "Recurse"
 msgstr "Incluir subcarpetas"
 
-#: ../src/search.cc:3206 ../src/search.cc:3330 ../src/search.cc:3373
+#: ../src/search.cc:3207 ../src/search.cc:3331 ../src/search.cc:3374
 msgid "Match case"
 msgstr "Distinguir mayúsculas de minúsculas"
 
-#: ../src/search.cc:3208
+#: ../src/search.cc:3209
 msgid "Symbolic link"
 msgstr "Enlace simbólico"
 
-#: ../src/search.cc:3210
+#: ../src/search.cc:3211
 msgid ""
 "When set to 'contains' or 'path contains', this field uses Perl Compatible "
 "Regular Expressions.\n"
@@ -9671,20 +9675,20 @@ msgstr ""
 "\n"
 "Consulte el archivo de ayuda."
 
-#: ../src/search.cc:3215
+#: ../src/search.cc:3216
 msgid "File size is"
 msgstr "Tamaño del archivo es"
 
-#: ../src/search.cc:3222 ../src/search.cc:3236 ../src/search.cc:3259
-#: ../src/search.cc:3384
+#: ../src/search.cc:3223 ../src/search.cc:3237 ../src/search.cc:3260
+#: ../src/search.cc:3385
 msgid "and"
 msgstr "y"
 
-#: ../src/search.cc:3226
+#: ../src/search.cc:3227
 msgid "File date is"
 msgstr "Fecha del archivo"
 
-#: ../src/search.cc:3248
+#: ../src/search.cc:3249
 msgid ""
 "Modified (mtime)\n"
 "Status Changed (ctime)\n"
@@ -9696,24 +9700,24 @@ msgstr ""
 "Original (Exif.Photo.DateTimeOriginal)\n"
 "Digitalizada (Exif.Photo.DateTimeDigitized)"
 
-#: ../src/search.cc:3252
+#: ../src/search.cc:3253
 msgid "Image dimensions are"
 msgstr "Dimensiones de la imagen"
 
-#: ../src/search.cc:3265
+#: ../src/search.cc:3266
 msgid "Image content is"
 msgstr "Contenido de la imagen"
 
-#: ../src/search.cc:3269
+#: ../src/search.cc:3270
 #, no-c-format
 msgid "% similar to"
 msgstr "% similar a"
 
-#: ../src/search.cc:3277
+#: ../src/search.cc:3278
 msgid "Ignore rotation"
 msgstr "Ignorar la rotación"
 
-#: ../src/search.cc:3333
+#: ../src/search.cc:3334
 msgid ""
 "This field uses Perl Compatible Regular Expressions.\n"
 "e.g. use \n"
@@ -9731,7 +9735,7 @@ msgstr ""
 "\n"
 "Consulte el archivo de ayuda."
 
-#: ../src/search.cc:3355
+#: ../src/search.cc:3356
 msgid ""
 "e.g. Exif.Image.Model\n"
 "This always case-sensitive\n"
@@ -9747,7 +9751,7 @@ msgstr ""
 "\n"
 "Consulte https://exiv2.org/tags.html"
 
-#: ../src/search.cc:3371
+#: ../src/search.cc:3372
 msgid ""
 "e.g. Canon EOS\n"
 "\n"
@@ -9769,23 +9773,23 @@ msgstr ""
 "\n"
 "Consulte el archivo de ayuda."
 
-#: ../src/search.cc:3376
+#: ../src/search.cc:3377
 msgid "Image rating is"
 msgstr "La valoración de la imagen es"
 
-#: ../src/search.cc:3389
+#: ../src/search.cc:3390
 msgid "Image is"
 msgstr "La imagen es"
 
-#: ../src/search.cc:3397
+#: ../src/search.cc:3398
 msgid "n.m."
 msgstr "milla(s) náutica(s)"
 
-#: ../src/search.cc:3403
+#: ../src/search.cc:3404
 msgid "from"
 msgstr "desde"
 
-#: ../src/search.cc:3409
+#: ../src/search.cc:3410
 msgid ""
 "Enter a coordinate in the form:\n"
 "89.123 179.456\n"
@@ -9803,33 +9807,42 @@ msgstr ""
 "una URL de búsqueda en internet.\n"
 "Vea el archivo de Ayuda"
 
-#: ../src/search.cc:3417
+#: ../src/search.cc:3418
 msgid "Image class"
 msgstr "Clase de imagen"
 
-#: ../src/search.cc:3429
+#: ../src/search.cc:3430
 msgid "Broken"
 msgstr "Roto"
 
-#: ../src/search.cc:3437 ../src/view-file/view-file.cc:1799
+#: ../src/search.cc:3438 ../src/view-file/view-file.cc:1799
 msgid "Marks"
 msgstr "Marcas"
 
-#: ../src/shortcuts.cc:73
+#: ../src/shortcuts.cc:100
 msgid "Add Shortcut - Geeqie"
 msgstr "Añadir atajo - Geeqie"
 
-#: ../src/shortcuts.cc:109 ../src/view-dir.cc:545
+#: ../src/shortcuts.cc:149
+#, fuzzy
+msgid "_Add to collection"
+msgstr "Añadir a la colección"
+
+#: ../src/shortcuts.cc:149 ../src/view-dir.cc:545
 #: ../src/view-file/view-file.cc:837
 msgid "_Copy"
 msgstr "_Copiar"
 
-#: ../src/shortcuts.cc:110 ../src/view-dir.cc:546
+#: ../src/shortcuts.cc:150 ../src/view-dir.cc:546
 #: ../src/view-file/view-file.cc:838
 msgid "_Move"
 msgstr "_Mover"
 
-#: ../src/shortcuts.cc:153
+#: ../src/shortcuts.cc:151
+msgid "Use as shortcut _icon"
+msgstr ""
+
+#: ../src/shortcuts.cc:211
 msgid "Add Shortcut"
 msgstr "Añadir atajo"
 
@@ -10128,72 +10141,117 @@ msgstr ""
 msgid "Using system Trash bin"
 msgstr "Usando la Papelera del sistema"
 
-#: ../src/ui-bookmark.cc:203 ../src/ui-bookmark.cc:254
+#: ../src/ui-bookmark.cc:79
+msgid "Small"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:80
+msgid "Medium"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:81
+msgid "Large"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:82
+msgid "Extra large"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:495 ../src/ui-bookmark.cc:546
 msgid "New Bookmark"
 msgstr "Nuevo marcador"
 
-#: ../src/ui-bookmark.cc:399 ../src/ui-bookmark.cc:404
+#: ../src/ui-bookmark.cc:759 ../src/ui-bookmark.cc:764
 msgid "Edit Bookmark"
 msgstr "Editar marcador"
 
-#: ../src/ui-bookmark.cc:410
+#: ../src/ui-bookmark.cc:770
 msgid "Name:"
 msgstr "Nombre:"
 
-#: ../src/ui-bookmark.cc:418
+#: ../src/ui-bookmark.cc:778
 msgid "Path:"
 msgstr "Ruta:"
 
-#: ../src/ui-bookmark.cc:425
+#: ../src/ui-bookmark.cc:785
 msgid "Icon:"
 msgstr "Icono:"
 
-#: ../src/ui-bookmark.cc:428
+#: ../src/ui-bookmark.cc:788
 msgid "Select icon"
 msgstr "Seleccionar icono"
 
-#: ../src/ui-bookmark.cc:577
+#: ../src/ui-bookmark.cc:793
+msgid "Use last image viewed in this folder as icon"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:968
 msgid "_Properties…"
 msgstr "_Propiedades…"
 
-#: ../src/ui-bookmark.cc:578
+#: ../src/ui-bookmark.cc:971
+#, fuzzy
+msgid "Move _back"
+msgstr "_Subir"
+
+#: ../src/ui-bookmark.cc:972
+#, fuzzy
+msgid "Move _forward"
+msgstr "Bajar"
+
+#: ../src/ui-bookmark.cc:976
 msgid "Move _up"
 msgstr "_Subir"
 
-#: ../src/ui-bookmark.cc:579
+#: ../src/ui-bookmark.cc:977
 msgid "Move _down"
 msgstr "_Bajar"
 
-#: ../src/ui-bookmark.cc:580
+#: ../src/ui-bookmark.cc:979
 msgid "_Remove"
 msgstr "Quita_r"
 
-#: ../src/ui-bookmark.cc:616
+#: ../src/ui-bookmark.cc:1001
+#, fuzzy
+msgid "Show as _grid"
+msgstr "Mostrar valoración"
+
+#: ../src/ui-bookmark.cc:1002
+msgid "Icon _size"
+msgstr ""
+
+#: ../src/ui-bookmark.cc:1040
 msgid "Move bookmark or destination up"
 msgstr "Mover hacia arriba un marcador o destino"
 
-#: ../src/ui-bookmark.cc:618
+#: ../src/ui-bookmark.cc:1042
 msgid "Move bookmark or destination down"
 msgstr "Mover hacia abajo un marcador o destino"
 
-#: ../src/ui-bookmark.cc:657 ../src/ui-tabcomp.cc:180
+#: ../src/ui-bookmark.cc:1081 ../src/ui-tabcomp.cc:180
 #, fuzzy
 msgid "Currently unavailable"
 msgstr "Sin archivos recientes."
 
-#: ../src/ui-bookmark.cc:792 ../src/ui-bookmark.cc:1163
+#: ../src/ui-bookmark.cc:1348
+msgid ""
+"Drop one image here to choose whether to use it as the shortcut icon or "
+"transfer the file."
+msgstr ""
+
+#: ../src/ui-bookmark.cc:1431 ../src/ui-bookmark.cc:1874
 msgid "Desktop"
 msgstr "Escritorio"
 
-#: ../src/ui-bookmark.cc:1199
+#: ../src/ui-bookmark.cc:1910
 msgid "Optional name"
 msgstr "Nombre opcional"
 
-#: ../src/ui-bookmark.cc:1203
+#: ../src/ui-bookmark.cc:1914
 msgid "Optional name…"
 msgstr "Nombre opcional…"
 
-#: ../src/ui-bookmark.cc:1204
+#: ../src/ui-bookmark.cc:1915
 msgid ""
 "Optional alias name for the shortcut.\n"
 "This may be amended or added from the Sort Manager pane.\n"
@@ -10203,7 +10261,7 @@ msgstr ""
 "Se puede añadir o modificar desde el panel del Clasificador.\n"
 "Si no se proporciona ninguno se utilizará el nombre base de la carpeta"
 
-#: ../src/ui-bookmark.cc:1309 ../src/ui-tabcomp.cc:954
+#: ../src/ui-bookmark.cc:2020 ../src/ui-tabcomp.cc:954
 msgid "Show history"
 msgstr "Mostrar historial"
 
@@ -10529,15 +10587,15 @@ msgstr ""
 "No se puede cargar:\n"
 "%s"
 
-#: ../src/ui-menu.cc:758
+#: ../src/ui-menu.cc:808
 msgid "Input 0: sRGB"
 msgstr "Entrada 0: sRGB"
 
-#: ../src/ui-menu.cc:759
+#: ../src/ui-menu.cc:809
 msgid "Input 1: AdobeRGB compatible"
 msgstr "Entrada 1: compatible con AdobeRGB"
 
-#: ../src/ui-menu.cc:788 ../src/ui-menu.cc:792
+#: ../src/ui-menu.cc:838 ../src/ui-menu.cc:842
 #, c-format
 msgid "Input %d: %s"
 msgstr "Entrada %d: %s"
@@ -11055,6 +11113,65 @@ msgstr "La carpeta no fue creada"
 msgid "Geeqie - Create Folder"
 msgstr "Geeqie - Crear carpeta"
 
+#: ../src/video-player.cc:78 ../src/video-player.cc:186
+msgid "Ask each time"
+msgstr ""
+
+#: ../src/video-player.cc:79 ../src/video-player.cc:185
+#, fuzzy
+msgid "System default"
+msgstr "Localización por defecto"
+
+#: ../src/video-player.cc:108
+#, fuzzy
+msgid "Choose Video Player"
+msgstr "Reproductor de video"
+
+#: ../src/video-player.cc:114
+msgid "Video player"
+msgstr "Reproductor de video"
+
+#: ../src/video-player.cc:115
+msgid ""
+"The desktop portal selects applications installed on your system when a "
+"video is opened."
+msgstr ""
+
+#: ../src/video-player.cc:116
+msgid ""
+"System default follows the application associated with each video's file "
+"type."
+msgstr ""
+
+#: ../src/video-player.cc:172 ../src/video-player.cc:233
+#, fuzzy
+msgid "Unable to play video"
+msgstr "Error al abrir el archivo: "
+
+#: ../src/video-player.cc:190
+msgid "Unavailable application"
+msgstr ""
+
+#: ../src/video-player.cc:193
+#, fuzzy
+msgid "Previous custom player"
+msgstr "Carpeta previa"
+
+#: ../src/video-player.cc:203
+msgid "Choose the system default or an application for playing videos"
+msgstr ""
+
+#: ../src/video-player.cc:236
+#, fuzzy
+msgid "Video player unavailable"
+msgstr "Reproductor de video"
+
+#: ../src/video-player.cc:236
+msgid ""
+"The selected application is no longer available. Opening with the system "
+"default."
+msgstr ""
+
 #: ../src/view-dir-actions.inc:24
 msgid "Up to parent"
 msgstr "Subir un nivel"
@@ -11075,17 +11192,17 @@ msgstr "Nueva carpeta"
 msgid "Delete folder using default setting"
 msgstr "Borrar la carpeta usando la configuración por defecto"
 
-#: ../src/view-dir-actions.inc:206 ../src/view-dir.cc:1002
+#: ../src/view-dir-actions.inc:206 ../src/view-dir.cc:959
 #: ../src/view-file-actions.inc:111 ../src/view-file/view-file.cc:1813
 msgid "Copy back to original location"
 msgstr "Copiar de vuelta a su ubicación original"
 
-#: ../src/view-dir-actions.inc:219 ../src/view-dir.cc:1003
+#: ../src/view-dir-actions.inc:219 ../src/view-dir.cc:960
 #: ../src/view-file-actions.inc:124 ../src/view-file/view-file.cc:1814
 msgid "Move back to original location"
 msgstr "Mover de vuelta a su ubicación original"
 
-#: ../src/view-dir-actions.inc:232 ../src/view-dir.cc:1004
+#: ../src/view-dir-actions.inc:232 ../src/view-dir.cc:961
 #: ../src/view-file-actions.inc:137 ../src/view-file/view-file.cc:1815
 msgid "Restore to another folder…"
 msgstr "Restaurar a otra carpeta…"
@@ -11107,19 +11224,19 @@ msgstr "Mostrar archivos ocultos"
 msgid "Invalid folder name"
 msgstr "Nombre de carpeta no válido"
 
-#: ../src/view-dir.cc:985
+#: ../src/view-dir.cc:942
 msgid "_Move to Trash"
 msgstr "_Mover a la Papelera"
 
-#: ../src/view-dir.cc:990
+#: ../src/view-dir.cc:947
 msgid "_Permanently Delete…"
 msgstr "Borrar _permanentemente…"
 
-#: ../src/view-dir.cc:990
+#: ../src/view-dir.cc:947
 msgid "_Permanently Delete"
 msgstr "Borrar _permanentemente"
 
-#: ../src/view-dir.cc:1173 ../src/view-dir.cc:1180 ../src/view-dir.cc:1204
+#: ../src/view-dir.cc:1130 ../src/view-dir.cc:1137 ../src/view-dir.cc:1161
 msgid "new-folder"
 msgstr "nueva-carpeta"
 
@@ -11337,6 +11454,12 @@ msgstr "Términos de búsqueda:"
 #, fuzzy, c-format
 msgid "Failed to open help: %s"
 msgstr "Aviso: Error al abrir la ayuda: %s\n"
+
+#~ msgid "Display videos in Geeqie"
+#~ msgstr "Muestra videos en Geeqie"
+
+#~ msgid "Play with:"
+#~ msgstr "Reproducir con:"
 
 #~ msgid "Timer"
 #~ msgstr "Temporizador"
