@@ -17,6 +17,7 @@
 #include "options.h"
 #include "thumb.h"
 #include "view-file.h"
+#include "view-file/view-file-icon.h"
 #include "view-file/view-file-thumbnail.h"
 
 namespace
@@ -154,7 +155,13 @@ TEST(FileIconView, ScaleNotificationReloadsUndersizedThumbnailsWhileIdleAndLoadi
 		vf_set_thumb_fd(vf, fd);
 		if (loading)
 			{
+			// Loads start once the view update scheduled by the rebuild runs.
 			vf_thumb_update(vf);
+			const gint64 start_deadline = g_get_monotonic_time() + 5 * G_TIME_SPAN_SECOND;
+			while (!vf->thumbs_running && g_get_monotonic_time() < start_deadline)
+				{
+				g_main_context_iteration(nullptr, TRUE);
+				}
 			EXPECT_TRUE(vf->thumbs_running);
 			}
 		// Exercise the monitor-scale notification, including during a pending load.
@@ -245,6 +252,89 @@ TEST(FileIconView, ThumbnailsLoadInParallel)
 	vf_thumb_stop(vf);
 	EXPECT_EQ(vf_thumbnail_loads(vf), 0U);
 
+	gtk_window_destroy(GTK_WINDOW(window));
+	file_data_unref(dir_fd);
+	for (const auto &path : paths)
+		{
+		cache_remove_thumbnails(path.c_str());
+		g_unlink(path.c_str());
+		}
+	g_rmdir(directory);
+}
+
+TEST(FileIconView, VisibleThumbnailsLoadFirstAroundTheSelection)
+{
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	if (!options) options = conf_options_new();
+	setup_default_options(options);
+	filter_add_defaults();
+	filter_rebuild();
+
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-icon-order-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	constexpr gint count = 240;
+	constexpr gint selected_index = 220;
+	std::vector<std::string> paths;
+	for (gint i = 0; i < count; ++i)
+		{
+		g_autofree gchar *name = g_strdup_printf("image-%03d.png", i);
+		g_autofree gchar *path = g_build_filename(directory, name, nullptr);
+		g_autoptr(GdkPixbuf) pixbuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 400, 300);
+		gdk_pixbuf_fill(pixbuf, 0x204080ff + (i << 8));
+		ASSERT_TRUE(gdk_pixbuf_save(pixbuf, path, "png", nullptr, nullptr));
+		paths.emplace_back(path);
+		}
+
+	auto *window = gtk_window_new();
+	gtk_window_set_default_size(GTK_WINDOW(window), 1200, 900);
+	auto *vf = vf_new(FILEVIEW_ICON, nullptr);
+	gtk_window_set_child(GTK_WINDOW(window), vf->widget);
+	gtk_window_present(GTK_WINDOW(window));
+	drain_events();
+
+	// As the layout does when opening a folder with a remembered selection.
+	FileData *dir_fd = file_data_new_dir(directory);
+	ASSERT_TRUE(vf_set_fd(vf, dir_fd));
+	FileData *selected = vf_index_get_data(vf, selected_index);
+	ASSERT_NE(selected, nullptr);
+	vf_select_by_fd(vf, selected);
+
+	gint request_width = 0;
+	gint request_height = 0;
+	std::vector<gint> order;
+	std::vector<bool> seen(count, false);
+	const gint64 deadline = g_get_monotonic_time() + (30 * G_TIME_SPAN_SECOND);
+	while (g_get_monotonic_time() < deadline && order.size() < 40)
+		{
+		g_main_context_iteration(nullptr, FALSE);
+		vf_thumb_request_size(vf, request_width, request_height);
+		for (gint i = 0; i < count; ++i)
+			{
+			if (seen[i]) continue;
+			auto *fd = vf_index_get_data(vf, i);
+			if (fd && thumb_pixbuf_satisfies(fd->thumb_pixbuf, request_width, request_height))
+				{
+				seen[i] = true;
+				order.push_back(i);
+				}
+			}
+		g_usleep(200);
+		}
+
+	std::vector<gint> visible;
+	for (auto *fd : vficon_thumb_visible(vf)) visible.push_back(vf_index_by_fd(vf, fd));
+	std::sort(visible.begin(), visible.end());
+	ASSERT_FALSE(visible.empty());
+	EXPECT_LE(visible.front(), selected_index);
+	EXPECT_GE(visible.back(), selected_index);
+	ASSERT_GE(order.size(), vf_thumbnail_max_loads());
+	for (gsize i = 0; i < vf_thumbnail_max_loads(); ++i)
+		{
+		EXPECT_TRUE(std::binary_search(visible.begin(), visible.end(), order[i])) << "load " << i << " was file " << order[i] << ", visible "
+		                                                                       << visible.front() << "-" << visible.back();
+		}
+
+	vf_thumb_stop(vf);
 	gtk_window_destroy(GTK_WINDOW(window));
 	file_data_unref(dir_fd);
 	for (const auto &path : paths)
