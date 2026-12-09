@@ -3097,7 +3097,6 @@ void vf_thumb_update(ViewFile *vf)
 	if (vf->type == FILEVIEW_LIST && !VFLIST(vf)->thumbs_enabled) return;
 
 	vf_thumb_status(vf, 0.0, _("Loading thumbs…"));
-	vf->thumbs_running = TRUE;
 
 	if (thumb_format_changed)
 		{
@@ -3105,7 +3104,8 @@ void vf_thumb_update(ViewFile *vf)
 		thumb_format_changed = FALSE;
 		}
 
-	vf_thumb_fill(vf);
+	/* The rebuild scheduled a viewport update, which starts the loads once the
+	 * view has its new size and has scrolled to the selected file. */
 }
 
 void vf_star_cleanup(ViewFile *vf)
