@@ -93,6 +93,7 @@ gboolean collection_set_info_text(CollectionData *cd, FileData *fd, const gchar 
 
 void collection_set_sort_method(CollectionData *cd, SortType method);
 void collection_randomize(CollectionData *cd);
+GList *collection_contents_fd(const CollectionData *cd);
 
 gboolean collection_add(CollectionData *cd, FileData *fd, gboolean sorted, const gchar *infotext = nullptr);
 /** @brief Add a saved collection entry even when its source file is unavailable. */

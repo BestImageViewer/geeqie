@@ -407,33 +407,23 @@ SlideShow *SlideShow::start_from_collection(LayoutWindow *target_lw, ImageWindow
 	                            stop_func);
 }
 
-static GList *slideshow_collection_files(CollectionData *cd)
-{
-	GList *files = nullptr;
-	for (GList *work = cd->list; work; work = work->next)
-		{
-		auto *info = static_cast<CollectInfo *>(work->data);
-		files = g_list_prepend(files, file_data_ref(info->fd));
-		}
-	return g_list_reverse(files);
-}
-
 SlideShow *SlideShow::start_from_collection_view(LayoutWindow *lw, ImageWindow *imd,
                                                  CollectionData *cd, const StopFunc &stop_func)
 {
 	if (!cd || !cd->list) return nullptr;
 	auto *ss = new SlideShow(lw, imd);
 	ss->cd = collection_ref(cd);
-	ss->filelist = slideshow_collection_files(cd);
+	ss->filelist = collection_contents_fd(cd);
 	ss->slide_count = g_list_length(ss->filelist);
 	ss->rescan = [ss]()
 		{
 		// Unsaved edits belong to the user and take precedence over disk changes.
-		if (ss->cd->changed || !ss->cd->path) return slideshow_collection_files(ss->cd);
+		if (ss->cd->changed || !ss->cd->path) return collection_contents_fd(ss->cd);
+
 		g_autoptr(CollectionData) updated = collection_new(ss->cd->path);
 		if (collection_load(updated, ss->cd->path, COLLECTION_LOAD_NONE))
 			{
-			return slideshow_collection_files(updated);
+			return collection_contents_fd(updated);
 			}
 		// A missing or temporarily unreadable collection must not lose the playlist.
 		return filelist_copy(ss->filelist);
