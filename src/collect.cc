@@ -310,7 +310,7 @@ GString *collection_contents(const gchar *name, GString *contents)
  *
  *
  */
-GList *collection_contents_fd(const gchar *name)
+FileDataList *collection_contents_fd(const gchar *name)
 {
 	if (!is_collection(name)) return nullptr;
 
@@ -318,14 +318,7 @@ GList *collection_contents_fd(const gchar *name)
 	g_autofree gchar *path = collection_path(name);
 	collection_load(cd, path, COLLECTION_LOAD_APPEND);
 
-	GList *list = nullptr;
-	for (GList *work = cd->list; work; work = work->next)
-		{
-		auto *ci = static_cast<CollectInfo *>(work->data);
-		list = g_list_append(list, file_data_ref(ci->fd));
-		}
-
-	return list;
+	return collection_contents_fd(cd);
 }
 
 /**
@@ -612,6 +605,17 @@ void collection_randomize(CollectionData *cd)
 	if (cd->list) cd->changed = TRUE;
 
 	collection_changed(cd);
+}
+
+FileDataList *collection_contents_fd(const CollectionData *cd)
+{
+	FileDataList *files = nullptr;
+	for (GList *work = cd->list; work; work = work->next)
+		{
+		auto *ci = static_cast<CollectInfo *>(work->data);
+		files = g_list_prepend(files, file_data_ref(ci->fd));
+		}
+	return g_list_reverse(files);
 }
 
 static CollectInfo *collection_info_new_if_not_exists(CollectionData *cd, FileData *fd, const gchar *infotext)
