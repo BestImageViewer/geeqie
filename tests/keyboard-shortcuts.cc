@@ -270,8 +270,10 @@ TEST(KeyboardShortcuts, DefaultsProvideStandardBindingsAndAvoidCustomAltShortcut
 			ASSERT_TRUE(gtk_accelerator_parse(*accel, &key, &mods));
 			EXPECT_FALSE(mods & GDK_SUPER_MASK) << *group;
 			if (mods & GDK_ALT_MASK)
+				{
 				EXPECT_TRUE(g_str_equal(*group, "win.main-win-back") || g_str_equal(*group, "win.main-win-forward") ||
 				            g_str_equal(*group, "win.main-win-up") || g_str_equal(*group, "win.main-win-home")) << *group;
+				}
 			}
 		}
 }

@@ -133,8 +133,8 @@ TEST_F(LayoutImageNavigationTest, FileListReadListReturnsDirectories)
     FileData *parent_fd = file_data_new_dir(parent_dir);
     ASSERT_NE(parent_fd, nullptr);
     
-    GList *files = nullptr;
-    GList *dirs = nullptr;
+    g_autoptr(GList) files = nullptr;
+    g_autoptr(FileDataList) dirs = nullptr;
     
     gboolean result = FileData::FileList::read_list(parent_fd, &files, &dirs);
     ASSERT_TRUE(result);
@@ -158,8 +158,6 @@ TEST_F(LayoutImageNavigationTest, FileListReadListReturnsDirectories)
     EXPECT_TRUE(std::find(dir_names.begin(), dir_names.end(), "folder_empty") != dir_names.end());
     
     // Clean up
-    g_list_free_full(dirs, reinterpret_cast<GDestroyNotify>(file_data_unref));
-    if (files) g_list_free(files);
     file_data_unref(parent_fd);
 }
 
@@ -168,8 +166,8 @@ TEST_F(LayoutImageNavigationTest, FileListSortByName)
     FileData *parent_fd = file_data_new_dir(parent_dir);
     ASSERT_NE(parent_fd, nullptr);
     
-    GList *files = nullptr;
-    GList *dirs = nullptr;
+    g_autoptr(GList) files = nullptr;
+    g_autoptr(FileDataList) dirs = nullptr;
     
     gboolean result = FileData::FileList::read_list(parent_fd, &files, &dirs);
     ASSERT_TRUE(result);
@@ -196,8 +194,6 @@ TEST_F(LayoutImageNavigationTest, FileListSortByName)
     EXPECT_EQ("folder_empty", dir_names[3]);
     
     // Clean up
-    g_list_free_full(dirs, reinterpret_cast<GDestroyNotify>(file_data_unref));
-    if (files) g_list_free(files);
     file_data_unref(parent_fd);
 }
 
@@ -206,8 +202,8 @@ TEST_F(LayoutImageNavigationTest, DirectoryWithImagesHasFiles)
     FileData *dir_a_fd = file_data_new_dir(dir_a);
     ASSERT_NE(dir_a_fd, nullptr);
     
-    GList *files = nullptr;
-    GList *dirs = nullptr;
+    g_autoptr(FileDataList) files = nullptr;
+    g_autoptr(GList) dirs = nullptr;
     
     gboolean result = FileData::FileList::read_list(dir_a_fd, &files, &dirs);
     ASSERT_TRUE(result);
@@ -217,8 +213,6 @@ TEST_F(LayoutImageNavigationTest, DirectoryWithImagesHasFiles)
     EXPECT_EQ(2U, file_count);
     
     // Clean up
-    g_list_free_full(files, reinterpret_cast<GDestroyNotify>(file_data_unref));
-    if (dirs) g_list_free(dirs);
     file_data_unref(dir_a_fd);
 }
 

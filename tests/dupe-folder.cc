@@ -185,7 +185,10 @@ protected:
 				auto *match = static_cast<DupeMatch *>(member->data);
 				EXPECT_NE(parent(representative), parent(match->di));
 				EXPECT_EQ(representatives.count(match->di), 0U);
-				if (dw->second_set) EXPECT_TRUE(match->di->second);
+				if (dw->second_set)
+					{
+					EXPECT_TRUE(match->di->second);
+					}
 				shown.insert(match->di->fd->path);
 				}
 			}

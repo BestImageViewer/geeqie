@@ -113,7 +113,10 @@ TEST(WebPPixels, StillImagesKeepRgbAndRgbaLayouts)
 		EXPECT_FALSE(image_loader_pixbuf_get_animated(pixbuf));
 		EXPECT_EQ(gdk_pixbuf_get_n_channels(pixbuf), alpha == 255 ? 3 : 4);
 		EXPECT_EQ(gdk_pixbuf_get_pixels(pixbuf)[0], 255);
-		if (alpha != 255) EXPECT_EQ(gdk_pixbuf_get_pixels(pixbuf)[3], alpha);
+		if (alpha != 255)
+			{
+			EXPECT_EQ(gdk_pixbuf_get_pixels(pixbuf)[3], alpha);
+			}
 		}
 }
 

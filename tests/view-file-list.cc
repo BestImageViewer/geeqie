@@ -1830,7 +1830,7 @@ TEST_P(RevealFile, IconKeyboardInputSelectsRangesTogglesAndPages)
 			} while (g_get_monotonic_time() < deadline);
 		auto *item = find_file_widget(vf->listview, VFICON(vf)->focus_fd);
 		graphene_rect_t bounds{};
-		if (item) gtk_widget_compute_bounds(item, vf->scrolled, &bounds);
+		if (item) [[maybe_unused]] auto tmp = gtk_widget_compute_bounds(item, vf->scrolled, &bounds);
 		ADD_FAILURE() << "Keyboard state did not settle after " << key
 		              << "; focus=" << vf_index_by_fd(vf, VFICON(vf)->focus_fd)
 		              << "; selected=" << vf_selection_count(vf, nullptr)

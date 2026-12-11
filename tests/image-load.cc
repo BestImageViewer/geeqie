@@ -84,14 +84,17 @@ TEST_P(ImageLoaderSource, TruncationDoesNotInvalidatePreparedInput)
 	EXPECT_EQ(gdk_pixbuf_get_height(decoded), 128);
 }
 
-INSTANTIATE_TEST_SUITE_P(Formats, ImageLoaderSource, testing::Values("png"
 #if HAVE_JPEG
-	, "jpeg"
+#  define JPEG_ARG , "jpeg"
+#else
+#  define JPEG_ARG
 #endif
 #if HAVE_TIFF
-	, "tiff"
+#  define TIFF_ARG , "tiff"
+#else
+#  define TIFF_ARG
 #endif
-));
+INSTANTIATE_TEST_SUITE_P(Formats, ImageLoaderSource, testing::Values("png" JPEG_ARG TIFF_ARG));
 
 TEST(ImageLoader, EmptySourceReportsReadFailure)
 {

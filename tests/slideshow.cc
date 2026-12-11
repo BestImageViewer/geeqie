@@ -486,7 +486,10 @@ TEST_F(SlideshowTransitions, HistogramWorksWithoutPreloadingOrImageCache)
 		ASSERT_NE(source, nullptr);
 		EXPECT_EQ(gdk_pixbuf_get_width(source), gdk_pixbuf_get_width(image_get_pixbuf(imd)));
 		EXPECT_EQ(gdk_pixbuf_get_height(source), gdk_pixbuf_get_height(image_get_pixbuf(imd)));
-		if (!histmap_get(fd)) EXPECT_TRUE(histmap_start_idle(fd));
+		if (!histmap_get(fd))
+			{
+			EXPECT_TRUE(histmap_start_idle(fd));
+			}
 		ASSERT_TRUE(wait_until([fd]() { return histmap_get(fd) != nullptr; }));
 		ss->next();
 		ASSERT_TRUE(wait_until([this, fd]() { return image_get_fd(imd) != fd && ready(); }));

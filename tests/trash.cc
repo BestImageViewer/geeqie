@@ -455,7 +455,10 @@ TEST_F(EmptyFolderDelete, MergeDuplicateAllHandlesDotfilesAndDirectoryConflicts)
 		{
 		g_autofree gchar *source_path = g_build_filename(folder, name, nullptr);
 		g_autofree gchar *destination_path = g_build_filename(destination, name, nullptr);
-		if (strcmp(name, "sub.dir") != 0) ASSERT_TRUE(g_file_set_contents(source_path, "new", -1, nullptr));
+		if (strcmp(name, "sub.dir") != 0)
+			{
+			ASSERT_TRUE(g_file_set_contents(source_path, "new", -1, nullptr));
+			}
 		ASSERT_TRUE(g_file_set_contents(destination_path, "original", -1, nullptr));
 		}
 	int conflicts = 0;

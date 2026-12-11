@@ -1361,7 +1361,10 @@ TEST_F(PartialLayoutConfig, PanCloseShortcutWorksFromTextFields)
 			binding.set(remapped ? "<Control><Alt>w" : "<Control>w");
 			EXPECT_FALSE(key(GDK_KEY_w, GDK_NO_MODIFIER_MASK));
 			EXPECT_FALSE(key(GDK_KEY_a, GDK_CONTROL_MASK));
-			if (remapped) EXPECT_FALSE(key(GDK_KEY_w, GDK_CONTROL_MASK));
+			if (remapped)
+				{
+				EXPECT_FALSE(key(GDK_KEY_w, GDK_CONTROL_MASK));
+				}
 			g_autoptr(GtkWindow) closed = GTK_WINDOW(g_object_ref(window.get()));
 			if (xdotool && g_getenv("DISPLAY") && !g_getenv("WAYLAND_DISPLAY"))
 				{
@@ -1609,18 +1612,18 @@ protected:
 		auto *chooser = GTK_FILE_CHOOSER(find_widget(dialog(), GTK_TYPE_FILE_CHOOSER_WIDGET));
 		ASSERT_NE(chooser, nullptr);
 		g_autoptr(GFile) folder = g_file_new_for_path(directory);
+#ifndef SHOW_ALL_DEPRECATED_WARNINGS
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+#endif
 		ASSERT_TRUE(wait_layout([&]()
 			{
 			// Inspect the intentionally retained embedded file chooser.
-#ifndef SHOW_ALL_DEPRECATED_WARNINGS
-			G_GNUC_BEGIN_IGNORE_DEPRECATIONS
-#endif
 			g_autoptr(GFile) current = gtk_file_chooser_get_current_folder(chooser);
-#ifndef SHOW_ALL_DEPRECATED_WARNINGS
-			G_GNUC_END_IGNORE_DEPRECATIONS
-#endif
 			return gtk_widget_get_mapped(GTK_WIDGET(chooser)) && current && g_file_equal(current, folder);
 			}));
+#ifndef SHOW_ALL_DEPRECATED_WARNINGS
+G_GNUC_END_IGNORE_DEPRECATIONS
+#endif
 	}
 
 	DupeWindow *dw = nullptr;
