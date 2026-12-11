@@ -182,6 +182,23 @@ protected:
 	bool configured = false;
 };
 
+TEST_P(DuplicateDeletion, DelimitedExportPreservesSelectedRows)
+{
+	const auto first = create("first.png");
+	const auto second = create("second.png");
+	window({first, second});
+	// The command-line TSV export shares the CSV export's model-reading code.
+	for (gint i = 0; i < 20; ++i)
+		{
+		g_autoptr(GString) output = export_duplicates_data_command_line();
+		ASSERT_NE(output, nullptr);
+		EXPECT_NE(g_strstr_len(output->str, output->len, first.c_str()), nullptr);
+		EXPECT_NE(g_strstr_len(output->str, output->len, second.c_str()), nullptr);
+		g_auto(GStrv) lines = g_strsplit(output->str, "\n", -1);
+		EXPECT_EQ(g_strv_length(lines), 4U); // Header, two rows, trailing newline.
+		}
+}
+
 TEST_P(DuplicateDeletion, ContextMenuUsesContentCoordinates)
 {
 	auto *dw = dupe_window_new();

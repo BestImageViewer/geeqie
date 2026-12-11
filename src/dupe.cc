@@ -4373,8 +4373,9 @@ G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 #endif
 static GString *export_duplicates_data(DupeWindow *dw, const char *sep)
 {
-	bool color_old = FALSE;
-	bool color_new = FALSE;
+	gboolean color_old = FALSE;
+	// GTK writes a gboolean for the G_TYPE_BOOLEAN column, not a C++ bool.
+	gboolean color_new = FALSE;
 	int match_count;
 
 	g_autofree char *header = g_strjoin(sep, _("Match"), _("Group"), _("Similarity"), _("Set"), _("Thumbnail"), _("Name"), _("Size"), _("Date"), _("Width"), _("Height"), _("Path"), NULL);
