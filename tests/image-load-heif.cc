@@ -75,7 +75,10 @@ TEST(HeifPixels, AvifChannelsMatchAlphaFlag)
 					EXPECT_NEAR(pixel[1], 40, 5);
 					EXPECT_NEAR(pixel[2], 90, 5);
 					}
-				if (alpha) EXPECT_EQ(pixel[3], (x % 3) * 127);
+				if (alpha)
+					{
+					EXPECT_EQ(pixel[3], (x % 3) * 127);
+					}
 				}
 		}
 }
