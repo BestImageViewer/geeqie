@@ -2039,23 +2039,29 @@ static void layout_image_button_cb(ImageWindow *imd, GqMouseButtonEvent *event, 
 	switch (event->button)
 		{
 		case GDK_BUTTON_PRIMARY:
-			if (event->press_count == 2)
+			{
+			const auto action = image_click_get_action(options, false, event->press_count);
+			switch (action)
 				{
-				layout_image_full_screen_toggle(lw);
+				case IMAGE_CLICK_NEXT:
+					if (lw->split_mode == SPLIT_NONE) layout_image_next(lw);
+					break;
+				case IMAGE_CLICK_ACTION:
+					image_click_run_action(lw->window, options->image_click_command);
+					break;
+				case IMAGE_CLICK_OPEN:
+					image_open_displayed_item(imd);
+					break;
+				case IMAGE_CLICK_FULLSCREEN:
+					if (image_click_fullscreen_allowed(lw->image_click_fullscreen_time)) layout_image_full_screen_toggle(lw);
+					break;
+				default:
+					break;
 				}
-			else if (options->image_l_click_archive && imd->image_fd && imd->image_fd->format_class == FORMAT_CLASS_ARCHIVE) // @todo Deduplicate
-				{
-				layout_open_archive(imd->image_fd);
-				}
-			else if (options->image_l_click_video && imd-> image_fd && imd->image_fd->format_class == FORMAT_CLASS_VIDEO)
-				{
-				video_player_launch(imd->image_fd, imd->widget);
-				}
-			else if (options->image_lm_click_nav && lw->split_mode == SPLIT_NONE)
-				layout_image_next(lw);
 			break;
+			}
 		case GDK_BUTTON_MIDDLE:
-			if (options->image_lm_click_nav && lw->split_mode == SPLIT_NONE)
+			if (image_click_navigation_enabled(options) && lw->split_mode == SPLIT_NONE)
 				layout_image_prev(lw);
 			break;
 		case GDK_BUTTON_SECONDARY:
@@ -2105,7 +2111,7 @@ static void layout_image_scroll_cb(ImageWindow *imd, const GqScrollEvent *event,
 
 
 	if ((event->state & GDK_CONTROL_MASK) ||
-				(imd->mouse_wheel_mode && !options->image_lm_click_nav))
+				(imd->mouse_wheel_mode && !image_click_navigation_enabled(options)))
 		{
 		switch (event->direction)
 			{

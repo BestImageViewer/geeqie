@@ -3,6 +3,12 @@
   <menu id="menu-image">
     <section>
       <item>
+        <attribute name="action">win.image-win-open-displayed-item</attribute>
+        <attribute name="label" translatable="yes">Open displayed item</attribute>
+      </item>
+    </section>
+    <section>
+      <item>
         <attribute name="action">win.image-win-zoom-in</attribute>
         <attribute name="label" translatable="yes">Zoom in</attribute>
       </item>

@@ -31,6 +31,7 @@
 #include "collect.h"
 #include "color-man.h"
 #include "display-profile.h"
+#include "editors.h"
 #include "exif.h"
 #include "filecache.h"
 #include "filedata.h"
@@ -49,6 +50,7 @@
 #include "renderer-tiles.h"
 #include "ui-fileops.h"
 #include "ui-utildlg.h"
+#include "video-player.h"
 
 struct ExifData;
 class FileCache;
@@ -243,7 +245,12 @@ static void image_click_cb(PixbufRenderer *, GqMouseButtonEvent *event, gpointer
 	auto imd = static_cast<ImageWindow *>(data);
 	if (options->draw_rectangle && event->button == GDK_BUTTON_PRIMARY) return;
 
-	if (!options->image_lm_click_nav && event->button == GDK_BUTTON_MIDDLE)
+	if (event->button == GDK_BUTTON_PRIMARY && imd->click_focus_only)
+		{
+		imd->click_focus_only = FALSE;
+		return;
+		}
+	if (!image_click_navigation_enabled(options, layout_find_by_image(imd) == nullptr) && event->button == GDK_BUTTON_MIDDLE)
 		{
 		imd->mouse_wheel_mode = !imd->mouse_wheel_mode;
 		}
@@ -435,11 +442,8 @@ static void image_press_cb(PixbufRenderer *, GqMouseButtonEvent *event, gpointer
 		lw = get_current_layout();
 		}
 
-	if (lw && event->button == GDK_BUTTON_PRIMARY && event->press_count == 2
-												&& !options->image_lm_click_nav)
-		{
-		layout_image_full_screen_toggle(lw);
-		}
+	if (event->button == GDK_BUTTON_PRIMARY)
+		imd->click_focus_only = lw && lw->split_mode != SPLIT_NONE && layout_find_by_image(imd) && lw->image != imd;
 }
 
 static void image_release_cb(PixbufRenderer *, GqMouseButtonEvent *event, gpointer data)
@@ -2724,3 +2728,54 @@ gboolean image_get_selected_rectangle(ImageWindow *imd, GdkRectangle &rectangle)
 }
 
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */
+
+void image_open_displayed_item(ImageWindow *imd)
+{
+	auto *fd = image_get_fd(imd);
+	if (!fd) return;
+	switch (fd->format_class)
+		{
+		case FORMAT_CLASS_VIDEO:
+			video_player_launch(fd, imd->widget);
+			break;
+		case FORMAT_CLASS_ARCHIVE:
+			layout_open_archive(fd);
+			break;
+		case FORMAT_CLASS_COLLECTION:
+			layout_set_path(layout_find_by_image(imd), fd->path);
+			break;
+		default:
+			break;
+		}
+}
+
+bool image_click_fullscreen_allowed(gint64 &last_toggle)
+{
+	gint interval = 250;
+	if (auto *settings = gtk_settings_get_default())
+		g_object_get(settings, "gtk-double-click-time", &interval, nullptr); // NOTRANSLATE: GTK property.
+	const auto now = g_get_monotonic_time();
+	if (last_toggle && now - last_toggle < interval * G_TIME_SPAN_MILLISECOND) return false;
+	last_toggle = now;
+	return true;
+}
+
+
+bool image_click_run_action(GtkWidget *window, const gchar *command)
+{
+	if (!window || !G_IS_ACTION_MAP(window) || !command || !*command) return false;
+	const gchar *name = g_str_has_prefix(command, "win.") ? command + 4 : command;
+	auto *action = g_action_map_lookup_action(G_ACTION_MAP(window), name);
+	if (!action || !g_action_get_enabled(action) || g_action_get_parameter_type(action)) return false;
+	// Fullscreen commands can move the next click to another native window,
+	// where GTK starts a new click count. Keep the guard on the owning window.
+	auto *last_click = static_cast<gint64 *>(g_object_get_data(G_OBJECT(window), "image-click-action-time"));
+	if (!last_click)
+		{
+		last_click = g_new0(gint64, 1);
+		g_object_set_data_full(G_OBJECT(window), "image-click-action-time", last_click, g_free);
+		}
+	if (!image_click_fullscreen_allowed(*last_click)) return false;
+	g_action_activate(action, nullptr);
+	return true;
+}

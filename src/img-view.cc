@@ -58,7 +58,6 @@
 #include "ui-misc.h"
 #include "ui-utildlg.h"
 #include "utilops.h"
-#include "video-player.h"
 #include "window.h"
 
 namespace
@@ -67,6 +66,7 @@ namespace
 struct ViewWindow
 {
 	GtkWidget *window;
+	gint64 image_click_fullscreen_time;
 	ImageWindow *imd;
 	FullScreenData *fs;
 	SlideShow *ss;
@@ -431,15 +431,6 @@ static void view_help_cb(GSimpleAction *, GVariant *, gpointer)
  *-----------------------------------------------------------------------------
  */
 
-static void view_window_press_cb(GtkGestureClick *gesture, gint n_press, gdouble, gdouble, gpointer data)
-{
-	auto vw = static_cast<ViewWindow *>(data);
-
-	if (gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture)) == GDK_BUTTON_PRIMARY && n_press == 2)
-		{
-		view_fullscreen_toggle(vw, TRUE);
-		}
-}
 
 template<int x_step, int y_step, GdkModifierType modifiers>
 static void view_pan_action_cb(GSimpleAction *action, GVariant *, gpointer data)
@@ -476,20 +467,29 @@ static void button_cb(ImageWindow *imd, GqMouseButtonEvent *event, gpointer data
 	switch (event->button)
 		{
 		case GDK_BUTTON_PRIMARY:
-			if (options->image_l_click_archive && imd->image_fd->format_class == FORMAT_CLASS_ARCHIVE)
+			{
+			const auto action = image_click_get_action(options, true, event->press_count);
+			switch (action)
 				{
-				layout_open_archive(imd->image_fd);
+				case IMAGE_CLICK_NEXT:
+					view_step_next(vw);
+					break;
+				case IMAGE_CLICK_ACTION:
+					image_click_run_action(vw->window, options->image_click_command_standalone);
+					break;
+				case IMAGE_CLICK_OPEN:
+					image_open_displayed_item(imd);
+					break;
+				case IMAGE_CLICK_FULLSCREEN:
+					if (image_click_fullscreen_allowed(vw->image_click_fullscreen_time)) view_fullscreen_toggle(vw, FALSE);
+					break;
+				default:
+					break;
 				}
-			else if (options->image_l_click_video && imd->image_fd->format_class == FORMAT_CLASS_VIDEO)
-				{
-				video_player_launch(imd->image_fd, imd->widget);
-				}
-			else if (options->image_lm_click_nav)
-				view_step_next(vw);
 			break;
+			}
 		case GDK_BUTTON_MIDDLE:
-			if (options->image_lm_click_nav)
-				view_step_prev(vw);
+			if (image_click_navigation_enabled(options, true)) view_step_prev(vw);
 			break;
 		case GDK_BUTTON_SECONDARY:
 			view_popup_menu(vw, GTK_WIDGET(imd->pr), event->x, event->y);
@@ -524,7 +524,7 @@ static void scroll_cb(ImageWindow *imd, const GqScrollEvent *event, gpointer dat
 		}
 
 	if ((event->state & GDK_CONTROL_MASK) ||
-				(imd->mouse_wheel_mode && !options->image_lm_click_nav))
+				(imd->mouse_wheel_mode && !image_click_navigation_enabled(options, true)))
 		{
 		switch (event->direction)
 			{
@@ -959,6 +959,18 @@ static void view_get_monitor_size(GtkWidget *widget, gint *width, gint *height)
 
 /* const ActionDef image_actions[]
  */
+static void view_focus_image_cb(GSimpleAction *, GVariant *, gpointer data)
+{
+	auto *vw = static_cast<ViewWindow *>(data);
+	gtk_widget_grab_focus(GTK_WIDGET(view_window_active_image(vw)->pr));
+}
+
+static void view_open_displayed_item_cb(GSimpleAction *, GVariant *, gpointer data)
+{
+	auto *vw = static_cast<ViewWindow *>(data);
+	image_open_displayed_item(view_window_active_image(vw));
+}
+
 #include "img-view-actions.inc"
 
 static ViewWindow *real_view_window_new(FileData *fd, GList *list, CollectionData *cd, CollectInfo *info)
@@ -1011,9 +1023,6 @@ static ViewWindow *real_view_window_new(FileData *fd, GList *list, CollectionDat
 	g_signal_connect(controller, "key-pressed", G_CALLBACK(view_window_key_press_cb), vw);
 	gtk_widget_add_controller(vw->window, controller);
 
-	GtkGesture *gesture = gtk_gesture_click_new();
-	g_signal_connect(gesture, "pressed", G_CALLBACK(view_window_press_cb), vw);
-	gtk_widget_add_controller(vw->window, GTK_EVENT_CONTROLLER(gesture));
 
 	if (cd && info)
 		{

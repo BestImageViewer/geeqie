@@ -347,31 +347,22 @@
         </listitem>
       </varlistentry>
       <varlistentry>
-        <term>
-          <guilabel>Navigation by left or middle click on image</guilabel>
-        </term>
+        <term><guilabel>Main window click action / Image window click action</guilabel></term>
         <listitem>
-          <para>If selected, mouse left-click will select the next image; mouse middle-click will select the previous image.</para>
-        </listitem>
-      </varlistentry>
-      <varlistentry>
-        <term>
-          <guilabel>Open archive by left click on image</guilabel>
-        </term>
-        <listitem>
-          <para>If selected, mouse left-click on an image belonging to the archive class will decompress the file contents and display them in a new Geeqie window.</para>
-        </listitem>
-      </varlistentry>
-      <varlistentry>
-        <term><guilabel>Play video by left click on image</guilabel></term>
-        <listitem>
-          <para>If selected, a left click on a video plays it with the selected video player.</para>
+          <para>Choose a primary-click action independently with Main window click action and Image window click action. Both default to Focus image. The searchable lists offer commands that require no additional parameters:</para>
+          <itemizedlist>
+            <listitem><para><guilabel>Focus image</guilabel>: focus without changing the image. Double-click toggles fullscreen. This is the default for new installations.</para></listitem>
+            <listitem><para>Other commands run once per double-click interval. Double-click does not additionally toggle fullscreen. Disabled commands have no effect. Select None to leave a window type unassigned.</para></listitem>
+            <listitem><para><guilabel>Next image</guilabel>: advance immediately, including rapid repeated clicks. Middle click goes to the previous image. Double-click does not toggle fullscreen. Image navigation by click is disabled in main-window split views.</para></listitem>
+          </itemizedlist>
+          <para>Dragging still pans the image, or draws a rectangle when the rectangle tool is enabled. Clicking an inactive split pane activates it without performing the selected action. The setting does not change folder, file-list or thumbnail activation. Double-clicking a thumbnail still opens that image fullscreen.</para>
+          <para>The image context menu's <guilabel>Open displayed item</guilabel> command plays videos or opens archives and collections regardless of this preference. A keyboard shortcut can be assigned to this command in the keyboard shortcut preferences for main and image windows. No shortcut is assigned by default.</para>
         </listitem>
       </varlistentry>
       <varlistentry>
         <term><guilabel>Video player</guilabel></term>
         <listitem>
-          <para>Select the application used to play videos. The default is <guilabel>System default</guilabel>, which follows the application associated with each video file type. Click the button to choose an installed video application or <guilabel>Ask each time</guilabel>. This preference applies to video playback by left click and playback commands in Search and Pan View. Choosing a player here does not change system file associations. Snap and Flatpak use the desktop portal: choose <guilabel>System default</guilabel> or <guilabel>Ask each time</guilabel>, then select a host application when opening a video. Existing custom plugin selections are preserved until you replace them.</para>
+          <para>Select the application used to play videos. The default is <guilabel>System default</guilabel>, which follows the application associated with each video file type. Click the button to choose an installed video application or <guilabel>Ask each time</guilabel>. This preference applies to <guilabel>Open displayed item</guilabel> and playback commands in Search and Pan View. Choosing a player here does not change system file associations. Snap and Flatpak use the desktop portal: choose <guilabel>System default</guilabel> or <guilabel>Ask each time</guilabel>, then select a host application when opening a video. Existing custom plugin selections are preserved until you replace them.</para>
         </listitem>
       </varlistentry>
       <varlistentry>

@@ -170,7 +170,10 @@ ConfOptions *conf_options_new()
 	options->lazy_image_sync = FALSE;
 	options->mousewheel_scrolls = FALSE;
 	options->show_birdseye = FALSE;
-	options->image_lm_click_nav = TRUE;
+	options->image_click_action = IMAGE_CLICK_FOCUS;
+	options->image_click_command = g_strdup("win.main-win-focus-image");
+	options->image_click_command_standalone = g_strdup("win.image-win-focus-image");
+	options->image_lm_click_nav = FALSE;
 	options->image_l_click_archive = FALSE;
 	options->image_l_click_video = TRUE;
 	options->image_l_click_video_editor = g_strdup("");
@@ -358,3 +361,21 @@ void set_default_image_overlay_template_string(ConfOptions *options)
 	options->image_overlay.template_string = g_strdup(DEFAULT_OVERLAY_INFO);
 }
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */
+
+bool image_click_navigation_enabled(const ConfOptions *settings, bool standalone)
+{
+	const gchar *command = standalone ? settings->image_click_command_standalone : settings->image_click_command;
+	if (!command) return false;
+	if (g_str_has_prefix(command, "win.")) command += 4;
+	return g_strcmp0(command, standalone ? "image-win-step-next" : "main-win-next-image") == 0;
+}
+
+ImageClickAction image_click_get_action(const ConfOptions *settings, bool standalone, guint press_count)
+{
+	if (image_click_navigation_enabled(settings, standalone)) return IMAGE_CLICK_NEXT;
+	const gchar *command = standalone ? settings->image_click_command_standalone : settings->image_click_command;
+	if (command && g_str_has_prefix(command, "win.")) command += 4;
+	if (g_strcmp0(command, standalone ? "image-win-focus-image" : "main-win-focus-image") == 0)
+		return press_count == 2 ? IMAGE_CLICK_FULLSCREEN : IMAGE_CLICK_FOCUS;
+	return press_count > 1 ? IMAGE_CLICK_FOCUS : IMAGE_CLICK_ACTION;
+}

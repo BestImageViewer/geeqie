@@ -1025,6 +1025,12 @@ static void layout_menu_open_with_cb(GSimpleAction *, GVariant *, gpointer)
 		}
 }
 
+static void layout_menu_open_displayed_item_cb(GSimpleAction *, GVariant *, gpointer data)
+{
+	auto *lw = static_cast<LayoutWindow *>(data);
+	image_open_displayed_item(lw->image);
+}
+
 static void layout_menu_open_archive_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto *lw = static_cast<LayoutWindow *>(data);

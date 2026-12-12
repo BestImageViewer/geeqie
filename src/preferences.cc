@@ -542,9 +542,10 @@ static void config_window_apply(const ConfOptions *c_options)
 
 	options->mousewheel_scrolls = c_options->mousewheel_scrolls;
 	options->show_birdseye = c_options->show_birdseye;
-	options->image_lm_click_nav = c_options->image_lm_click_nav;
-	options->image_l_click_archive = c_options->image_l_click_archive;
-	options->image_l_click_video = c_options->image_l_click_video;
+	g_free(options->image_click_command);
+	options->image_click_command = g_strdup(c_options->image_click_command);
+	g_free(options->image_click_command_standalone);
+	options->image_click_command_standalone = g_strdup(c_options->image_click_command_standalone);
 	g_autofree gchar *video_player = g_strdup(c_options->image_l_click_video_editor);
 	g_free(options->image_l_click_video_editor);
 	options->image_l_click_video_editor = g_steal_pointer(&video_player);
@@ -1214,6 +1215,69 @@ static void add_stereo_mode_options(GtkWidget *parent_box, gint mode,
 	                      mode & PR_STEREO_SWAP, &mode_options.swap);
 	pref_checkbox_new_int(parent_box, _("Disable stereo mode on single image source"),
 	                      mode & PR_STEREO_TEMP_DISABLE, &mode_options.temp_disable);
+}
+
+static void add_image_click_action_menu(GtkWidget *table, gint row, const gchar *label,
+                                        const ActionDef *actions, const gchar *current, gchar **pending)
+{
+	pref_table_label(table, 0, row, label, GTK_ALIGN_START);
+	g_free(*pending);
+	*pending = g_strdup(current);
+	std::vector<const ActionDef *> choices;
+	for (const ActionDef *action = actions; action->action_name; ++action)
+		{
+		if (action->parameter_type || !action->description) continue;
+		const auto same_action = [action](const ActionDef *other)
+			{ return g_strcmp0(action->action_name, other->action_name) == 0; };
+		if (std::none_of(choices.begin(), choices.end(), same_action)) choices.push_back(action);
+		}
+	const auto priority = [](const ActionDef *action)
+		{
+		if (g_str_has_suffix(action->action_name, "-focus-image")) return 0;
+		if (g_strcmp0(action->action_name, "win.main-win-next-image") == 0 ||
+		    g_strcmp0(action->action_name, "win.image-win-step-next") == 0) return 1;
+		return 2;
+		};
+	std::sort(choices.begin(), choices.end(), [priority](const ActionDef *first, const ActionDef *second)
+		{
+		if (priority(first) != priority(second)) return priority(first) < priority(second);
+		const gint order = g_utf8_collate(_(first->description), _(second->description));
+		return order ? order < 0 : g_strcmp0(first->action_name, second->action_name) < 0;
+		});
+	auto *items = gtk_string_list_new(nullptr);
+	gtk_string_list_append(items, _("None"));
+	guint selected = 0;
+	for (const auto *action : choices)
+		{
+		const guint index = g_list_model_get_n_items(G_LIST_MODEL(items));
+		gtk_string_list_append(items, _(action->description));
+		g_autoptr(GtkStringObject) item = GTK_STRING_OBJECT(g_list_model_get_item(G_LIST_MODEL(items), index));
+		g_object_set_data_full(G_OBJECT(item), "image-click-command", g_strdup(action->action_name), g_free);
+		if (g_strcmp0(current, action->action_name) == 0) selected = index;
+		}
+	auto *menu = gtk_drop_down_new(G_LIST_MODEL(items), nullptr);
+	gtk_drop_down_set_enable_search(GTK_DROP_DOWN(menu), TRUE);
+	gtk_drop_down_set_selected(GTK_DROP_DOWN(menu), selected);
+	g_signal_connect(menu, "notify::selected", G_CALLBACK(+[](GtkDropDown *menu, GParamSpec *, gpointer data)
+		{
+		auto **pending = static_cast<gchar **>(data);
+		auto *item = gtk_drop_down_get_selected_item(menu);
+		const auto *name = item ? static_cast<const gchar *>(g_object_get_data(G_OBJECT(item), "image-click-command")) : nullptr;
+		g_free(*pending);
+		*pending = g_strdup(name ? name : "");
+		}), pending);
+	gtk_grid_attach(GTK_GRID(table), menu, 1, row, 1, 1);
+}
+
+static void add_image_click_menu(GtkWidget *table)
+{
+	add_image_click_action_menu(table, 0, _("Main window click action:"), get_main_actions(),
+	                            options->image_click_command, &c_options->image_click_command);
+	add_image_click_action_menu(table, 1, _("Image window click action:"), get_image_actions(),
+	                            options->image_click_command_standalone, &c_options->image_click_command_standalone);
+	gtk_widget_set_tooltip_text(table, _("Focus image allows double-click fullscreen.\n"
+	                                   "Next image advances immediately, including rapid clicks, and middle click goes back.\n"
+	                                   "Other actions run once per double-click interval. Dragging still pans the image."));
 }
 
 static void add_video_menu(GtkWidget *table, gint column, gint row, const gchar *text,
@@ -3729,16 +3793,11 @@ static void config_tab_behavior(GtkWidget *notebook, ConfOptions *c_options)
 			      options->mousewheel_scrolls, &c_options->mousewheel_scrolls);
 	pref_checkbox_new_int(group, _("Show bird's-eye view when zoomed in"),
 			      options->show_birdseye, &c_options->show_birdseye);
-	pref_checkbox_new_int(group, _("Navigation by left or middle click on image"),
-			      options->image_lm_click_nav, &c_options->image_lm_click_nav);
-	pref_checkbox_new_int(group, _("Open archive by left click on image"),
-			      options->image_l_click_archive, &c_options->image_l_click_archive);
-	pref_checkbox_new_int(group, _("Play video by left click on image"),
-			      options->image_l_click_video, &c_options->image_l_click_video);
+	table = pref_table_new(group, 2, 1, FALSE, FALSE);
+	add_image_click_menu(table);
 	table = pref_table_new(group, 2, 1, FALSE, FALSE);
 	add_video_menu(table, 0, 0, _("Video player:"), options->image_l_click_video_editor, &c_options->image_l_click_video_editor);
 
-	table = pref_table_new(group, 2, 1, FALSE, FALSE);
 	table = pref_table_new(group, 2, 1, FALSE, FALSE);
 	add_mouse_selection_menu(table, 0, 0, _("Mouse button Back:"), options->mouse_button_8, &c_options->mouse_button_8);
 	table = pref_table_new(group, 2, 1, FALSE, FALSE);

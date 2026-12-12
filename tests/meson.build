@@ -31,6 +31,7 @@ unit_test_sources = files(
 'geocode.cc',
 'history-list.cc',
 'histogram.cc',
+'image-click.cc',
 'image-load.cc',
 'image-load-ora.cc',
 'image.cc',

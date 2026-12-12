@@ -171,6 +171,7 @@ GtkBuilder *builder;
 	/* base */
 
 	GtkWidget *window;
+	gint64 image_click_fullscreen_time = 0;
 
 	GtkWidget *main_box;
 

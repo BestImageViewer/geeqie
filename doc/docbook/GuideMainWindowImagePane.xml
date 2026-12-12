@@ -112,7 +112,7 @@
             This option cannot be used if either the Preference
             <emphasis>Mouse wheel scrolls image</emphasis>
             or
-            <emphasis>Navigation by left or middle click on image</emphasis>
+            <emphasis>Main window click action: Next Image</emphasis>
             are selected.
           </para>
         </note>
@@ -132,8 +132,7 @@
     <section id="Mouse1">
       <title>Mouse</title>
       <para>
-        To change to the next image in the list click the left mouse button, click the middle mouse button to change to the previous image. The mouse wheel can also be used to change the current image
-        .
+        The <guilabel>Main window click action</guilabel> and <guilabel>Image window click action</guilabel> preferences control primary clicks in the respective image panes. With <guilabel>Next image</guilabel> selected, primary click advances and middle click goes to the previous image. With <guilabel>Focus image</guilabel> selected, a single click focuses the image and a double click toggles fullscreen. Other selected commands run once per double-click interval. Dragging pans the image. The mouse wheel can also navigate images, depending on its preferences.
       </para>
       <para />
     </section>

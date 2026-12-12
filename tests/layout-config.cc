@@ -1999,6 +1999,139 @@ protected:
 	std::vector<FileData *> files;
 };
 
+TEST_F(DirectionalReadAhead, ImageClickActionsSeparateNavigationFromFullscreen)
+{
+	struct Restore
+	{
+		gchar *command = g_strdup(options->image_click_command);
+		gchar *standalone = g_strdup(options->image_click_command_standalone);
+		~Restore()
+			{
+			g_free(options->image_click_command);
+			g_free(options->image_click_command_standalone);
+			options->image_click_command = command;
+			options->image_click_command_standalone = standalone;
+			}
+	} restore;
+	g_free(options->image_click_command);
+	options->image_click_command = g_strdup("win.main-win-next-image");
+	g_free(options->image_click_command_standalone);
+	options->image_click_command_standalone = g_strdup("win.image-win-step-next");
+	layout_image_set_fd(layout, files[2]);
+	const auto click = [&](guint count)
+		{
+		GqMouseButtonEvent event{GDK_BUTTON_PRIMARY, 20, 20, GdkModifierType(0), count};
+		g_signal_emit_by_name(layout->image->pr, "clicked", &event);
+		};
+	click(1);
+	EXPECT_EQ(layout_image_get_fd(layout), files[3]);
+	click(2);
+	EXPECT_EQ(layout_image_get_fd(layout), files[4]);
+	EXPECT_EQ(layout->full_screen, nullptr);
+	g_free(options->image_click_command);
+	options->image_click_command = g_strdup("win.main-win-focus-image");
+	g_free(options->image_click_command_standalone);
+	options->image_click_command_standalone = g_strdup("win.image-win-focus-image");
+	click(1);
+	EXPECT_EQ(layout_image_get_fd(layout), files[4]);
+	EXPECT_EQ(layout->full_screen, nullptr);
+	click(2);
+	ASSERT_NE(layout->full_screen, nullptr);
+	EXPECT_EQ(layout_image_get_fd(layout), files[4]);
+	layout_image_full_screen_stop(layout);
+	g_free(options->image_click_command);
+	options->image_click_command = g_strdup("win.main-win-fullscreen");
+	layout->image_click_fullscreen_time = 0;
+	click(1);
+	ASSERT_NE(layout->full_screen, nullptr);
+	// The new fullscreen widget can start its own click count at one.
+	click(1);
+	EXPECT_NE(layout->full_screen, nullptr);
+	EXPECT_EQ(layout_image_get_fd(layout), files[4]);
+	layout_image_full_screen_stop(layout);
+}
+
+TEST_F(DirectionalReadAhead, StandaloneImageUsesTheSameClickPreference)
+{
+	struct Restore
+	{
+		gchar *command = g_strdup(options->image_click_command);
+		gchar *standalone = g_strdup(options->image_click_command_standalone);
+		~Restore()
+			{
+			g_free(options->image_click_command);
+			g_free(options->image_click_command_standalone);
+			options->image_click_command = command;
+			options->image_click_command_standalone = standalone;
+			}
+	} restore;
+	g_free(options->image_click_command);
+	options->image_click_command = g_strdup("win.main-win-next-image");
+	g_free(options->image_click_command_standalone);
+	options->image_click_command_standalone = g_strdup("win.image-win-step-next");
+	g_autoptr(GList) list = nullptr;
+	for (auto *file : files) list = g_list_append(list, file);
+	view_window_new_from_list(list);
+	std::unique_ptr<GtkWindow, decltype(&gtk_window_close)> window(window_with_action("image-win-close-window"), gtk_window_close);
+	ASSERT_NE(window, nullptr);
+	auto *pr = find_widget(GTK_WIDGET(window.get()), TYPE_PIXBUF_RENDERER);
+	ASSERT_NE(pr, nullptr);
+	auto *main_file = layout_image_get_fd(layout);
+	const auto click = [&](guint count)
+		{
+		GqMouseButtonEvent event{GDK_BUTTON_PRIMARY, 20, 20, GdkModifierType(0), count};
+		g_signal_emit_by_name(pr, "clicked", &event);
+		};
+	click(1);
+	click(2);
+	EXPECT_NE(strstr(gtk_window_get_title(window.get()), "image-2.png"), nullptr);
+	// Standalone navigation must not change the main window or open fullscreen.
+	EXPECT_EQ(layout->full_screen, nullptr);
+	EXPECT_EQ(layout_image_get_fd(layout), main_file);
+	g_free(options->image_click_command);
+	options->image_click_command = g_strdup("win.main-win-focus-image");
+	g_free(options->image_click_command_standalone);
+	options->image_click_command_standalone = g_strdup("win.image-win-focus-image");
+	click(1);
+	EXPECT_NE(strstr(gtk_window_get_title(window.get()), "image-2.png"), nullptr);
+}
+
+TEST_F(PartialLayoutConfig, ImageClickPreferenceRoundTripsAndRetiresOldFlags)
+{
+	struct Restore
+	{
+		gchar *command = g_strdup(options->image_click_command);
+		gchar *standalone = g_strdup(options->image_click_command_standalone);
+		~Restore()
+			{
+			g_free(options->image_click_command);
+			g_free(options->image_click_command_standalone);
+			options->image_click_command = command;
+			options->image_click_command_standalone = standalone;
+			}
+	} restore;
+	g_free(options->image_click_command);
+	options->image_click_command = g_strdup("win.main-win-next-image");
+	g_free(options->image_click_command_standalone);
+	options->image_click_command_standalone = g_strdup("win.image-win-step-next");
+	g_autofree gchar *path = g_build_filename(directory, "click-options.xml", nullptr);
+	ASSERT_TRUE(save_config_to_file(path, options, nullptr));
+	g_autofree gchar *text = nullptr;
+	gsize length = 0;
+	ASSERT_TRUE(g_file_get_contents(path, &text, &length, nullptr));
+	g_unlink(path);
+	EXPECT_NE(strstr(text, "image_click_command = \"win.main-win-next-image\""), nullptr);
+	EXPECT_EQ(strstr(text, "image_lm_click_nav ="), nullptr);
+	EXPECT_EQ(strstr(text, "image_l_click_video ="), nullptr);
+	EXPECT_EQ(strstr(text, "image_l_click_archive ="), nullptr);
+	g_free(options->image_click_command);
+	options->image_click_command = g_strdup("win.main-win-focus-image");
+	g_free(options->image_click_command_standalone);
+	options->image_click_command_standalone = g_strdup("win.image-win-focus-image");
+	ASSERT_TRUE(load_config_from_buf(text, length, FALSE));
+	EXPECT_STREQ(options->image_click_command, "win.main-win-next-image");
+}
+
 TEST_F(DirectionalReadAhead, LoadsSeveralImagesAndReversesDirection)
 {
 	layout_image_set_with_ahead(layout, files[3], files[4]);

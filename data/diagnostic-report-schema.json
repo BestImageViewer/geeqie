@@ -1,5 +1,7 @@
 {
   "excluded": {
+    "src/rcfile.cc::write_global_attributes::image_click_command": "private-text",
+    "src/rcfile.cc::write_global_attributes::image_click_command_standalone": "private-text",
     "src/bar-comment.cc::bar_pane_comment_write_config::height": "appearance",
     "src/bar-comment.cc::bar_pane_comment_write_config::key": "private-text",
     "src/bar-exif.cc::bar_pane_exif_entry_write_config::editable": "not-collected",
@@ -137,10 +139,7 @@
     "src/rcfile.cc::write_global_attributes::image.max_window_size": "not-collected",
     "src/rcfile.cc::write_global_attributes::image.use_custom_border_color": "not-collected",
     "src/rcfile.cc::write_global_attributes::image.use_custom_border_color_in_fullscreen": "not-collected",
-    "src/rcfile.cc::write_global_attributes::image_l_click_archive": "not-collected",
-    "src/rcfile.cc::write_global_attributes::image_l_click_video": "not-collected",
     "src/rcfile.cc::write_global_attributes::image_l_click_video_editor": "private-text",
-    "src/rcfile.cc::write_global_attributes::image_lm_click_nav": "not-collected",
     "src/rcfile.cc::write_global_attributes::image_overlay.background_alpha": "not-collected",
     "src/rcfile.cc::write_global_attributes::image_overlay.background_blue": "not-collected",
     "src/rcfile.cc::write_global_attributes::image_overlay.background_green": "not-collected",

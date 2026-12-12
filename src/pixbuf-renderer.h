@@ -236,6 +236,7 @@ struct PixbufRenderer
 
 	/*< private >*/
 	gboolean in_drag;
+	gboolean click_pending;
 	gint drag_last_x;
 	gint drag_last_y;
 	gint drag_moved;

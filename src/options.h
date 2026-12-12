@@ -38,6 +38,15 @@ enum ColorScheme : guint {
 	COLOR_SCHEME_DARK
 };
 
+enum ImageClickAction : guint {
+	IMAGE_CLICK_FOCUS = 0,
+	IMAGE_CLICK_NEXT,
+	IMAGE_CLICK_OPEN,
+	IMAGE_CLICK_FULLSCREEN,
+	IMAGE_CLICK_LEGACY,
+	IMAGE_CLICK_ACTION
+};
+
 enum DupeSelectType : guint;
 enum ScrollReset : guint;
 enum TextPosition : gint;
@@ -96,6 +105,10 @@ struct ConfOptions
 	gboolean place_dialogs_under_mouse;
 	gboolean mousewheel_scrolls;
 	gboolean show_birdseye;
+	ImageClickAction image_click_action;
+	gchar *image_click_command;
+	gchar *image_click_command_standalone;
+	/* Read only to migrate older configuration files. */
 	gboolean image_lm_click_nav;
 	gboolean image_l_click_archive;
 	gboolean image_l_click_video;
@@ -444,6 +457,10 @@ void setup_default_options(ConfOptions *options);
 gboolean save_options(ConfOptions *options);
 gboolean load_options(ConfOptions *options);
 void set_default_image_overlay_template_string(ConfOptions *options);
+/** Resolve a completed image click without delaying navigation for double-click detection. */
+ImageClickAction image_click_get_action(const ConfOptions *settings, bool standalone, guint press_count);
+/** Whether middle click navigates backward instead of changing the wheel mode. */
+bool image_click_navigation_enabled(const ConfOptions *settings, bool standalone = false);
 
 #endif /* OPTIONS_H */
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */

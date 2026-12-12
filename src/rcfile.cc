@@ -433,9 +433,8 @@ static void write_global_attributes(const ConfOptions *options, RcString &rc)
 
 	WRITE_NL(); WRITE_BOOL(*options, mousewheel_scrolls);
 	WRITE_NL(); WRITE_BOOL(*options, show_birdseye);
-	WRITE_NL(); WRITE_BOOL(*options, image_lm_click_nav);
-	WRITE_NL(); WRITE_BOOL(*options, image_l_click_archive);
-	WRITE_NL(); WRITE_BOOL(*options, image_l_click_video);
+	WRITE_NL(); WRITE_CHAR(*options, image_click_command);
+	WRITE_NL(); WRITE_CHAR(*options, image_click_command_standalone);
 	WRITE_NL(); WRITE_CHAR(*options, image_l_click_video_editor);
 	WRITE_NL(); WRITE_INT(*options, open_recent_list_maxsize);
 	WRITE_NL(); WRITE_INT(*options, recent_collections_list_maxsize);
@@ -884,6 +883,10 @@ gboolean save_default_layout_options_to_file(const gchar *utf8_path, LayoutWindo
 
 static gboolean load_global_params(const gchar **attribute_names, const gchar **attribute_values)
 {
+	bool legacy_click_seen = false;
+	bool image_click_seen = false;
+	bool command_seen = false;
+	bool standalone_command_seen = false;
 	while (*attribute_names)
 		{
 		const gchar *option = *attribute_names++;
@@ -922,9 +925,28 @@ static gboolean load_global_params(const gchar **attribute_names, const gchar **
 
 		if (READ_BOOL(*options, mousewheel_scrolls)) continue;
 		if (READ_BOOL(*options, show_birdseye)) continue;
-		if (READ_BOOL(*options, image_lm_click_nav)) continue;
-		if (READ_BOOL(*options, image_l_click_archive)) continue;
-		if (READ_BOOL(*options, image_l_click_video)) continue;
+		if (READ_UINT_ENUM_CLAMP(*options, image_click_action, IMAGE_CLICK_FOCUS, IMAGE_CLICK_ACTION))
+			{
+			image_click_seen = true;
+			continue;
+			}
+		if (READ_CHAR(*options, image_click_command)) { command_seen = true; continue; }
+		if (READ_CHAR(*options, image_click_command_standalone)) { standalone_command_seen = true; continue; }
+		if (READ_BOOL(*options, image_lm_click_nav))
+			{
+			legacy_click_seen = true;
+			continue;
+			}
+		if (READ_BOOL(*options, image_l_click_archive))
+			{
+			legacy_click_seen = true;
+			continue;
+			}
+		if (READ_BOOL(*options, image_l_click_video))
+			{
+			legacy_click_seen = true;
+			continue;
+			}
 		if (READ_CHAR(*options, image_l_click_video_editor)) continue;
 
 		if (READ_INT(*options, open_recent_list_maxsize)) continue;
@@ -1158,6 +1180,25 @@ static gboolean load_global_params(const gchar **attribute_names, const gchar **
 		config_file_error((std::string("Unknown attribute: ") + option + " = " + value).c_str()); // NOTRANSLATE: Diagnostic message.
 		}
 
+	// Explicit command settings take precedence over old checkbox settings.
+	// A saved click mode predates the independent command selectors.
+	if ((image_click_seen && options->image_click_action != IMAGE_CLICK_ACTION) ||
+	    (!image_click_seen && legacy_click_seen))
+		{
+		const bool next = image_click_seen ? options->image_click_action == IMAGE_CLICK_NEXT ||
+		                                   (options->image_click_action == IMAGE_CLICK_LEGACY && options->image_lm_click_nav)
+		                                 : options->image_lm_click_nav;
+		if (image_click_seen || !command_seen)
+			{
+			g_free(options->image_click_command);
+			options->image_click_command = g_strdup(next ? "win.main-win-next-image" : "win.main-win-focus-image");
+			}
+		if (image_click_seen || !standalone_command_seen)
+			{
+			g_free(options->image_click_command_standalone);
+			options->image_click_command_standalone = g_strdup(next ? "win.image-win-step-next" : "win.image-win-focus-image");
+			}
+		}
 	if (video_player_is_system_default(options->image_l_click_video_editor))
 		{
 		g_free(options->image_l_click_video_editor);

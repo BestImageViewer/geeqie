@@ -2404,6 +2404,7 @@ static void pr_mouse_press_cb(GtkGestureClick *gesture, gint n_press, gdouble x,
 		pr_birdseye_scroll_to(pr, x, y);
 		return;
 		}
+	pr->click_pending = TRUE;
 	pr_button_press_signal(pr, button, x, y, state, n_press);
 
 	pr_mouse_press_common(widget, button, x, y);
@@ -2415,6 +2416,10 @@ static void pr_mouse_release_cb(GtkGestureClick *gesture, gint n_press, gdouble 
 	gtk_widget_set_cursor_from_name(widget, nullptr);
 
 	auto *pr = PIXBUF_RENDERER(widget);
+	// Fullscreen may appear beneath the pointer between a thumbnail press and release.
+	if (!pr->click_pending && !pr->birdseye_drag) return;
+	pr->click_pending = FALSE;
+	g_autoptr(GtkWidget) keep_alive = GTK_WIDGET(g_object_ref(widget));
 	guint button = gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture));
 	GdkModifierType state = gtk_event_controller_get_current_event_state(GTK_EVENT_CONTROLLER(gesture));
 	if (pr->birdseye_drag)
@@ -2440,7 +2445,9 @@ static void pr_mouse_release_cb(GtkGestureClick *gesture, gint n_press, gdouble 
 			}
 		else if (button == GDK_BUTTON_PRIMARY || button == GDK_BUTTON_MIDDLE)
 			{
+			pr->in_drag = FALSE;
 			pr_clicked_signal_button(pr, button, x, y, state, n_press);
+			return;
 			}
 		}
 

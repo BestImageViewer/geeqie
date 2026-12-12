@@ -134,6 +134,7 @@ struct ImageWindow
 	gpointer data_drag;
 	gpointer data_scroll;
 	gpointer data_focus_in;
+	gboolean click_focus_only;
 
 	/**
 	 * @headerfile scroll_notify_func
@@ -199,6 +200,13 @@ void image_attach_window(ImageWindow *imd, GtkWidget *window,
 void image_set_update_func(ImageWindow *imd,
 			   void (*func)(ImageWindow *imd, gpointer data),
 			   gpointer data);
+/** Open a displayed video, archive or collection using the configured application. */
+void image_open_displayed_item(ImageWindow *imd);
+/** Activate an enabled, parameterless window action chosen for an image click. */
+bool image_click_run_action(GtkWidget *window, const gchar *command);
+/** Suppress a second click toggle across a fullscreen window transition, without delaying the first. */
+bool image_click_fullscreen_allowed(gint64 &last_toggle);
+
 void image_set_button_func(ImageWindow *imd,
 	void (*func)(ImageWindow *, GqMouseButtonEvent *event, gpointer),
 	gpointer data);

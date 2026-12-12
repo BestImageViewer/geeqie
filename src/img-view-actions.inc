@@ -3,6 +3,32 @@
 static const ActionDef image_actions[] =
 {
 		{
+		"win.image-win-focus-image",
+		nullptr,
+		N_("Focus image"),
+		view_focus_image_cb,
+		nullptr,
+		ActionStateType::NONE,
+		FALSE,
+		nullptr,
+		0,
+		nullptr,
+		},
+
+		{
+		"win.image-win-open-displayed-item",
+		GQ_ICON_OPEN,
+		N_("Open displayed item"),
+		view_open_displayed_item_cb,
+		nullptr,
+		ActionStateType::NONE,
+		FALSE,
+		nullptr,
+		0,
+		nullptr,
+		},
+
+		{
 		"win.image-win-pan-left",
 		nullptr,
 		N_("Pan left"),
