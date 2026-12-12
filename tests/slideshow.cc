@@ -408,7 +408,7 @@ TEST_F(SlideshowTransitions, CollectionRepeatPreservesUnsavedEdits)
 	g_autofree gchar *contents = nullptr;
 	gsize length = 0;
 	ASSERT_TRUE(g_file_get_contents(cd->path, &contents, &length, nullptr));
-	collection_remove(cd, static_cast<CollectInfo *>(cd->list->data)->fd);
+	collection_remove(cd, collection_get_first(cd)->fd);
 	ASSERT_TRUE(cd->changed);
 	ss->next();
 	ASSERT_NE(ss, nullptr);

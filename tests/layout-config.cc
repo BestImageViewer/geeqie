@@ -1650,7 +1650,7 @@ TEST_F(DuplicateAddCommands, CommandLineCollectionOnlyPromptsAfterEditing)
 	process_files(layout, &first);
 	collection = layout->vf->collection;
 	ASSERT_NE(collection, nullptr);
-	auto *member = static_cast<CollectInfo *>(collection->list->data);
+	CollectInfo *member = collection_get_first(collection);
 	ASSERT_TRUE(collection_remove(collection, member->fd));
 	EXPECT_TRUE(collection->changed);
 	EXPECT_FALSE(layout_confirm_collection_leave(layout, []() {}, FALSE));
@@ -3979,7 +3979,7 @@ TEST_F(PartialLayoutConfig, ShortcutsAcceptFolderAndCollectionDrops)
 	g_autoptr(CollectionData) loaded = collection_new(collection.c_str());
 	ASSERT_TRUE(collection_load(loaded, collection.c_str(), COLLECTION_LOAD_NONE));
 	ASSERT_EQ(g_list_length(loaded->list), 1U);
-	EXPECT_STREQ(static_cast<CollectInfo *>(loaded->list->data)->fd->path, source.c_str());
+	EXPECT_STREQ(collection_get_first(loaded)->fd->path, source.c_str());
 	EXPECT_TRUE(isfile(source.c_str()));
 	info.allowed_actions = GDK_ACTION_MOVE;
 	EXPECT_EQ(shortcuts_drop_files(collection.c_str(), &files, info), GDK_ACTION_NONE);
