@@ -649,7 +649,7 @@ TEST_F(CollectionFileSource, ReadsOnlyMembersAndKeepsCollectionOrder)
 	view.sort.method = SORT_NONE;
 	files = vf_filelist_sort(&view, files);
 	EXPECT_EQ(files->data, second);
-	EXPECT_EQ(cd->list->data, collection_list_find_fd(cd, second));
+	EXPECT_EQ(collection_get_first(cd), collection_list_find_fd(cd, second));
 }
 
 TEST_F(CollectionFileSource, NotifiesAllSubscribersAndRemovalLeavesFileIntact)

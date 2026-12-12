@@ -970,7 +970,7 @@ TEST_P(SortDestinationActions, CollectionActionUsesCurrentImageAndKeepsTheSource
 	g_autoptr(CollectionData) collection = collection_new(path);
 	ASSERT_TRUE(collection_load(collection, path, COLLECTION_LOAD_NONE));
 	ASSERT_EQ(g_list_length(collection->list), 1U);
-	auto *item = static_cast<CollectInfo *>(collection->list->data);
+	CollectInfo *item = collection_get_first(collection);
 	EXPECT_EQ(source, item->fd->path);
 	EXPECT_TRUE(g_file_test(source.c_str(), G_FILE_TEST_EXISTS));
 	EXPECT_STREQ(bookmark_list_get_selected_path(bookmarks), path);
