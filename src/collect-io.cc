@@ -342,17 +342,21 @@ static gboolean collection_save_private(CollectionData *cd, const gchar *path)
 	g_autofree gchar *pathl = path_from_utf8(path);
 	g_autoptr(GString) gstring = g_string_new(GQ_COLLECTION_MARKER "\n#created with " GQ_APPNAME " version " VERSION "\n");
 
-	g_autofree gchar *absolute_path = g_canonicalize_filename(path, nullptr);
-	g_autofree gchar *directory = g_path_get_dirname(absolute_path);
-	if (cd->relative_paths) g_string_append(gstring, "#relative-paths: true\n");
-
-	for (GList *work = cd->list; work; work = work->next)
+	g_autofree gchar *directory = nullptr;
+	if (cd->relative_paths)
 		{
-		auto ci = static_cast<CollectInfo *>(work->data);
+		g_string_append(gstring, "#relative-paths: true\n");
+
+		g_autofree gchar *absolute_path = g_canonicalize_filename(path, nullptr);
+		directory = g_path_get_dirname(absolute_path);
+		}
+
+	const auto to_string = [gstring, directory](CollectInfo *ci)
+		{
 		if (ci->infotext && *ci->infotext)
 			g_string_append_printf(gstring, "#i %s\n", ci->infotext);
 
-		if (cd->relative_paths)
+		if (directory)
 			{
 			g_autofree gchar *absolute_filename = g_canonicalize_filename(ci->fd->path, nullptr);
 			const auto relative = std::filesystem::path(absolute_filename).lexically_relative(directory).generic_string();
@@ -362,7 +366,8 @@ static gboolean collection_save_private(CollectionData *cd, const gchar *path)
 			{
 			g_string_append_printf(gstring, "\"%s\"\n", ci->fd->path);
 			}
-		}
+		};
+	collection_list_foreach(cd, to_string);
 
 	g_string_append(gstring, "#end\n");
 

@@ -2703,7 +2703,7 @@ static gboolean dupe_files_add_queue_cb(gpointer data)
 	return G_SOURCE_REMOVE;
 }
 
-static void dupe_files_add(DupeWindow *dw, CollectInfo *info,
+static void dupe_files_add(DupeWindow *dw, const CollectInfo *info,
                            FileData *fd, gboolean recurse)
 {
 	DupeItem *di = nullptr;
@@ -2838,14 +2838,8 @@ static gboolean dupe_insert_in_list_cache(DupeWindow *dw, FileData *fd)
 
 void dupe_window_add_collection(DupeWindow *dw, CollectionData *collection)
 {
-	CollectInfo *info;
-
-	info = collection_get_first(collection);
-	while (info)
-		{
-		dupe_files_add(dw, info, nullptr, FALSE);
-		info = collection_next_by_info(collection, info);
-		}
+	collection_list_foreach(collection,
+	                        [dw](CollectInfo *info){ dupe_files_add(dw, info, nullptr, FALSE); });
 
 	dupe_check_start(dw);
 }

@@ -232,6 +232,15 @@ void collection_list_clear(CollectionData *cd)
 	g_clear_list(&cd->list, reinterpret_cast<GDestroyNotify>(collection_info_free));
 }
 
+void collection_list_foreach(const CollectionData *cd, const CollectInfoFunc &func)
+{
+	for (GList *work = cd->list; work; work = work->next)
+		{
+		auto *ci = static_cast<CollectInfo *>(work->data);
+		func(ci);
+		}
+}
+
 /**
  * @brief Checks string for existence of Collection.
  * @param[in] param Filename, with or without extension of any collection

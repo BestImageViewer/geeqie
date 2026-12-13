@@ -1979,18 +1979,18 @@ gboolean vf_read_source(ViewFile *vf, GList **list)
 		}
 	g_clear_pointer(&vf->monitored_files, g_list_free);
 	g_hash_table_remove_all(vf->collection_order);
-	gint position = 1;
-	for (GList *work = vf->collection->list; work; work = work->next)
+	const auto process_collect_info = [vf, list, position = 1](CollectInfo *info) mutable
 		{
-		auto *info = static_cast<CollectInfo *>(work->data);
 		FileData *fd = info->fd;
-		if (g_hash_table_contains(vf->collection_order, fd)) continue;
+		if (g_hash_table_contains(vf->collection_order, fd)) return;
+
 		g_hash_table_insert(vf->collection_order, fd, GINT_TO_POINTER(position++));
 		file_data_register_real_time_monitor(fd);
 		vf->monitored_files = g_list_prepend(vf->monitored_files, fd);
 		file_data_check_changed_files(fd);
 		*list = g_list_prepend(*list, file_data_ref(fd));
-		}
+		};
+	collection_list_foreach(vf->collection, process_collect_info);
 	*list = g_list_reverse(*list);
 	return TRUE;
 }

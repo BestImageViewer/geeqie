@@ -26,6 +26,8 @@
 #ifndef COLLECT_H
 #define COLLECT_H
 
+#include <functional>
+
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gdk/gdk.h>
 #include <glib.h>
@@ -65,6 +67,9 @@ struct CollectionData
 void collection_list_sort(CollectionData *cd, SortType method);
 CollectInfo *collection_list_find_fd(const CollectionData *cd, const FileData *fd);
 void collection_list_clear(CollectionData *cd);
+
+using CollectInfoFunc = std::function<void(CollectInfo *)>;
+void collection_list_foreach(const CollectionData *cd, const CollectInfoFunc &func);
 
 using CollectionChangedFunc = void (*)(CollectionData *, gpointer);
 void collection_add_listener(CollectionData *cd, CollectionChangedFunc func, gpointer data);
