@@ -344,6 +344,85 @@ TEST(BookmarkDestination, CtrlClickSelectsWithoutActivating)
 	history_list_free_key(key);
 }
 
+TEST(BookmarkDestination, DoubleClickOpensImage)
+{
+	g_autofree gchar *xdotool = g_find_program_in_path("xdotool");
+	if (!xdotool || !g_getenv("DISPLAY") || !gtk_init_check())
+		{
+		GTEST_SKIP() << "Requires xdotool and an X display";
+		}
+
+	g_autofree gchar *directory = g_dir_make_tmp("geeqie-icon-activate-XXXXXX", nullptr);
+	ASSERT_NE(directory, nullptr);
+	g_autofree gchar *image = g_build_filename(directory, "icon.png", nullptr);
+	g_autoptr(GdkPixbuf) pixbuf = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 8, 8);
+	gdk_pixbuf_fill(pixbuf, 0x336699ff);
+	ASSERT_TRUE(gdk_pixbuf_save(pixbuf, image, "png", nullptr, nullptr));
+
+	constexpr const gchar *key = "test_icon_double_click";
+	history_list_free_key(key);
+	g_autofree gchar *entry = g_strconcat("Folder[path]", directory, "[icon]", image, nullptr);
+	history_list_add_to_key(key, entry, 0);
+	guint activations = 0;
+	std::vector<std::string> opened;
+	GtkWidget *bookmarks = bookmark_list_new(key, [&activations](const gchar *) { activations++; });
+	bookmark_list_set_image_activate_func(bookmarks, [&opened](const gchar *path) { opened.emplace_back(path); });
+	GtkWidget *window = gtk_window_new();
+	gtk_window_set_decorated(GTK_WINDOW(window), FALSE);
+	gtk_window_set_title(GTK_WINDOW(window), "Geeqie bookmark double click test");
+	gtk_window_set_default_size(GTK_WINDOW(window), 300, 150);
+	gtk_window_set_child(GTK_WINDOW(window), bookmarks);
+	gtk_window_present(GTK_WINDOW(window));
+	run_main_loop(200 * G_TIME_SPAN_MILLISECOND);
+
+	const auto double_click = [&]()
+	{
+		const gchar *args[] = {xdotool, "search", "--name", "^Geeqie bookmark double click test$",
+		                       "mousemove", "--window", "%1", "40", "15",
+		                       "click", "--repeat", "2", "--delay", "50", "1", nullptr};
+		gint status = 0;
+		EXPECT_TRUE(g_spawn_sync(nullptr, const_cast<gchar **>(args),
+		                         nullptr, G_SPAWN_DEFAULT, nullptr, nullptr, nullptr, nullptr, &status, nullptr));
+		EXPECT_TRUE(g_spawn_check_wait_status(status, nullptr));
+		run_main_loop(200 * G_TIME_SPAN_MILLISECOND);
+	};
+
+	// The first click opens the destination, the second one the icon image.
+	double_click();
+	EXPECT_EQ(activations, 1U);
+	ASSERT_EQ(opened.size(), 1U);
+	EXPECT_EQ(opened[0], image);
+
+	// Without an image icon both clicks open the destination.
+	history_list_free_key(key);
+	g_autofree gchar *plain_entry = g_strconcat("Folder[path]", directory, nullptr);
+	history_list_add_to_key(key, plain_entry, 0);
+	bookmark_list_set_key(bookmarks, key);
+	run_main_loop(100 * G_TIME_SPAN_MILLISECOND);
+	double_click();
+	EXPECT_EQ(activations, 3U);
+	EXPECT_EQ(opened.size(), 1U);
+
+	// A shortcut to an image opens that image, not its icon image.
+	g_autofree gchar *destination = g_build_filename(directory, "destination.png", nullptr);
+	ASSERT_TRUE(gdk_pixbuf_save(pixbuf, destination, "png", nullptr, nullptr));
+	history_list_free_key(key);
+	g_autofree gchar *image_entry = g_strconcat("Image[path]", destination, "[icon]", image, nullptr);
+	history_list_add_to_key(key, image_entry, 0);
+	bookmark_list_set_key(bookmarks, key);
+	run_main_loop(100 * G_TIME_SPAN_MILLISECOND);
+	double_click();
+	EXPECT_EQ(activations, 4U);
+	ASSERT_EQ(opened.size(), 2U);
+	EXPECT_EQ(opened[1], destination);
+
+	gtk_window_destroy(GTK_WINDOW(window));
+	history_list_free_key(key);
+	g_unlink(destination);
+	g_unlink(image);
+	g_rmdir(directory);
+}
+
 /* Returns the widget currently shown as icon of the first bookmark button */
 GtkWidget *first_bookmark_icon(GtkWidget *bookmarks)
 {

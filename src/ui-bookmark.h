@@ -35,6 +35,7 @@
 using BookmarkSelectFunc = std::function<void(const gchar *path)>;
 using BookmarkTooltipFunc = std::function<std::string(const gchar *path)>;
 using BookmarkViewFunc = std::function<void(gint icon_size, gboolean grid)>;
+using BookmarkImageActivateFunc = std::function<void(const gchar *image_path)>;
 struct BookmarkDropInfo
 {
 	GtkWidget *widget; /**< Borrowed bookmark list, valid during the callback. */
@@ -69,6 +70,8 @@ void bookmark_list_set_grid(GtkWidget *list, gboolean grid);
 gboolean bookmark_list_get_grid(GtkWidget *list);
 /** Offer the icon size and grid choices in the context menu; @a view_func is called after the user changes them. */
 void bookmark_list_set_view_func(GtkWidget *list, const BookmarkViewFunc &view_func);
+/** Call @a image_activate_func when an entry is double-clicked, with its destination if that is an image, otherwise with the image shown as its icon. */
+void bookmark_list_set_image_activate_func(GtkWidget *list, const BookmarkImageActivateFunc &image_activate_func);
 /** @return Borrowed path at a zero-based visible position, or nullptr. */
 const gchar *bookmark_list_get_path_at_index(GtkWidget *list, guint index);
 void bookmark_list_set_key(GtkWidget *list, const gchar *key);

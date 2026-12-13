@@ -94,6 +94,7 @@ struct BookButtonData
 	std::string path;
 	std::string icon;
 	gboolean suppress_activation = FALSE;
+	bool activate_image = false; /**< the pending click ends a double click that opens the destination or icon image */
 	guint saved_position = 0;
 
 	GtkWidget *icon_box = nullptr; /**< not owned, holds the icon widget */
@@ -138,6 +139,7 @@ struct BookMarkData
 	gint icon_scale = 1; /**< display scale factor icons are rendered at */
 	gboolean grid = FALSE; /**< show the buttons in a reflowing grid instead of a vertical list */
 	BookmarkViewFunc view_func;
+	BookmarkImageActivateFunc image_activate_func;
 
 	GtkWidget *active_button;
 };
@@ -554,6 +556,30 @@ static gchar *bookmark_string(const gchar *name, const gchar *path, const gchar 
 	return g_strdup_printf("%s" MARKER_PATH "%s", name, path);
 }
 
+/**
+ * @brief Returns the image a double click on @a b opens
+ *
+ * This is the destination when it is an image, otherwise the image
+ * file shown as icon.
+ * @return Newly allocated path, or nullptr for folders and collections
+ * without an image icon
+ */
+static gchar *bookmark_activation_image(const BookButtonData *b)
+{
+	if (b->destination_available && isfile(b->path.c_str()) && !file_extension_match(b->path.c_str(), GQ_COLLECTION_EXT))
+		{
+		return g_strdup(b->path.c_str());
+		}
+
+	if (b->uses_last_image())
+		{
+		g_autofree gchar *image_path = get_recent_viewed_folder_image(b->path.c_str());
+		return image_path && isfile(image_path) ? static_cast<gchar *>(g_steal_pointer(&image_path)) : nullptr;
+		}
+
+	return !b->icon.empty() && isfile(b->icon.c_str()) ? g_strdup(b->icon.c_str()) : nullptr;
+}
+
 static void bookmark_select_cb(GtkWidget *button, gpointer data)
 {
 	auto bm = static_cast<BookMarkData *>(data);
@@ -565,6 +591,17 @@ static void bookmark_select_cb(GtkWidget *button, gpointer data)
 		{
 		b->suppress_activation = FALSE;
 		return;
+		}
+
+	if (b->activate_image)
+		{
+		b->activate_image = false;
+		g_autofree gchar *image_path = bookmark_activation_image(b);
+		if (image_path && bm->image_activate_func)
+			{
+			bm->image_activate_func(image_path);
+			return;
+			}
 		}
 
 	if (bm->check_availability && bm->check_activation)
@@ -592,15 +629,17 @@ static void bookmark_select_cb(GtkWidget *button, gpointer data)
 	if (bm->select_func) bm->select_func(b->path.c_str());
 }
 
-static void bookmark_select_only_cb(GtkGestureClick *gesture, gint, gdouble, gdouble, gpointer data)
+static void bookmark_select_only_cb(GtkGestureClick *gesture, gint n_press, gdouble, gdouble, gpointer data)
 {
 	auto *bm = static_cast<BookMarkData *>(data);
 	GtkWidget *button = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(gesture));
 	auto *b = static_cast<BookButtonData *>(g_object_get_data(G_OBJECT(button), "bookbuttondata"));
 	if (!b) return;
 	b->suppress_activation = FALSE;
-	if (!bm->select_only_on_ctrl) return;
 	const GdkModifierType state = gtk_event_controller_get_current_event_state(GTK_EVENT_CONTROLLER(gesture));
+	/* The first click already opened the destination, the second one opens its image */
+	b->activate_image = n_press == 2 && bm->image_activate_func && !(state & GDK_CONTROL_MASK);
+	if (!bm->select_only_on_ctrl) return;
 	if (!(state & GDK_CONTROL_MASK)) return;
 
 	b->suppress_activation = TRUE;
@@ -1699,6 +1738,14 @@ void bookmark_list_set_view_func(GtkWidget *list, const BookmarkViewFunc &view_f
 	if (!bm) return;
 
 	bm->view_func = view_func;
+}
+
+void bookmark_list_set_image_activate_func(GtkWidget *list, const BookmarkImageActivateFunc &image_activate_func)
+{
+	auto *bm = static_cast<BookMarkData *>(g_object_get_data(G_OBJECT(list), BOOKMARK_DATA_KEY));
+	if (!bm) return;
+
+	bm->image_activate_func = image_activate_func;
 }
 
 const gchar *bookmark_list_get_path_at_index(GtkWidget *list, guint index)
