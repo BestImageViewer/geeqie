@@ -67,6 +67,7 @@ struct CollectionData
 void collection_list_sort(CollectionData *cd, SortType method);
 CollectInfo *collection_list_find_fd(const CollectionData *cd, const FileData *fd);
 void collection_list_clear(CollectionData *cd);
+guint collection_list_size(const CollectionData *cd);
 
 using CollectInfoFunc = std::function<void(CollectInfo *)>;
 void collection_list_foreach(const CollectionData *cd, const CollectInfoFunc &func);

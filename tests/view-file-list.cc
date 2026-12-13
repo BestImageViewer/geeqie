@@ -969,7 +969,7 @@ TEST_P(SortDestinationActions, CollectionActionUsesCurrentImageAndKeepsTheSource
 	collect_manager_flush();
 	g_autoptr(CollectionData) collection = collection_new(path);
 	ASSERT_TRUE(collection_load(collection, path, COLLECTION_LOAD_NONE));
-	ASSERT_EQ(g_list_length(collection->list), 1U);
+	ASSERT_EQ(collection_list_size(collection), 1U);
 	CollectInfo *item = collection_get_first(collection);
 	EXPECT_EQ(source, item->fd->path);
 	EXPECT_TRUE(g_file_test(source.c_str(), G_FILE_TEST_EXISTS));
@@ -983,7 +983,7 @@ TEST_P(SortDestinationActions, CollectionActionUsesCurrentImageAndKeepsTheSource
 	collect_manager_flush();
 	g_autoptr(CollectionData) updated = collection_new(path);
 	ASSERT_TRUE(collection_load(updated, path, COLLECTION_LOAD_NONE));
-	EXPECT_EQ(g_list_length(updated->list), 2U);
+	EXPECT_EQ(collection_list_size(updated), 2U);
 }
 
 INSTANTIATE_TEST_SUITE_P(FileViews, SortDestinationActions, testing::Combine(testing::Values(FILEVIEW_LIST, FILEVIEW_ICON), testing::Bool()));

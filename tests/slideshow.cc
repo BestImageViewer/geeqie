@@ -424,7 +424,7 @@ TEST_F(SlideshowTransitions, CollectionRepeatReloadsSavedMembers)
 	ASSERT_NE(ss, nullptr);
 	EXPECT_EQ(ss->slide_count, 1U);
 	EXPECT_STREQ(ss->slide_fd->path, third);
-	EXPECT_EQ(g_list_length(cd->list), 3U);
+	EXPECT_EQ(collection_list_size(cd), 3U);
 	EXPECT_FALSE(cd->changed);
 	// An unavailable file retains the last successful snapshot.
 	ASSERT_EQ(g_unlink(cd->path), 0);

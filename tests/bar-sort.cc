@@ -86,7 +86,7 @@ TEST_F(SortCollection, CreatesNewAndPreservesExistingCollection)
 	collect_manager_flush();
 	g_autoptr(CollectionData) collection = collection_new(path);
 	ASSERT_TRUE(collection_load(collection, path, COLLECTION_LOAD_NONE));
-	EXPECT_EQ(g_list_length(collection->list), 1U);
+	EXPECT_EQ(collection_list_size(collection), 1U);
 }
 
 TEST_F(SortCollection, RejectsDirectoriesWrongExtensionsAndUnwritableDestinations)

@@ -250,7 +250,7 @@ static GdkPixbuf *image_osd_info_render(OverlayStateData *osd)
 
 		if (auto [cd, info] = image_get_collection(imd); cd)
 			{
-			t = g_list_length(cd->list);
+			t = collection_list_size(cd);
 			n = g_list_index(cd->list, info) + 1;
 			osd_template_insert(vars, "collection_info", info ? info->infotext : nullptr);
 			if (cd->name)

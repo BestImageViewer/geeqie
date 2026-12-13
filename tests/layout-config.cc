@@ -1766,7 +1766,7 @@ TEST_F(DuplicateAddCommands, CommandLineCollectionOnlyPromptsAfterEditing)
 	process_files(layout, &first);
 	auto *collection = layout->vf->collection;
 	ASSERT_NE(collection, nullptr);
-	EXPECT_EQ(g_list_length(collection->list), 2U);
+	EXPECT_EQ(collection_list_size(collection), 2U);
 	EXPECT_FALSE(collection->changed);
 	EXPECT_TRUE(layout_confirm_collection_leave(layout, []() {}, FALSE));
 	EXPECT_EQ(layout->collection_confirm_data, nullptr);
@@ -4237,7 +4237,7 @@ TEST_F(PartialLayoutConfig, ShortcutsAcceptFolderAndCollectionDrops)
 	collect_manager_flush();
 	g_autoptr(CollectionData) loaded = collection_new(collection.c_str());
 	ASSERT_TRUE(collection_load(loaded, collection.c_str(), COLLECTION_LOAD_NONE));
-	ASSERT_EQ(g_list_length(loaded->list), 1U);
+	ASSERT_EQ(collection_list_size(loaded), 1U);
 	EXPECT_STREQ(collection_get_first(loaded)->fd->path, source.c_str());
 	EXPECT_TRUE(isfile(source.c_str()));
 	info.allowed_actions = GDK_ACTION_MOVE;
@@ -4597,7 +4597,7 @@ TEST_F(PartialLayoutConfig, CollectionContextDeletionPreservesReferencedImages)
 				ASSERT_TRUE(wait_layout([&]() { return fd->change == nullptr; }));
 				EXPECT_EQ(isfile(collection_path.c_str()), cancel);
 				EXPECT_TRUE(isfile(image_path.c_str()));
-				EXPECT_EQ(g_list_length(cd->list), 1U);
+				EXPECT_EQ(collection_list_size(cd), 1U);
 				const auto trashed = cleanup.trash + "/files/" + filename_from_path(collection_path.c_str());
 				EXPECT_EQ(isfile(trashed.c_str()), trash && !cancel);
 				EXPECT_EQ(options->file_ops.no_trash, trash);
