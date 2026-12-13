@@ -232,6 +232,11 @@ void collection_list_clear(CollectionData *cd)
 	g_clear_list(&cd->list, reinterpret_cast<GDestroyNotify>(collection_info_free));
 }
 
+guint collection_list_size(const CollectionData *cd)
+{
+	return g_list_length(cd->list);
+}
+
 void collection_list_foreach(const CollectionData *cd, const CollectInfoFunc &func)
 {
 	for (GList *work = cd->list; work; work = work->next)

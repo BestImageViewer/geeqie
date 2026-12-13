@@ -410,7 +410,7 @@ TEST_F(CollectionFileSource, MissingEntriesSurviveLoadDisplayAndSave)
 		ASSERT_TRUE(collection_save(cd, path));
 		g_remove(first->path);
 		ASSERT_TRUE(collection_load(cd, path, COLLECTION_LOAD_NONE));
-		EXPECT_EQ(g_list_length(cd->list), 2U);
+		EXPECT_EQ(collection_list_size(cd), 2U);
 		EXPECT_NE(collection_list_find_fd(cd, first), nullptr);
 		ASSERT_TRUE(vf_read_source(&view, &files));
 		EXPECT_NE(g_list_find(files, first), nullptr);
@@ -602,7 +602,7 @@ TEST_F(CollectionFileSource, LoadsMixedPathsAndAppendPreservesSaveMode)
 	EXPECT_FALSE(cd->relative_paths);
 	ASSERT_TRUE(collection_load(cd, path, COLLECTION_LOAD_NONE));
 	EXPECT_TRUE(cd->relative_paths);
-	EXPECT_EQ(g_list_length(cd->list), 3U);
+	EXPECT_EQ(collection_list_size(cd), 3U);
 	EXPECT_NE(collection_list_find_fd(cd, first), nullptr);
 	EXPECT_NE(collection_list_find_fd(cd, second), nullptr);
 	EXPECT_NE(collection_list_find_fd(cd, unlisted), nullptr);
@@ -690,7 +690,7 @@ TEST_F(CollectionFileSource, MissingMemberDoesNotAddOtherFilesOrChangeMembership
 	ASSERT_EQ(g_list_length(files), 2U);
 	EXPECT_NE(g_list_find(files, first), nullptr);
 	EXPECT_NE(g_list_find(files, second), nullptr);
-	EXPECT_EQ(g_list_length(cd->list), 2U);
+	EXPECT_EQ(collection_list_size(cd), 2U);
 }
 
 TEST_F(CollectionFileSource, CollectionFilesAreVirtualFoldersInAnyDirectory)
@@ -831,7 +831,7 @@ TEST_F(CollectionFileSource, MovingIconsPreservesSelectionAndCollectionOrder)
 	vf_collection_move(pane, moving, first);
 	ASSERT_TRUE(vf_refresh(pane));
 	EXPECT_EQ(pane->list->data, second);
-	EXPECT_EQ(g_list_length(cd->list), 3U);
+	EXPECT_EQ(collection_list_size(cd), 3U);
 	g_list_free(moving);
 	cd->changed = FALSE;
 	gtk_window_destroy(GTK_WINDOW(window));

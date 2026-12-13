@@ -135,7 +135,7 @@ bool SlideShow::should_continue() const
 
 	if (filelist) return !cd || !lw || (lw->vf && lw->vf->collection == cd);
 
-	if (cd) return g_list_length(cd->list) == slide_count;
+	if (cd) return collection_list_size(cd) == slide_count;
 
 	if (!dir_fd || !lw->dir_fd || dir_fd != lw->dir_fd) return false;
 
@@ -414,7 +414,7 @@ SlideShow *SlideShow::start_from_collection(LayoutWindow *target_lw, ImageWindow
 
 	auto *ss = new SlideShow(target_lw, imd);
 	ss->cd = collection_ref(cd);
-	ss->slide_count = g_list_length(ss->cd->list);
+	ss->slide_count = collection_list_size(ss->cd);
 
 	return slideshow_start_real(ss, (!options->slideshow.random && start_info) ?
 	                                g_list_index(ss->cd->list, start_info) : -1,
