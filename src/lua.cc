@@ -640,11 +640,14 @@ static gchar *lua_execute(FileData *fd, const gchar *file, const gchar *function
 		}
 	lua_setglobal(L, "Selection"); // NOTRANSLATE: Lua API identifier.
 	lua_newtable(L);
-	index = 1;
-	for (auto *work = collection ? collection->list : nullptr; work; work = work->next)
+	if (collection)
 		{
-		lua_push_image(L, static_cast<CollectInfo *>(work->data)->fd);
-		lua_rawseti(L, -2, index++);
+		const auto add_to_lua = [index = 1](CollectInfo *ci) mutable
+			{
+			lua_push_image(L, ci->fd);
+			lua_rawseti(L, -2, index++);
+			};
+		collection_list_foreach(collection, add_to_lua);
 		}
 	lua_setglobal(L, "Collection"); // NOTRANSLATE: Lua API identifier.
 	lua_push_image(L, fd);
