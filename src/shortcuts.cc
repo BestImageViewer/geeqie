@@ -33,6 +33,7 @@
 #include "compat.h"
 #include "filedata.h"
 #include "intl.h"
+#include "layout-image.h"
 #include "layout.h"
 #include "main-defines.h"
 #include "ui-bookmark.h"
@@ -192,6 +193,15 @@ GtkWidget *shortcuts_new(LayoutWindow *lw)
 	const auto shortcuts_bookmark_select = [lw](const gchar *path) { layout_set_path(lw, path); };
 	GtkWidget *bookmarks = bookmark_list_new(SHORTCUTS, shortcuts_bookmark_select);
 	bookmark_list_set_drop_func(bookmarks, shortcuts_drop_files);
+	bookmark_list_set_image_activate_func(bookmarks, [lw](const gchar *image_path)
+		{
+		FileDataRef fd = FileData::new_group(image_path);
+		/* Keep an open collection when the image is part of it */
+		const gint row = layout_list_get_index(lw, fd);
+		if (row >= 0) layout_image_set_index(lw, row);
+		else if (!layout_set_fd(lw, fd)) return;
+		layout_image_full_screen_start(lw);
+		});
 	bookmark_list_set_check_availability(bookmarks, TRUE);
 	bookmark_list_set_unavailable_last(bookmarks, true);
 	bookmark_list_set_icon_size(bookmarks, lw->options.shortcuts_icon_size);
