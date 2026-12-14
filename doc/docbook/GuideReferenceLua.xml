@@ -89,6 +89,30 @@ geeqie --config-load=tools/darktable-sidebar.xml</programlisting>
     <para>These fields describe explicitly saved settings, not the rendered result or a complete active processing pipeline. For example, a stored white-balance temperature may not be the temperature selected by an automatic method. Missing ratings and keywords are not read from the image as substitutes; ordinary Geeqie metadata entries remain available for those. The sidecar modification time is a filesystem timestamp, not an export or editing-history timestamp.</para>
     <para>Long values are limited to 150 characters with an ellipsis. Entries share a read for up to one second. After RawTherapee saves changes, wait a second and refresh Geeqie or select the image again. For older Geeqie builds, install <filename>tools/rawtherapee-status.lua</filename> and <filename>tools/rawtherapee-info.py</filename> in the per-user Lua directory, create aliases named for the fields above, and load <filename>tools/rawtherapee-sidebar.xml</filename> once with <literal>--config-load</literal>.</para>
   </section>
+  <section id="LuaArtInfo">
+    <title>ART information in the info sidebar</title>
+    <para>ART display scripts are installed automatically when Lua support and Python 3 are available. Choose <guimenuitem>ART</guimenuitem> from the info sidebar's <guibutton>Add</guibutton> menu to add the optional section. It is not included in the default sidebar.</para>
+    <para>The scripts read the saved <filename>image.ext.arp</filename> beside the displayed image, including JPEG files. They do not search ART's private cache, run ART, or modify any image or profile. If ART stores profiles only in its cache, enable saving processing profiles beside the images to make them available here. Missing or unrelated profiles return empty text, hiding both entry names and values. Keep Show hidden entries disabled and Show only if set enabled.</para>
+    <para>The section provides these read-only entries, which can also be added individually to an Exif pane:</para>
+    <informaltable><tgroup cols="2"><thead><row><entry>Key</entry><entry>Information</entry></row></thead><tbody>
+      <row><entry><literal>lua.art-status.lua</literal></entry><entry>Saved processing profile, or an error if the profile cannot be read</entry></row>
+      <row><entry><literal>lua.art-rating.lua</literal></entry><entry>Saved star rating or Unrated</entry></row>
+      <row><entry><literal>lua.art-label.lua</literal></entry><entry>Saved color label</entry></row>
+      <row><entry><literal>lua.art-trash.lua</literal></entry><entry>Whether ART marked the image for trash</entry></row>
+      <row><entry><literal>lua.art-tags.lua</literal></entry><entry>IPTC keywords explicitly stored in the profile</entry></row>
+      <row><entry><literal>lua.art-version.lua</literal></entry><entry>Application version and ARP format version recorded by the writer</entry></row>
+      <row><entry><literal>lua.art-exposure.lua</literal></entry><entry>Saved exposure compensation</entry></row>
+      <row><entry><literal>lua.art-white-balance.lua</literal></entry><entry>Saved white-balance method and stored temperature</entry></row>
+      <row><entry><literal>lua.art-crop.lua</literal></entry><entry>Saved crop-enabled flag</entry></row>
+      <row><entry><literal>lua.art-resize.lua</literal></entry><entry>Saved resize-enabled flag</entry></row>
+      <row><entry><literal>lua.art-tools.lua</literal></entry><entry>Active processing sections with an explicit Enabled=true setting; snapshot sections are excluded</entry></row>
+      <row><entry><literal>lua.art-modified.lua</literal></entry><entry>Sidecar file modification time, in UTC</entry></row>
+    </tbody></tgroup></informaltable>
+    <para>A saved ARP may contain automatic settings or only ratings; its existence does not prove that the image was manually edited or exported. The scripts therefore do not label it Edited. Trash status is separate from rating and does not mean the file has been deleted.</para>
+    <para>These fields describe explicitly saved settings, not the rendered result or a complete active processing pipeline. For example, a stored white-balance temperature may not be the temperature selected by an automatic method. Missing ratings and keywords are not read from the image as substitutes; ordinary Geeqie metadata entries remain available for those. The sidecar modification time is a filesystem timestamp, not an export or editing-history timestamp.</para>
+    <para>Ratings, labels, and keywords here are values explicitly saved in the ARP profile. ART can also store classification data in XMP; this section does not read XMP or ART's private cache. A missing value does not mean that no rating or label exists in ART. Snapshot processing settings are not included in the active tool list.</para>
+    <para>Long values are limited to 150 characters with an ellipsis. Entries share a read for up to one second. After ART saves changes, wait a second and refresh Geeqie or select the image again. The ART helper also requires <filename>rawtherapee-info.py</filename>, which supplies the shared profile decoder. For older Geeqie builds, install <filename>tools/art-status.lua</filename> and <filename>tools/art-info.py</filename> along with <filename>tools/rawtherapee-info.py</filename> in the per-user Lua directory, create aliases named for the fields above, and load <filename>tools/art-sidebar.xml</filename> once with <literal>--config-load</literal>.</para>
+  </section>
   <section id="GeeqieBuiltIn Functions">
     <title>Geeqie Lua built-in functions</title>
     <para>The following functions are built in to Geeqie:</para>

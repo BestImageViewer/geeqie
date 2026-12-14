@@ -56,7 +56,8 @@ namespace
 
 bool file_data_is_metadata_sidecar(const FileData *fd)
 {
-	return g_ascii_strcasecmp(fd->extension, ".xmp") == 0 || g_ascii_strcasecmp(fd->extension, ".pp3") == 0;
+	return g_ascii_strcasecmp(fd->extension, ".xmp") == 0 || g_ascii_strcasecmp(fd->extension, ".pp3") == 0 ||
+	       g_ascii_strcasecmp(fd->extension, ".arp") == 0;
 }
 
 } // namespace

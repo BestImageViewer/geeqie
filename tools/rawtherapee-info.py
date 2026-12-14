@@ -54,10 +54,10 @@ def yes_no(value):
     return {'true': 'Yes', 'false': 'No'}.get(value.lower(), 'Unknown') if value else ''
 
 
-def read_report(image):
+def read_report(image, extension='.pp3', format_name='PP3'):
     """Read explicit saved values without inventing missing defaults or edits."""
     image = Path(image)
-    sidecar = image if image.suffix.lower() == '.pp3' else Path(str(image) + '.pp3')
+    sidecar = image if image.suffix.lower() == extension else Path(str(image) + extension)
     report = dict.fromkeys(FIELDS, '')
     profile = configparser.ConfigParser(interpolation=None, delimiters=('=',),
                                         empty_lines_in_values=False, default_section='')
@@ -79,7 +79,7 @@ def read_report(image):
     if not app_version or not pp_version.isdigit() or int(pp_version) <= 0:
         return report
     report['status'] = 'Saved processing profile'
-    report['version'] = app_version + ' (PP3 ' + pp_version + ')'
+    report['version'] = app_version + ' (' + format_name + ' ' + pp_version + ')'
     rank = get('General', 'Rank')
     if rank:
         report['rating'] = ('Unrated' if rank == '0' else
@@ -112,7 +112,8 @@ def read_report(image):
     report['resize'] = yes_no(get('Resize', 'Enabled'))
     metadata_sections = {'Version', 'General', 'IPTC', 'Exif', 'Metadata', 'DEFAULT'}
     enabled = [section for section in profile.sections()
-               if section not in metadata_sections and get(section, 'Enabled').lower() == 'true']
+               if section not in metadata_sections and not section.startswith('Snapshot_')
+               and get(section, 'Enabled').lower() == 'true']
     report['tools'] = ', '.join(enabled) or 'None explicitly enabled'
     try:
         report['modified'] = datetime.fromtimestamp(saved_time, timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')

@@ -228,6 +228,7 @@ static const KnownPanes known_panes[] = {
 /* other pre-configured panes */
 #if HAVE_LUA
 	{PANE_EXIF,		"darktable",	N_("Darktable"),	nullptr},
+	{PANE_EXIF,		"art",	N_("ART"),	nullptr},
 	{PANE_EXIF,		"rawtherapee",	N_("RawTherapee"),	nullptr},
 #endif
 	{PANE_EXIF,		"file_info",	N_("File info"),	default_config_file_info},
@@ -289,7 +290,7 @@ static void bar_expander_add_action_cb(GSimpleAction *, GVariant *parameter, gpo
 
 	const gchar *id = g_variant_get_string(parameter, nullptr);
 #if HAVE_LUA
-	if (g_str_equal(id, "darktable") || g_str_equal(id, "rawtherapee"))
+	if (g_str_equal(id, "darktable") || g_str_equal(id, "rawtherapee") || g_str_equal(id, "art"))
 		{
 		g_autofree gchar *name = g_strconcat(id, "-sidebar.xml", nullptr);
 		g_autofree gchar *path = g_build_filename(gq_bindir, name, nullptr);
@@ -446,8 +447,13 @@ static GtkWidget *bar_menu_add_button_new(GtkWidget *toolbar)
 	for (const KnownPanes &pane : known_panes)
 		{
 #if HAVE_LUA
-		if (g_str_equal(pane.id, "darktable") || g_str_equal(pane.id, "rawtherapee"))
+		if (g_str_equal(pane.id, "darktable") || g_str_equal(pane.id, "rawtherapee") || g_str_equal(pane.id, "art"))
 			{
+			if (g_str_equal(pane.id, "art"))
+				{
+				g_autofree gchar *decoder = g_build_filename(gq_bindir, "rawtherapee-info.py", nullptr); // NOTRANSLATE: Installed shared profile decoder filename.
+				if (!g_file_test(decoder, G_FILE_TEST_IS_REGULAR)) continue;
+				}
 			g_autofree gchar *python = g_find_program_in_path("python3");
 			g_autofree gchar *config_name = g_strconcat(pane.id, "-sidebar.xml", nullptr);
 			g_autofree gchar *script_name = g_strconcat(pane.id, "-status.lua", nullptr);

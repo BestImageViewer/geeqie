@@ -279,6 +279,7 @@ void filter_add_defaults()
 	/* non-image files that might be desirable to show */
 	filter_add_if_missing("xmp", "XMP sidecar", ".xmp", FORMAT_CLASS_META, TRUE, FALSE, TRUE);
 	filter_add_if_missing("pp3", "RawTherapee processing profile", ".pp3", FORMAT_CLASS_META, FALSE, FALSE, TRUE); // NOTRANSLATE: Stable file-filter description stored in configuration.
+	filter_add_if_missing("arp", "ART processing profile", ".arp", FORMAT_CLASS_META, FALSE, FALSE, TRUE); // NOTRANSLATE: Stable file-filter description stored in configuration.
 	filter_add_if_missing("meta", "GQview legacy metadata", GQ_CACHE_EXT_METADATA, FORMAT_CLASS_META, TRUE, FALSE, TRUE);
 	filter_add_if_missing("gqv", GQ_APPNAME " image collection", GQ_COLLECTION_EXT, FORMAT_CLASS_COLLECTION, FALSE, TRUE, TRUE);
 	filter_add_if_missing("pto", "Panorama script file", ".pto", FORMAT_CLASS_META, FALSE, FALSE, TRUE); // NOTRANSLATE: Stable file-filter description stored in configuration.

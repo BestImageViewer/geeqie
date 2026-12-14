@@ -17,4 +17,11 @@ if conf_data.get('HAVE_LUA', 0) == 1 and sidebar_python.found()
         install_symlink('rawtherapee-' + field + '.lua',
                         pointing_to : 'rawtherapee-status.lua', install_dir : gq_bindir)
     endforeach
+    install_data('art-status.lua', 'art-info.py', 'art-sidebar.xml',
+                 install_dir : gq_bindir)
+    foreach field : ['rating', 'label', 'trash', 'tags', 'version', 'exposure',
+                     'white-balance', 'crop', 'resize', 'tools', 'modified']
+        install_symlink('art-' + field + '.lua',
+                        pointing_to : 'art-status.lua', install_dir : gq_bindir)
+    endforeach
 endif

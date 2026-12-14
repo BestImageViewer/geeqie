@@ -4424,6 +4424,34 @@ TEST_F(PartialLayoutConfig, DefaultFiltersGroupRawTherapeeProfilesWithTheirImage
 		}
 }
 
+TEST_F(PartialLayoutConfig, DefaultFiltersGroupArtProfilesWithTheirImages)
+{
+	EXPECT_EQ(filter_file_get_class("image.nef.arp"), FORMAT_CLASS_META);
+	EXPECT_FALSE(filter_name_is_writable(".arp"));
+	EXPECT_FALSE(filter_name_allow_sidecar(".arp"));
+	ASSERT_NE(strstr(options->sidecar.ext, ".arp"), nullptr);
+	struct Cleanup
+	{
+		std::vector<std::string> files;
+		~Cleanup() { for (const auto &file : files) g_unlink(file.c_str()); }
+	} cleanup;
+	for (const char *extension : {".nef", ".jpg"})
+		{
+		const auto image_path = std::string(directory) + "/image-" + (extension + 1) + extension;
+		const auto profile_path = image_path + ".arp";
+		cleanup.files.push_back(image_path);
+		cleanup.files.push_back(profile_path);
+		ASSERT_TRUE(g_file_set_contents(profile_path.c_str(), "[Version]\nAppVersion=1.26\nVersion=1045\n", -1, nullptr));
+		ASSERT_TRUE(g_file_set_contents(image_path.c_str(), "", 0, nullptr));
+		auto image = FileData::new_group(image_path.c_str());
+		auto profile = FileData::new_group(profile_path.c_str());
+		ASSERT_TRUE(image);
+		ASSERT_TRUE(profile);
+		EXPECT_EQ(profile->parent, static_cast<FileData *>(image));
+		EXPECT_NE(g_list_find(image->sidecar_files, static_cast<FileData *>(profile)), nullptr);
+		}
+}
+
 TEST_F(PartialLayoutConfig, CollectionContextDeletionPreservesReferencedImages)
 {
 	struct Cleanup
@@ -4728,6 +4756,7 @@ TEST_F(PartialLayoutConfig, OpeningDefaultSidebarPreservesWindowOptions)
 	EXPECT_NE(bar_find_pane_by_id(layout->bar, PANE_EXIF, "exif"), nullptr);
 	EXPECT_EQ(bar_find_pane_by_id(layout->bar, PANE_EXIF, "darktable"), nullptr);
 	EXPECT_EQ(bar_find_pane_by_id(layout->bar, PANE_EXIF, "rawtherapee"), nullptr);
+	EXPECT_EQ(bar_find_pane_by_id(layout->bar, PANE_EXIF, "art"), nullptr);
 	expect_preserved();
 	layout_bar_toggle(layout);
 	layout_bar_toggle(layout);
@@ -4746,7 +4775,7 @@ TEST_F(PartialLayoutConfig, ExternalEditorSidebarsRequireInstalledDependencies)
 		~Restore()
 		{
 		gq_bindir = previous;
-		for (const char *editor : {"darktable", "rawtherapee"})
+		for (const char *editor : {"darktable", "rawtherapee", "art"})
 			{
 			for (const char *suffix : {"-status.lua", "-info.py", "-sidebar.xml"})
 				{
@@ -4779,7 +4808,7 @@ TEST_F(PartialLayoutConfig, ExternalEditorSidebarsRequireInstalledDependencies)
 		return false;
 		};
 	g_autoptr(GtkWidget) unavailable = GTK_WIDGET(g_object_ref_sink(bar_new(layout)));
-	for (const char *editor : {"darktable", "rawtherapee"})
+	for (const char *editor : {"darktable", "rawtherapee", "art"})
 		{
 		EXPECT_FALSE(offers_editor(unavailable, editor));
 		for (const char *suffix : {"-status.lua", "-info.py"})
@@ -4797,7 +4826,7 @@ TEST_F(PartialLayoutConfig, ExternalEditorSidebarsRequireInstalledDependencies)
 		}
 	layout_bar_toggle(layout);
 	ASSERT_NE(layout->bar, nullptr);
-	for (const char *editor : {"darktable", "rawtherapee"})
+	for (const char *editor : {"darktable", "rawtherapee", "art"})
 		{
 		EXPECT_TRUE(offers_editor(layout->bar, editor));
 		EXPECT_EQ(bar_find_pane_by_id(layout->bar, PANE_EXIF, editor), nullptr);
