@@ -1322,6 +1322,51 @@ GtkWindow *window_with_action(const char *name)
 	return nullptr;
 }
 
+TEST_F(PartialLayoutConfig, EscapeLeavesFullscreenAfterGoingToDirectoryFromImageWindow)
+{
+	const std::string path = std::string(directory) + "/exported.jpg";
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 32, 32);
+	gdk_pixbuf_fill(pixels, 0x336699ff);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, path.c_str(), "jpeg", nullptr, nullptr));
+	auto fd = FileData::new_simple(path.c_str());
+	view_window_new(fd);
+	auto *view = window_with_action("image-win-go-to-directory-view");
+	ASSERT_NE(view, nullptr);
+	ASSERT_TRUE(gtk_widget_activate_action(GTK_WIDGET(view), "win.image-win-go-to-directory-view", nullptr));
+	LayoutWindow *target = nullptr;
+	layout_window_foreach([&](LayoutWindow *candidate)
+		{
+		if (candidate != layout && layout_image_get_fd(candidate) == fd) target = candidate;
+		});
+	ASSERT_NE(target, nullptr);
+	std::unique_ptr<LayoutWindow, decltype(&layout_free)> cleanup(target, layout_free);
+	const auto focus_original = [&]()
+		{
+		// Fullscreen windows must not depend on the last main-window focus event.
+		g_autoptr(GListModel) controllers = gtk_widget_observe_controllers(layout->window);
+		for (guint i = 0; i < g_list_model_get_n_items(controllers); ++i)
+			{
+			g_autoptr(GObject) controller = G_OBJECT(g_list_model_get_item(controllers, i));
+			if (GTK_IS_EVENT_CONTROLLER_FOCUS(controller)) g_signal_emit_by_name(controller, "enter");
+			}
+		};
+	layout_image_full_screen_start(target); // Same entry path as image double-click.
+	ASSERT_NE(target->full_screen, nullptr);
+	focus_original();
+	ASSERT_EQ(get_current_layout(), layout);
+	ASSERT_TRUE(gtk_widget_activate_action(target->full_screen->window, "win.main-win-leave-fullscreen", nullptr));
+	EXPECT_EQ(target->full_screen, nullptr);
+	EXPECT_EQ(layout->full_screen, nullptr);
+	if (target->full_screen) layout_image_full_screen_stop(target);
+	focus_original();
+	ASSERT_TRUE(gtk_widget_activate_action(target->window, "win.main-win-fullscreen", nullptr));
+	EXPECT_NE(target->full_screen, nullptr);
+	EXPECT_EQ(layout->full_screen, nullptr);
+	if (target->full_screen) layout_image_full_screen_stop(target);
+	if (layout->full_screen) layout_image_full_screen_stop(layout);
+	g_unlink(path.c_str());
+}
+
 TEST_F(PartialLayoutConfig, PanCloseShortcutWorksFromTextFields)
 {
 	ShortcutOverride binding("win.pan-win-close-window");

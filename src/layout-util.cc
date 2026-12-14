@@ -1424,16 +1424,16 @@ static void layout_menu_open_collection_cb(GSimpleAction *, GVariant *, gpointer
 	if (first) gtk_widget_grab_focus(first);
 }
 
-static void layout_menu_fullscreen_cb(GSimpleAction *, GVariant *, gpointer)
+static void layout_menu_fullscreen_cb(GSimpleAction *, GVariant *, gpointer data)
 {
-	auto lw = get_current_layout();
+	auto *lw = static_cast<LayoutWindow *>(data);
 
 	layout_image_full_screen_toggle(lw);
 }
 
-static void layout_menu_escape_cb(GSimpleAction *, GVariant *, gpointer)
+static void layout_menu_escape_cb(GSimpleAction *, GVariant *, gpointer data)
 {
-	auto lw = get_current_layout();
+	auto *lw = static_cast<LayoutWindow *>(data);
 
 	layout_image_selection_clear(lw);
 	layout_exit_fullscreen(lw);
