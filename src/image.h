@@ -241,7 +241,7 @@ void image_set_fd(ImageWindow *imd, FileData *fd);
 void image_change_fd(ImageWindow *imd, FileData *fd, gdouble zoom);
 void image_change_pixbuf(ImageWindow *imd, GdkPixbuf *pixbuf, gdouble zoom, gboolean lazy, gboolean animation_frame = FALSE);
 void image_change_from_collection(ImageWindow *imd, CollectionData *cd, CollectInfo *info, gdouble zoom);
-CollectionData *image_get_collection(ImageWindow *imd, CollectInfo **info);
+std::pair<CollectionData *, CollectInfo *> image_get_collection(const ImageWindow *imd, bool get_info = true);
 void image_copy_from_image(ImageWindow *imd, ImageWindow *source);
 void image_move_from_image(ImageWindow *imd, ImageWindow *source);
 

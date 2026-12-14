@@ -224,7 +224,6 @@ static GdkPixbuf *image_osd_info_render(OverlayStateData *osd)
 	gint width;
 	gint height;
 	g_autoptr(PangoLayout) layout = nullptr;
-	const gchar *name;
 	gboolean with_hist;
 	const HistMap *histmap = nullptr;
 	ImageWindow *imd = osd->imd;
@@ -242,17 +241,14 @@ static GdkPixbuf *image_osd_info_render(OverlayStateData *osd)
 	const gint text_width = std::min(max_width - padding, G_MAXINT / PANGO_SCALE);
 
 	g_autofree gchar *text = nullptr;
-	name = image_get_name(imd);
-	if (name)
+
+	if (const gchar *name = image_get_name(imd); name)
 		{
 		gint n;
 		gint t;
-		CollectionData *cd;
-		CollectInfo *info;
 		OsdTemplate vars;
 
-		cd = image_get_collection(imd, &info);
-		if (cd)
+		if (auto [cd, info] = image_get_collection(imd); cd)
 			{
 			t = g_list_length(cd->list);
 			n = g_list_index(cd->list, info) + 1;
@@ -347,10 +343,12 @@ static GdkPixbuf *image_osd_info_render(OverlayStateData *osd)
 			}
 
 		text = image_osd_mkinfo(options->image_overlay.template_string, imd->image_fd, vars);
-	} else {
+		}
+	else
+		{
 		/* When does this occur ?? */
 		text = g_markup_escape_text(_("Untitled"), -1);
-	}
+		}
 
 	with_hist = (osd->show & OSD_SHOW_HISTOGRAM);
 	if (with_hist)

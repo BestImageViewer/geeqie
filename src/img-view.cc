@@ -120,26 +120,14 @@ static void view_window_set_list(ViewWindow *vw, GList *list)
 	vw->list = filelist_copy(list);
 }
 
-static gboolean view_window_contains_collection(ViewWindow *vw)
-{
-	CollectionData *cd;
-	CollectInfo *info;
-
-	cd = image_get_collection(view_window_active_image(vw), &info);
-
-	return (cd && info);
-}
-
 static void view_collection_step(ViewWindow *vw, gboolean next)
 {
 	ImageWindow *imd = view_window_active_image(vw);
-	CollectionData *cd;
-	CollectInfo *info;
-	CollectInfo *read_ahead_info = nullptr;
 
-	cd = image_get_collection(imd, &info);
-
+	auto [cd, info] = image_get_collection(imd);
 	if (!cd || !info) return;
+
+	CollectInfo *read_ahead_info = nullptr;
 
 	if (next)
 		{
@@ -172,13 +160,11 @@ static void view_collection_step(ViewWindow *vw, gboolean next)
 static void view_collection_step_to_end(ViewWindow *vw, gboolean last)
 {
 	ImageWindow *imd = view_window_active_image(vw);
-	CollectionData *cd;
-	CollectInfo *info;
-	CollectInfo *read_ahead_info = nullptr;
 
-	cd = image_get_collection(imd, &info);
-
+	auto [cd, info] = image_get_collection(imd);
 	if (!cd || !info) return;
+
+	CollectInfo *read_ahead_info = nullptr;
 
 	if (last)
 		{
@@ -648,20 +634,19 @@ static void view_slideshow_start(ViewWindow *vw)
 {
 	if (vw->ss) return;
 
+	ImageWindow *imd = view_window_active_image(vw);
+
 	if (vw->list)
 		{
-		vw->ss = SlideShow::start_from_filelist(nullptr, view_window_active_image(vw), filelist_copy(vw->list),
+		vw->ss = SlideShow::start_from_filelist(nullptr, imd, filelist_copy(vw->list),
 		                                        [vw](SlideShow *){ view_slideshow_stop_func(vw); });
 		vw->list_pointer = nullptr;
 		return;
 		}
 
-	CollectInfo *info;
-	CollectionData *cd = image_get_collection(view_window_active_image(vw), &info);
-
-	if (cd && info)
+	if (auto [cd, info] = image_get_collection(imd); cd && info)
 		{
-		vw->ss = SlideShow::start_from_collection(nullptr, view_window_active_image(vw), cd, info,
+		vw->ss = SlideShow::start_from_collection(nullptr, imd, cd, info,
 		                                          [vw](SlideShow *){ view_slideshow_stop_func(vw); });
 		}
 }
@@ -714,12 +699,8 @@ static gboolean view_window_delete_cb(GtkWidget *, gpointer data)
 static void view_new_window_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto vw = static_cast<ViewWindow *>(data);
-	CollectionData *cd;
-	CollectInfo *info;
 
-	cd = image_get_collection(vw->imd, &info);
-
-	if (cd && info)
+	if (auto [cd, info] = image_get_collection(vw->imd); cd && info)
 		{
 		view_window_new_from_collection(cd, info);
 		}
@@ -1534,11 +1515,8 @@ static void view_window_dnd_init(ViewWindow *vw)
 
 static void view_real_removed(ViewWindow *vw, FileData *fd)
 {
-	ImageWindow *imd;
-	FileData *image_fd;
-
-	imd = view_window_active_image(vw);
-	image_fd = image_get_fd(imd);
+	ImageWindow *imd = view_window_active_image(vw);
+	FileData *image_fd = image_get_fd(imd);
 
 	if (image_fd && image_fd == fd)
 		{
@@ -1550,7 +1528,7 @@ static void view_real_removed(ViewWindow *vw, FileData *fd)
 				view_list_step(vw, FALSE);
 				}
 			}
-		else if (view_window_contains_collection(vw))
+		else if (auto [cd, info] = image_get_collection(imd); cd && info)
 			{
 			view_collection_step(vw, TRUE);
 			if (image_get_fd(imd) == image_fd)

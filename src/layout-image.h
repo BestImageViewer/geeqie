@@ -71,7 +71,7 @@ std::optional<ColorManStatus> layout_image_color_profile_get_status(LayoutWindow
 
 const gchar *layout_image_get_path(LayoutWindow *lw);
 FileData *layout_image_get_fd(LayoutWindow *lw);
-CollectionData *layout_image_get_collection(LayoutWindow *lw, CollectInfo **info);
+CollectionData *layout_image_get_collection(LayoutWindow *lw);
 gint layout_image_get_index(LayoutWindow *lw);
 
 

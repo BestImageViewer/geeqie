@@ -1789,18 +1789,12 @@ void image_change_from_collection(ImageWindow *imd, CollectionData *cd, CollectI
 		}
 }
 
-CollectionData *image_get_collection(ImageWindow *imd, CollectInfo **info)
+std::pair<CollectionData *, CollectInfo *> image_get_collection(const ImageWindow *imd, bool get_info)
 {
-	if (info) *info = nullptr;
+	if (!collection_valid(imd->collection)) return { nullptr, nullptr };
 
-	if (!collection_valid(imd->collection)) return nullptr;
-
-	if (info && g_list_find(imd->collection->list, imd->collection_info))
-		{
-		*info = imd->collection_info;
-		}
-
-	return imd->collection;
+	return { imd->collection,
+	         (get_info && g_list_find(imd->collection->list, imd->collection_info)) ? imd->collection_info : nullptr };
 }
 
 static void image_loader_sync_read_ahead_data(ImageLoader *il, gpointer old_data, gpointer data)
