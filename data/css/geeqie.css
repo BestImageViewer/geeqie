@@ -70,6 +70,13 @@ button.tab-completion-selected {
 	color: @theme_selected_fg_color;
 }
 
+/* Compact list rows grow to fit their text and selected icon or image size. */
+button.shortcut-list-item {
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+}
+
 /* The shortcut of the open folder or collection, styled like the selected files */
 button.shortcut-current {
 	background-color: @theme_selected_bg_color;

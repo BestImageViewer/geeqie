@@ -1376,6 +1376,7 @@ static void bookmark_add_button(BookMarkData *bm, const gchar *text, guint &posi
 		}
 
 	GtkWidget *button = gtk_button_new();
+	if (bm->key == "shortcuts" && !bm->grid) gtk_widget_add_css_class(button, "shortcut-list-item");
 	bookmark_button_set_selected(bm, button, bm->key == bm->selected_key && b->path == bm->selected_path);
 	/* Attach the data first: a grid sorts its buttons by it when they are added */
 	g_object_set_data_full(G_OBJECT(button), "bookbuttondata", b, delete_cb<BookButtonData>);
