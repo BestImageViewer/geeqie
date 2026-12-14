@@ -4396,6 +4396,34 @@ TEST_F(PartialLayoutConfig, OpenArchiveHandlesValidAndCorruptArchives)
 #endif
 }
 
+TEST_F(PartialLayoutConfig, DefaultFiltersGroupRawTherapeeProfilesWithTheirImages)
+{
+	EXPECT_EQ(filter_file_get_class("image.nef.pp3"), FORMAT_CLASS_META);
+	EXPECT_FALSE(filter_name_is_writable(".pp3"));
+	EXPECT_FALSE(filter_name_allow_sidecar(".pp3"));
+	ASSERT_NE(strstr(options->sidecar.ext, ".pp3"), nullptr);
+	struct Cleanup
+	{
+		std::vector<std::string> files;
+		~Cleanup() { for (const auto &file : files) g_unlink(file.c_str()); }
+	} cleanup;
+	for (const char *extension : {".nef", ".jpg"})
+		{
+		const auto image_path = std::string(directory) + "/image-" + (extension + 1) + extension;
+		const auto profile_path = image_path + ".pp3";
+		cleanup.files.push_back(image_path);
+		cleanup.files.push_back(profile_path);
+		ASSERT_TRUE(g_file_set_contents(profile_path.c_str(), "[Version]\nAppVersion=5.13\nVersion=353\n", -1, nullptr));
+		ASSERT_TRUE(g_file_set_contents(image_path.c_str(), "", 0, nullptr));
+		auto image = FileData::new_group(image_path.c_str());
+		auto profile = FileData::new_group(profile_path.c_str());
+		ASSERT_TRUE(image);
+		ASSERT_TRUE(profile);
+		EXPECT_EQ(profile->parent, static_cast<FileData *>(image));
+		EXPECT_NE(g_list_find(image->sidecar_files, static_cast<FileData *>(profile)), nullptr);
+		}
+}
+
 TEST_F(PartialLayoutConfig, CollectionContextDeletionPreservesReferencedImages)
 {
 	struct Cleanup
@@ -4699,13 +4727,14 @@ TEST_F(PartialLayoutConfig, OpeningDefaultSidebarPreservesWindowOptions)
 	ASSERT_NE(layout->bar, nullptr);
 	EXPECT_NE(bar_find_pane_by_id(layout->bar, PANE_EXIF, "exif"), nullptr);
 	EXPECT_EQ(bar_find_pane_by_id(layout->bar, PANE_EXIF, "darktable"), nullptr);
+	EXPECT_EQ(bar_find_pane_by_id(layout->bar, PANE_EXIF, "rawtherapee"), nullptr);
 	expect_preserved();
 	layout_bar_toggle(layout);
 	layout_bar_toggle(layout);
 	expect_preserved();
 }
 
-TEST_F(PartialLayoutConfig, DarktableSidebarIsAvailableOnlyWithInstalledDependencies)
+TEST_F(PartialLayoutConfig, ExternalEditorSidebarsRequireInstalledDependencies)
 {
 #if HAVE_LUA
 	g_autofree gchar *python = g_find_program_in_path("python3");
@@ -4717,22 +4746,26 @@ TEST_F(PartialLayoutConfig, DarktableSidebarIsAvailableOnlyWithInstalledDependen
 		~Restore()
 		{
 		gq_bindir = previous;
-		for (const char *name : {"darktable-status.lua", "darktable-info.py", "darktable-sidebar.xml"})
+		for (const char *editor : {"darktable", "rawtherapee"})
 			{
-			g_autofree gchar *file = g_build_filename(path, name, nullptr);
-			g_remove(file);
+			for (const char *suffix : {"-status.lua", "-info.py", "-sidebar.xml"})
+				{
+				g_autofree gchar *name = g_strconcat(editor, suffix, nullptr);
+				g_autofree gchar *file = g_build_filename(path, name, nullptr);
+				g_remove(file);
+				}
 			}
 		g_rmdir(path);
 		g_free(path);
 		}
-	} restore{gq_bindir, g_dir_make_tmp("geeqie-darktable-pane-XXXXXX", nullptr)};
+	} restore{gq_bindir, g_dir_make_tmp("geeqie-editor-pane-XXXXXX", nullptr)};
 	ASSERT_NE(restore.path, nullptr);
 	gq_bindir = restore.path;
 	const auto add_button = [](GtkWidget *bar)
 		{
 		return find_widget(bar, GTK_TYPE_MENU_BUTTON);
 		};
-	const auto offers_darktable = [&](GtkWidget *bar)
+	const auto offers_editor = [&](GtkWidget *bar, const char *editor)
 		{
 		auto *button = add_button(bar);
 		if (!button) return false;
@@ -4741,28 +4774,36 @@ TEST_F(PartialLayoutConfig, DarktableSidebarIsAvailableOnlyWithInstalledDependen
 		for (gint i = 0; i < g_menu_model_get_n_items(model); ++i)
 			{
 			g_autoptr(GVariant) target = g_menu_model_get_item_attribute_value(model, i, G_MENU_ATTRIBUTE_TARGET, G_VARIANT_TYPE_STRING);
-			if (target && g_str_equal(g_variant_get_string(target, nullptr), "darktable")) return true;
+			if (target && g_str_equal(g_variant_get_string(target, nullptr), editor)) return true;
 			}
 		return false;
 		};
 	g_autoptr(GtkWidget) unavailable = GTK_WIDGET(g_object_ref_sink(bar_new(layout)));
-	EXPECT_FALSE(offers_darktable(unavailable));
-	for (const char *name : {"darktable-status.lua", "darktable-info.py"})
+	for (const char *editor : {"darktable", "rawtherapee"})
 		{
-		g_autofree gchar *file = g_build_filename(restore.path, name, nullptr);
-		ASSERT_TRUE(g_file_set_contents(file, "", 0, nullptr));
+		EXPECT_FALSE(offers_editor(unavailable, editor));
+		for (const char *suffix : {"-status.lua", "-info.py"})
+			{
+			g_autofree gchar *name = g_strconcat(editor, suffix, nullptr);
+			g_autofree gchar *file = g_build_filename(restore.path, name, nullptr);
+			ASSERT_TRUE(g_file_set_contents(file, "", 0, nullptr));
+			}
+		g_autofree gchar *fragment = g_strdup_printf("<gq><layout id='_current_'><bar><pane_exif id='%s' title='%s'>"
+		    "<entry key='lua.%s-status.lua' title='Status' editable='false'/>"
+		    "</pane_exif></bar></layout></gq>", editor, editor, editor);
+		g_autofree gchar *name = g_strconcat(editor, "-sidebar.xml", nullptr);
+		g_autofree gchar *config = g_build_filename(restore.path, name, nullptr);
+		ASSERT_TRUE(g_file_set_contents(config, fragment, -1, nullptr));
 		}
-	const gchar fragment[] = "<gq><layout id='_current_'><bar><pane_exif id='darktable' title='Darktable'>"
-	                         "<entry key='lua.darktable-status.lua' title='Status' editable='false'/>"
-	                         "</pane_exif></bar></layout></gq>";
-	g_autofree gchar *config = g_build_filename(restore.path, "darktable-sidebar.xml", nullptr);
-	ASSERT_TRUE(g_file_set_contents(config, fragment, sizeof(fragment) - 1, nullptr));
 	layout_bar_toggle(layout);
 	ASSERT_NE(layout->bar, nullptr);
-	EXPECT_TRUE(offers_darktable(layout->bar));
-	EXPECT_EQ(bar_find_pane_by_id(layout->bar, PANE_EXIF, "darktable"), nullptr);
-	ASSERT_TRUE(gtk_widget_activate_action(add_button(layout->bar), "bar.add-pane", "s", "darktable"));
-	EXPECT_NE(bar_find_pane_by_id(layout->bar, PANE_EXIF, "darktable"), nullptr);
+	for (const char *editor : {"darktable", "rawtherapee"})
+		{
+		EXPECT_TRUE(offers_editor(layout->bar, editor));
+		EXPECT_EQ(bar_find_pane_by_id(layout->bar, PANE_EXIF, editor), nullptr);
+		ASSERT_TRUE(gtk_widget_activate_action(add_button(layout->bar), "bar.add-pane", "s", editor));
+		EXPECT_NE(bar_find_pane_by_id(layout->bar, PANE_EXIF, editor), nullptr);
+		}
 #else
 	GTEST_SKIP() << "Requires Lua support";
 #endif

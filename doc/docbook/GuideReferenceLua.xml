@@ -66,6 +66,29 @@ geeqie --config-load=tools/darktable-sidebar.xml</programlisting>
     <para>Ratings and tags are read from the sidecar even when Geeqie's normal JPEG metadata fields differ. They are read-only views, not synchronization controls. Long values end with an ellipsis at the sidebar's 150-character limit. Fields share a sidecar read for up to one second to keep sidebar updates responsive.</para>
     <para>All information reflects the saved sidecar, which can lag behind darktable's database. After saving XMP changes, wait a second and refresh Geeqie or select the image again. Timestamps support both legacy Unix seconds and darktable's microseconds since year 1; unset timestamps display Not recorded. The scripts never start darktable or write its files.</para>
   </section>
+  <section id="LuaRawTherapeeInfo">
+    <title>RawTherapee information in the info sidebar</title>
+    <para>RawTherapee display scripts are installed automatically when Lua support and Python 3 are available. Choose <guimenuitem>RawTherapee</guimenuitem> from the info sidebar's <guibutton>Add</guibutton> menu to add the optional section. It is not included in the default sidebar.</para>
+    <para>The scripts read the saved <filename>image.ext.pp3</filename> beside the displayed image, including JPEG files. They do not search RawTherapee's private cache, run RawTherapee, or modify any image or profile. If RawTherapee stores profiles only in its cache, enable saving processing profiles beside the images to make them available here. Missing or unrelated profiles return empty text, hiding both entry names and values. Keep Show hidden entries disabled and Show only if set enabled.</para>
+    <para>The section provides these read-only entries, which can also be added individually to an Exif pane:</para>
+    <informaltable><tgroup cols="2"><thead><row><entry>Key</entry><entry>Information</entry></row></thead><tbody>
+      <row><entry><literal>lua.rawtherapee-status.lua</literal></entry><entry>Saved processing profile, or an error if the profile cannot be read</entry></row>
+      <row><entry><literal>lua.rawtherapee-rating.lua</literal></entry><entry>Saved star rating or Unrated</entry></row>
+      <row><entry><literal>lua.rawtherapee-label.lua</literal></entry><entry>Saved color label</entry></row>
+      <row><entry><literal>lua.rawtherapee-trash.lua</literal></entry><entry>Whether RawTherapee marked the image for trash</entry></row>
+      <row><entry><literal>lua.rawtherapee-tags.lua</literal></entry><entry>IPTC keywords explicitly stored in the profile</entry></row>
+      <row><entry><literal>lua.rawtherapee-version.lua</literal></entry><entry>Application version and PP3 format version recorded by the writer</entry></row>
+      <row><entry><literal>lua.rawtherapee-exposure.lua</literal></entry><entry>Saved exposure compensation and automatic-exposure flag</entry></row>
+      <row><entry><literal>lua.rawtherapee-white-balance.lua</literal></entry><entry>Saved white-balance method and stored temperature</entry></row>
+      <row><entry><literal>lua.rawtherapee-crop.lua</literal></entry><entry>Saved crop-enabled flag</entry></row>
+      <row><entry><literal>lua.rawtherapee-resize.lua</literal></entry><entry>Saved resize-enabled flag</entry></row>
+      <row><entry><literal>lua.rawtherapee-tools.lua</literal></entry><entry>Processing sections with an explicit Enabled=true setting</entry></row>
+      <row><entry><literal>lua.rawtherapee-modified.lua</literal></entry><entry>Sidecar file modification time, in UTC</entry></row>
+    </tbody></tgroup></informaltable>
+    <para>A saved PP3 may contain automatic settings or only ratings; its existence does not prove that the image was manually edited or exported. The scripts therefore do not label it Edited. Trash status is separate from rating and does not mean the file has been deleted.</para>
+    <para>These fields describe explicitly saved settings, not the rendered result or a complete active processing pipeline. For example, a stored white-balance temperature may not be the temperature selected by an automatic method. Missing ratings and keywords are not read from the image as substitutes; ordinary Geeqie metadata entries remain available for those. The sidecar modification time is a filesystem timestamp, not an export or editing-history timestamp.</para>
+    <para>Long values are limited to 150 characters with an ellipsis. Entries share a read for up to one second. After RawTherapee saves changes, wait a second and refresh Geeqie or select the image again. For older Geeqie builds, install <filename>tools/rawtherapee-status.lua</filename> and <filename>tools/rawtherapee-info.py</filename> in the per-user Lua directory, create aliases named for the fields above, and load <filename>tools/rawtherapee-sidebar.xml</filename> once with <literal>--config-load</literal>.</para>
+  </section>
   <section id="GeeqieBuiltIn Functions">
     <title>Geeqie Lua built-in functions</title>
     <para>The following functions are built in to Geeqie:</para>

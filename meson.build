@@ -776,6 +776,9 @@ test('Hang report helper', icon_naming_python,
 test('Darktable sidebar metadata', icon_naming_python,
      args : [files('build-aux/test-darktable-info.py')],
      timeout : 30, suite : 'functional')
+test('RawTherapee sidebar metadata', icon_naming_python,
+     args : [files('build-aux/test-rawtherapee-info.py')],
+     timeout : 30, suite : 'functional')
 test('Diagnostic schema consistency', icon_naming_python,
      args : [files('build-aux/check-diagnostic-schema.py'), meson.project_source_root()],
      timeout : 30, suite : 'analysis')

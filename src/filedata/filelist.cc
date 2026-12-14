@@ -51,14 +51,24 @@
  *-----------------------------------------------------------------------------
  */
 
+namespace
+{
+
+bool file_data_is_metadata_sidecar(const FileData *fd)
+{
+	return g_ascii_strcasecmp(fd->extension, ".xmp") == 0 || g_ascii_strcasecmp(fd->extension, ".pp3") == 0;
+}
+
+} // namespace
+
 GList *FileData::FileList::group_sidecars(GList *list)
 {
 	auto *hash = file_data_basename_hash_new();
-	for (bool xmp : {false, true})
+	for (bool metadata : {false, true})
 		for (auto *work = list; work; work = work->next)
 			{
 			auto *fd = static_cast<FileData *>(work->data);
-			if (fd->sidecar_priority && !fd->disable_grouping && (strcmp(fd->extension, ".xmp") == 0) == xmp)
+			if (fd->sidecar_priority && !fd->disable_grouping && file_data_is_metadata_sidecar(fd) == metadata)
 				file_data_basename_hash_insert(hash, fd);
 			}
 	g_hash_table_foreach(hash, file_data_basename_hash_to_sidecars, nullptr);
@@ -155,7 +165,7 @@ gboolean FileData::FileList::read_list_real(const gchar *dir_path, GList **files
 	struct dirent *dir;
 	GList *dlist = nullptr;
 	GList *flist = nullptr;
-	GList *xmp_files = nullptr;
+	GList *metadata_files = nullptr;
 	gint (*stat_func)(const gchar *path, struct stat *buf);
 	GHashTable *basename_hash = nullptr;
 
@@ -220,10 +230,10 @@ gboolean FileData::FileList::read_list_real(const gchar *dir_path, GList **files
 					flist = g_list_prepend(flist, fd);
 					if (fd->sidecar_priority && !fd->disable_grouping)
 						{
-						if (strcmp(fd->extension, ".xmp") != 0)
+						if (!file_data_is_metadata_sidecar(fd))
 							file_data_basename_hash_insert(basename_hash, fd);
 						else
-							xmp_files = g_list_append(xmp_files, fd);
+							metadata_files = g_list_append(metadata_files, fd);
 						}
 					}
 				}
@@ -239,10 +249,10 @@ gboolean FileData::FileList::read_list_real(const gchar *dir_path, GList **files
 
 	closedir(dp);
 
-	if (xmp_files)
+	if (metadata_files)
 		{
-		g_list_foreach(xmp_files,file_data_basename_hash_insert_cb,basename_hash);
-		g_list_free(xmp_files);
+		g_list_foreach(metadata_files,file_data_basename_hash_insert_cb,basename_hash);
+		g_list_free(metadata_files);
 		}
 
 	if (dirs) *dirs = dlist;
@@ -268,7 +278,7 @@ gboolean FileData::FileList::read_list_real_all(const gchar *dir_path, GList **f
 	struct dirent *dir;
 	GList *dlist = nullptr;
 	GList *flist = nullptr;
-	GList *xmp_files = nullptr;
+	GList *metadata_files = nullptr;
 	gint (*stat_func)(const gchar *path, struct stat *buf);
 	GHashTable *basename_hash = nullptr;
 
@@ -334,10 +344,10 @@ gboolean FileData::FileList::read_list_real_all(const gchar *dir_path, GList **f
 					flist = g_list_prepend(flist, fd);
 					if (fd->sidecar_priority && !fd->disable_grouping)
 						{
-						if (strcmp(fd->extension, ".xmp") != 0)
+						if (!file_data_is_metadata_sidecar(fd))
 							file_data_basename_hash_insert(basename_hash, fd);
 						else
-							xmp_files = g_list_append(xmp_files, fd);
+							metadata_files = g_list_append(metadata_files, fd);
 						}
 					}
 				}
@@ -353,10 +363,10 @@ gboolean FileData::FileList::read_list_real_all(const gchar *dir_path, GList **f
 
 	closedir(dp);
 
-	if (xmp_files)
+	if (metadata_files)
 		{
-		g_list_foreach(xmp_files,file_data_basename_hash_insert_cb,basename_hash);
-		g_list_free(xmp_files);
+		g_list_foreach(metadata_files,file_data_basename_hash_insert_cb,basename_hash);
+		g_list_free(metadata_files);
 		}
 
 	if (dirs) *dirs = dlist;

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<!-- Optional pane for the current layout; not part of the default sidebar. -->
+<gq>
+  <layout id="_current_">
+    <bar enabled="true">
+      <pane_exif id="rawtherapee" title="RawTherapee" expanded="true" show_all="false">
+        <entry key="lua.rawtherapee-status.lua" title="Profile status" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-rating.lua" title="Rating" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-label.lua" title="Color label" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-trash.lua" title="Marked for trash" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-tags.lua" title="Saved keywords" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-version.lua" title="Profile version" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-exposure.lua" title="Saved exposure compensation" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-white-balance.lua" title="Saved white balance" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-crop.lua" title="Crop enabled" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-resize.lua" title="Resize enabled" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-tools.lua" title="Explicitly enabled tools" if_set="true" editable="false"/>
+        <entry key="lua.rawtherapee-modified.lua" title="Sidecar modified" if_set="true" editable="false"/>
+      </pane_exif>
+    </bar>
+  </layout>
+</gq>

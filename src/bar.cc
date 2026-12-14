@@ -228,6 +228,7 @@ static const KnownPanes known_panes[] = {
 /* other pre-configured panes */
 #if HAVE_LUA
 	{PANE_EXIF,		"darktable",	N_("Darktable"),	nullptr},
+	{PANE_EXIF,		"rawtherapee",	N_("RawTherapee"),	nullptr},
 #endif
 	{PANE_EXIF,		"file_info",	N_("File info"),	default_config_file_info},
 	{PANE_EXIF,		"location",	N_("Location and GPS"),	default_config_location},
@@ -288,9 +289,10 @@ static void bar_expander_add_action_cb(GSimpleAction *, GVariant *parameter, gpo
 
 	const gchar *id = g_variant_get_string(parameter, nullptr);
 #if HAVE_LUA
-	if (g_str_equal(id, "darktable"))
+	if (g_str_equal(id, "darktable") || g_str_equal(id, "rawtherapee"))
 		{
-		g_autofree gchar *path = g_build_filename(gq_bindir, "darktable-sidebar.xml", nullptr);
+		g_autofree gchar *name = g_strconcat(id, "-sidebar.xml", nullptr);
+		g_autofree gchar *path = g_build_filename(gq_bindir, name, nullptr);
 		load_config_from_file(path, FALSE);
 		return;
 		}
@@ -444,12 +446,15 @@ static GtkWidget *bar_menu_add_button_new(GtkWidget *toolbar)
 	for (const KnownPanes &pane : known_panes)
 		{
 #if HAVE_LUA
-		if (g_str_equal(pane.id, "darktable"))
+		if (g_str_equal(pane.id, "darktable") || g_str_equal(pane.id, "rawtherapee"))
 			{
 			g_autofree gchar *python = g_find_program_in_path("python3");
-			g_autofree gchar *config = g_build_filename(gq_bindir, "darktable-sidebar.xml", nullptr);
-			g_autofree gchar *script = g_build_filename(gq_bindir, "darktable-status.lua", nullptr);
-			g_autofree gchar *helper = g_build_filename(gq_bindir, "darktable-info.py", nullptr);
+			g_autofree gchar *config_name = g_strconcat(pane.id, "-sidebar.xml", nullptr);
+			g_autofree gchar *script_name = g_strconcat(pane.id, "-status.lua", nullptr);
+			g_autofree gchar *helper_name = g_strconcat(pane.id, "-info.py", nullptr);
+			g_autofree gchar *config = g_build_filename(gq_bindir, config_name, nullptr);
+			g_autofree gchar *script = g_build_filename(gq_bindir, script_name, nullptr);
+			g_autofree gchar *helper = g_build_filename(gq_bindir, helper_name, nullptr);
 			if (!python || !g_file_test(config, G_FILE_TEST_IS_REGULAR) ||
 			    !g_file_test(script, G_FILE_TEST_IS_REGULAR) || !g_file_test(helper, G_FILE_TEST_IS_REGULAR)) continue;
 			}
