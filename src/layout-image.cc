@@ -223,14 +223,11 @@ void layout_image_slideshow_start(LayoutWindow *lw)
 
 	const auto slideshow_stop_func = [lw](SlideShow *){ layout_image_slideshow_stop_func(lw); };
 
-	CollectInfo *info;
-	CollectionData *cd = image_get_collection(lw->image, &info);
-
 	if (lw->vf && lw->vf->collection && layout_selection_count(lw) < 2)
 		{
 		lw->slideshow = SlideShow::start_from_collection_view(lw, nullptr, lw->vf->collection, slideshow_stop_func);
 		}
-	else if (cd && info)
+	else if (auto [cd, info] = image_get_collection(lw->image); cd && info)
 		{
 		lw->slideshow = SlideShow::start_from_collection(lw, nullptr, cd, info, slideshow_stop_func);
 		}
@@ -1473,11 +1470,11 @@ FileData *layout_image_get_fd(LayoutWindow *lw)
 	return image_get_fd(lw->image);
 }
 
-CollectionData *layout_image_get_collection(LayoutWindow *lw, CollectInfo **info)
+CollectionData *layout_image_get_collection(LayoutWindow *lw)
 {
 	if (!layout_valid(&lw)) return nullptr;
 
-	return image_get_collection(lw->image, info);
+	return image_get_collection(lw->image, false).first;
 }
 
 gint layout_image_get_index(LayoutWindow *lw)
@@ -1765,10 +1762,6 @@ static FileData *layout_get_next_sibling_dir(LayoutWindow *lw, gboolean ascendin
 
 void layout_image_next(LayoutWindow *lw)
 {
-	gint current;
-	CollectionData *cd;
-	CollectInfo *info;
-
 	if (!layout_valid(&lw)) return;
 
 	if (layout_image_slideshow_active(lw))
@@ -1796,9 +1789,7 @@ void layout_image_next(LayoutWindow *lw)
 			}
 		}
 
-	cd = image_get_collection(lw->image, &info);
-
-	if (cd && info)
+	if (auto [cd, info] = image_get_collection(lw->image); cd && info)
 		{
 		info = collection_next_by_info(cd, info);
 		if (info)
@@ -1812,31 +1803,29 @@ void layout_image_next(LayoutWindow *lw)
 		return;
 		}
 
-	current = layout_image_get_index(lw);
-
-	if (current >= 0)
+	const gint current = layout_image_get_index(lw);
+	if (current < 0)
 		{
-		if (static_cast<guint>(current) < layout_list_count(lw) - 1)
+		layout_image_set_index(lw, 0);
+		return;
+		}
+
+	if (static_cast<guint>(current) < layout_list_count(lw) - 1)
+		{
+		layout_image_set_index(lw, current + 1);
+		}
+	else if (options->auto_next_folder)
+		{
+		FileData *next_dir = layout_get_next_sibling_dir(lw, TRUE);
+		if (next_dir)
 			{
-			layout_image_set_index(lw, current + 1);
-			}
-		else if (options->auto_next_folder)
-			{
-			FileData *next_dir = layout_get_next_sibling_dir(lw, TRUE);
-			if (next_dir)
+			layout_set_path(lw, next_dir->path);
+			file_data_unref(next_dir);
+			// Select the first image in the new folder
+			gint count = layout_list_count(lw);
+			if (count > 0)
 				{
-				layout_set_path(lw, next_dir->path);
-				file_data_unref(next_dir);
-				// Select the first image in the new folder
-				gint count = layout_list_count(lw);
-				if (count > 0)
-					{
-					layout_image_set_index(lw, 0);
-					}
-				}
-			else
-				{
-				image_osd_icon(lw->image, IMAGE_OSD_LAST, -1);
+				layout_image_set_index(lw, 0);
 				}
 			}
 		else
@@ -1846,16 +1835,12 @@ void layout_image_next(LayoutWindow *lw)
 		}
 	else
 		{
-		layout_image_set_index(lw, 0);
+		image_osd_icon(lw->image, IMAGE_OSD_LAST, -1);
 		}
 }
 
 void layout_image_prev(LayoutWindow *lw)
 {
-	gint current;
-	CollectionData *cd;
-	CollectInfo *info;
-
 	if (!layout_valid(&lw)) return;
 
 	if (layout_image_slideshow_active(lw))
@@ -1886,9 +1871,7 @@ void layout_image_prev(LayoutWindow *lw)
 			}
 		}
 
-	cd = image_get_collection(lw->image, &info);
-
-	if (cd && info)
+	if (auto [cd, info] = image_get_collection(lw->image); cd && info)
 		{
 		info = collection_prev_by_info(cd, info);
 		if (info)
@@ -1902,31 +1885,29 @@ void layout_image_prev(LayoutWindow *lw)
 		return;
 		}
 
-	current = layout_image_get_index(lw);
-
-	if (current >= 0)
+	const gint current = layout_image_get_index(lw);
+	if (current < 0)
 		{
-		if (current > 0)
+		layout_image_set_index(lw, layout_list_count(lw) - 1);
+		return;
+		}
+
+	if (current > 0)
+		{
+		layout_image_set_index(lw, current - 1);
+		}
+	else if (options->auto_next_folder)
+		{
+		FileData *prev_dir = layout_get_next_sibling_dir(lw, FALSE);
+		if (prev_dir)
 			{
-			layout_image_set_index(lw, current - 1);
-			}
-		else if (options->auto_next_folder)
-			{
-			FileData *prev_dir = layout_get_next_sibling_dir(lw, FALSE);
-			if (prev_dir)
+			layout_set_path(lw, prev_dir->path);
+			file_data_unref(prev_dir);
+			// Select the last image in the previous folder
+			gint count = layout_list_count(lw);
+			if (count > 0)
 				{
-				layout_set_path(lw, prev_dir->path);
-				file_data_unref(prev_dir);
-				// Select the last image in the previous folder
-				gint count = layout_list_count(lw);
-				if (count > 0)
-					{
-					layout_image_set_index(lw, count - 1);
-					}
-				}
-			else
-				{
-				image_osd_icon(lw->image, IMAGE_OSD_FIRST, -1);
+				layout_image_set_index(lw, count - 1);
 				}
 			}
 		else
@@ -1936,24 +1917,17 @@ void layout_image_prev(LayoutWindow *lw)
 		}
 	else
 		{
-		layout_image_set_index(lw, layout_list_count(lw) - 1);
+		image_osd_icon(lw->image, IMAGE_OSD_FIRST, -1);
 		}
 }
 
 void layout_image_first(LayoutWindow *lw)
 {
-	gint current;
-	CollectionData *cd;
-	CollectInfo *info;
-
 	if (!layout_valid(&lw)) return;
 
-	cd = image_get_collection(lw->image, &info);
-
-	if (cd && info)
+	if (auto [cd, info] = image_get_collection(lw->image); cd && info)
 		{
-		CollectInfo *first_collection;
-		first_collection = collection_get_first(cd);
+		CollectInfo *first_collection = collection_get_first(cd);
 		if (first_collection != info)
 			{
 			layout_image_set_collection_real(lw, cd, first_collection, TRUE);
@@ -1961,7 +1935,7 @@ void layout_image_first(LayoutWindow *lw)
 		return;
 		}
 
-	current = layout_image_get_index(lw);
+	gint current = layout_image_get_index(lw);
 	if (current != 0 && layout_list_count(lw) > 0)
 		{
 		layout_image_set_index(lw, 0);
@@ -1970,17 +1944,11 @@ void layout_image_first(LayoutWindow *lw)
 
 void layout_image_last(LayoutWindow *lw)
 {
-	CollectionData *cd;
-	CollectInfo *info;
-
 	if (!layout_valid(&lw)) return;
 
-	cd = image_get_collection(lw->image, &info);
-
-	if (cd && info)
+	if (auto [cd, info] = image_get_collection(lw->image); cd && info)
 		{
-		CollectInfo *last_collection;
-		last_collection = collection_get_last(cd);
+		CollectInfo *last_collection = collection_get_last(cd);
 		if (last_collection != info)
 			{
 			layout_image_set_collection_real(lw, cd, last_collection, FALSE);
@@ -2751,30 +2719,24 @@ static void layout_image_maint_renamed(LayoutWindow *lw, FileData *fd)
 
 static void layout_image_maint_removed(LayoutWindow *lw, FileData *fd)
 {
-	if (fd == layout_image_get_fd(lw))
+	if (fd != layout_image_get_fd(lw)) return;
+
+	auto [cd, info] = image_get_collection(lw->image);
+	if (!cd || !info) return;
+
+	CollectInfo *next_collection = collection_next_by_info(cd, info);
+	if (!next_collection) next_collection = collection_prev_by_info(cd, info);
+
+	if (next_collection)
 		{
-		CollectionData *cd;
-		CollectInfo *info;
-
-		cd = image_get_collection(lw->image, &info);
-		if (cd && info)
-			{
-			CollectInfo *next_collection;
-
-			next_collection = collection_next_by_info(cd, info);
-			if (!next_collection) next_collection = collection_prev_by_info(cd, info);
-
-			if (next_collection)
-				{
-				layout_image_set_collection(lw, cd, next_collection);
-				return;
-				}
-			layout_image_set_fd(lw, nullptr);
-			}
-
-		/* the image will be set to the next image from the list soon,
-		   setting it to NULL here is not necessary*/
+		layout_image_set_collection(lw, cd, next_collection);
+		return;
 		}
+
+	layout_image_set_fd(lw, nullptr);
+
+	/* the image will be set to the next image from the list soon,
+	   setting it to NULL here is not necessary*/
 }
 
 

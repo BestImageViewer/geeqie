@@ -1523,7 +1523,7 @@ GList *layout_selection_list(LayoutWindow *lw)
 {
 	if (!layout_valid(&lw)) return nullptr;
 
-	if ((!lw->vf || !lw->vf->collection) && layout_image_get_collection(lw, nullptr))
+	if ((!lw->vf || !lw->vf->collection) && layout_image_get_collection(lw))
 		{
 		FileData *fd;
 
@@ -1793,7 +1793,7 @@ gboolean layout_set_collection(LayoutWindow *lw, CollectionData *cd)
 		}
 	layout_image_slideshow_stop(lw);
 	/* Pane navigation uses the displayed file list, not ImageWindow's collection mode. */
-	if (layout_image_get_collection(lw, nullptr)) layout_image_set_fd(lw, nullptr);
+	if (layout_image_get_collection(lw)) layout_image_set_fd(lw, nullptr);
 	if (!vf_set_collection(lw->vf, cd))
 		{
 		collection_unref(cd);

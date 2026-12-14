@@ -49,7 +49,7 @@ void lua_action_activate(GSimpleAction *action, GVariant *, gpointer data)
 	auto *lw = static_cast<LayoutWindow *>(data);
 	const auto *file = static_cast<const char *>(g_object_get_data(G_OBJECT(action), "lua-script"));
 	g_autoptr(FileDataList) selection = layout_selection_list(lw);
-	auto *collection = lw->vf && lw->vf->collection ? lw->vf->collection : (lw->image ? image_get_collection(lw->image, nullptr) : nullptr);
+	CollectionData *collection = (lw->vf && lw->vf->collection) ? lw->vf->collection : (lw->image ? image_get_collection(lw->image, false).first : nullptr);
 	g_autoptr(CollectionData) owned_collection = collection ? collection_ref(collection) : nullptr;
 	FileDataRef image(lw->image ? lw->image->image_fd : nullptr);
 	g_autoptr(GError) error = nullptr;
