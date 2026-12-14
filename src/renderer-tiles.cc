@@ -260,6 +260,7 @@ void rt_queue(RendererTiles *rt, gint x, gint y, gint w, gint h,
 
 gboolean rt_queue_draw_idle_cb(gpointer data);
 void rt_redraw(RendererTiles *rt, GdkRectangle rect, bool clamp, gboolean new_data);
+void rt_snapshot_scaled(void *data, GtkSnapshot *snapshot, double display_scale, bool fast_preview = false);
 
 
 void rt_present_pending(RendererTiles *rt)
@@ -1584,6 +1585,17 @@ gboolean rt_queue_draw_idle_cb(gpointer data)
 	if (first_pass && g_queue_is_empty(&rt->draw_queue))
 		{
 		rt->awaiting_image = false;
+		if (fast && pr->post_process_slow && !g_queue_is_empty(&rt->draw_queue_2pass))
+			{
+			// Capture the complete uncorrected frame before the second pass
+			// modifies any tiles, even if GTK has not taken a snapshot yet.
+			auto *native = gtk_widget_get_native(GTK_WIDGET(pr));
+			auto *surface = native ? gtk_native_get_surface(native) : nullptr;
+			auto *preview = gtk_snapshot_new();
+			rt_snapshot_scaled(rt, preview, surface ? gdk_surface_get_scale(surface) : 1.0, true);
+			if (auto *node = gtk_snapshot_free_to_node(preview)) gsk_render_node_unref(node);
+			rt->preserve_image = rt->image_node != nullptr;
+			}
 		/* Present the fast preview before refining it in the second pass. */
 		rt_present_pending(rt);
 		}
@@ -2001,7 +2013,7 @@ GdkTexture *rt_composite_texture(RendererTiles *rt)
 	return rt->composite_texture;
 }
 
-void rt_snapshot_scaled(void *data, GtkSnapshot *snapshot, double display_scale)
+void rt_snapshot_scaled(void *data, GtkSnapshot *snapshot, double display_scale, bool fast_preview)
 {
 	auto rt = static_cast<RendererTiles *>(data);
 	if (rt->source_texture && !rt_texture_scaling_available(rt))
@@ -2016,11 +2028,12 @@ void rt_snapshot_scaled(void *data, GtkSnapshot *snapshot, double display_scale)
 
 	graphene_rect_t bounds;
 	const bool waiting_for_pixels = rt->image_node && rt->pr->loading && !rt->pr->pixbuf;
-	const bool pending_color_pass = rt->pr->post_process_slow && !rt->pr->loading && !g_queue_is_empty(&rt->draw_queue_2pass);
+	const bool pending_color_pass = !fast_preview && rt->pr->post_process_slow && !rt->pr->loading && !g_queue_is_empty(&rt->draw_queue_2pass);
 	if (waiting_for_pixels || (!rt_texture_scaling_available(rt) && rt->preserve_image &&
 	    (rt->awaiting_image || !g_queue_is_empty(&rt->draw_queue) || pending_color_pass)))
 		{
-		// Retain complete frames through both passes of slow color correction.
+		// Retain the old frame until its replacement is complete, or the fast
+		// preview while the second pass applies color correction.
 		if (!waiting_for_pixels && !rt->preserve_preview_geometry &&
 		    rt->pr->zoom == 0.0 && rt->preview_width > 0 && rt->preview_height > 0)
 			{

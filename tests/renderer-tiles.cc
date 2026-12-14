@@ -217,8 +217,9 @@ TEST(RendererTilesTexture, PostProcessingRebuildsQueuedSourceTexture)
 		}
 	EXPECT_GT(corrected_tiles, 1U);
 
-	// A cached next image can have a different aspect ratio. Its queued color
-	// pass must not resize and display the previous image's retained frame.
+	// A cached next image can have a different aspect ratio. Single-pass
+	// rendering retains the old image; two-pass rendering presents the new
+	// uncorrected image and retains that complete preview during correction.
 	g_autoptr(GdkPixbuf) next = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 128, 48);
 	gdk_pixbuf_fill(next, 0xff4020ff);
 	pr->zoom_expand = TRUE;
@@ -232,16 +233,21 @@ TEST(RendererTilesTexture, PostProcessingRebuildsQueuedSourceTexture)
 		ASSERT_TRUE(finish());
 		ASSERT_NO_FATAL_FAILURE(check_frame(0x2040ffU));
 		const auto previous = snapshot_frame();
+		guint corrections = 0;
 		pixbuf_renderer_set_post_process_func(pr,
-			[&](PixbufRenderer *, GdkPixbuf **, gint, gint, gint, gint)
+			[&](PixbufRenderer *, GdkPixbuf **tile, gint, gint, gint, gint)
 				{
-				EXPECT_EQ(snapshot_frame(), previous);
+				if (two_pass) check_frame(0xff4020U);
+				else EXPECT_EQ(snapshot_frame(), previous);
+				++corrections;
+				gdk_pixbuf_fill(*tile, 0x20ff40ff);
 				}, TRUE);
 		pixbuf_renderer_set_pixbuf(pr, next, 0.0);
 		// Retain the original composition without resizing it to the new aspect ratio.
 		EXPECT_EQ(snapshot_frame(), previous);
 		ASSERT_TRUE(finish());
-		ASSERT_NO_FATAL_FAILURE(check_frame(0xff4020U));
+		EXPECT_GT(corrections, 1U);
+		ASSERT_NO_FATAL_FAILURE(check_frame(0x20ff40U));
 		pixbuf_renderer_set_post_process_func(pr, nullptr, FALSE);
 		}
 
