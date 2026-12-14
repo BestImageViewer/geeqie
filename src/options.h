@@ -238,6 +238,7 @@ struct ConfOptions
 		GqSize size;
 		gint memory_cache_size; /**< Shared file-pane thumbnail budget in MiB. Visible thumbnails are protected. */
 		gboolean enable_caching;
+		gboolean background_generation; /**< Generate remaining file-pane thumbnails when disk caching is enabled. */
 		gboolean cache_into_dirs;
 		gchar *cache_dir;
 		gboolean spec_standard;

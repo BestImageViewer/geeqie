@@ -341,6 +341,7 @@
     "src/rcfile.cc::write_global_attributes::thumbnails.max_height": "global.thumbnails.size.height",
     "src/rcfile.cc::write_global_attributes::thumbnails.max_width": "global.thumbnails.size.width",
     "src/rcfile.cc::write_global_attributes::thumbnails.memory_cache_size": "global.thumbnails.memory_cache_size",
+    "src/rcfile.cc::write_global_attributes::thumbnails.background_generation": "global.thumbnails.background_generation",
     "src/rcfile.cc::write_global_attributes::thumbnails.quality": "global.thumbnails.quality",
     "src/rcfile.cc::write_global_attributes::thumbnails.spec_standard": "global.thumbnails.spec_standard",
     "src/rcfile.cc::write_global_attributes::thumbnails.use_color_management": "global.thumbnails.use_color_management",

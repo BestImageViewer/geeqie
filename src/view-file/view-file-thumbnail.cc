@@ -26,6 +26,10 @@ struct ViewFileThumbnails
 	std::vector<FileData *> queue;
 	std::unordered_set<FileData *> visible;
 	size_t next = 0;
+	size_t background_next = 0;
+	std::unordered_set<FileData *> attempted;
+	gint request_width = 0;
+	gint request_height = 0;
 	bool model_dirty = false;
 	guint idle_id = 0;
 	gulong map_handler = 0;
@@ -126,6 +130,16 @@ void update_range(ViewFile *vf)
 	state.queue.clear();
 	state.visible.clear();
 	state.next = 0;
+	gint width;
+	gint height;
+	vf_thumb_request_size(vf, width, height);
+	if (width != state.request_width || height != state.request_height)
+		{
+		state.request_width = width;
+		state.request_height = height;
+		state.background_next = 0;
+		state.attempted.clear();
+		}
 	if (!gtk_widget_get_mapped(vf->listview) ||
 	    (vf->type == FILEVIEW_LIST && !VFLIST(vf)->thumbs_enabled)) return;
 	const auto visible = vf->type == FILEVIEW_ICON ? vficon_thumb_visible(vf) : vflist_thumb_visible(vf);
@@ -144,7 +158,7 @@ void update_range(ViewFile *vf)
 		}
 	if (first == state.rows.size()) return;
 	// Prefetch one viewport on either side, nearest files first. Never walk the
-	// whole directory looking for uncached thumbnails after finishing this queue.
+	// whole directory here; optional background work uses its own persistent cursor.
 	const size_t nearby = last - first + 1;
 	for (size_t offset = 1; offset <= nearby; ++offset)
 		{
@@ -244,6 +258,8 @@ void vf_thumbnail_rebuild(ViewFile *vf)
 	if (!vf->thumbnails) return;
 	auto &state = *vf->thumbnails;
 	state.model_dirty = false;
+	state.background_next = 0;
+	state.attempted.clear();
 	state.queue.clear();
 	state.visible.clear();
 	state.rows.clear();
@@ -292,6 +308,21 @@ FileData *vf_thumbnail_next(ViewFile *vf)
 		touch(fd);
 		}
 	trim();
+	// Use only one spare loader for background work, after all foreground loads.
+	// A persistent cursor and attempted set prevent retries after memory eviction
+	// or decoding failures. Scrolling rebuilds only the foreground queue.
+	if (options->thumbnails.background_generation && options->thumbnails.enable_caching &&
+	    gtk_widget_get_mapped(vf->listview) && !state.visible.empty() && state.loads.empty())
+		{
+		while (state.background_next < state.rows.size())
+			{
+			auto *fd = static_cast<FileData *>(state.rows[state.background_next++]);
+			if (state.attempted.count(fd)) continue;
+			// A resident thumbnail may have been loaded with disk caching disabled.
+			// Run the cache-aware loader once to ensure it is saved on disk too.
+			return fd;
+			}
+		}
 	return nullptr;
 }
 
@@ -308,6 +339,7 @@ void vf_thumbnail_load_started(ViewFile *vf, ThumbLoader *tl, FileData *fd)
 {
 	if (!vf->thumbnails) return;
 	vf->thumbnails->loads.emplace_back(tl, fd);
+	vf->thumbnails->attempted.insert(fd);
 }
 
 FileData *vf_thumbnail_load_finished(ViewFile *vf, ThumbLoader *tl)

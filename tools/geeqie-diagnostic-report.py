@@ -80,6 +80,7 @@ PREFERENCES = (
     'thumbnails.size.width',
     'thumbnails.size.height',
     'thumbnails.memory_cache_size',
+    'thumbnails.background_generation',
     'thumbnails.enable_caching',
     'thumbnails.cache_into_dirs',
     'thumbnails.spec_standard',

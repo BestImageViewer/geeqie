@@ -372,6 +372,7 @@ std::string diagnostic_report_create(const LayoutWindow *layout, bool include_ge
 		out << "thumbnails.size.width=" << static_cast<long long>(options->thumbnails.size.width) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "thumbnails.size.height=" << static_cast<long long>(options->thumbnails.size.height) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "thumbnails.memory_cache_size=" << static_cast<long long>(options->thumbnails.memory_cache_size) << '\n'; // NOTRANSLATE: Diagnostic field.
+		out << "thumbnails.background_generation=" << static_cast<long long>(options->thumbnails.background_generation) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "thumbnails.enable_caching=" << static_cast<long long>(options->thumbnails.enable_caching) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "thumbnails.cache_into_dirs=" << static_cast<long long>(options->thumbnails.cache_into_dirs) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "thumbnails.spec_standard=" << static_cast<long long>(options->thumbnails.spec_standard) << '\n'; // NOTRANSLATE: Diagnostic field.

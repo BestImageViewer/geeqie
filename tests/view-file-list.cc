@@ -1393,6 +1393,9 @@ protected:
 	{
 		RevealFile::SetUp();
 		if (!vf) return;
+		saved_background = options->thumbnails.background_generation;
+		saved_caching = options->thumbnails.enable_caching;
+		options->thumbnails.background_generation = FALSE;
 		saved_budget = options->thumbnails.memory_cache_size;
 		options->thumbnails.memory_cache_size = 1;
 		if (vf->type == FILEVIEW_LIST) vf_thumb_set(vf, TRUE);
@@ -1413,10 +1416,17 @@ protected:
 			g_autofree gchar *empty = g_build_filename(directory, "empty", nullptr);
 			g_rmdir(empty);
 			}
-		if (vf) options->thumbnails.memory_cache_size = saved_budget;
+		if (vf)
+			{
+			options->thumbnails.memory_cache_size = saved_budget;
+			options->thumbnails.background_generation = saved_background;
+			options->thumbnails.enable_caching = saved_caching;
+			}
 		RevealFile::TearDown();
 	}
 
+	gboolean saved_background = FALSE;
+	gboolean saved_caching = FALSE;
 	gint saved_budget = 0;
 	GtkWidget *extra_window = nullptr;
 };
@@ -1446,8 +1456,66 @@ TEST_P(ThumbnailWorkingSet, LoadsOnlyNearbyFilesAndResumesAfterScrolling)
 	EXPECT_NE(vf_index_get_data(vf, 0)->thumb_pixbuf, nullptr);
 }
 
+TEST_P(ThumbnailWorkingSet, BackgroundGenerationCachesTheRestAndDoesNotRetryEvictedFiles)
+{
+	// Use a new image rather than overwriting a source that may already be loading.
+	// Small fixture images are deliberately not saved by the standard disk cache.
+	g_autofree gchar *large = g_build_filename(directory, "999.png", nullptr);
+	struct Cleanup
+	{
+		const gchar *path;
+		~Cleanup() { g_unlink(path); }
+	} cleanup{large};
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 512, 512);
+	gdk_pixbuf_fill(pixels, 0xff0000ff);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, large, "png", nullptr, nullptr));
+	vf_refresh(vf);
+	options->thumbnails.background_generation = TRUE;
+	options->thumbnails.enable_caching = TRUE;
+	vf_thumb_update(vf);
+	const gint64 deadline = g_get_monotonic_time() + 10 * G_TIME_SPAN_SECOND;
+	do { settle(); } while (vf->thumbs_running && g_get_monotonic_time() < deadline);
+	ASSERT_FALSE(vf->thumbs_running);
+	auto last = FileData::new_simple(large);
+	ASSERT_GE(vf_index_by_fd(vf, last), 0);
+	g_autofree gchar *cached = cache_find_location(CacheType::THUMB, last->path);
+	if (options->thumbnails.spec_standard)
+		{
+		g_autofree gchar *uri = g_filename_to_uri(last->path, nullptr, nullptr);
+		g_autofree gchar *hash = g_compute_checksum_for_string(G_CHECKSUM_MD5,
+		    options->thumbnails.cache_into_dirs ? filename_from_path(uri) : uri, -1);
+		g_autofree gchar *name = g_strconcat(hash, ".png", nullptr);
+		g_free(cached);
+		cached = options->thumbnails.cache_into_dirs ?
+		    g_build_filename(directory, THUMB_FOLDER_LOCAL, THUMB_FOLDER_NORMAL, name, nullptr) :
+		    g_build_filename(get_thumbnails_standard_cache_dir(), THUMB_FOLDER_NORMAL, name, nullptr);
+		}
+	ASSERT_NE(cached, nullptr);
+	EXPECT_TRUE(g_file_test(cached, G_FILE_TEST_IS_REGULAR)) << cached;
+	// Simulate eviction after a complete pass. Revisiting the same viewport must
+	// not cause another background load of the off-screen file.
+	g_clear_object(&last->thumb_pixbuf);
+	vf_set_thumb_fd(vf, last);
+	vf_thumbnail_schedule(vf);
+	settle();
+	EXPECT_EQ(last->thumb_pixbuf, nullptr);
+	EXPECT_FALSE(vf->thumbs_running);
+}
+
+TEST_P(ThumbnailWorkingSet, BackgroundGenerationRequiresDiskCaching)
+{
+	options->thumbnails.background_generation = TRUE;
+	options->thumbnails.enable_caching = FALSE;
+	vf_thumb_update(vf);
+	settle();
+	EXPECT_EQ(vf_index_get_data(vf, 149)->thumb_pixbuf, nullptr);
+	EXPECT_FALSE(vf->thumbs_running);
+}
+
 TEST_P(ThumbnailWorkingSet, ChangingToEmptyFolderDiscardsTheOldQueue)
 {
+	options->thumbnails.background_generation = TRUE;
+	options->thumbnails.enable_caching = TRUE;
 	g_autofree gchar *empty = g_build_filename(directory, "empty", nullptr);
 	ASSERT_EQ(g_mkdir(empty, 0700), 0);
 	vf_scroll_to_file(vf, vf_index_get_data(vf, 120));

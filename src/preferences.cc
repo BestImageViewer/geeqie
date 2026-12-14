@@ -509,7 +509,9 @@ static void config_window_apply(const ConfOptions *c_options)
 		refresh = TRUE;
 		}
 	gchar *cache_dir = options->thumbnails.cache_dir;
-	if (options->thumbnails.memory_cache_size != c_options->thumbnails.memory_cache_size) refresh = TRUE;
+	if (options->thumbnails.memory_cache_size != c_options->thumbnails.memory_cache_size ||
+	    options->thumbnails.background_generation != c_options->thumbnails.background_generation ||
+	    options->thumbnails.enable_caching != c_options->thumbnails.enable_caching) refresh = TRUE;
 	options->thumbnails = c_options->thumbnails;
 	options->thumbnails.cache_dir = cache_dir;
 	if (gtk_check_button_get_active(GTK_CHECK_BUTTON(thumbnail_cache_default_button)))
@@ -2179,6 +2181,10 @@ static void config_tab_general(GtkWidget *notebook, ConfOptions *c_options)
 
 	subgroup = pref_box_new(group, FALSE, GTK_ORIENTATION_VERTICAL, PREF_PAD_GAP);
 	pref_checkbox_link_sensitivity(ct_button, subgroup);
+
+	button = pref_checkbox_new_int(subgroup, _("Generate remaining folder thumbnails in the background"),
+	                               options->thumbnails.background_generation, &c_options->thumbnails.background_generation);
+	gtk_widget_set_tooltip_text(button, _("Prepare thumbnails in the disk cache after visible and nearby files.\nThe thumbnail memory limit still applies."));
 
 	c_options->thumbnails.spec_standard = options->thumbnails.spec_standard;
 	c_options->thumbnails.cache_into_dirs = options->thumbnails.cache_into_dirs;

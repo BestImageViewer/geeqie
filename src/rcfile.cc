@@ -529,6 +529,7 @@ static void write_global_attributes(const ConfOptions *options, RcString &rc)
 	WRITE_NL(); WRITE_INT(*options, thumbnails.memory_cache_size);
 	WRITE_NL(); WRITE_INT_FULL("thumbnails.max_height", options->thumbnails.size.height);
 	WRITE_NL(); WRITE_BOOL(*options, thumbnails.enable_caching);
+	WRITE_NL(); WRITE_BOOL(*options, thumbnails.background_generation);
 	WRITE_NL(); WRITE_BOOL(*options, thumbnails.cache_into_dirs);
 	WRITE_NL(); WRITE_CHAR(*options, thumbnails.cache_dir);
 	WRITE_NL(); WRITE_BOOL(*options, thumbnails.spec_standard);
@@ -1035,6 +1036,7 @@ static gboolean load_global_params(const gchar **attribute_names, const gchar **
 		if (READ_INT_CLAMP_FULL("thumbnails.max_height", options->thumbnails.size.height, 16, 512)) continue;
 
 		if (READ_BOOL(*options, thumbnails.enable_caching)) continue;
+		if (READ_BOOL(*options, thumbnails.background_generation)) continue;
 		if (READ_BOOL(*options, thumbnails.cache_into_dirs)) continue;
 		if (READ_CHAR(*options, thumbnails.cache_dir)) continue;
 		if (READ_BOOL(*options, thumbnails.spec_standard)) continue;
