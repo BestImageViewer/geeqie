@@ -99,6 +99,11 @@
         <para>Click a position in the overview to center that part of the image in the image pane. Press and hold the primary mouse button in the overview, then move the pointer to pan directly to another part of the image.</para>
         <para>The overview remains visible while it is being used and hides automatically after a short period without zooming or scrolling. It is not displayed when the complete image fits inside the image pane.</para>
       </section>
+      <section id="ImageLoupe">
+        <title>Loupe</title>
+        <para>Choose <emphasis>Toggle loupe</emphasis> from the image context menu or the View menu to inspect detail near the pointer without changing the main image zoom. The loupe displays original image pixels at 2:1 magnification, including on scaled displays, with the current orientation and color correction.</para>
+        <para>The loupe follows the pointer and hides when the pointer leaves the image. Toggle it again to turn it off. It is also available in image windows and fullscreen. A keyboard shortcut can be assigned in Preferences → Keyboard. The loupe is not available for stereo images or Pan view.</para>
+      </section>
       <section id="SmoothScroll">
         <title>Smooth Scroll</title>
         <para>To start the smooth scroll function hold down the Control key and click the left mouse button. An icon will appear at the location of the mouse pointer, the mouse can then be positioned to pan the image. The image will pan in the direction of the mouse pointer relative to the icon. The pan speed will increase in proportion to the distance that the pointer is from the center of the icon. To end the smooth scroll function click the left mouse button within the image pane.</para>

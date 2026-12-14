@@ -3,6 +3,19 @@
 static const ActionDef image_actions[] =
 {
 		{
+		"win.image-win-loupe",
+		nullptr,
+		N_("Toggle loupe"),
+		view_loupe_cb,
+		nullptr,
+		ActionStateType::NONE,
+		FALSE,
+		nullptr,
+		0,
+		nullptr,
+		},
+
+		{
 		"win.image-win-focus-image",
 		nullptr,
 		N_("Focus image"),

@@ -793,6 +793,10 @@
           </item>
         </submenu>
         <item>
+          <attribute name="action">win.main-win-loupe</attribute>
+          <attribute name="label" translatable="yes">Toggle loupe</attribute>
+        </item>
+        <item>
           <attribute name="action">win.main-win-zoom-in</attribute>
           <attribute name="label" translatable="yes">Zoom _in</attribute>
         </item>

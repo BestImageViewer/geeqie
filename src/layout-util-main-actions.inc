@@ -72,6 +72,19 @@ static const gchar *const similarity_algorithm_targets[] =
 const ActionDef main_actions[] =
 {
 		{
+		"win.main-win-loupe",
+		nullptr,
+		N_("Toggle loupe"),
+		layout_menu_loupe_cb,
+		nullptr,
+		ActionStateType::NONE,
+		FALSE,
+		nullptr,
+		0,
+		nullptr,
+		},
+
+		{
 		"win.main-win-similarity-algorithm",
 		nullptr,
 		N_("Select similarity algorithm"),

@@ -1322,6 +1322,35 @@ GtkWindow *window_with_action(const char *name)
 	return nullptr;
 }
 
+TEST_F(PartialLayoutConfig, LoupeActionWorksInMainAndImageFullscreenWindows)
+{
+	ASSERT_TRUE(gtk_widget_activate_action(layout->window, "win.main-win-loupe", nullptr));
+	EXPECT_TRUE(PIXBUF_RENDERER(layout->image->pr)->loupe_enabled);
+	layout_image_full_screen_start(layout);
+	ASSERT_NE(layout->full_screen, nullptr);
+	EXPECT_TRUE(PIXBUF_RENDERER(layout->image->pr)->loupe_enabled);
+	ASSERT_TRUE(gtk_widget_activate_action(layout->full_screen->window, "win.main-win-loupe", nullptr));
+	layout_image_full_screen_stop(layout);
+	EXPECT_FALSE(PIXBUF_RENDERER(layout->image->pr)->loupe_enabled);
+
+	const std::string path = std::string(directory) + "/loupe.png";
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 32, 32);
+	gdk_pixbuf_fill(pixels, 0x336699ff);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, path.c_str(), "png", nullptr, nullptr));
+	auto fd = FileData::new_simple(path.c_str());
+	view_window_new(fd);
+	auto *view = window_with_action("image-win-loupe");
+	ASSERT_NE(view, nullptr);
+	ASSERT_TRUE(gtk_widget_activate_action(GTK_WIDGET(view), "win.image-win-loupe", nullptr));
+	// The standalone action must not change the main window's image.
+	EXPECT_FALSE(PIXBUF_RENDERER(layout->image->pr)->loupe_enabled);
+	ASSERT_TRUE(gtk_widget_activate_action(GTK_WIDGET(view), "win.image-win-fullscreen", nullptr));
+	ASSERT_TRUE(gtk_widget_activate_action(GTK_WIDGET(view), "win.image-win-loupe", nullptr));
+	ASSERT_TRUE(gtk_widget_activate_action(GTK_WIDGET(view), "win.image-win-escape", nullptr));
+	gtk_window_close(view);
+	g_unlink(path.c_str());
+}
+
 TEST_F(PartialLayoutConfig, EscapeLeavesFullscreenAfterGoingToDirectoryFromImageWindow)
 {
 	const std::string path = std::string(directory) + "/exported.jpg";

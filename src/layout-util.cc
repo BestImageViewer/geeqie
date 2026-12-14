@@ -1025,6 +1025,13 @@ static void layout_menu_open_with_cb(GSimpleAction *, GVariant *, gpointer)
 		}
 }
 
+static void layout_menu_loupe_cb(GSimpleAction *, GVariant *, gpointer data)
+{
+	auto *lw = static_cast<LayoutWindow *>(data);
+	auto *pr = PIXBUF_RENDERER(lw->image->pr);
+	pixbuf_renderer_set_loupe(pr, !pr->loupe_enabled);
+}
+
 static void layout_menu_open_displayed_item_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto *lw = static_cast<LayoutWindow *>(data);

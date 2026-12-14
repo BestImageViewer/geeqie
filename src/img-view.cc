@@ -758,6 +758,13 @@ static void view_alter_cb(GSimpleAction *, GVariant *, gpointer data)
 	image_alter_orientation(vw->imd, vw->imd->image_fd, type);
 }
 
+static void view_loupe_cb(GSimpleAction *, GVariant *, gpointer data)
+{
+	auto *vw = static_cast<ViewWindow *>(data);
+	auto *pr = PIXBUF_RENDERER(view_window_active_image(vw)->pr);
+	pixbuf_renderer_set_loupe(pr, !pr->loupe_enabled);
+}
+
 static void view_zoom_fit_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto vw = static_cast<ViewWindow *>(data);

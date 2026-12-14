@@ -192,6 +192,76 @@ GType pixbuf_renderer_get_type()
 	return pixbuf_renderer_type;
 }
 
+GdkPixbuf *pixbuf_renderer_get_loupe_region(PixbufRenderer *pr, GdkRectangle area)
+{
+	g_return_val_if_fail(IS_PIXBUF_RENDERER(pr), nullptr);
+	if (!pr->pixbuf || pr->source_tiles_enabled || pr->stereo_mode ||
+	    area.x < 0 || area.y < 0 || area.width <= 0 || area.height <= 0 ||
+	    area.width > pr->image_width || area.height > pr->image_height ||
+	    area.x > pr->image_width - area.width || area.y > pr->image_height - area.height)
+		{
+		return nullptr;
+		}
+
+	const auto source = pr_tile_region_map_orientation(pr->orientation, area, pr->image_width, pr->image_height);
+	g_autoptr(GdkPixbuf) region = gdk_pixbuf_new_subpixbuf(pr->pixbuf, source.x, source.y, source.width, source.height);
+	g_autoptr(GdkPixbuf) copy = gdk_pixbuf_copy(region);
+	g_autofree gchar *orientation = g_strdup_printf("%d", pr->orientation);
+	gdk_pixbuf_remove_option(copy, "orientation");
+	gdk_pixbuf_set_option(copy, "orientation", orientation);
+	g_autoptr(GdkPixbuf) result = gdk_pixbuf_apply_embedded_orientation(copy);
+	if (pr->func_post_process)
+		{
+		pr->func_post_process(pr, &result, 0, 0, area.width, area.height);
+		}
+	return g_steal_pointer(&result);
+}
+
+void pixbuf_renderer_set_loupe(PixbufRenderer *pr, gboolean enabled)
+{
+	g_return_if_fail(IS_PIXBUF_RENDERER(pr));
+	pr->loupe_enabled = enabled;
+	gtk_widget_queue_draw(GTK_WIDGET(pr));
+}
+
+static void pr_loupe_snapshot(PixbufRenderer *pr, GtkSnapshot *snapshot)
+{
+	if (!pr->loupe_enabled || pr->mouse.x < 0 || pr->mouse.y < 0) return;
+	GqPoint pixel;
+	if (!pixbuf_renderer_get_mouse_position(pr, pixel) || pixel.x < 0 || pixel.y < 0) return;
+
+	// Copy only the small source region, never the fitted preview or the entire image.
+	const gint size = std::min({240, pr->window_width - 8, pr->window_height - 8});
+	if (size < 32) return;
+	const double magnification = 2.0 / pixbuf_renderer_get_display_scale(pr);
+	const gint width = std::min(static_cast<gint>(size / magnification), pr->image_width);
+	const gint height = std::min(static_cast<gint>(size / magnification), pr->image_height);
+	const GdkRectangle area{std::clamp(pixel.x - width / 2, 0, pr->image_width - width),
+	                        std::clamp(pixel.y - height / 2, 0, pr->image_height - height), width, height};
+	g_autoptr(GdkPixbuf) region = pixbuf_renderer_get_loupe_region(pr, area);
+	if (!region) return;
+
+	const gint lens_width = width * magnification;
+	const gint lens_height = height * magnification;
+	const gint x = std::clamp(pr->mouse.x + lens_width + 24 < pr->window_width ? pr->mouse.x + 24 : pr->mouse.x - lens_width - 24,
+	                          4, pr->window_width - lens_width - 4);
+	const gint y = std::clamp(pr->mouse.y + lens_height + 24 < pr->window_height ? pr->mouse.y + 24 : pr->mouse.y - lens_height - 24,
+	                          4, pr->window_height - lens_height - 4);
+	graphene_rect_t border;
+	graphene_rect_init(&border, x - 2, y - 2, lens_width + 4, lens_height + 4);
+	const GdkRGBA black{0, 0, 0, 1};
+	const GdkRGBA white{1, 1, 1, 1};
+	gtk_snapshot_append_color(snapshot, &black, &border);
+	graphene_rect_init(&border, x - 1, y - 1, lens_width + 2, lens_height + 2);
+	gtk_snapshot_append_color(snapshot, &white, &border);
+	graphene_rect_t bounds;
+	graphene_rect_init(&bounds, x, y, lens_width, lens_height);
+	// Composite transparent pixels over a solid background.
+	gtk_snapshot_append_color(snapshot, &black, &bounds);
+	g_autoptr(GdkTexture) texture = pixbuf_to_texture(region);
+	gtk_snapshot_append_texture(snapshot, texture, &bounds);
+}
+
 static void pixbuf_renderer_snapshot(GtkWidget *widget, GtkSnapshot *snapshot)
 {
 	auto *pr = PIXBUF_RENDERER(widget);
@@ -200,6 +270,7 @@ static void pixbuf_renderer_snapshot(GtkWidget *widget, GtkSnapshot *snapshot)
 	gtk_snapshot_push_clip(snapshot, &bounds);
 	if (pr->renderer) pr->renderer->snapshot(pr->renderer, snapshot);
 	if (pr->renderer2) pr->renderer2->snapshot(pr->renderer2, snapshot);
+	pr_loupe_snapshot(pr, snapshot);
 	gtk_snapshot_pop(snapshot);
 }
 
@@ -2278,6 +2349,7 @@ static gboolean pr_mouse_motion_cb(GtkEventControllerMotion *controller, double 
 
 	pr->mouse.x = x;
 	pr->mouse.y = y;
+	if (pr->loupe_enabled) gtk_widget_queue_draw(widget);
 	pr_update_pixel_signal(pr);
 	if (pr->birdseye_drag)
 		{
@@ -2347,6 +2419,7 @@ static void pr_leave_notify_cb(GtkEventControllerMotion *controller, gpointer)
 
 	pr = PIXBUF_RENDERER(widget);
 	pr->mouse = { -1, -1 };
+	if (pr->loupe_enabled) gtk_widget_queue_draw(widget);
 
 	pr_update_pixel_signal(pr);
 }
@@ -2874,6 +2947,7 @@ void pixbuf_renderer_move(PixbufRenderer *pr, PixbufRenderer *source)
 	pr->norm_center_x = source->norm_center_x;
 	pr->norm_center_y = source->norm_center_y;
 	pr->mouse = source->mouse;
+	pr->loupe_enabled = source->loupe_enabled;
 
 	const ScrollReset scroll_reset = pr->scroll_reset;
 	pr->scroll_reset = ScrollReset::NOCHANGE;
@@ -2932,6 +3006,7 @@ void pixbuf_renderer_copy(PixbufRenderer *pr, PixbufRenderer *source)
 	pr->norm_center_x = source->norm_center_x;
 	pr->norm_center_y = source->norm_center_y;
 	pr->mouse = source->mouse;
+	pr->loupe_enabled = source->loupe_enabled;
 
 	const ScrollReset scroll_reset = pr->scroll_reset;
 	pr->scroll_reset = ScrollReset::NOCHANGE;

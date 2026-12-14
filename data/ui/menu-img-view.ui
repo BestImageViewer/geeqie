@@ -9,6 +9,10 @@
     </section>
     <section>
       <item>
+        <attribute name="action">win.image-win-loupe</attribute>
+        <attribute name="label" translatable="yes">Toggle loupe</attribute>
+      </item>
+      <item>
         <attribute name="action">win.image-win-zoom-in</attribute>
         <attribute name="label" translatable="yes">Zoom in</attribute>
       </item>

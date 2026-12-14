@@ -292,6 +292,7 @@ struct PixbufRenderer
 	gint birdseye_width;
 	gint birdseye_height;
 	gboolean birdseye_drag;
+	gboolean loupe_enabled;
 
 	gint orientation;
 
@@ -368,6 +369,14 @@ void pixbuf_renderer_set_pixbuf_lazy(PixbufRenderer *pr, GdkPixbuf *pixbuf, gdou
  * Add a reference for independent lifetime, and account for progressive updates.
  */
 GdkPixbuf *pixbuf_renderer_get_pixbuf(PixbufRenderer *pr);
+
+void pixbuf_renderer_set_loupe(PixbufRenderer *pr, gboolean enabled);
+/** @brief Return an owned, oriented and color-corrected copy of an image region.
+ * @param pr Image renderer.
+ * @param area Region in oriented image coordinates, entirely within the image.
+ * @return Newly allocated pixbuf, or nullptr if the region is unavailable.
+ */
+GdkPixbuf *pixbuf_renderer_get_loupe_region(PixbufRenderer *pr, GdkRectangle area);
 
 void pixbuf_renderer_set_orientation(PixbufRenderer *pr, gint orientation);
 

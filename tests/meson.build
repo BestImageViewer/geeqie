@@ -32,6 +32,7 @@ unit_test_sources = files(
 'history-list.cc',
 'histogram.cc',
 'image-click.cc',
+'image-loupe.cc',
 'image-load.cc',
 'image-load-ora.cc',
 'image.cc',
