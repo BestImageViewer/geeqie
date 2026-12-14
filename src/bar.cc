@@ -32,6 +32,7 @@
 #include "intl.h"
 #include "layout.h"
 #include "main-defines.h"
+#include "main.h"
 #include "menu.h"
 #include "metadata.h"
 #include "rcfile.h"
@@ -225,6 +226,9 @@ static const KnownPanes known_panes[] = {
 	{PANE_COMMENT,		"headline",	N_("Headline"),		default_config_headline},
 	{PANE_EXIF,		"exif",		N_("Exif"),		default_config_exif},
 /* other pre-configured panes */
+#if HAVE_LUA
+	{PANE_EXIF,		"darktable",	N_("Darktable"),	nullptr},
+#endif
 	{PANE_EXIF,		"file_info",	N_("File info"),	default_config_file_info},
 	{PANE_EXIF,		"location",	N_("Location and GPS"),	default_config_location},
 	{PANE_EXIF,		"copyright",	N_("Copyright"),	default_config_copyright},
@@ -283,6 +287,14 @@ static void bar_expander_add_action_cb(GSimpleAction *, GVariant *parameter, gpo
 	if (!parameter) return;
 
 	const gchar *id = g_variant_get_string(parameter, nullptr);
+#if HAVE_LUA
+	if (g_str_equal(id, "darktable"))
+		{
+		g_autofree gchar *path = g_build_filename(gq_bindir, "darktable-sidebar.xml", nullptr);
+		load_config_from_file(path, FALSE);
+		return;
+		}
+#endif
 	if (g_str_equal(id, "metadata_key"))
 		{
 		struct MetadataPaneDialog
@@ -431,6 +443,17 @@ static GtkWidget *bar_menu_add_button_new(GtkWidget *toolbar)
 
 	for (const KnownPanes &pane : known_panes)
 		{
+#if HAVE_LUA
+		if (g_str_equal(pane.id, "darktable"))
+			{
+			g_autofree gchar *python = g_find_program_in_path("python3");
+			g_autofree gchar *config = g_build_filename(gq_bindir, "darktable-sidebar.xml", nullptr);
+			g_autofree gchar *script = g_build_filename(gq_bindir, "darktable-status.lua", nullptr);
+			g_autofree gchar *helper = g_build_filename(gq_bindir, "darktable-info.py", nullptr);
+			if (!python || !g_file_test(config, G_FILE_TEST_IS_REGULAR) ||
+			    !g_file_test(script, G_FILE_TEST_IS_REGULAR) || !g_file_test(helper, G_FILE_TEST_IS_REGULAR)) continue;
+			}
+#endif
 		g_autoptr(GMenuItem) item = g_menu_item_new(_(pane.title), nullptr);
 		g_menu_item_set_action_and_target_value(item, "bar.add-pane", g_variant_new_string(pane.id));
 		g_menu_append_item(menu_model, item);

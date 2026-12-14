@@ -638,6 +638,7 @@ endif
 
 # Generate css, icons and ui files
 subdir('data')
+subdir('tools')
 
 if conf_data.get('ENABLE_UNIT_TESTS', 0) == 1
     subdir('tests')
@@ -771,6 +772,9 @@ test('Configuration from diagnostic report', icon_naming_python,
      timeout : 30, suite : 'functional')
 test('Hang report helper', icon_naming_python,
      args : [files('build-aux/test-hang-report.py')],
+     timeout : 30, suite : 'functional')
+test('Darktable sidebar metadata', icon_naming_python,
+     args : [files('build-aux/test-darktable-info.py')],
      timeout : 30, suite : 'functional')
 test('Diagnostic schema consistency', icon_naming_python,
      args : [files('build-aux/check-diagnostic-schema.py'), meson.project_source_root()],

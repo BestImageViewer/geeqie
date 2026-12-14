@@ -32,6 +32,40 @@
     <para>The full extent of the Lua language is available.</para>
     <para>Scripts used for display should return a string or number. Returning nil or no value produces empty text. Other return types and script errors produce an error message. Image and EXIF objects retained by a script remain valid across subsequent calls.</para>
   </section>
+  <section id="LuaDarktableStatus">
+    <title>Darktable information in the info sidebar</title>
+    <para>The darktable display scripts are installed automatically when Geeqie is built with Lua support and Python 3 is available. The scripts and their aliases are installed in Geeqie's plugin script directory; no per-user copies are needed. Python 3 must also be available when running Geeqie. Packagers should include it as a runtime dependency when shipping this feature.</para>
+    <para>The Darktable section is not included in the default sidebar. To enable it, choose <guimenuitem>Darktable</guimenuitem> from the info sidebar's <guibutton>Add</guibutton> menu. This option is available when Python and the installed scripts are found. Normal configuration saving preserves the added section.</para>
+    <para>For older builds, the scripts can still be installed manually from a source checkout:</para>
+    <programlisting xml:space="preserve">lua_dir="${XDG_CONFIG_HOME:-$HOME/.config}/geeqie/lua"
+mkdir -p "$lua_dir"
+cp tools/darktable-status.lua tools/darktable-info.py "$lua_dir/"
+for field in rating labels tags hierarchical-tags modules history-length version imported changed exported printed
+do
+    ln -sf darktable-status.lua "$lua_dir/darktable-$field.lua"
+done
+geeqie --config-load=tools/darktable-sidebar.xml</programlisting>
+    <para>The manual configuration fragment adds the section to the current main window. Load it only once into a sidebar, since loading repeatedly appends the entries again. Per-user Lua scripts take precedence over the installed versions; remove or update any older per-user darktable scripts to use a newer bundled version.</para>
+    <para>Alternatively, in the info sidebar's Exif pane, right-click an entry and choose <guimenuitem>Add entry</guimenuitem>. Use one of the following keys and enter a suitable title. Include the final <literal>.lua</literal> and leave <guilabel>Editable</guilabel> disabled. Install aliases only for fields you want to use if preferred.</para>
+    <informaltable><tgroup cols="2"><thead><row><entry>Key</entry><entry>Information</entry></row></thead><tbody>
+      <row><entry><literal>lua.darktable-status.lua</literal></entry><entry>Basic processing, Auto-applied processing, Edited, or Unknown</entry></row>
+      <row><entry><literal>lua.darktable-rating.lua</literal></entry><entry>Star rating, Unrated, or Rejected</entry></row>
+      <row><entry><literal>lua.darktable-labels.lua</literal></entry><entry>Darktable color labels: red, yellow, green, blue, purple</entry></row>
+      <row><entry><literal>lua.darktable-tags.lua</literal></entry><entry>Flat keywords</entry></row>
+      <row><entry><literal>lua.darktable-hierarchical-tags.lua</literal></entry><entry>Hierarchical keywords, retaining their paths</entry></row>
+      <row><entry><literal>lua.darktable-modules.lua</literal></entry><entry>Distinct module identifiers recorded in the history</entry></row>
+      <row><entry><literal>lua.darktable-history-length.lua</literal></entry><entry>Number of recorded history entries</entry></row>
+      <row><entry><literal>lua.darktable-version.lua</literal></entry><entry>Version name, when saved</entry></row>
+      <row><entry><literal>lua.darktable-imported.lua</literal></entry><entry>Recorded import time, in UTC</entry></row>
+      <row><entry><literal>lua.darktable-changed.lua</literal></entry><entry>Recorded change time, in UTC</entry></row>
+      <row><entry><literal>lua.darktable-exported.lua</literal></entry><entry>Recorded export time, in UTC</entry></row>
+      <row><entry><literal>lua.darktable-printed.lua</literal></entry><entry>Recorded print time, in UTC</entry></row>
+    </tbody></tgroup></informaltable>
+    <para>The helper reads <filename>image.ext.xmp</filename> directly, including for JPEG files, without changing Geeqie's sidecar preferences. The status field can fall back to Geeqie's metadata if no explicit sidecar exists; that fallback requires Exiv2 support. Other fields require the explicit sidecar. When no darktable metadata is present, all Darktable entries return empty text and are hidden. The section uses Show only if set for each entry, with Show hidden entries disabled. A standard XMP sidecar containing only ratings or tags does not count as darktable data. If darktable data is present, missing or unreadable fields are indicated instead of inferred.</para>
+    <para>Edited describes a processing state different from the available saved baseline hashes; it does not mean editing is finished. Missing current hashes, absent usable baselines, or unsupported hashes produce Unknown. Compressed hashes are not supported. Recorded modules and history length can include disabled or undone processing and do not describe the currently active pipeline. Older history layouts may be unavailable. Encoded module parameters are not interpreted.</para>
+    <para>Ratings and tags are read from the sidecar even when Geeqie's normal JPEG metadata fields differ. They are read-only views, not synchronization controls. Long values end with an ellipsis at the sidebar's 150-character limit. Fields share a sidecar read for up to one second to keep sidebar updates responsive.</para>
+    <para>All information reflects the saved sidecar, which can lag behind darktable's database. After saving XMP changes, wait a second and refresh Geeqie or select the image again. Timestamps support both legacy Unix seconds and darktable's microseconds since year 1; unset timestamps display Not recorded. The scripts never start darktable or write its files.</para>
+  </section>
   <section id="GeeqieBuiltIn Functions">
     <title>Geeqie Lua built-in functions</title>
     <para>The following functions are built in to Geeqie:</para>

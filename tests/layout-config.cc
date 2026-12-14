@@ -4698,10 +4698,74 @@ TEST_F(PartialLayoutConfig, OpeningDefaultSidebarPreservesWindowOptions)
 	layout_bar_toggle(layout);
 	ASSERT_NE(layout->bar, nullptr);
 	EXPECT_NE(bar_find_pane_by_id(layout->bar, PANE_EXIF, "exif"), nullptr);
+	EXPECT_EQ(bar_find_pane_by_id(layout->bar, PANE_EXIF, "darktable"), nullptr);
 	expect_preserved();
 	layout_bar_toggle(layout);
 	layout_bar_toggle(layout);
 	expect_preserved();
+}
+
+TEST_F(PartialLayoutConfig, DarktableSidebarIsAvailableOnlyWithInstalledDependencies)
+{
+#if HAVE_LUA
+	g_autofree gchar *python = g_find_program_in_path("python3");
+	if (!python) GTEST_SKIP() << "Requires Python 3";
+	struct Restore
+	{
+		gchar *previous;
+		gchar *path;
+		~Restore()
+		{
+		gq_bindir = previous;
+		for (const char *name : {"darktable-status.lua", "darktable-info.py", "darktable-sidebar.xml"})
+			{
+			g_autofree gchar *file = g_build_filename(path, name, nullptr);
+			g_remove(file);
+			}
+		g_rmdir(path);
+		g_free(path);
+		}
+	} restore{gq_bindir, g_dir_make_tmp("geeqie-darktable-pane-XXXXXX", nullptr)};
+	ASSERT_NE(restore.path, nullptr);
+	gq_bindir = restore.path;
+	const auto add_button = [](GtkWidget *bar)
+		{
+		return find_widget(bar, GTK_TYPE_MENU_BUTTON);
+		};
+	const auto offers_darktable = [&](GtkWidget *bar)
+		{
+		auto *button = add_button(bar);
+		if (!button) return false;
+		auto *popover = gtk_menu_button_get_popover(GTK_MENU_BUTTON(button));
+		auto *model = gtk_popover_menu_get_menu_model(GTK_POPOVER_MENU(popover));
+		for (gint i = 0; i < g_menu_model_get_n_items(model); ++i)
+			{
+			g_autoptr(GVariant) target = g_menu_model_get_item_attribute_value(model, i, G_MENU_ATTRIBUTE_TARGET, G_VARIANT_TYPE_STRING);
+			if (target && g_str_equal(g_variant_get_string(target, nullptr), "darktable")) return true;
+			}
+		return false;
+		};
+	g_autoptr(GtkWidget) unavailable = GTK_WIDGET(g_object_ref_sink(bar_new(layout)));
+	EXPECT_FALSE(offers_darktable(unavailable));
+	for (const char *name : {"darktable-status.lua", "darktable-info.py"})
+		{
+		g_autofree gchar *file = g_build_filename(restore.path, name, nullptr);
+		ASSERT_TRUE(g_file_set_contents(file, "", 0, nullptr));
+		}
+	const gchar fragment[] = "<gq><layout id='_current_'><bar><pane_exif id='darktable' title='Darktable'>"
+	                         "<entry key='lua.darktable-status.lua' title='Status' editable='false'/>"
+	                         "</pane_exif></bar></layout></gq>";
+	g_autofree gchar *config = g_build_filename(restore.path, "darktable-sidebar.xml", nullptr);
+	ASSERT_TRUE(g_file_set_contents(config, fragment, sizeof(fragment) - 1, nullptr));
+	layout_bar_toggle(layout);
+	ASSERT_NE(layout->bar, nullptr);
+	EXPECT_TRUE(offers_darktable(layout->bar));
+	EXPECT_EQ(bar_find_pane_by_id(layout->bar, PANE_EXIF, "darktable"), nullptr);
+	ASSERT_TRUE(gtk_widget_activate_action(add_button(layout->bar), "bar.add-pane", "s", "darktable"));
+	EXPECT_NE(bar_find_pane_by_id(layout->bar, PANE_EXIF, "darktable"), nullptr);
+#else
+	GTEST_SKIP() << "Requires Lua support";
+#endif
 }
 
 TEST_F(PartialLayoutConfig, AddingSidebarPanePreservesWindowOptions)

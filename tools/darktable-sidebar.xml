@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later -->
+<!-- Optional pane for the current layout; not part of the default sidebar. -->
+<gq>
+  <layout id="_current_">
+    <bar enabled="true">
+      <pane_exif id="darktable" title="Darktable" expanded="true" show_all="false">
+        <entry key="lua.darktable-status.lua" title="Processing status" if_set="true" editable="false"/>
+        <entry key="lua.darktable-rating.lua" title="Rating" if_set="true" editable="false"/>
+        <entry key="lua.darktable-labels.lua" title="Color labels" if_set="true" editable="false"/>
+        <entry key="lua.darktable-tags.lua" title="Tags" if_set="true" editable="false"/>
+        <entry key="lua.darktable-hierarchical-tags.lua" title="Hierarchical tags" if_set="true" editable="false"/>
+        <entry key="lua.darktable-modules.lua" title="Recorded modules" if_set="true" editable="false"/>
+        <entry key="lua.darktable-history-length.lua" title="Recorded history" if_set="true" editable="false"/>
+        <entry key="lua.darktable-version.lua" title="Version name" if_set="true" editable="false"/>
+        <entry key="lua.darktable-imported.lua" title="Imported" if_set="true" editable="false"/>
+        <entry key="lua.darktable-changed.lua" title="Last changed" if_set="true" editable="false"/>
+        <entry key="lua.darktable-exported.lua" title="Last exported" if_set="true" editable="false"/>
+        <entry key="lua.darktable-printed.lua" title="Last printed" if_set="true" editable="false"/>
+      </pane_exif>
+    </bar>
+  </layout>
+</gq>

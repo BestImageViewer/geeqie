@@ -424,7 +424,8 @@
                 <guilabel>Show only if set</guilabel>
               </term>
               <listitem>
-                <para>Inhibit display if the tag is empty.</para>
+                <para>This setting applies to this entry only. When enabled, a read-only entry is hidden if its metadata value is empty. When disabled, the entry remains visible even when there is no value. Editable entries remain visible so that a value can be entered.</para>
+                <para>For Lua entries, any nonempty text returned by the script counts as a value. For example, <literal>None</literal>, <literal>Not recorded</literal>, and <literal>Unknown</literal> are displayed even when Show only if set is enabled. A script must return empty text or nil for this setting to hide its entry.</para>
               </listitem>
             </varlistentry>
             <varlistentry>
@@ -444,12 +445,11 @@
       </varlistentry>
       <varlistentry>
         <term>
-          <guilabel>Show hidden</guilabel>
+          <guilabel>Show hidden entries</guilabel>
         </term>
         <listitem>
-          Shows all entries regardless of
-          <emphasis>Show only if set</emphasis>
-          .
+          <para>This setting applies to the whole pane. When enabled, it reveals entries hidden by their individual <guilabel>Show only if set</guilabel> settings, so empty entries can be configured or reordered. It does not change those individual settings.</para>
+          <para>Disable Show hidden entries to hide empty entries again. This pane setting is saved with the sidebar configuration; it is not automatically reset when Geeqie restarts.</para>
         </listitem>
       </varlistentry>
     </variablelist>
