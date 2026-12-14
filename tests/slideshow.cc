@@ -205,6 +205,41 @@ protected:
 	gboolean saved_animations = TRUE;
 };
 
+TEST_F(SlideshowTransitions, BlurredBackgroundOnlyAffectsUnusedSpaceDuringSlideshow)
+{
+	options->slideshow.blurred_background = FALSE;
+	ASSERT_NO_FATAL_FAILURE(start_show());
+	ss->pause_toggle();
+	image_zoom_set(imd, 0.0);
+	ASSERT_TRUE(wait_until([this]() { return ready(); }));
+	SCOPED_TRACE(::testing::Message() << "viewport=" << pr->viewport_width << "x" << pr->viewport_height
+	    << "; offset=" << pr->x_offset << "," << pr->y_offset << "; zoom=" << pr->zoom);
+	const guint32 solid = view_pixel(60, 2);
+	EXPECT_EQ(view_pixel(), 0xffff0000U);
+	options->slideshow.blurred_background = TRUE;
+	image_options_sync();
+	ASSERT_TRUE(wait_until([this, solid]() { return view_pixel(60, 2) != solid; }));
+	const guint32 background = view_pixel(60, 2);
+	EXPECT_NE(background, solid);
+	EXPECT_GT((background >> 16) & 255, 40U);
+	EXPECT_LT((background >> 16) & 255, 200U);
+	EXPECT_EQ(background & 0xffff, 0U);
+	EXPECT_EQ(view_pixel(), 0xffff0000U);
+
+	ss->next();
+	ASSERT_TRUE(wait_until([this]() { return ready(); }));
+	image_zoom_set(imd, 0.0);
+	ASSERT_TRUE(wait_until([this]() { return ready(); }));
+	const guint32 next_background = view_pixel(2, 50);
+	EXPECT_GT(next_background & 255, 40U);
+	EXPECT_LT(next_background & 255, 200U);
+	EXPECT_EQ(next_background & 0xffff00, 0U);
+	EXPECT_EQ(view_pixel(), 0xff0000ffU);
+	delete ss;
+	EXPECT_FALSE(pr->slideshow_active);
+	EXPECT_EQ(view_pixel(2, 50), solid);
+}
+
 TEST_F(SlideshowTransitions, ReversingPreservesPauseAndChangesAutomaticDirection)
 {
 	ASSERT_NO_FATAL_FAILURE(start_show());

@@ -158,6 +158,7 @@ struct RendererTiles
 	GdkPixbuf *image_pixbuf; /* Owned reference to the most recently assigned source. */
 	GdkTexture *composite_texture; /* Visible tiles joined before fractional display scaling. */
 	GdkTexture *source_texture; /* Immutable source pixels reused across magnification changes. */
+	GdkTexture *background_texture; /* Small, oriented slideshow preview. */
 	gboolean preserve_image;
 	bool preserve_preview_geometry; /**< keep the old composition when changing images */
 	bool awaiting_image; /**< lazy image replacement has not completed its first tile batch */
@@ -1731,6 +1732,7 @@ void rt_queue(RendererTiles *rt, gint x, gint y, gint w, gint h,
 		return;
 		}
 	g_clear_object(&rt->source_texture);
+	g_clear_object(&rt->background_texture);
 
 	rt_sync_scroll(rt);
 
@@ -1801,6 +1803,7 @@ void renderer_area_changed(void *renderer, GdkRectangle src)
 {
 	auto rt = static_cast<RendererTiles *>(renderer);
 	g_clear_object(&rt->source_texture);
+	g_clear_object(&rt->background_texture);
 	PixbufRenderer *pr = rt->pr;
 	gint x1;
 	gint y1;
@@ -1850,6 +1853,7 @@ void renderer_update_pixbuf(void *renderer, gboolean, gboolean preserve_frame)
 {
 	auto *rt = static_cast<RendererTiles *>(renderer);
 	g_clear_object(&rt->source_texture);
+	g_clear_object(&rt->background_texture);
 	g_clear_object(&rt->composite_texture);
 	if (!rt->pr->pixbuf)
 		{
@@ -1872,6 +1876,7 @@ void renderer_update_pixbuf(void *renderer, gboolean, gboolean preserve_frame)
 void renderer_update_zoom(void *renderer, gboolean lazy)
 {
 	auto rt = static_cast<RendererTiles *>(renderer);
+	g_clear_object(&rt->background_texture);
 	PixbufRenderer *pr = rt->pr;
 
 	rt->preserve_image = rt->image_node != nullptr;
@@ -1887,6 +1892,7 @@ void renderer_invalidate_region(void *renderer, GdkRectangle region)
 {
 	auto *rt = static_cast<RendererTiles *>(renderer);
 	g_clear_object(&rt->source_texture);
+	g_clear_object(&rt->background_texture);
 	g_clear_object(&rt->composite_texture);
 
 	const gint x1 = ROUND_DOWN(region.x, rt->tile_width);
@@ -1961,6 +1967,7 @@ void renderer_free(void *renderer)
 	auto rt = static_cast<RendererTiles *>(renderer);
 	g_clear_object(&rt->image_pixbuf);
 	g_clear_object(&rt->source_texture);
+	g_clear_object(&rt->background_texture);
 	rt_queue_clear(rt);
 	rt_tile_free_all(rt);
 	if (rt->spare_tile) g_object_unref(rt->spare_tile);
@@ -2013,6 +2020,47 @@ GdkTexture *rt_composite_texture(RendererTiles *rt)
 	return rt->composite_texture;
 }
 
+void rt_snapshot_background(RendererTiles *rt, GtkSnapshot *snapshot, const graphene_rect_t &viewport)
+{
+	auto *pr = rt->pr;
+	if (!pr->slideshow_active || !options->slideshow.blurred_background || !pr->pixbuf ||
+	    pr->loading || pr->source_tiles_enabled || pr->stereo_mode) return;
+	if (pr->vis_width >= pr->viewport_width && pr->vis_height >= pr->viewport_height) return;
+
+	if (!rt->background_texture)
+		{
+		const gint width = gdk_pixbuf_get_width(pr->pixbuf);
+		const gint height = gdk_pixbuf_get_height(pr->pixbuf);
+		const double scale = std::min(1.0, 256.0 / std::max(width, height));
+		g_autoptr(GdkPixbuf) preview = gdk_pixbuf_scale_simple(pr->pixbuf,
+		    std::max(1, static_cast<gint>(width * scale)), std::max(1, static_cast<gint>(height * scale)), GDK_INTERP_BILINEAR);
+		g_autofree gchar *orientation = g_strdup_printf("%d", pr->orientation);
+		gdk_pixbuf_remove_option(preview, "orientation");
+		gdk_pixbuf_set_option(preview, "orientation", orientation);
+		g_autoptr(GdkPixbuf) oriented = gdk_pixbuf_apply_embedded_orientation(preview);
+		if (pr->func_post_process)
+			{
+			pr->func_post_process(pr, &oriented, 0, 0, gdk_pixbuf_get_width(oriented), gdk_pixbuf_get_height(oriented));
+			}
+		rt->background_texture = pixbuf_to_texture(oriented);
+		}
+
+	// Extend beyond the viewport so the blur does not fade at its edges.
+	const gint width = gdk_texture_get_width(rt->background_texture);
+	const gint height = gdk_texture_get_height(rt->background_texture);
+	const double scale = std::max((viewport.size.width + 80) / width, (viewport.size.height + 80) / height);
+	graphene_rect_t bounds;
+	graphene_rect_init(&bounds, viewport.origin.x + ((viewport.size.width - (width * scale)) / 2),
+	                   viewport.origin.y + ((viewport.size.height - (height * scale)) / 2), width * scale, height * scale);
+	gtk_snapshot_push_clip(snapshot, &viewport);
+	gtk_snapshot_push_blur(snapshot, 20);
+	gtk_snapshot_append_texture(snapshot, rt->background_texture, &bounds);
+	gtk_snapshot_pop(snapshot);
+	const GdkRGBA shade{0, 0, 0, 0.5};
+	gtk_snapshot_append_color(snapshot, &shade, &viewport);
+	gtk_snapshot_pop(snapshot);
+}
+
 void rt_snapshot_scaled(void *data, GtkSnapshot *snapshot, double display_scale, bool fast_preview)
 {
 	auto rt = static_cast<RendererTiles *>(data);
@@ -2043,6 +2091,7 @@ void rt_snapshot_scaled(void *data, GtkSnapshot *snapshot, double display_scale,
 			                   rt->pr->viewport_width, rt->pr->viewport_height);
 			GdkRGBA color = {rt->pr->color.red, rt->pr->color.green, rt->pr->color.blue, 1.0};
 			gtk_snapshot_append_color(snapshot, &color, &viewport);
+			rt_snapshot_background(rt, snapshot, viewport);
 			graphene_rect_t image;
 			graphene_rect_init(&image, rt->pr->x_offset + rt->stereo_off_x,
 			                   rt->pr->y_offset + rt->stereo_off_y, rt->pr->vis_width, rt->pr->vis_height);
@@ -2073,6 +2122,7 @@ void rt_snapshot_scaled(void *data, GtkSnapshot *snapshot, double display_scale,
 		gtk_snapshot_push_clip(image_snapshot, &viewport);
 		GdkRGBA color = {rt->pr->color.red, rt->pr->color.green, rt->pr->color.blue, 1.0};
 		gtk_snapshot_append_color(image_snapshot, &color, &viewport);
+		rt_snapshot_background(rt, image_snapshot, viewport);
 		graphene_rect_t image;
 		graphene_rect_init(&image, rt->pr->x_offset + rt->stereo_off_x,
 		                   rt->pr->y_offset + rt->stereo_off_y, rt->pr->vis_width, rt->pr->vis_height);

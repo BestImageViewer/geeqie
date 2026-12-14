@@ -388,6 +388,7 @@ std::string diagnostic_report_create(const LayoutWindow *layout, bool include_ge
 		out << "slideshow.delay=" << static_cast<long long>(options->slideshow.delay) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "slideshow.random=" << static_cast<long long>(options->slideshow.random) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "slideshow.repeat=" << static_cast<long long>(options->slideshow.repeat) << '\n'; // NOTRANSLATE: Diagnostic field.
+		out << "slideshow.blurred_background=" << static_cast<long long>(options->slideshow.blurred_background) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "slideshow.transition=" << static_cast<long long>(options->slideshow.transition) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "slideshow.transition_duration=" << static_cast<long long>(options->slideshow.transition_duration) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "fullscreen.screen=" << static_cast<long long>(options->fullscreen.screen) << '\n'; // NOTRANSLATE: Diagnostic field.

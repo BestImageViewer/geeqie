@@ -2284,6 +2284,7 @@ static void config_tab_general(GtkWidget *notebook, ConfOptions *c_options)
 
 	pref_checkbox_new_int(group, _("Random"), options->slideshow.random, &c_options->slideshow.random);
 	pref_checkbox_new_int(group, _("Repeat"), options->slideshow.repeat, &c_options->slideshow.repeat);
+	pref_checkbox_new_int(group, _("Blurred image background"), options->slideshow.blurred_background, &c_options->slideshow.blurred_background);
 	const gchar *transitions[] = {
 		_("None"), _("Cross-fade"), _("Slide right"), _("Slide left"), _("Slide up"), _("Slide down"),
 		_("Slide left/right"), _("Slide up/down"),

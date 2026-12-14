@@ -2948,6 +2948,7 @@ void pixbuf_renderer_move(PixbufRenderer *pr, PixbufRenderer *source)
 	pr->norm_center_y = source->norm_center_y;
 	pr->mouse = source->mouse;
 	pr->loupe_enabled = source->loupe_enabled;
+	pr->slideshow_active = source->slideshow_active;
 
 	const ScrollReset scroll_reset = pr->scroll_reset;
 	pr->scroll_reset = ScrollReset::NOCHANGE;
@@ -3007,6 +3008,7 @@ void pixbuf_renderer_copy(PixbufRenderer *pr, PixbufRenderer *source)
 	pr->norm_center_y = source->norm_center_y;
 	pr->mouse = source->mouse;
 	pr->loupe_enabled = source->loupe_enabled;
+	pr->slideshow_active = source->slideshow_active;
 
 	const ScrollReset scroll_reset = pr->scroll_reset;
 	pr->scroll_reset = ScrollReset::NOCHANGE;

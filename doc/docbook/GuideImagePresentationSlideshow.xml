@@ -142,6 +142,7 @@
   </section>
   <section id="Configuringaslideshow">
     <title>Configuring a slide show</title>
+    <para>Enable <emphasis>Blurred image background</emphasis> in the slide show preferences to fill unused space with an enlarged, blurred and darkened copy of the current image. The main image remains sharp in front. This option is disabled by default and applies only during slide shows. Stereo images retain the solid background.</para>
     <para>
       The options that control the behavior of slide shows are located on the
       <emphasis role="underline"><link linkend="Slideshow">General tab</link></emphasis>

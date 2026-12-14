@@ -293,6 +293,7 @@ struct PixbufRenderer
 	gint birdseye_height;
 	gboolean birdseye_drag;
 	gboolean loupe_enabled;
+	gboolean slideshow_active;
 
 	gint orientation;
 

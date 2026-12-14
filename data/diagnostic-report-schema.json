@@ -327,6 +327,7 @@
     "src/rcfile.cc::write_global_attributes::read_metadata_in_idle": "global.read_metadata_in_idle",
     "src/rcfile.cc::write_global_attributes::rot_invariant_sim": "global.rot_invariant_sim",
     "src/rcfile.cc::write_global_attributes::sidebars_with_tools": "global.sidebars_with_tools",
+    "src/rcfile.cc::write_global_attributes::slideshow.blurred_background": "global.slideshow.blurred_background",
     "src/rcfile.cc::write_global_attributes::slideshow.delay": "global.slideshow.delay",
     "src/rcfile.cc::write_global_attributes::slideshow.random": "global.slideshow.random",
     "src/rcfile.cc::write_global_attributes::slideshow.repeat": "global.slideshow.repeat",

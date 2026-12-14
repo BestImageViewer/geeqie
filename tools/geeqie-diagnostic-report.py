@@ -96,6 +96,7 @@ PREFERENCES = (
     'slideshow.delay',
     'slideshow.random',
     'slideshow.repeat',
+    'slideshow.blurred_background',
     'slideshow.transition',
     'slideshow.transition_duration',
     'fullscreen.screen',

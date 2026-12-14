@@ -75,6 +75,18 @@ SlideShow::~SlideShow()
 {
 	g_clear_handle_id(&timeout_id, g_source_remove);
 	slideshow_transition_clear(this);
+	const auto clear_background = [](ImageWindow *image)
+		{
+		if (!image) return;
+		PIXBUF_RENDERER(image->pr)->slideshow_active = FALSE;
+		gtk_widget_queue_draw(image->pr);
+		};
+	clear_background(slideshow_visible_image(this));
+	if (lw)
+		{
+		for (auto *image : lw->split_images) clear_background(image);
+		}
+	if (lw && lw->full_screen) clear_background(lw->full_screen->normal_imd);
 
 	if (stop_func) stop_func(this);
 
@@ -175,6 +187,8 @@ static gboolean slideshow_step(SlideShow *ss, gboolean forward, gboolean automat
 	slideshow_transition_clear(ss);
 	ss->waiting_for_image = true;
 	auto *imd = slideshow_visible_image(ss);
+	PIXBUF_RENDERER(imd->pr)->slideshow_active = TRUE;
+	gtk_widget_queue_draw(imd->pr);
 	g_autoptr(GdkPaintable) outgoing = automatic && options->slideshow.transition != GTK_STACK_TRANSITION_TYPE_NONE
 	                               ? image_transition_capture(imd) : nullptr;
 

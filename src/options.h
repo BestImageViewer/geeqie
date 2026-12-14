@@ -282,6 +282,7 @@ struct ConfOptions
 		gint delay;	/**< in tenths of a second */
 		gboolean random;
 		gboolean repeat;
+		gboolean blurred_background;
 		gint transition; /**< GtkStackTransitionType */
 		gint transition_duration; /**< milliseconds */
 	} slideshow;
