@@ -87,7 +87,7 @@ void collection_path_changed(CollectionData *cd);
 bool collection_valid(const CollectionData *cd);
 CollectionData *collection_find(const gchar *path);
 
-gint collection_info_valid(CollectionData *cd, CollectInfo *info);
+bool collection_info_valid(const CollectionData *cd, const CollectInfo *info);
 
 CollectInfo *collection_next_by_info(CollectionData *cd, CollectInfo *info);
 CollectInfo *collection_prev_by_info(CollectionData *cd, CollectInfo *info);

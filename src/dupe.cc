@@ -3090,7 +3090,8 @@ static void dupe_menu_view(DupeItem *di, GtkWidget *listview, gboolean new_windo
 {
 	if (!di) return;
 
-	if (di->collection && collection_info_valid(di->collection, di->info))
+	if (di->collection && collection_valid(di->collection) &&
+	    collection_info_valid(di->collection, di->info))
 		{
 		if (new_window)
 			{

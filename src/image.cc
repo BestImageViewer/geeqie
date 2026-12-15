@@ -1779,7 +1779,7 @@ void image_change_pixbuf(ImageWindow *imd, GdkPixbuf *pixbuf, gdouble zoom, gboo
 
 void image_change_from_collection(ImageWindow *imd, CollectionData *cd, CollectInfo *info, gdouble zoom)
 {
-	if (!cd || !info || !g_list_find(cd->list, info)) return;
+	if (!cd || !info || !collection_info_valid(cd, info)) return;
 
 	image_change_real(imd, info->fd, cd, info, zoom);
 
@@ -1794,7 +1794,7 @@ std::pair<CollectionData *, CollectInfo *> image_get_collection(const ImageWindo
 	if (!collection_valid(imd->collection)) return { nullptr, nullptr };
 
 	return { imd->collection,
-	         (get_info && g_list_find(imd->collection->list, imd->collection_info)) ? imd->collection_info : nullptr };
+	         (get_info && collection_info_valid(imd->collection, imd->collection_info)) ? imd->collection_info : nullptr };
 }
 
 static void image_loader_sync_read_ahead_data(ImageLoader *il, gpointer old_data, gpointer data)

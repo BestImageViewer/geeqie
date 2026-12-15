@@ -514,10 +514,8 @@ CollectionData *collection_find(const gchar *path)
 	return (work != collection_list.cend()) ? *work : nullptr;
 }
 
-gint collection_info_valid(CollectionData *cd, CollectInfo *info)
+bool collection_info_valid(const CollectionData *cd, const CollectInfo *info)
 {
-	if (!collection_valid(cd)) return FALSE;
-
 	return (g_list_index(cd->list, info) != 0);
 }
 
