@@ -52,6 +52,7 @@
 #include "preferences.h"
 #include "rcfile.h"
 #include "search.h"
+#include "slideshow.h"
 #include "shortcuts.h"
 #include "signal-handler.h"
 #include "shortcut-upgrade.h"
@@ -425,6 +426,57 @@ protected:
 	gboolean saved_expand = FALSE;
 	bool saved_menu_settings = false;
 };
+
+TEST_F(PartialLayoutConfig, SlideshowSpeedStepUsesTenthsAndPreservesDelayLimits)
+{
+	struct Restore
+	{
+		decltype(options->slideshow) saved = options->slideshow;
+		~Restore() { options->slideshow = saved; }
+	} restore;
+	const auto faster = [&]() { return gtk_widget_activate_action(layout->window, "win.main-win-slideshow-faster", nullptr); };
+	const auto slower = [&]() { return gtk_widget_activate_action(layout->window, "win.main-win-slideshow-slower", nullptr); };
+	options->slideshow.delay = 50;
+	options->slideshow.delay_step = 5;
+	ASSERT_TRUE(faster());
+	EXPECT_EQ(options->slideshow.delay, 45);
+	ASSERT_TRUE(slower());
+	EXPECT_EQ(options->slideshow.delay, 50);
+	options->slideshow.delay_step = 2;
+	ASSERT_TRUE(faster());
+	EXPECT_EQ(options->slideshow.delay, 48);
+	ASSERT_TRUE(slower());
+	EXPECT_EQ(options->slideshow.delay, 50);
+	options->slideshow.delay = 2;
+	ASSERT_TRUE(faster());
+	EXPECT_EQ(options->slideshow.delay, 1);
+	ASSERT_TRUE(slower());
+	EXPECT_EQ(options->slideshow.delay, 3);
+	const auto maximum = static_cast<gint>(SLIDESHOW_MAX_SECONDS * SLIDESHOW_SUBSECOND_PRECISION);
+	options->slideshow.delay = maximum - 1;
+	ASSERT_TRUE(slower());
+	EXPECT_EQ(options->slideshow.delay, maximum);
+	ASSERT_TRUE(faster());
+	EXPECT_EQ(options->slideshow.delay, maximum - 2);
+	options->slideshow.delay = 50;
+	options->slideshow.delay_step = 0;
+	ASSERT_TRUE(faster());
+	EXPECT_EQ(options->slideshow.delay, 49);
+
+	const gchar config[] = "<gq><global slideshow.delay_step='0.2'/></gq>";
+	ASSERT_TRUE(load_config_from_buf(config, sizeof(config) - 1, FALSE));
+	EXPECT_EQ(options->slideshow.delay_step, 2);
+	g_autofree gchar *path = g_build_filename(directory, "slideshow-step.xml", nullptr);
+	ASSERT_TRUE(save_config_to_file(path, options, nullptr));
+	g_autofree gchar *text = nullptr;
+	gsize length = 0;
+	ASSERT_TRUE(g_file_get_contents(path, &text, &length, nullptr));
+	g_unlink(path);
+	EXPECT_NE(strstr(text, "slideshow.delay_step = \"0.2\""), nullptr);
+	const gchar invalid[] = "<gq><global slideshow.delay_step='-1'/></gq>";
+	ASSERT_TRUE(load_config_from_buf(invalid, sizeof(invalid) - 1, FALSE));
+	EXPECT_EQ(options->slideshow.delay_step, 1);
+}
 
 TEST_F(PartialLayoutConfig, NarrowToolsScrollMenuAndLocationControls)
 {

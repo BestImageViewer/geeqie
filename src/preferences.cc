@@ -2288,6 +2288,17 @@ static void config_tab_general(GtkWidget *notebook, ConfOptions *c_options)
 	                     G_CALLBACK(slideshow_delay_seconds_cb), &c_options->slideshow.delay);
 	gtk_spin_button_set_update_policy(GTK_SPIN_BUTTON(spin), GTK_UPDATE_ALWAYS);
 
+	c_options->slideshow.delay_step = options->slideshow.delay_step;
+	spin = pref_spin_new(group, _("Faster/Slower step (seconds):"), nullptr,
+	                     SLIDESHOW_MIN_SECONDS, SLIDESHOW_MAX_SECONDS, 0.1, 1,
+	                     static_cast<gdouble>(options->slideshow.delay_step) / SLIDESHOW_SUBSECOND_PRECISION,
+	                     G_CALLBACK(+[](GtkSpinButton *spin_button, gpointer data)
+		                     {
+		                     auto *step = static_cast<gint *>(data);
+		                     *step = static_cast<gint>((gtk_spin_button_get_value(spin_button) * SLIDESHOW_SUBSECOND_PRECISION) + 0.5);
+		                     }), &c_options->slideshow.delay_step);
+	gtk_widget_set_tooltip_text(spin, _("Amount added to or subtracted from the slide show delay by the Slower and Faster actions. Default: 0.5 seconds."));
+
 	pref_checkbox_new_int(group, _("Random"), options->slideshow.random, &c_options->slideshow.random);
 	pref_checkbox_new_int(group, _("Repeat"), options->slideshow.repeat, &c_options->slideshow.repeat);
 	pref_checkbox_new_int(group, _("Blurred image background"), options->slideshow.blurred_background, &c_options->slideshow.blurred_background);

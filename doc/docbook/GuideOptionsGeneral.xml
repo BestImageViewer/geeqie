@@ -188,6 +188,10 @@
         </term>
         <listitem>Specifies how long each image is displayed in a slide show, in seconds. The delay starts after the image has finished loading and rendering, so slow-loading images are not skipped. When a transition is enabled, the delay starts after the transition finishes.</listitem>
       </varlistentry>
+      <varlistentry>
+        <term><guilabel>Faster/Slower step (seconds)</guilabel></term>
+        <listitem>Sets how much the Faster and Slower actions change the slide show delay. The default is 0.5 seconds; steps as small as 0.1 seconds are supported. These actions keep the delay between 0.1 seconds and 23 hours, 59 minutes, 59 seconds.</listitem>
+      </varlistentry>
     </variablelist>
     <variablelist>
       <varlistentry>

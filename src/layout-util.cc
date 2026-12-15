@@ -1769,7 +1769,9 @@ static void layout_menu_slideshow_pause_cb(GSimpleAction *, GVariant *, gpointer
 
 static void layout_menu_slideshow_slower_cb(GSimpleAction *, GVariant *, gpointer)
 {
-	options->slideshow.delay = std::min<gdouble>(options->slideshow.delay + 5, SLIDESHOW_MAX_SECONDS);
+	const auto maximum = static_cast<gint>(SLIDESHOW_MAX_SECONDS * SLIDESHOW_SUBSECOND_PRECISION);
+	const gint step = std::clamp(options->slideshow.delay_step, 1, maximum);
+	options->slideshow.delay = std::min(std::clamp(options->slideshow.delay, 1, maximum) + step, maximum);
 }
 
 static void layout_menu_slideshow_reverse_cb(GSimpleAction *, GVariant *, gpointer data)
@@ -1780,7 +1782,9 @@ static void layout_menu_slideshow_reverse_cb(GSimpleAction *, GVariant *, gpoint
 
 static void layout_menu_slideshow_faster_cb(GSimpleAction *, GVariant *, gpointer)
 {
-	options->slideshow.delay = std::max<gdouble>(options->slideshow.delay - 5, SLIDESHOW_MIN_SECONDS * 10);
+	const auto maximum = static_cast<gint>(SLIDESHOW_MAX_SECONDS * SLIDESHOW_SUBSECOND_PRECISION);
+	const gint step = std::clamp(options->slideshow.delay_step, 1, maximum);
+	options->slideshow.delay = std::max(std::clamp(options->slideshow.delay, 1, maximum) - step, 1);
 }
 
 static void layout_menu_stereo_mode_next_cb(GSimpleAction *, GVariant *, gpointer data)

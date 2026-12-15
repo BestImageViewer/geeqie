@@ -95,6 +95,7 @@ PREFERENCES = (
     'file_filter.disable_file_extension_checks',
     'file_filter.disable',
     'slideshow.delay',
+    'slideshow.delay_step',
     'slideshow.random',
     'slideshow.repeat',
     'slideshow.blurred_background',
@@ -225,9 +226,11 @@ def library_information():
     return lines
 
 
-def safe_value(value):
+def safe_value(value, fractional=False):
     if value.lower() in ("true", "false"):
         return value.lower()
+    if fractional and re.fullmatch(r"[0-9]{1,9}\.[0-9]", value):
+        return value
     if re.fullmatch(r"-?[0-9]{1,12}", value):
         return value
     return None
@@ -274,7 +277,7 @@ def saved_settings(config):
                         lines.append(field + "=" + labels.get(node.attrib[field], "unknown"))
             for field in (PREFERENCES if node.tag == "global" else LAYOUT_FIELDS):
                 attribute = PREFERENCE_ALIASES.get(field, field)
-                value = safe_value(node.attrib.get(attribute, ""))
+                value = safe_value(node.attrib.get(attribute, ""), field in ("slideshow.delay", "slideshow.delay_step"))
                 if value is not None:
                     lines.append(field + "=" + value)
     lines.append("saved_layouts=%d" % window)

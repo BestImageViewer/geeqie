@@ -52,6 +52,7 @@ class ConfigFromReport(unittest.TestCase):
 image.enable_read_ahead=0
 thumbnails.size.width=192
 slideshow.delay=55
+slideshow.delay_step=2
 [Window 1]
 file_view=icons
 directory_view=tree
@@ -63,7 +64,7 @@ fullscreen=1
         root = TOOL.create_config(prefs, windows)
         self.assertEqual(root.tag, 'gq')
         self.assertEqual(root.find('global').attrib,
-                         {'image.enable_read_ahead': 'false', 'thumbnails.max_width': '192', 'slideshow.delay': '5.5'})
+                         {'image.enable_read_ahead': 'false', 'thumbnails.max_width': '192', 'slideshow.delay': '5.5', 'slideshow.delay_step': '0.2'})
         self.assertEqual(root.find('layout').attrib,
                          {'id': 'lw-report-1', 'file_view_type': '1', 'dir_view_type': '1', 'show_marks': 'true'})
         self.assertEqual(skipped, ['window.fullscreen'])
@@ -73,12 +74,14 @@ fullscreen=1
 source=saved configuration; unsaved runtime changes are unavailable
 image.enable_read_ahead=false
 slideshow.delay=5
+slideshow.delay_step=0.5
 [Saved window 1]
 file_view_type=list
 dir_view_type=tree
 saved_layouts=1
 ''')
         self.assertEqual(prefs['slideshow.delay'], '5')
+        self.assertEqual(prefs['slideshow.delay_step'], '0.5')
         self.assertEqual(windows[0]['file_view_type'], '0')
         self.assertEqual(windows[0]['dir_view_type'], '1')
 

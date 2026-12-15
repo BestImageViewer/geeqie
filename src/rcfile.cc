@@ -567,6 +567,7 @@ static void write_global_attributes(const ConfOptions *options, RcString &rc)
 
 	/* Slideshow Options */
 	WRITE_NL(); WRITE_INT_UNIT(*options, slideshow.delay, SLIDESHOW_SUBSECOND_PRECISION);
+	WRITE_NL(); WRITE_INT_UNIT(*options, slideshow.delay_step, SLIDESHOW_SUBSECOND_PRECISION);
 	WRITE_NL(); WRITE_BOOL(*options, slideshow.random);
 	WRITE_NL(); WRITE_BOOL(*options, slideshow.repeat);
 	WRITE_NL(); WRITE_BOOL(*options, slideshow.blurred_background);
@@ -1084,6 +1085,12 @@ static gboolean load_global_params(const gchar **attribute_names, const gchar **
 
 		/* Slideshow options */
 		if (READ_INT_UNIT(*options, slideshow.delay, SLIDESHOW_SUBSECOND_PRECISION)) continue;
+		if (READ_INT_UNIT(*options, slideshow.delay_step, SLIDESHOW_SUBSECOND_PRECISION))
+			{
+			options->slideshow.delay_step = std::clamp(options->slideshow.delay_step, 1,
+			    static_cast<gint>(SLIDESHOW_MAX_SECONDS * SLIDESHOW_SUBSECOND_PRECISION));
+			continue;
+			}
 		if (READ_BOOL(*options, slideshow.random)) continue;
 		if (READ_BOOL(*options, slideshow.repeat)) continue;
 		if (READ_BOOL(*options, slideshow.blurred_background)) continue;

@@ -117,6 +117,10 @@ def encode_value(name, value, kind, standalone, precision):
         if value.lower() not in values:
             raise ValueError('Invalid boolean diagnostic setting: ' + name)
         return values[value.lower()]
+    if kind == 'INT_UNIT' and standalone:
+        if name not in ('slideshow.delay', 'slideshow.delay_step') or not re.fullmatch(r'[0-9]{1,9}(?:\.[0-9])?', value):
+            raise ValueError('Invalid saved slideshow unit value: ' + name)
+        return value
     if not re.fullmatch(r'-?[0-9]{1,12}', value):
         raise ValueError('Invalid numeric diagnostic setting: ' + name)
     number = int(value)
@@ -124,11 +128,10 @@ def encode_value(name, value, kind, standalone, precision):
     if not minimum <= number <= maximum:
         raise ValueError('Diagnostic setting is out of range: ' + name)
     if kind == 'INT_UNIT':
-        if name != 'slideshow.delay' or number < 0:
+        if name not in ('slideshow.delay', 'slideshow.delay_step') or number < 0:
             raise ValueError('Unsupported diagnostic unit conversion: ' + name)
-        # Native reports contain internal ticks. Standalone reports copy the
-        # saved XML value (whole seconds, if present), not internal ticks.
-        return str(number) if standalone else str(number // precision) + '.' + str(number % precision)
+        # Native reports contain internal ticks; saved reports already use seconds.
+        return str(number // precision) + '.' + str(number % precision)
     return str(number)
 
 

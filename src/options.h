@@ -281,6 +281,7 @@ struct ConfOptions
 	/* slideshow */
 	struct {
 		gint delay;	/**< in tenths of a second */
+		gint delay_step; /**< Faster/Slower adjustment, in tenths of a second. */
 		gboolean random;
 		gboolean repeat;
 		gboolean blurred_background;

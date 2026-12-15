@@ -329,6 +329,7 @@
     "src/rcfile.cc::write_global_attributes::sidebars_with_tools": "global.sidebars_with_tools",
     "src/rcfile.cc::write_global_attributes::slideshow.blurred_background": "global.slideshow.blurred_background",
     "src/rcfile.cc::write_global_attributes::slideshow.delay": "global.slideshow.delay",
+    "src/rcfile.cc::write_global_attributes::slideshow.delay_step": "global.slideshow.delay_step",
     "src/rcfile.cc::write_global_attributes::slideshow.random": "global.slideshow.random",
     "src/rcfile.cc::write_global_attributes::slideshow.repeat": "global.slideshow.repeat",
     "src/rcfile.cc::write_global_attributes::slideshow.transition": "global.slideshow.transition",

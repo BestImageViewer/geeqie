@@ -221,6 +221,7 @@ ConfOptions *conf_options_new()
 	options->color_scheme = COLOR_SCHEME_SYSTEM;
 
 	options->slideshow.delay = 50;
+	options->slideshow.delay_step = 5;
 	options->slideshow.random = FALSE;
 	options->slideshow.repeat = FALSE;
 	options->slideshow.blurred_background = FALSE;

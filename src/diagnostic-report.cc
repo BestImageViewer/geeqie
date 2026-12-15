@@ -387,6 +387,7 @@ std::string diagnostic_report_create(const LayoutWindow *layout, bool include_ge
 		out << "file_filter.disable_file_extension_checks=" << static_cast<long long>(options->file_filter.disable_file_extension_checks) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "file_filter.disable=" << static_cast<long long>(options->file_filter.disable) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "slideshow.delay=" << static_cast<long long>(options->slideshow.delay) << '\n'; // NOTRANSLATE: Diagnostic field.
+		out << "slideshow.delay_step=" << static_cast<long long>(options->slideshow.delay_step) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "slideshow.random=" << static_cast<long long>(options->slideshow.random) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "slideshow.repeat=" << static_cast<long long>(options->slideshow.repeat) << '\n'; // NOTRANSLATE: Diagnostic field.
 		out << "slideshow.blurred_background=" << static_cast<long long>(options->slideshow.blurred_background) << '\n'; // NOTRANSLATE: Diagnostic field.
