@@ -3823,6 +3823,10 @@ LayoutWindow *layout_new_from_default()
 {
 	LayoutWindow *lw;
 
+	// Capture the originating folder before creating a window changes focus.
+	// With no existing window, retain the configured startup directory.
+	g_autofree gchar *current_path = g_strdup(layout_get_path(get_current_layout()));
+
 	g_autofree gchar *default_path = g_build_filename(get_rc_dir(), DEFAULT_WINDOW_LAYOUT, NULL);
 	if (isfile(default_path) && load_config_from_file(default_path, TRUE))
 		{
@@ -3835,6 +3839,7 @@ LayoutWindow *layout_new_from_default()
 
 	g_autofree gchar *id_tmp = layout_get_unique_id();
 	std::swap(lw->options.id, id_tmp);
+	if (current_path) layout_set_path(lw, current_path);
 
 	return lw;
 }

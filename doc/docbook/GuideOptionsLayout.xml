@@ -44,7 +44,7 @@
         <para>This may be set for each instance of Geeqie.</para>
         <itemizedlist spacing="compact">
           <listitem>
-            <para>No change: Use the Current Working Directory. If called from a system menu rather than the command line, the Home directory will probably be used.</para>
+            <para>No change: Use the Current Working Directory. This setting applies when starting Geeqie; additional windows inherit the folder displayed in the originating window. If called from a system menu rather than the command line, the Home directory will probably be used.</para>
           </listitem>
           <listitem>
             <para>Restore last path: Use the folder in use when Geeqie was previously closed.</para>

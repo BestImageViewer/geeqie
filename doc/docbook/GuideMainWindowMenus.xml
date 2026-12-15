@@ -1662,7 +1662,7 @@
           </menuchoice>
         </term>
         <listitem>
-          <para>Opens a new window with the default layout. The window is given a name in the form "lw&lt;n&gt;".</para>
+          <para>Opens a new window with the default layout, displaying the same folder as the originating window. The window is given a name in the form "lw&lt;n&gt;".</para>
         </listitem>
       </varlistentry>
       <varlistentry>

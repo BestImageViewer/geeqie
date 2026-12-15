@@ -4912,6 +4912,24 @@ TEST_F(PartialLayoutConfig, ExplicitAttributesOverrideOnlyTheirOwnOptions)
 	expect_preserved(false);
 }
 
+TEST_F(PartialLayoutConfig, NewDefaultWindowInheritsTheDisplayedFolder)
+{
+	ASSERT_TRUE(layout_set_path(layout, directory));
+	g_autofree gchar *working_directory = get_current_dir();
+	ASSERT_STRNE(directory, working_directory);
+	auto *other = layout_new_from_default();
+	ASSERT_NE(other, nullptr);
+	EXPECT_STREQ(layout_get_path(other), directory);
+	// Callers opening an explicit destination can still override the inherited path.
+	g_autofree gchar *destination = g_build_filename(directory, "destination", nullptr);
+	ASSERT_EQ(g_mkdir(destination, 0700), 0);
+	EXPECT_TRUE(layout_set_path(other, destination));
+	EXPECT_STREQ(layout_get_path(other), destination);
+	layout_free(other);
+	g_rmdir(destination);
+	expect_preserved();
+}
+
 TEST_F(PartialLayoutConfig, NewWindowStillUsesDefaultLayoutOptions)
 {
 	const gchar *names[] = {"home_path", "startup_path", nullptr};
