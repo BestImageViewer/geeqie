@@ -1312,6 +1312,92 @@ GtkWidget *find_file_widget(GtkWidget *widget, FileData *fd)
 	return nullptr;
 }
 
+class GroupedFileRefresh : public testing::TestWithParam<bool>
+{
+protected:
+	void SetUp() override
+	{
+		if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+		if (!options) options = conf_options_new();
+		setup_default_options(options);
+		filter_add_defaults();
+		filter_rebuild();
+		sidecar_ext_parse(".cr2;.dng;.jpg");
+		directory = g_dir_make_tmp("geeqie-group-refresh-XXXXXX", nullptr);
+		ASSERT_NE(directory, nullptr);
+		g_autofree gchar *path = g_build_filename(directory, "sample.cr2", nullptr);
+		ASSERT_TRUE(g_file_set_contents(path, "original", -1, nullptr));
+		auto dir_fd = FileData::new_dir(directory);
+		vf = vf_new(FILEVIEW_LIST, dir_fd);
+		gtk_widget_set_visible(VFLIST(vf)->details_scrolled, GetParam());
+		window = gtk_window_new();
+		gtk_window_set_child(GTK_WINDOW(window), vf->widget);
+	}
+
+	void TearDown() override
+	{
+		if (window) gtk_window_destroy(GTK_WINDOW(window));
+		if (!directory) return;
+		sidecar_ext_parse(options->sidecar.ext);
+		for (const char *name : {"sample.cr2", "sample.dng", "sample.jpg"})
+			{
+			g_autofree gchar *path = g_build_filename(directory, name, nullptr);
+			g_remove(path);
+			}
+		g_rmdir(directory);
+		g_free(directory);
+	}
+
+	ViewFile *vf = nullptr;
+	GtkWidget *window = nullptr;
+	gchar *directory = nullptr;
+};
+
+// Retained GtkTreeView APIs pending migration to GTK list models.
+#ifndef SHOW_ALL_DEPRECATED_WARNINGS
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+#endif
+TEST_P(GroupedFileRefresh, RefreshDiscoversCompanionsWithoutChangingFolders)
+{
+	ASSERT_EQ(vf_count(vf), 1U);
+	FileDataRef parent(vf_index_get_data(vf, 0));
+	ASSERT_EQ(parent->sidecar_files, nullptr);
+	vf_select_by_fd(vf, parent);
+	auto *model = gtk_tree_view_get_model(GTK_TREE_VIEW(vf->listview));
+	GtkTreeIter root;
+	ASSERT_TRUE(gtk_tree_model_get_iter_first(model, &root));
+	EXPECT_EQ(gtk_tree_model_iter_n_children(model, &root), 0);
+	int count = 0;
+	for (const char *name : {"sample.dng", "sample.jpg"})
+		{
+		const auto version = parent->version;
+		g_autofree gchar *path = g_build_filename(directory, name, nullptr);
+		// Simulate an external converter without modifying the original image.
+		ASSERT_TRUE(g_file_set_contents(path, "converted", -1, nullptr));
+		ASSERT_TRUE(vf_refresh(vf));
+		EXPECT_EQ(vf_count(vf), 1U);
+		EXPECT_EQ(vf_index_get_data(vf, 0), *parent);
+		EXPECT_GT(parent->version, version);
+		ASSERT_EQ(g_list_length(parent->sidecar_files), ++count);
+		ASSERT_TRUE(gtk_tree_model_get_iter_first(model, &root));
+		EXPECT_EQ(gtk_tree_model_iter_n_children(model, &root), count);
+		gtk_tree_view_expand_all(GTK_TREE_VIEW(vf->listview));
+		const auto rows = vflist_thumb_rows(vf);
+		auto *companion = static_cast<FileData *>(g_list_last(parent->sidecar_files)->data);
+		EXPECT_NE(std::find(rows.begin(), rows.end(), companion), rows.end());
+		EXPECT_TRUE(vflist_is_selected(vf, parent));
+
+		const auto unchanged_version = parent->version;
+		ASSERT_TRUE(vf_refresh(vf));
+		EXPECT_EQ(parent->version, unchanged_version);
+		}
+}
+#ifndef SHOW_ALL_DEPRECATED_WARNINGS
+G_GNUC_END_IGNORE_DEPRECATIONS
+#endif
+
+INSTANTIATE_TEST_SUITE_P(FileViews, GroupedFileRefresh, testing::Bool());
+
 class RevealFile : public testing::TestWithParam<std::tuple<FileViewType, bool>>
 {
 protected:

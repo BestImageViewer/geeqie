@@ -1065,6 +1065,9 @@ static void file_data_check_sidecars(const GList *basename_list)
 		}
 	g_assert(parent_fd->sidecar_files == nullptr);
 	parent_fd->sidecar_files = g_list_reverse(new_sidecars);
+	// Adding a first companion does not disconnect any old sidecars. Invalidate
+	// the parent explicitly so list views rebuild its grouped child rows.
+	file_data_increment_version(parent_fd);
 	DEBUG_LOG(DebugCategory::FILES, 3, "basename group changed for %s", parent_fd->path); // NOTRANSLATE: Diagnostic message.
 }
 
