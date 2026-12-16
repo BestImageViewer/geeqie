@@ -1086,7 +1086,10 @@ TEST_F(PartialLayoutConfig, FullscreenInhibitorsFollowPreferencesAndWindowLifeti
 	layout_image_full_screen_start(restore.other);
 	ASSERT_NE(restore.other->full_screen, nullptr);
 	const guint second_cookie = restore.other->full_screen->inhibit_cookie;
-	if (first_cookie && second_cookie) EXPECT_NE(first_cookie, second_cookie);
+	if (first_cookie && second_cookie)
+		{
+		EXPECT_NE(first_cookie, second_cookie);
+		}
 	layout_image_full_screen_stop(layout);
 	EXPECT_EQ(restore.other->full_screen->inhibit_cookie, second_cookie);
 
