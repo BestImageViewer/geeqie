@@ -430,6 +430,20 @@ protected:
 	bool saved_menu_settings = false;
 };
 
+TEST_F(PartialLayoutConfig, SkippingSavedLayoutsStillLoadsGlobalPreferences)
+{
+	const gboolean saved = options->tree_descend_subdirs;
+	const auto count = layout_window_count();
+	const std::string xml = "<gq><global tree_descend_subdirs=\"" +
+	    std::string(saved ? "false" : "true") + "\"/><layout id=\"" + id +
+	    "\" style=\"0\"><bar/></layout><layout id=\"skipped-layout\"/></gq>";
+	EXPECT_TRUE(load_config_from_buf(xml.c_str(), xml.size(), TRUE, false));
+	EXPECT_EQ(options->tree_descend_subdirs, !saved);
+	EXPECT_EQ(layout_window_count(), count);
+	expect_preserved();
+	options->tree_descend_subdirs = saved;
+}
+
 TEST_F(PartialLayoutConfig, SlideshowSpeedStepUsesTenthsAndPreservesDelayLimits)
 {
 	struct Restore

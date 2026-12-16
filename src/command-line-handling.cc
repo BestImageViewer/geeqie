@@ -325,6 +325,8 @@ void gq_color_scheme(GtkApplication *, GApplicationCommandLine *, GVariantDict *
 
 void gq_config_load(GtkApplication *, GApplicationCommandLine *app_command_line, GVariantDict *command_line_options_dict, GList *)
 {
+	if (!g_application_command_line_get_is_remote(app_command_line) &&
+	    g_variant_dict_contains(command_line_options_dict, "no-restore")) return;
 	const gchar *text;
 	g_variant_dict_lookup(command_line_options_dict, "config-load", "&s", &text);
 	g_autofree gchar *filename = expand_tilde(text);
@@ -1338,6 +1340,17 @@ GList *directories_collections_files(GtkApplication *app, GApplicationCommandLin
 }
 
 } // namespace
+
+bool load_startup_layout(const gchar *path)
+{
+	g_autofree gchar *filename = expand_tilde(path);
+	if (!strchr(filename, G_DIR_SEPARATOR))
+		{
+		g_autofree gchar *saved = config_file_path(filename);
+		if (saved) std::swap(filename, saved);
+		}
+	return load_config_from_file(filename, TRUE);
+}
 
 /**
  * @brief Process command line file or dir parameters

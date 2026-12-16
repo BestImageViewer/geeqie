@@ -343,19 +343,19 @@ gboolean save_options(ConfOptions *options)
 	return save_config_to_file(rc_path, options, nullptr);
 }
 
-gboolean load_options(ConfOptions *)
+gboolean load_options(ConfOptions *, bool load_layouts)
 {
 	gboolean success;
 
 	if (isdir(GQ_SYSTEM_WIDE_DIR))
 		{
 		g_autofree gchar *rc_path = g_build_filename(GQ_SYSTEM_WIDE_DIR, RC_FILE_NAME, NULL);
-		success = isfile(rc_path) && load_config_from_file(rc_path, TRUE);
+		success = isfile(rc_path) && load_config_from_file(rc_path, TRUE, load_layouts);
 		DEBUG_LOG(DebugCategory::CONFIG, success ? 2 : 1, "Loading options from %s … %s", rc_path, success ? "done" : "failed"); // NOTRANSLATE: Diagnostic message.
 		}
 
 	g_autofree gchar *rc_path = g_build_filename(get_rc_dir(), RC_FILE_NAME, NULL);
-	success = isfile(rc_path) && load_config_from_file(rc_path, TRUE);
+	success = isfile(rc_path) && load_config_from_file(rc_path, TRUE, load_layouts);
 	DEBUG_LOG(DebugCategory::CONFIG, success ? 2 : 1, "Loading options from %s … %s", rc_path, success ? "done" : "failed"); // NOTRANSLATE: Diagnostic message.
 	return success;
 }

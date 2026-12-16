@@ -34,6 +34,9 @@ struct CommandLineProcessResult
 /** Display the borrowed list of command-line paths in the specified window. */
 void process_files(LayoutWindow *lw, GList *file_list);
 
+/** Load a startup configuration using the same saved-layout name lookup as --config-load. */
+bool load_startup_layout(const gchar *path);
+
 gint process_command_line(GtkApplication *app, GApplicationCommandLine *app_command_line, gpointer data);
 gint process_command_line_cache_maintenance(GtkApplication *app, GApplicationCommandLine *app_command_line, gpointer data);
 

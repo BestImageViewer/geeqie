@@ -460,7 +460,7 @@ extern CommandLine *command_line;
 ConfOptions *conf_options_new();
 void setup_default_options(ConfOptions *options);
 gboolean save_options(ConfOptions *options);
-gboolean load_options(ConfOptions *options);
+gboolean load_options(ConfOptions *options, bool load_layouts = true);
 void set_default_image_overlay_template_string(ConfOptions *options);
 /** Resolve a completed image click without delaying navigation for double-click detection. */
 ImageClickAction image_click_get_action(const ConfOptions *settings, bool standalone, guint press_count);

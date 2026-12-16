@@ -141,6 +141,17 @@ Note that bash command line completion does not work in this mode.\n\n \
 User manual: https://www.geeqie.org/help/GuideIndex.html\n \
            : https://www.geeqie.org/help-pdf/help.pdf");
 
+bool startup_no_restore = false;
+std::string startup_layout;
+
+gint startup_options_cb(GApplication *, GVariantDict *dict, gpointer)
+{
+	startup_no_restore = g_variant_dict_contains(dict, "no-restore");
+	const gchar *path = nullptr;
+	if (startup_no_restore && g_variant_dict_lookup(dict, "config-load", "&s", &path)) startup_layout = path;
+	return -1;
+}
+
 GOptionEntry command_line_options[] =
 {
 	{ "action"                    ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_STRING, nullptr, _("execute keyboard action (https://www.geeqie.org/help/GuideReferenceRemoteKeyboardActions.html)"), "<ACTION>" },
@@ -195,6 +206,7 @@ GOptionEntry command_line_options[] =
 	{ "log-file"                  , 'o', G_OPTION_FLAG_NONE, G_OPTION_ARG_STRING, nullptr, _("save log data to file")                                                       , "<file>" },
 	{ "lua"                       ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_STRING, nullptr, _("run lua script on FILE")                                                      , "<FILE>,<lua script>" },
 	{ "new-window"                ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE  , nullptr, _("new window")                                                                  , nullptr },
+	{ "no-restore"                ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE  , nullptr, _("do not restore saved windows at startup")                                      , nullptr },
 	{ "next"                      , 'n', G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE  , nullptr, _("next image")                                                                  , nullptr },
 	{ "pixel-info"                ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE  , nullptr, _("print pixel info of mouse pointer on current image")                          , nullptr },
 	{ "print0"                    ,   0, G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE  , nullptr, _("terminate returned data with null character instead of newline")              , nullptr },
@@ -882,7 +894,7 @@ void startup_cb(GtkApplication *app, gpointer)
 
 	/* restore session from the config file */
 
-	if (!load_options(options))
+	if (!load_options(options, !startup_no_restore))
 		{
 		/* load_options calls these functions after it parses global options, we have to call it here if it fails */
 		filter_add_defaults();
@@ -897,6 +909,11 @@ void startup_cb(GtkApplication *app, gpointer)
 		options->image_overlay_n[0] = options->image_overlay;
 		options->image_overlay_n[0].template_string = g_strdup(options->image_overlay.template_string);
 		options->image_overlay_n[0].font = g_strdup(options->image_overlay.font);
+		}
+
+	if (startup_no_restore && !startup_layout.empty())
+		{
+		load_startup_layout(startup_layout.c_str());
 		}
 
 	/* handle missing config file and commandline additions*/
@@ -1024,6 +1041,7 @@ Version: Geeqie "), VERSION, nullptr);
 		}
 
 	g_application_add_main_option_entries(G_APPLICATION(app), command_line_options);
+	g_signal_connect(app, "handle-local-options", G_CALLBACK(startup_options_cb), nullptr);
 
 	g_application_set_option_context_parameter_string (G_APPLICATION(app), "[path…]");
 

@@ -107,6 +107,7 @@ struct GQParserData
 	}
 
 	std::stack<ParseFunc> parse_func_stack;
+	bool load_layouts = true;
 	gboolean startup = FALSE; /* reading config for the first time - add commandline and defaults */
 };
 
@@ -1320,6 +1321,11 @@ static const gchar *options_get_id(const gchar **attribute_names, const gchar **
 }
 
 
+static void options_parse_skip(GQParserData *parser_data, const gchar *, const gchar **, const gchar **, gpointer)
+{
+	parser_data->func_push(options_parse_skip, nullptr, nullptr);
+}
+
 static void options_parse_leaf(GQParserData *parser_data, const gchar *element_name, const gchar **, const gchar **, gpointer)
 {
 	config_file_error((std::string("- Unexpected: ") + element_name).c_str());
@@ -1860,6 +1866,11 @@ static void options_parse_toplevel(GQParserData *parser_data, const gchar *eleme
 
 	if (g_ascii_strcasecmp(element_name, "layout") == 0)
 		{
+		if (!parser_data->load_layouts)
+			{
+			parser_data->func_push(options_parse_skip, nullptr, nullptr);
+			return;
+			}
 		LayoutWindow *lw;
 		lw = layout_find_by_layout_id(options_get_id(attribute_names, attribute_values));
 		if (lw)
@@ -1917,7 +1928,7 @@ static void end_element(GMarkupParseContext *,
  *-----------------------------------------------------------------------------
  */
 
-gboolean load_config_from_buf(const gchar *buf, gsize size, gboolean startup)
+gboolean load_config_from_buf(const gchar *buf, gsize size, gboolean startup, bool load_layouts)
 {
 	const KeywordTreeAutosaveBlock autosave_block;
 	static GMarkupParser parser = {
@@ -1934,6 +1945,7 @@ gboolean load_config_from_buf(const gchar *buf, gsize size, gboolean startup)
 	GQParserData parser_data;
 
 	parser_data.startup = startup;
+	parser_data.load_layouts = load_layouts;
 	parser_data.func_push(options_parse_toplevel, nullptr, nullptr);
 
 	context = g_markup_parse_context_new(&parser, static_cast<GMarkupParseFlags>(0), &parser_data, nullptr);
@@ -1952,7 +1964,7 @@ gboolean load_config_from_buf(const gchar *buf, gsize size, gboolean startup)
 	return ret;
 }
 
-gboolean load_config_from_file(const gchar *utf8_path, gboolean startup)
+gboolean load_config_from_file(const gchar *utf8_path, gboolean startup, bool load_layouts)
 {
 	gsize size;
 	g_autofree gchar *buf = nullptr;
@@ -1965,7 +1977,7 @@ gboolean load_config_from_file(const gchar *utf8_path, gboolean startup)
 		return FALSE;
 		}
 
-	return load_config_from_buf(buf, size, startup);
+	return load_config_from_buf(buf, size, startup, load_layouts);
 }
 
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */
