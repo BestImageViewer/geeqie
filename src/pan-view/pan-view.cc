@@ -54,6 +54,7 @@
 #include "layout-util.h"
 #include "layout.h"
 #include "main-defines.h"
+#include "memory-guard.h"
 #include "menu.h"
 #include "metadata.h"
 #include "misc.h"
@@ -228,6 +229,7 @@ static void pan_queue_image_done_cb(ImageLoader *il, gpointer data)
 
 static gboolean pan_queue_step(PanWindow *pw)
 {
+	if (memory_guard_background_paused()) return FALSE;
 	if (pw->queue.empty()) return FALSE;
 
 	PanItem *pi = pw->queue.front();
@@ -285,6 +287,7 @@ static gboolean pan_queue_step(PanWindow *pw)
 
 static void pan_queue_add(PanWindow *pw, PanItem *pi)
 {
+	if (memory_guard_background_paused()) return;
 	if (!pi || pi->queued || pi->pixbuf) return;
 	if (pw->size <= PAN_IMAGE_SIZE_THUMB_NONE && pi->key != PanKey::Info)
 		{
@@ -1833,6 +1836,22 @@ static void pan_window_new_real(FileData *dir_fd)
 	pw->idle_id = 0;
 
 	pw->window = window_new("panview", nullptr, _("Pan View"));
+	memory_guard_register(pw->window, "Pan View indexing", [pw]() // NOTRANSLATE: Operation diagnostic name.
+		{
+		if (pw->build_phase != PanBuildPhase::Complete && pw->build_phase != PanBuildPhase::Cancelled)
+			{
+			pan_layout_cancel(pw);
+			return;
+			}
+		// Preserve a completed layout; only stop pending image/thumbnail work.
+		for (auto *item : pw->queue) item->queued = FALSE;
+		pw->queue.clear();
+		if (pw->queue_pi) pw->queue_pi->queued = FALSE;
+		pw->queue_pi = nullptr;
+		g_clear_object(&pw->il);
+		thumb_loader_free(pw->tl);
+		pw->tl = nullptr;
+		});
 	DEBUG_NAME(pw->window);
 	g_object_set_data(G_OBJECT(pw->window), PAN_WINDOW_DATA_KEY, pw);
 

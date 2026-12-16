@@ -42,6 +42,7 @@
 #include "layout-image.h"
 #include "layout-util.h"
 #include "layout.h"
+#include "memory-guard.h"
 #include "metadata.h"
 #include "misc.h"
 #include "options.h"
@@ -1017,7 +1018,7 @@ static void image_read_ahead_error_cb(ImageLoader *il, gpointer data)
 static void image_read_ahead_start(ImageWindow *imd)
 {
 	if (imd->read_ahead_il || imd->il) return;
-	if (!options->image.enable_read_ahead)
+	if (!options->image.enable_read_ahead || memory_guard_background_paused())
 		{
 		image_read_ahead_cancel(imd);
 		return;
@@ -1290,7 +1291,7 @@ static gboolean image_load_begin(ImageWindow *imd, FileData *fd)
 {
 	DEBUG_LOG(DebugCategory::IMAGE, 3, "image begin"); // NOTRANSLATE: Diagnostic message.
 
-	if (imd->il) return FALSE;
+	if (imd->il || memory_guard_background_paused()) return FALSE;
 
 	imd->completed = FALSE;
 	g_object_set(imd->pr, "complete", FALSE, NULL);
@@ -2209,10 +2210,29 @@ void image_stereo_pixbuf_set(ImageWindow *imd, StereoPixbufData stereo_mode)
 /**
  * @brief Read ahead, pass NULL to cancel
  */
+void image_memory_pressure()
+{
+	for (GList *work = image_list; work; work = work->next)
+		{
+		auto *imd = static_cast<ImageWindow *>(work->data);
+		image_read_ahead_cancel(imd);
+		if (imd->il)
+			{
+			image_reset(imd);
+			imd->unknown = TRUE;
+			image_state_set(imd, IMAGE_STATE_ERROR);
+			}
+		}
+	auto *cache = image_get_cache();
+	file_cache_set_max_size(cache, 0);
+	// Subsequent explicitly requested loads use the user's normal cache budget.
+	file_cache_set_max_size(cache, static_cast<gsize>(std::max(0, options->image.image_cache_max)) * 1048576);
+}
+
 void image_prebuffer_set_list(ImageWindow *imd, GList *files)
 {
 	image_read_ahead_cancel(imd);
-	if (!options->image.enable_read_ahead || pixbuf_renderer_get_tiles(PIXBUF_RENDERER(imd->pr)))
+	if (!options->image.enable_read_ahead || memory_guard_background_paused() || pixbuf_renderer_get_tiles(PIXBUF_RENDERER(imd->pr)))
 		{
 		image_update_util(imd);
 		return;

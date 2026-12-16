@@ -75,6 +75,7 @@
 #include "log-queue.h"
 #include "logwindow.h"
 #include "main-defines.h"
+#include "memory-guard.h"
 #include "metadata.h"
 #include "options.h"
 #include "pixbuf-util.h"
@@ -328,6 +329,7 @@ void mkdir_if_not_exists(const gchar *path)
 
 void exit_program_final()
 {
+	memory_guard_shutdown();
 	GFile *archive_file;
 	keyword_tree_autosave_set_enabled(FALSE);
 
@@ -663,6 +665,7 @@ gint command_line_cb(GtkApplication *app, GApplicationCommandLine *app_command_l
 
 gint shutdown_cache_maintenance_cb(GtkApplication *, gpointer)
 {
+	memory_guard_shutdown();
 	exit(EXIT_SUCCESS);
 }
 
@@ -724,6 +727,7 @@ void startup_common(GtkApplication *, gpointer)
 	DEBUG_LOG(DebugCategory::GENERAL, 2, "main: setting default options before commandline handling"); // NOTRANSLATE: Diagnostic message.
 	options = conf_options_new();
 	setup_default_options(options);
+	memory_guard_init();
 	bookmark_setup_default();
 	/* Generate a unique identifier used by the open archive function */
 	instance_identifier = g_strdup_printf("%x", g_random_int());
@@ -1037,6 +1041,7 @@ Version: Geeqie "), VERSION, nullptr);
     g_action_map_add_action(G_ACTION_MAP(app), G_ACTION(config_file_error_notification_action));
 
 	status = g_application_run(G_APPLICATION(app), argc, argv);
+	memory_guard_shutdown();
 	log_queue_shutdown();
 	color_scheme_shutdown();
 	g_object_unref(app);

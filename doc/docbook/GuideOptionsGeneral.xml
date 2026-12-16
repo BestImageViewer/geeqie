@@ -322,4 +322,10 @@
       <code>https://www.search-engine.com/?q=site:geeqie.org/help'</code>
     </para>
   </section>
+  <section id="LowMemoryGuard">
+    <title>Low-memory protection</title>
+    <para>Geeqie listens for system low-memory warnings. When a warning arrives, it stops searches, duplicate checks, slideshows, Pan View indexing, and cache-maintenance work through their cancellation paths. It cancels image decoding, read-ahead, file-pane thumbnail loading, and background metadata reading, then releases expendable image and thumbnail caches. Results already displayed in Search remain available; results buffered but not yet displayed are discarded.</para>
+    <para>A single warning explains why work stopped. Optional image read-ahead and thumbnail loading stay paused while the warning is open. Close unused windows or other applications before dismissing the warning and restarting an operation. Use Refresh to reload an interrupted image. Cache-maintenance processes running separately also monitor memory and stop themselves.</para>
+    <para>This is best-effort protection, not a memory budget or a guarantee against crashes. Notifications depend on the platform and available system services. A process-specific memory limit or a sudden allocation failure may not produce an advance warning. Long synchronous operations must return to the main loop before cancellation can be processed. Existing cache and decoder limits still apply.</para>
+  </section>
 </section>

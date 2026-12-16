@@ -51,6 +51,7 @@
 #include "layout.h"
 #include "main-defines.h"
 #include "md5-util.h"
+#include "memory-guard.h"
 #include "menu.h"
 #include "misc.h"
 #include "options.h"
@@ -186,7 +187,7 @@ static void dupe_comparison_func(gpointer d1, gpointer d2)
 	GList *matches = nullptr;
 	gdouble rank = 0;
 
-	if (!dw->abort)
+	if (!g_atomic_int_get(&dw->abort))
 		{
 		GList *work = dqi->work;
 		while (work)
@@ -214,7 +215,7 @@ static void dupe_comparison_func(gpointer d1, gpointer d2)
 				dsm->index = dqi->index;
 				}
 
-			if (dw->abort)
+			if (g_atomic_int_get(&dw->abort))
 				{
 				break;
 				}
@@ -226,9 +227,7 @@ static void dupe_comparison_func(gpointer d1, gpointer d2)
 		g_mutex_unlock(&dw->search_matches_mutex);
 		}
 
-	g_mutex_lock(&dw->thread_count_mutex);
-	dw->thread_count++;
-	g_mutex_unlock(&dw->thread_count_mutex);
+	g_atomic_int_inc(&dw->thread_count);
 	g_free(dqi);
 }
 
@@ -2079,16 +2078,18 @@ static void dupe_check_stop(DupeWindow *dw)
 	g_clear_handle_id(&dw->recompare_id, g_source_remove);
 	g_clear_handle_id(&dw->idle_id, g_source_remove);
 
-	dw->abort = TRUE;
+	g_atomic_int_set(&dw->abort, TRUE);
 
-	while (dw->thread_count < dw->queue_count) // Wait for the queue to empty
+	while (g_atomic_int_get(&dw->thread_count) < dw->queue_count) // Wait for the queue to empty
 		{
 		dupe_window_update_progress(dw, nullptr, 0.0, FALSE);
 		gtk_widget_set_cursor_from_name(dw->listview, nullptr);
+		g_usleep(1000);
 		}
 
-	g_list_free(dw->search_matches);
+	g_list_free_full(g_list_first(dw->search_matches), g_free);
 	dw->search_matches = nullptr;
+	dw->search_matches_sorted = nullptr;
 
 	if (dw->idle_id || dw->img_loader || dw->thumb_loader)
 		{
@@ -2385,11 +2386,11 @@ static gboolean dupe_check_cb(gpointer data)
 		/* Similarity check threads may still be running */
 		if (dw->setup_count > 0 && (dw->match_mask & DUPE_MATCH_SIM))
 			{
-			if( dw->thread_count < dw->queue_count)
+			if (g_atomic_int_get(&dw->thread_count) < dw->queue_count)
 				{
-				g_autofree gchar *progress_text = g_strdup_printf("%s %d/%d", _("Comparing"), dw->thread_count, dw->queue_count);
+				g_autofree gchar *progress_text = g_strdup_printf("%s %d/%d", _("Comparing"), g_atomic_int_get(&dw->thread_count), dw->queue_count);
 
-				dupe_window_update_progress(dw, progress_text, (gdouble)dw->thread_count / dw->queue_count, TRUE);
+				dupe_window_update_progress(dw, progress_text, static_cast<gdouble>(g_atomic_int_get(&dw->thread_count)) / dw->queue_count, TRUE);
 
 				return G_SOURCE_CONTINUE;
 				}
@@ -2477,6 +2478,7 @@ static gboolean dupe_check_cb(gpointer data)
 
 static void dupe_check_start(DupeWindow *dw)
 {
+	if (memory_guard_background_paused()) return;
 	g_clear_handle_id(&dw->recompare_id, g_source_remove);
 	dw->comparison_perceptual = options->alternate_similarity_algorithm.enabled;
 	dw->comparison_rotation_invariant = options->rot_invariant_sim;
@@ -2499,9 +2501,9 @@ static void dupe_check_start(DupeWindow *dw)
 	dupe_window_update_count(dw, TRUE);
 	gtk_widget_set_cursor_from_name(dw->listview, "wait");
 	dw->queue_count = 0;
-	dw->thread_count = 0;
+	g_atomic_int_set(&dw->thread_count, 0);
 	dw->search_matches_sorted = nullptr;
-	dw->abort = FALSE;
+	g_atomic_int_set(&dw->abort, FALSE);
 
 	if (dw->idle_id) return;
 
@@ -4644,6 +4646,7 @@ DupeWindow *dupe_window_new()
 	if (options->duplicates_match == DUPE_MATCH_ALL) dw->match_mask = DUPE_MATCH_ALL;
 
 	dw->window = window_new("dupe", nullptr, _("Find duplicates"));
+	memory_guard_register(dw->window, "Duplicate check", [dw]() { dupe_check_stop(dw); }); // NOTRANSLATE: Operation diagnostic name.
 	DEBUG_NAME(dw->window);
 	g_object_set_data(G_OBJECT(dw->window), DUPE_WINDOW_DATA_KEY, dw);
 

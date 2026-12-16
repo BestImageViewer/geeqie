@@ -44,6 +44,7 @@
 #include "logwindow.h"
 #include "main-defines.h"
 #include "main.h"
+#include "memory-guard.h"
 #include "options.h"
 #include "pan-view.h"
 #include "pan-view/pan-types.h"
@@ -4966,6 +4967,146 @@ TEST_F(PartialLayoutConfig, ExplicitAttributesOverrideOnlyTheirOwnOptions)
 	expect_preserved(false);
 	layout_update_from_config(layout, nullptr, nullptr);
 	expect_preserved(false);
+}
+
+TEST_F(PartialLayoutConfig, MemoryGuardCoalescesWarningsAndUnregistersDestroyedOwners)
+{
+	memory_guard_init();
+	struct Shutdown { ~Shutdown() { memory_guard_shutdown(); } } shutdown;
+	g_autoptr(GMemoryMonitor) monitor = g_memory_monitor_dup_default();
+	auto *dead = gtk_application_window_new(app);
+	int dead_calls = 0;
+	memory_guard_register(dead, "Destroyed test operation", [&]() { ++dead_calls; });
+	gtk_window_destroy(GTK_WINDOW(dead));
+	auto *owner = gtk_application_window_new(app);
+	int calls = 0;
+	auto *main_thread = g_thread_self();
+	memory_guard_register(owner, "Test operation", [&]()
+		{
+		EXPECT_EQ(g_thread_self(), main_thread);
+		++calls;
+		gtk_window_destroy(GTK_WINDOW(owner));
+		});
+	// Deliver from a worker, as a memory-monitor backend is allowed to do.
+	auto *thread = g_thread_new("memory-warning-test", +[](gpointer data) -> gpointer
+		{
+		g_signal_emit_by_name(data, "low-memory-warning", G_MEMORY_MONITOR_WARNING_LEVEL_LOW);
+		g_signal_emit_by_name(data, "low-memory-warning", G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL);
+		return nullptr;
+		}, monitor);
+	g_thread_join(thread);
+	EXPECT_EQ(calls, 0);
+	ASSERT_TRUE(wait_layout([&]() { return memory_guard_background_paused(); }));
+	EXPECT_EQ(calls, 1);
+	EXPECT_EQ(dead_calls, 0);
+	const auto warning_count = [&]()
+		{
+		guint count = 0;
+		for (GList *work = gtk_application_get_windows(app); work; work = work->next)
+			{
+			const gchar *title = gtk_window_get_title(GTK_WINDOW(work->data));
+			if (title && g_str_has_prefix(title, "Operations stopped: memory is low")) ++count;
+			}
+		return count;
+		};
+	EXPECT_EQ(warning_count(), 1U);
+	g_signal_emit_by_name(monitor, "low-memory-warning", G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL);
+	while (g_main_context_iteration(nullptr, FALSE)) {}
+	EXPECT_EQ(calls, 1);
+	EXPECT_EQ(warning_count(), 1U);
+	memory_guard_shutdown();
+	EXPECT_FALSE(memory_guard_background_paused());
+	EXPECT_EQ(warning_count(), 0U);
+	g_signal_emit_by_name(monitor, "low-memory-warning", G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL);
+	while (g_main_context_iteration(nullptr, FALSE)) {}
+	EXPECT_FALSE(memory_guard_background_paused());
+	memory_guard_init();
+	auto *pending_owner = gtk_application_window_new(app);
+	int pending_calls = 0;
+	memory_guard_register(pending_owner, "Pending test operation", [&]() { ++pending_calls; });
+	g_signal_emit_by_name(monitor, "low-memory-warning", G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL);
+	memory_guard_shutdown();
+	while (g_main_context_iteration(nullptr, FALSE)) {}
+	EXPECT_EQ(pending_calls, 0);
+	gtk_window_destroy(GTK_WINDOW(pending_owner));
+}
+
+TEST_F(PartialLayoutConfig, MemoryGuardCancelsReadAheadAndPreservesDisplayedPixels)
+{
+	struct Restore
+	{
+		gboolean read_ahead = options->image.enable_read_ahead;
+		~Restore() { memory_guard_shutdown(); options->image.enable_read_ahead = read_ahead; }
+	} restore;
+	options->image.enable_read_ahead = TRUE;
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 320, 240);
+	gdk_pixbuf_fill(pixels, 0x4080c0ff);
+	image_change_pixbuf(layout->image, pixels, 1.0, FALSE);
+	g_autofree gchar *path = g_build_filename(directory, "queued.png", nullptr);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, path, "png", nullptr, nullptr));
+	struct Remove { const gchar *path; ~Remove() { g_unlink(path); } } remove{path};
+	auto queued = FileData::new_simple(path);
+	g_autoptr(FileDataList) files = g_list_append(nullptr, file_data_ref(queued));
+	image_prebuffer_set_list(layout->image, files);
+	ASSERT_NE(layout->image->read_ahead_queue, nullptr);
+	memory_guard_init();
+	g_autoptr(GMemoryMonitor) monitor = g_memory_monitor_dup_default();
+	g_signal_emit_by_name(monitor, "low-memory-warning", G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL);
+	ASSERT_TRUE(wait_layout([&]() { return memory_guard_background_paused(); }));
+	EXPECT_EQ(layout->image->read_ahead_queue, nullptr);
+	EXPECT_EQ(layout->image->read_ahead_il, nullptr);
+	EXPECT_EQ(layout->image->read_ahead_idle_id, 0U);
+	EXPECT_EQ(image_get_pixbuf(layout->image), pixels);
+}
+
+TEST_F(PartialLayoutConfig, MemoryGuardStopsSearchAndKeepsDisplayedResults)
+{
+	struct Files
+	{
+		std::vector<std::string> paths;
+		~Files() { for (const auto &path : paths) g_unlink(path.c_str()); }
+	} files;
+	for (int i = 0; i < 1000; ++i)
+		{
+		const auto path = std::string(directory) + "/image-" + std::to_string(i) + ".jpg";
+		ASSERT_TRUE(g_file_set_contents(path.c_str(), "", 0, nullptr));
+		files.paths.push_back(path);
+		}
+	auto dir = FileData::new_dir(directory);
+	search_new(dir, nullptr);
+	std::unique_ptr<GtkWindow, decltype(&gtk_window_close)> search(window_with_action("search-win-window-close"), gtk_window_close);
+	ASSERT_NE(search, nullptr);
+	memory_guard_init();
+	struct Shutdown { ~Shutdown() { memory_guard_shutdown(); } } shutdown;
+	g_autoptr(GMemoryMonitor) monitor = g_memory_monitor_dup_default();
+	auto *view = find_widget(GTK_WIDGET(search.get()), GTK_TYPE_COLUMN_VIEW);
+	auto *stop = find_widget(GTK_WIDGET(search.get()), GTK_TYPE_BUTTON, "Stop");
+	ASSERT_NE(view, nullptr);
+	ASSERT_NE(stop, nullptr);
+	auto *model = G_LIST_MODEL(gtk_column_view_get_model(GTK_COLUMN_VIEW(view)));
+	struct Interrupt
+	{
+		GMemoryMonitor *monitor;
+		GListModel *model;
+		GtkWidget *stop;
+		guint count = 0;
+	} interrupt{monitor, model, stop};
+	guint timer = g_timeout_add(1, +[](gpointer data) -> gboolean
+		{
+		auto *interruption = static_cast<Interrupt *>(data);
+		const guint count = g_list_model_get_n_items(interruption->model);
+		if (!count || !gtk_widget_get_sensitive(interruption->stop)) return G_SOURCE_CONTINUE;
+		interruption->count = count;
+		g_signal_emit_by_name(interruption->monitor, "low-memory-warning", G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL);
+		return G_SOURCE_REMOVE;
+		}, &interrupt);
+	ASSERT_TRUE(gtk_widget_activate_action(GTK_WIDGET(search.get()), "win.search-win-search-start", nullptr));
+	const bool stopped = wait_layout([&]() { return memory_guard_background_paused(); });
+	if (!interrupt.count) g_source_remove(timer);
+	ASSERT_TRUE(stopped);
+	EXPECT_GT(interrupt.count, 0U);
+	EXPECT_FALSE(gtk_widget_get_sensitive(stop));
+	EXPECT_EQ(g_list_model_get_n_items(model), interrupt.count);
 }
 
 TEST_F(PartialLayoutConfig, NewDefaultWindowInheritsTheDisplayedFolder)

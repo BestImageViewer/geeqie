@@ -16,6 +16,8 @@ void vf_thumbnail_model_changed(ViewFile *vf);
 void vf_thumbnail_schedule(ViewFile *vf);
 void vf_thumbnail_loaded(ViewFile *vf, FileData *fd);
 void vf_thumbnail_trim();
+/** @brief Cancel queued thumbnail work and evict non-visible thumbnails. */
+void vf_thumbnail_memory_pressure();
 FileData *vf_thumbnail_next(ViewFile *vf);
 /** @return How many thumbnails each pane loads at the same time. */
 gsize vf_thumbnail_max_loads();

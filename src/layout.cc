@@ -59,6 +59,7 @@
 #include "layout-util.h"
 #include "main-defines.h"
 #include "main.h"
+#include "memory-guard.h"
 #include "metadata.h"
 #include "misc.h"
 #include "options.h"
@@ -3514,6 +3515,7 @@ static LayoutWindow *layout_new(const LayoutOptions &lop)
 	/* window */
 
 	lw->window = window_new(GQ_APPNAME_LC, nullptr, nullptr);
+	memory_guard_register(lw->window, "Slide show", [lw]() { layout_image_slideshow_stop(lw); }); // NOTRANSLATE: Operation diagnostic name.
 	DEBUG_NAME(lw->window);
 	g_object_set_data(G_OBJECT(lw->window), "layout-window", lw);
 

@@ -285,6 +285,8 @@ void image_stereo_set(ImageWindow *imd, gint stereo_mode);
 StereoPixbufData image_stereo_pixbuf_get(const ImageWindow *imd);
 void image_stereo_pixbuf_set(ImageWindow *imd, StereoPixbufData stereo_mode);
 
+/** @brief Cancel decoding and read-ahead, and release the decoded-image cache. */
+void image_memory_pressure();
 void image_prebuffer_set(ImageWindow *imd, FileData *fd);
 void image_prebuffer_set_list(ImageWindow *imd, GList *files);
 

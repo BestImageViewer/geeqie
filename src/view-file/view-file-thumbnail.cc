@@ -12,6 +12,7 @@
 
 #include "color-label.h"
 #include "filedata.h"
+#include "memory-guard.h"
 #include "options.h"
 #include "thumb.h"
 #include "view-file-icon.h"
@@ -95,11 +96,11 @@ bool protected_file(FileData *fd)
 		});
 }
 
-void trim()
+void trim(bool force = false)
 {
 	auto &cache = thumbnail_cache();
 	gsize bytes = vf_thumbnail_resident_bytes();
-	const guint64 budget = static_cast<guint64>(options->thumbnails.memory_cache_size) * 1024 * 1024;
+	const guint64 budget = force ? 0 : static_cast<guint64>(options->thumbnails.memory_cache_size) * 1024 * 1024;
 	for (auto it = cache.resident.begin(); it != cache.resident.end();)
 		{
 		auto *fd = static_cast<FileData *>(*it);
@@ -140,7 +141,7 @@ void update_range(ViewFile *vf)
 		state.background_next = 0;
 		state.attempted.clear();
 		}
-	if (!gtk_widget_get_mapped(vf->listview) ||
+	if (memory_guard_background_paused() || !gtk_widget_get_mapped(vf->listview) ||
 	    (vf->type == FILEVIEW_LIST && !VFLIST(vf)->thumbs_enabled)) return;
 	const auto visible = vf->type == FILEVIEW_ICON ? vficon_thumb_visible(vf) : vflist_thumb_visible(vf);
 	if (visible.empty()) return;
@@ -288,7 +289,7 @@ void vf_thumbnail_rebuild(ViewFile *vf)
 
 FileData *vf_thumbnail_next(ViewFile *vf)
 {
-	if (!vf->thumbnails || vf->thumbnails->model_dirty) return nullptr;
+	if (memory_guard_background_paused() || !vf->thumbnails || vf->thumbnails->model_dirty) return nullptr;
 	auto &state = *vf->thumbnails;
 	gint request_width;
 	gint request_height;
@@ -395,4 +396,18 @@ double vf_thumbnail_progress(ViewFile *vf)
 void vf_thumbnail_trim()
 {
 	trim();
+}
+
+void vf_thumbnail_memory_pressure()
+{
+	for (auto *vf : thumbnail_cache().views)
+		{
+		vf_thumb_stop(vf);
+		vf_star_stop(vf);
+		g_clear_handle_id(&vf->read_metadata_in_idle_id, g_source_remove);
+		vf->thumbnails->queue.clear();
+		vf->thumbnails->next = 0;
+		vf->thumbnails->background_next = vf->thumbnails->rows.size();
+		}
+	trim(true);
 }

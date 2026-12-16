@@ -37,6 +37,7 @@
 #include "layout.h"
 #include "main-defines.h"
 #include "main.h"
+#include "memory-guard.h"
 #include "misc.h"
 #include "options.h"
 #include "pixbuf-util.h"
@@ -194,6 +195,10 @@ static void cache_maintenance_update_stage(const gchar *message)
 static void cache_maintenance_show_window(GtkApplication *app)
 {
 	cache_maintenance_window = gtk_application_window_new(app);
+	memory_guard_register(cache_maintenance_window, "Background cache maintenance", [app]() // NOTRANSLATE: Operation diagnostic name.
+		{
+		g_application_quit(G_APPLICATION(app));
+		});
 	gtk_window_set_title(GTK_WINDOW(cache_maintenance_window), _("Cache Maintenance"));
 	gtk_window_set_default_size(GTK_WINDOW(cache_maintenance_window), 500, -1);
 	g_signal_connect(cache_maintenance_window, "close-request", G_CALLBACK(cache_maintenance_close_cb), app);
@@ -478,6 +483,13 @@ static void cache_maintain_home(gboolean metadata, gboolean clear, GtkWidget *pa
 				    "main_maintenance",
 				    parent, FALSE,
 				    nullptr, cm);
+	memory_guard_register(cm->gd->dialog, "Cache cleanup", [cm]() // NOTRANSLATE: Operation diagnostic name.
+		{
+		cache_maintain_home_stop(cm);
+		entry_set_text(GTK_ENTRY(cm->entry), _("stopped"));
+		g_clear_pointer(&cm->list, file_data_list_free);
+		g_clear_pointer(&cm->done_list, g_list_free);
+		});
 	cm->gd->cancel_cb = cache_maintain_home_close_cb;
 	cm->button_close = generic_dialog_add_button(cm->gd, GQ_ICON_CLOSE, _("Close"),
 						     cache_maintain_home_close_cb, FALSE);
@@ -869,6 +881,12 @@ static void cache_manager_render_dialog(GtkWidget *widget, const gchar *path)
 				    widget, FALSE,
 				    nullptr, cd);
 	gtk_window_set_default_size(GTK_WINDOW(cd->gd->dialog), PURGE_DIALOG_WIDTH, -1);
+	memory_guard_register(cd->gd->dialog, "Thumbnail maintenance", [cd]() // NOTRANSLATE: Operation diagnostic name.
+		{
+		g_clear_handle_id(&cd->idle_id, g_source_remove);
+		cache_manager_render_finish(cd);
+		entry_set_text(GTK_ENTRY(cd->progress), _("stopped"));
+		});
 	cd->gd->cancel_cb = cache_manager_render_close_cb;
 	cd->button_close = generic_dialog_add_button(cd->gd, GQ_ICON_CLOSE, _("Close"),
 						     cache_manager_render_close_cb, FALSE);
@@ -1134,6 +1152,12 @@ static void cache_manager_standard_process(GtkWidget *widget, gpointer)
 				    "standard_maintenance",
 				    widget, FALSE,
 				    nullptr, cd);
+	memory_guard_register(cd->gd->dialog, "Thumbnail validation", [cd]() // NOTRANSLATE: Operation diagnostic name.
+		{
+		g_clear_handle_id(&cd->idle_id, g_source_remove);
+		cache_manager_standard_clean_done(cd);
+		gtk_progress_bar_set_text(GTK_PROGRESS_BAR(cd->progress), _("stopped"));
+		});
 	cd->gd->cancel_cb = cache_manager_standard_clean_close_cb;
 	cd->button_close = generic_dialog_add_button(cd->gd, GQ_ICON_CLOSE, _("Close"),
 						     cache_manager_standard_clean_close_cb, FALSE);
@@ -1336,7 +1360,7 @@ static void cache_manager_size_refresh(GtkWidget *label)
 
 static void cache_manager_sizes_refresh()
 {
-	if (!cache_manager) return;
+	if (!cache_manager || memory_guard_background_paused()) return;
 	for (GList *work = cache_manager->size_labels; work; work = work->next)
 		{
 		cache_manager_size_refresh(GTK_WIDGET(work->data));
@@ -1605,6 +1629,12 @@ static void cache_manager_sim_load_dialog(GtkWidget *widget, const gchar *path)
 
 	cd->gd = generic_dialog_new(_("Create sim. files"), "create_sim_files", widget, FALSE, nullptr, cd);
 	gtk_window_set_default_size(GTK_WINDOW(cd->gd->dialog), PURGE_DIALOG_WIDTH, -1);
+	memory_guard_register(cd->gd->dialog, "Similarity cache maintenance", [cd]() // NOTRANSLATE: Operation diagnostic name.
+		{
+		g_clear_handle_id(&cd->idle_id, g_source_remove);
+		cache_manager_sim_finish(cd);
+		entry_set_text(GTK_ENTRY(cd->progress), _("stopped"));
+		});
 	cd->gd->cancel_cb = cache_manager_sim_close_cb;
 	cd->button_close = generic_dialog_add_button(cd->gd, GQ_ICON_CLOSE, _("Close"),
 						     cache_manager_sim_close_cb, FALSE);
@@ -1779,6 +1809,15 @@ void cache_manager_show()
 						   nullptr, FALSE,
 						   nullptr, cache_manager);
 	gd = cache_manager->dialog;
+	memory_guard_register(gd->dialog, "Cache size calculation", []() // NOTRANSLATE: Operation diagnostic name.
+		{
+		if (!cache_manager) return;
+		for (GList *work = cache_manager->size_labels; work; work = work->next)
+			{
+			auto *cancellable = G_CANCELLABLE(g_object_get_data(G_OBJECT(work->data), "cache-size-cancellable")); // NOTRANSLATE: Object data key.
+			if (cancellable) g_cancellable_cancel(cancellable);
+			}
+		});
 
 	gd->cancel_cb = cache_manager_close_cb;
 	generic_dialog_add_button(gd, GQ_ICON_REFRESH, _("Refresh sizes"),

@@ -53,6 +53,7 @@
 #include "layout-util.h"
 #include "layout.h"
 #include "main-defines.h"
+#include "memory-guard.h"
 #include "menu.h"
 #include "metadata.h"
 #include "misc.h"
@@ -883,6 +884,7 @@ static void search_result_thumb_done_cb(ThumbLoader *, gpointer data)
 
 static void search_result_thumb_step(SearchData *sd)
 {
+	if (memory_guard_background_paused()) return;
 	MatchFileData *mfd = nullptr;
 	gint row = 0;
 	const guint length = g_list_model_get_n_items(G_LIST_MODEL(sd->ui.result_store));
@@ -2332,6 +2334,7 @@ static void search_start(SearchData *sd)
 
 static void search_start_do(SearchData *sd)
 {
+	if (memory_guard_background_paused()) return;
 	if (sd->search_folder_list)
 		{
 		search_stop(sd, TRUE);
@@ -3126,6 +3129,29 @@ void search_new(FileData *dir_fd, FileData *example_file)
 		}
 
 	sd->ui.window = window_new("search", nullptr, _("Image search"));
+	memory_guard_register(sd->ui.window, "Search", [sd]() // NOTRANSLATE: Operation diagnostic name.
+		{
+		// Do not append buffered rows under memory pressure. Keep displayed results.
+		for (GList *work = sd->search_buffer_list; work; work = work->next)
+			{
+			auto *match = static_cast<MatchFileData *>(work->data);
+			file_data_unref(match->fd);
+			g_free(match);
+			}
+		g_clear_pointer(&sd->search_buffer_list, g_list_free);
+		search_stop(sd);
+		thumb_loader_free(sd->thumb_loader);
+		sd->thumb_loader = nullptr;
+		const guint count = g_list_model_get_n_items(G_LIST_MODEL(sd->ui.result_store));
+		for (guint i = 0; i < count; ++i)
+			{
+			auto *row = static_cast<SearchResultRow *>(g_list_model_get_item(G_LIST_MODEL(sd->ui.result_store), i));
+			g_clear_object(&row->thumb);
+			g_clear_object(&row->mfd->fd->thumb_pixbuf);
+			g_signal_emit(row, search_result_row_signals[SEARCH_RESULT_ROW_CHANGED], 0);
+			g_object_unref(row);
+			}
+		});
 	DEBUG_NAME(sd->ui.window);
 
 	gtk_window_set_resizable(GTK_WINDOW(sd->ui.window), TRUE);

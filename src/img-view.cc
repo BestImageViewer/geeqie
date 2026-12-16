@@ -46,6 +46,7 @@
 #include "layout-util.h"
 #include "layout.h"
 #include "main-defines.h"
+#include "memory-guard.h"
 #include "menu.h"
 #include "misc.h"
 #include "options.h"
@@ -970,6 +971,7 @@ static ViewWindow *real_view_window_new(FileData *fd, GList *list, CollectionDat
 	vw = g_new0(ViewWindow, 1);
 
 	vw->window = window_new("view", PIXBUF_INLINE_ICON_VIEW, nullptr);
+	memory_guard_register(vw->window, "Image slide show", [vw]() { view_slideshow_stop(vw); }); // NOTRANSLATE: Operation diagnostic name.
 	DEBUG_NAME(vw->window);
 	g_object_set_data(G_OBJECT(vw->window), VIEW_WINDOW_DATA_KEY, vw);
 
