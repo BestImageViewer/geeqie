@@ -29,6 +29,10 @@
 #include <gdk/gdk.h>
 #include <glib-object.h>
 
+#ifdef GDK_WINDOWING_X11
+#include <gdk/x11/gdkx.h>
+#endif
+
 #include "image-load.h"
 #include "image.h"
 #include "intl.h"
@@ -40,6 +44,8 @@
 #include "window.h"
 
 namespace {
+
+std::vector<FullScreenData *> active_fullscreen_windows;
 
 void fullscreen_hide_normal_window(FullScreenData *fs)
 {
@@ -219,27 +225,56 @@ void fullscreen_image_complete_cb(ImageWindow *, gboolean preload, gpointer data
 	if (!preload) fullscreen_mouse_set_busy(fs, FALSE);
 }
 
-#define XSCREENSAVER_BINARY	"xscreensaver-command"
-#define XSCREENSAVER_COMMAND	"xscreensaver-command -deactivate >&- 2>&- &"
-
-void fullscreen_saver_deactivate()
+void fullscreen_saver_release(FullScreenData *fs)
 {
-	static gboolean found = file_in_path(XSCREENSAVER_BINARY);
-
-	if (found)
+	g_clear_handle_id(&fs->saver_block_id, g_source_remove);
+	if (fs->inhibit_cookie)
 		{
-		runcmd(XSCREENSAVER_COMMAND);
+		gtk_application_uninhibit(fs->inhibit_application, fs->inhibit_cookie);
+		fs->inhibit_cookie = 0;
 		}
+	g_clear_object(&fs->inhibit_application);
 }
 
+#ifdef GDK_WINDOWING_X11
 gboolean fullscreen_saver_block_cb(gpointer)
 {
-	if (options->fullscreen.disable_saver)
-		{
-		fullscreen_saver_deactivate();
-		}
-
+	// This fallback is used only on X11 when GTK cannot establish an inhibitor.
+	runcmd("xscreensaver-command -deactivate >&- 2>&- &"); // NOTRANSLATE: Legacy X11 screensaver command.
 	return G_SOURCE_CONTINUE;
+}
+
+#endif
+
+void fullscreen_saver_update_one(FullScreenData *fs)
+{
+	if (!options->fullscreen.disable_saver)
+		{
+		fullscreen_saver_release(fs);
+		return;
+		}
+	if (fs->inhibit_cookie || fs->saver_block_id) return;
+
+	auto *application = gtk_window_get_application(GTK_WINDOW(fs->window));
+	if (application)
+		{
+		fs->inhibit_cookie = gtk_application_inhibit(application, GTK_WINDOW(fs->window),
+		    GTK_APPLICATION_INHIBIT_IDLE, _("Viewing images in fullscreen"));
+		if (fs->inhibit_cookie)
+			{
+			fs->inhibit_application = GTK_APPLICATION(g_object_ref(application));
+			DEBUG_LOG(DebugCategory::UI, 2, "Fullscreen idle inhibition requested: cookie=%u", fs->inhibit_cookie); // NOTRANSLATE: Session-inhibition diagnostic.
+			return;
+			}
+		}
+	DEBUG_LOG(DebugCategory::UI, 1, "Fullscreen idle inhibition is unavailable"); // NOTRANSLATE: Session-inhibition diagnostic.
+#ifdef GDK_WINDOWING_X11
+	if (GDK_IS_X11_DISPLAY(gtk_widget_get_display(fs->window)) && file_in_path("xscreensaver-command")) // NOTRANSLATE: Legacy X11 screensaver executable.
+		{
+		fullscreen_saver_block_cb(nullptr);
+		fs->saver_block_id = g_timeout_add_seconds(60, fullscreen_saver_block_cb, nullptr);
+		}
+#endif
 }
 
 gboolean fullscreen_close_request_cb(GtkWidget *, gpointer data)
@@ -641,8 +676,8 @@ FullScreenData *fullscreen_start(GtkWidget *window, ImageWindow *imd,
 
 	clear_mouse_cursor(fs);
 
-	/* set timer to block screen saver */
-	fs->saver_block_id = g_timeout_add(60 * 1000, fullscreen_saver_block_cb, nullptr);
+	active_fullscreen_windows.push_back(fs);
+	fullscreen_saver_update_one(fs);
 
 	if (fs->same_region)
 		{
@@ -651,6 +686,11 @@ FullScreenData *fullscreen_start(GtkWidget *window, ImageWindow *imd,
 		}
 
 	return fs;
+}
+
+void fullscreen_saver_update()
+{
+	for (auto *fs : active_fullscreen_windows) fullscreen_saver_update_one(fs);
 }
 
 void fullscreen_stop(FullScreenData *fs)
@@ -662,7 +702,8 @@ void fullscreen_stop(FullScreenData *fs)
 		image_osd_set(fs->normal_imd, fs->osd_flags);
 		}
 
-	if (fs->saver_block_id) g_source_remove(fs->saver_block_id);
+	active_fullscreen_windows.erase(std::remove(active_fullscreen_windows.begin(), active_fullscreen_windows.end(), fs), active_fullscreen_windows.end());
+	fullscreen_saver_release(fs);
 
 	g_clear_handle_id(&fs->hide_mouse_id, g_source_remove);
 	g_clear_handle_id(&fs->busy_mouse_id, g_source_remove);

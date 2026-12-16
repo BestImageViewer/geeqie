@@ -157,13 +157,14 @@
     <variablelist>
       <varlistentry>
         <term>
-          <guilabel>Disable screen saver</guilabel>
+          <guilabel>Prevent screen blanking while fullscreen</guilabel>
         </term>
         <listitem>
           <para>
-            This option will execute
-            <emphasis role="i">xscreensaver-command --deactivate</emphasis>
-            once per minute to avoid the screen saver from activating when Geeqie is displayed full screen.
+            Requests that the desktop prevent idle screen blanking and automatic locking while a fullscreen image window is open. The request is released when that window closes or this option is disabled. Each fullscreen window has its own request. Support depends on the desktop or compositor and its session services, on both X11 and Wayland.
+          </para>
+          <para>
+            If GTK cannot establish the request on X11, Geeqie falls back to <literal>xscreensaver-command -deactivate</literal>, when installed, immediately and once per minute. The fallback does not control independent X11 display power-management timeouts. Desktop policy may override inhibition requests.
           </para>
         </listitem>
       </varlistentry>

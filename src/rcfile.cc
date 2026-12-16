@@ -44,6 +44,7 @@
 #include "dupe.h"
 #include "editors.h"
 #include "filefilter.h"
+#include "fullscreen.h"
 #include "intl.h"
 #include "layout-util.h"
 #include "layout.h"
@@ -1943,6 +1944,7 @@ gboolean load_config_from_buf(const gchar *buf, gsize size, gboolean startup)
 		}
 
 	g_markup_parse_context_free(context);
+	fullscreen_saver_update();
 	return ret;
 }
 

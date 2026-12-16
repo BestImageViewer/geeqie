@@ -45,7 +45,9 @@ struct FullScreenData
 	gint cursor_state;
 	OsdShowFlags osd_flags;
 
-	guint saver_block_id; /**< event source id */
+	guint saver_block_id; /**< Legacy X11 fallback event source id. */
+	guint inhibit_cookie; /**< GTK idle inhibitor owned by this fullscreen window. */
+	GtkApplication *inhibit_application; /**< Owned reference while inhibition is active. */
 
 	using StopFunc = std::function<void(FullScreenData *)>;
 	StopFunc stop_func;
@@ -65,6 +67,8 @@ struct FullScreenData
 FullScreenData *fullscreen_start(GtkWidget *window, ImageWindow *imd,
                                  const FullScreenData::StopFunc &stop_func);
 void fullscreen_stop(FullScreenData *fs);
+/** @brief Apply screen-blanking preferences to all active fullscreen windows. */
+void fullscreen_saver_update();
 
 GtkWidget *fullscreen_prefs_selection_new(const gchar *text, gint *screen_value);
 

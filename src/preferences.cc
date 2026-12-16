@@ -583,6 +583,7 @@ static void config_window_apply(const ConfOptions *c_options)
 	options->image.alpha_color_2 = c_options->image.alpha_color_2;
 
 	options->fullscreen = c_options->fullscreen;
+	fullscreen_saver_update();
 
 	for (gint i = 0; i < OVERLAY_SCREEN_DISPLAY_PROFILE_COUNT ; i++)
 		{
@@ -2693,7 +2694,7 @@ static void config_tab_windows(GtkWidget *notebook, ConfOptions *c_options)
 
 	pref_checkbox_new_int(group, _("Smooth image flip"),
 			      options->fullscreen.clean_flip, &c_options->fullscreen.clean_flip);
-	pref_checkbox_new_int(group, _("Disable screen saver"),
+	pref_checkbox_new_int(group, _("Prevent screen blanking while fullscreen"),
 			      options->fullscreen.disable_saver, &c_options->fullscreen.disable_saver);
 
 	// Retain the setting on unsupported backends without presenting an ineffective control.

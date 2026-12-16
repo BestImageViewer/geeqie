@@ -1031,6 +1031,62 @@ TEST_F(PartialLayoutConfig, CollectionNavigationHistory)
 	g_rmdir(parent);
 }
 
+TEST_F(PartialLayoutConfig, FullscreenInhibitorsFollowPreferencesAndWindowLifetime)
+{
+	struct Restore
+	{
+		LayoutWindow *original;
+		LayoutWindow *other = nullptr;
+		gboolean saver = options->fullscreen.disable_saver;
+		~Restore()
+			{
+			if (other) layout_free(other);
+			layout_image_full_screen_stop(original);
+			options->fullscreen.disable_saver = saver;
+			fullscreen_saver_update();
+			}
+	} restore{layout};
+	options->fullscreen.disable_saver = FALSE;
+	layout_image_full_screen_start(layout);
+	ASSERT_NE(layout->full_screen, nullptr);
+	EXPECT_EQ(layout->full_screen->inhibit_cookie, 0U);
+	EXPECT_EQ(layout->full_screen->inhibit_application, nullptr);
+	EXPECT_EQ(layout->full_screen->saver_block_id, 0U);
+
+	options->fullscreen.disable_saver = TRUE;
+	fullscreen_saver_update();
+	const guint first_cookie = layout->full_screen->inhibit_cookie;
+	if (first_cookie)
+		{
+		EXPECT_EQ(layout->full_screen->inhibit_application, app);
+		EXPECT_EQ(layout->full_screen->saver_block_id, 0U);
+		}
+	fullscreen_saver_update();
+	EXPECT_EQ(layout->full_screen->inhibit_cookie, first_cookie);
+
+	restore.other = layout_new_from_default();
+	ASSERT_NE(restore.other, nullptr);
+	layout_image_full_screen_start(restore.other);
+	ASSERT_NE(restore.other->full_screen, nullptr);
+	const guint second_cookie = restore.other->full_screen->inhibit_cookie;
+	if (first_cookie && second_cookie) EXPECT_NE(first_cookie, second_cookie);
+	layout_image_full_screen_stop(layout);
+	EXPECT_EQ(restore.other->full_screen->inhibit_cookie, second_cookie);
+
+	const gchar disabled[] = "<gq><global fullscreen.disable_saver='false'/></gq>";
+	ASSERT_TRUE(load_config_from_buf(disabled, sizeof(disabled) - 1, FALSE));
+	EXPECT_EQ(restore.other->full_screen->inhibit_cookie, 0U);
+	EXPECT_EQ(restore.other->full_screen->inhibit_application, nullptr);
+	EXPECT_EQ(restore.other->full_screen->saver_block_id, 0U);
+	layout_image_full_screen_start(layout);
+	EXPECT_EQ(layout->full_screen->inhibit_cookie, 0U);
+	options->fullscreen.disable_saver = TRUE;
+	fullscreen_saver_update();
+	layout_image_full_screen_stop(restore.other);
+	layout_image_full_screen_stop(layout);
+	fullscreen_saver_update();
+}
+
 TEST_F(PartialLayoutConfig, FocusImagePreservesTheViewAndEnablesKeyboardPanning)
 {
 	struct Restore
