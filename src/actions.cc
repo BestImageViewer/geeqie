@@ -533,7 +533,7 @@ const char *get_icon_for_action_name(const char *action_name)
 				{
 				if (!g_strcmp0(action_table[i].action_name, action_name))
 					{
-					return g_strdup(action_table[i].icon_name);
+					return action_table[i].icon_name;
 					}
 				}
 			}
