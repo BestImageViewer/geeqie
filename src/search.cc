@@ -27,7 +27,11 @@
 #include <cstdio>
 #include <cstring>
 #include <ctime>
+#include <initializer_list>
+#include <optional>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gdk/gdk.h>
@@ -60,6 +64,7 @@
 #include "options.h"
 #include "pixbuf-util.h"
 #include "print.h"
+#include "search-presets.h"
 #include "similar.h"
 #include "thumb.h"
 #include "ui-bookmark.h"
@@ -151,9 +156,23 @@ SearchResultRow *search_result_row_new(MatchFileData *mfd, GdkPixbuf *thumb)
 	return row;
 }
 
+struct SearchPresetField
+{
+	std::string key;
+	GtkWidget *widget;
+	std::vector<std::string> choices;
+	bool date;
+};
+
 struct SearchUi
 {
 	GtkWidget *window;
+	std::vector<SearchPresetField> preset_fields;
+	GtkWidget *preset_list;
+	GtkWidget *preset_name;
+	GtkWidget *preset_status;
+	std::vector<std::string> preset_names;
+	bool preset_refreshing;
 
 	GtkWidget *notebook;
 	GtkWidget *criteria_label;
@@ -237,6 +256,20 @@ struct SearchUi
 	GtkWidget *button_stop;
 	GtkWidget *spinner;
 };
+
+/** Register stable criteria fields independently of translated labels. */
+GtkWidget *search_preset_bind(SearchUi &ui, const char *key, GtkWidget *widget,
+                                     std::vector<std::string> choices = {}, bool date = false)
+{
+	if (choices.empty())
+		{
+		auto *menu_choices = static_cast<std::vector<std::string> *>(g_object_get_data(G_OBJECT(widget), "search-preset-choices"));
+		if (menu_choices) choices = *menu_choices;
+		}
+	ui.preset_fields.push_back({key, widget, std::move(choices), date});
+	g_object_set_data_full(G_OBJECT(widget), "search-preset-field", g_strdup(key), g_free);
+	return widget;
+}
 
 using GetFileDate = std::function<time_t(FileData *)>;
 
@@ -453,6 +486,9 @@ constexpr std::array<MatchList, 2> text_search_menu_class{{
 }};
 
 constexpr auto &text_search_menu_marks = text_search_menu_class;
+
+// Persistent operator identifiers, in MatchType order. Never translate or reorder.
+constexpr const char *search_match_ids[] = {"none", "equal", "contains", "name-equal", "name-contains", "path-contains", "under", "over", "between", "all", "any", "collection"}; // NOTRANSLATE: Search preset schema identifiers.
 
 constexpr gint DEF_SEARCH_WIDTH = 700;
 constexpr gint DEF_SEARCH_HEIGHT = 650;
@@ -2861,13 +2897,13 @@ static void search_algorithm_list_label_bind(GtkSignalListItemFactory *, GtkList
 	gtk_label_set_text(GTK_LABEL(gtk_list_item_get_child(item)), gtk_string_object_get_string(algorithm));
 }
 
-static void menu_dimensions_spin(GtkWidget *box, GqSize &dimensions)
+static void menu_dimensions_spin(SearchUi &ui, GtkWidget *box, GqSize &dimensions, const char *prefix)
 {
 	constexpr std::size_t dimension_max = 1000000;
 
-	menu_spin(box, 0, dimension_max, &dimensions.width);
+	search_preset_bind(ui, (std::string(prefix) + ".width").c_str(), menu_spin(box, 0, dimension_max, &dimensions.width));
 	pref_label_new(box, "x");
-	menu_spin(box, 0, dimension_max, &dimensions.height);
+	search_preset_bind(ui, (std::string(prefix) + ".height").c_str(), menu_spin(box, 0, dimension_max, &dimensions.height));
 }
 
 static void menu_choice_check_cb(GtkWidget *button, gpointer data)
@@ -2888,16 +2924,20 @@ static GtkWidget *menu_choice_menu(GtkWidget *box, const std::array<MatchList, N
                                    GCallback selected_cb, gpointer data)
 {
 	GtkStringList *string_list = gtk_string_list_new(nullptr);
+	auto *choices = new std::vector<std::string>;
 	guint index = 0;
 	for (const MatchList &item : items)
 		{
 		gtk_string_list_append(string_list, _(item.text));
+		choices->emplace_back(search_match_ids[item.type]);
 
 		g_autoptr(GObject) obj_item = G_OBJECT(g_list_model_get_item(G_LIST_MODEL(string_list), index++));
 		g_object_set_data(obj_item, MATCH_TYPE_KEY, GINT_TO_POINTER(item.type));
 		}
 
 	GtkWidget *drop_down = gtk_drop_down_new(G_LIST_MODEL(string_list), nullptr);
+	g_object_set_data_full(G_OBJECT(drop_down), "search-preset-choices", choices,
+	                       [](gpointer data) { delete static_cast<std::vector<std::string> *>(data); });
 	gtk_drop_down_set_selected(GTK_DROP_DOWN(drop_down), 0);
 	gtk_box_append(GTK_BOX(box), drop_down);
 
@@ -2906,7 +2946,7 @@ static GtkWidget *menu_choice_menu(GtkWidget *box, const std::array<MatchList, N
 	return drop_down;
 }
 
-static GtkWidget *menu_choice(GtkWidget *box, const gchar *text, gboolean *value,
+static GtkWidget *menu_choice(SearchUi &ui, const char *key, GtkWidget *box, const gchar *text, gboolean *value,
                               GtkWidget **check = nullptr)
 {
 	GtkWidget *base_box;
@@ -2917,6 +2957,7 @@ static GtkWidget *menu_choice(GtkWidget *box, const gchar *text, gboolean *value
 	gtk_box_append(GTK_BOX(box), base_box);
 
 	button = gtk_check_button_new();
+	search_preset_bind(ui, (std::string(key) + ".enabled").c_str(), button);
 	if (value) gtk_check_button_set_active(GTK_CHECK_BUTTON(button), *value);
 	gtk_box_append(GTK_BOX(base_box), button);
 	if (check) *check = button;
@@ -3087,6 +3128,251 @@ static void select_collection_clicked_cb(GtkWidget *, gpointer data)
  */
 #include "search-actions.inc"
 
+namespace
+{
+std::string search_preset_directory()
+{
+	g_autofree gchar *path = g_build_filename(get_rc_dir(), "search-presets", nullptr);
+	return path;
+}
+
+std::string search_preset_selected(const SearchUi &ui)
+{
+	const guint index = gtk_drop_down_get_selected(GTK_DROP_DOWN(ui.preset_list));
+	return index > 0 && index <= ui.preset_names.size() ? ui.preset_names[index - 1] : "";
+}
+
+std::optional<SearchCriteria> search_preset_capture(const SearchUi &ui, GError **error)
+{
+	SearchCriteria criteria;
+	for (const auto &field : ui.preset_fields)
+		{
+		std::string value;
+		if (field.date)
+			{
+			g_autoptr(GDateTime) date = date_selection_get(field.widget);
+			if (!date)
+				{
+				g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, _("Enter valid calendar dates before saving a search."));
+				return std::nullopt;
+				}
+			g_autofree gchar *formatted = g_date_time_format(date, "%Y-%m-%d");
+			value = formatted;
+			}
+		else if (GTK_IS_CHECK_BUTTON(field.widget)) value = gtk_check_button_get_active(GTK_CHECK_BUTTON(field.widget)) ? "true" : "false";
+		else if (GTK_IS_SPIN_BUTTON(field.widget))
+			{
+			gtk_spin_button_update(GTK_SPIN_BUTTON(field.widget));
+			value = std::to_string(gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(field.widget)));
+			}
+		else if (GTK_IS_DROP_DOWN(field.widget))
+			{
+			const guint index = gtk_drop_down_get_selected(GTK_DROP_DOWN(field.widget));
+			if (index >= field.choices.size())
+				{
+				g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, _("Choose valid search options before saving a preset."));
+				return std::nullopt;
+				}
+			value = field.choices[index];
+			}
+		else value = gtk_editable_get_text(GTK_EDITABLE(field.widget));
+		criteria.values.emplace(field.key, std::move(value));
+		}
+	return criteria;
+}
+
+bool search_preset_date(const std::string &value, int &year, int &month, int &day)
+{
+	if (value.size() != 10 || value[4] != '-' || value[7] != '-') return false;
+	for (gsize i = 0; i < value.size(); ++i)
+		if (i != 4 && i != 7 && !g_ascii_isdigit(value[i])) return false;
+	return sscanf(value.c_str(), "%d-%d-%d", &year, &month, &day) == 3 && year > 0 && year <= 9999 &&
+	       g_date_valid_dmy(day, static_cast<GDateMonth>(month), year);
+}
+
+bool search_preset_apply(SearchData *sd, const SearchCriteria &criteria, GError **error)
+{
+	// Validate the complete snapshot before changing any control or its callbacks.
+	bool valid = criteria.values.size() == sd->ui.preset_fields.size();
+	for (const auto &field : sd->ui.preset_fields)
+		{
+		const auto found = criteria.values.find(field.key);
+		if (found == criteria.values.end())
+			{
+			valid = false;
+			break;
+			}
+		const auto &value = found->second;
+		if (field.date)
+			{
+			int year = 0;
+			int month = 0;
+			int day = 0;
+			valid = search_preset_date(value, year, month, day);
+			}
+		else if (GTK_IS_CHECK_BUTTON(field.widget)) valid = value == "true" || value == "false";
+		else if (GTK_IS_SPIN_BUTTON(field.widget))
+			{
+			auto *adjustment = gtk_spin_button_get_adjustment(GTK_SPIN_BUTTON(field.widget));
+			gint64 number = 0;
+			valid = g_ascii_string_to_signed(value.c_str(), 10, gtk_adjustment_get_lower(adjustment), gtk_adjustment_get_upper(adjustment), &number, nullptr);
+			}
+		else if (GTK_IS_DROP_DOWN(field.widget)) valid = std::find(field.choices.begin(), field.choices.end(), value) != field.choices.end();
+		if (!valid) break;
+		}
+	if (!valid || criteria.values.size() != sd->ui.preset_fields.size())
+		{
+		g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, _("The saved search has missing, unknown, or invalid criteria. The current criteria have not been changed."));
+		return false;
+		}
+	for (const auto &field : sd->ui.preset_fields)
+		{
+		const auto &value = criteria.values.at(field.key);
+		if (field.date)
+			{
+			int year = 0;
+			int month = 0;
+			int day = 0;
+			search_preset_date(value, year, month, day);
+			date_selection_set(field.widget, day, month, year);
+			}
+		else if (GTK_IS_CHECK_BUTTON(field.widget)) gtk_check_button_set_active(GTK_CHECK_BUTTON(field.widget), value == "true");
+		else if (GTK_IS_SPIN_BUTTON(field.widget)) gtk_spin_button_set_value(GTK_SPIN_BUTTON(field.widget), g_ascii_strtoll(value.c_str(), nullptr, 10));
+		else if (GTK_IS_DROP_DOWN(field.widget)) gtk_drop_down_set_selected(GTK_DROP_DOWN(field.widget), std::find(field.choices.begin(), field.choices.end(), value) - field.choices.begin());
+		else gtk_editable_set_text(GTK_EDITABLE(field.widget), value.c_str());
+		}
+	gtk_notebook_set_current_page(GTK_NOTEBOOK(sd->ui.notebook), 0);
+	search_criteria_summary(sd);
+	return true;
+}
+
+void search_presets_refresh(SearchData *sd, const std::string &selected = {})
+{
+	g_autoptr(GError) error = nullptr;
+	sd->ui.preset_names = search_presets_list(search_preset_directory().c_str(), &error);
+	if (error)
+		{
+		gtk_label_set_text(GTK_LABEL(sd->ui.preset_status), error->message);
+		}
+	// Model updates must not apply a preset implicitly or overwrite current criteria.
+	sd->ui.preset_refreshing = true;
+	auto *names = gtk_string_list_new(nullptr);
+	gtk_string_list_append(names, _("Select a saved search…"));
+	for (const auto &name : sd->ui.preset_names) gtk_string_list_append(names, name.c_str());
+	gtk_drop_down_set_model(GTK_DROP_DOWN(sd->ui.preset_list), G_LIST_MODEL(names));
+	g_object_unref(names);
+	const auto it = std::find(sd->ui.preset_names.begin(), sd->ui.preset_names.end(), selected);
+	gtk_drop_down_set_selected(GTK_DROP_DOWN(sd->ui.preset_list), it == sd->ui.preset_names.end() ? 0 : it - sd->ui.preset_names.begin() + 1);
+	gtk_editable_set_text(GTK_EDITABLE(sd->ui.preset_name), search_preset_selected(sd->ui).c_str());
+	sd->ui.preset_refreshing = false;
+}
+
+enum class SearchPresetOperation { Save, Replace, Delete };
+
+void search_preset_button_cb(GtkButton *button, gpointer data)
+{
+	auto *sd = static_cast<SearchData *>(data);
+	const auto operation = static_cast<SearchPresetOperation>(GPOINTER_TO_INT(g_object_get_data(G_OBJECT(button), "search-preset-operation")));
+	const auto directory = search_preset_directory();
+	std::string name = search_preset_selected(sd->ui);
+	g_autoptr(GError) error = nullptr;
+	bool success = false;
+	if (operation == SearchPresetOperation::Save)
+		{
+		g_autofree gchar *typed = g_strdup(gtk_editable_get_text(GTK_EDITABLE(sd->ui.preset_name)));
+		name = g_strstrip(typed);
+		const auto criteria = search_preset_capture(sd->ui, &error);
+		if (criteria) success = search_preset_save(directory.c_str(), name, *criteria, false, &error);
+		}
+	else if (name.empty()) g_set_error_literal(&error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, _("Select a saved search first."));
+	else if (operation == SearchPresetOperation::Replace)
+		{
+		const auto criteria = search_preset_capture(sd->ui, &error);
+		if (criteria) success = search_preset_save(directory.c_str(), name, *criteria, true, &error);
+		}
+	else success = search_preset_delete(directory.c_str(), name, &error);
+	if (!success)
+		{
+		file_util_warning_dialog(_("Saved search"), error ? error->message : _("Unable to read or write the saved search."), GQ_ICON_DIALOG_WARNING, sd->ui.window);
+		return;
+		}
+	gtk_label_set_text(GTK_LABEL(sd->ui.preset_status), operation == SearchPresetOperation::Delete ? _("Saved search deleted. Current criteria are unchanged.") : _("Search criteria saved."));
+	search_presets_refresh(sd, name);
+}
+
+void search_preset_selected_cb(GtkDropDown *, GParamSpec *, gpointer data)
+{
+	auto *sd = static_cast<SearchData *>(data);
+	if (sd->ui.preset_refreshing) return;
+	const auto name = search_preset_selected(sd->ui);
+	if (name.empty()) return;
+	g_autoptr(GError) error = nullptr;
+	const auto criteria = search_preset_load(search_preset_directory().c_str(), name, &error);
+	if (!criteria || !search_preset_apply(sd, *criteria, &error))
+		{
+		// Failed selections must be selectable again after the file is corrected.
+		sd->ui.preset_refreshing = true;
+		gtk_drop_down_set_selected(GTK_DROP_DOWN(sd->ui.preset_list), 0);
+		sd->ui.preset_refreshing = false;
+		file_util_warning_dialog(_("Saved search"), error ? error->message : _("Unable to read the saved search."), GQ_ICON_DIALOG_WARNING, sd->ui.window);
+		return;
+		}
+	gtk_editable_set_text(GTK_EDITABLE(sd->ui.preset_name), name.c_str());
+	gtk_label_set_text(GTK_LABEL(sd->ui.preset_status), _("Criteria loaded. Click Find to run the search; existing results are unchanged."));
+}
+
+void search_preset_label_setup(GtkSignalListItemFactory *, GtkListItem *item, gpointer)
+{
+	auto *label = gtk_label_new(nullptr);
+	gtk_label_set_max_width_chars(GTK_LABEL(label), 24);
+	gtk_label_set_ellipsize(GTK_LABEL(label), PANGO_ELLIPSIZE_END);
+	gtk_list_item_set_child(item, label);
+}
+
+void search_preset_label_bind(GtkSignalListItemFactory *, GtkListItem *item, gpointer)
+{
+	auto *name = GTK_STRING_OBJECT(gtk_list_item_get_item(item));
+	gtk_label_set_text(GTK_LABEL(gtk_list_item_get_child(item)), gtk_string_object_get_string(name));
+}
+
+void search_presets_ui_new(SearchData *sd)
+{
+	auto *group = pref_group_new(sd->ui.box_search, FALSE, _("Saved searches"), GTK_ORIENTATION_VERTICAL);
+	gtk_box_reorder_child_after(GTK_BOX(sd->ui.box_search), pref_group_parent(group), nullptr);
+	auto *row = pref_box_new(group, FALSE, GTK_ORIENTATION_HORIZONTAL, PREF_PAD_GAP);
+	pref_label_new(row, _("Preset:"));
+	sd->ui.preset_list = gtk_drop_down_new(nullptr, nullptr);
+	g_object_set_data(G_OBJECT(sd->ui.preset_list), "search-preset-list", GINT_TO_POINTER(1));
+	gtk_drop_down_set_enable_search(GTK_DROP_DOWN(sd->ui.preset_list), TRUE);
+	auto *factory = gtk_signal_list_item_factory_new();
+	g_signal_connect(factory, "setup", G_CALLBACK(search_preset_label_setup), nullptr);
+	g_signal_connect(factory, "bind", G_CALLBACK(search_preset_label_bind), nullptr);
+	gtk_drop_down_set_factory(GTK_DROP_DOWN(sd->ui.preset_list), factory);
+	g_object_unref(factory);
+	gtk_widget_set_hexpand(sd->ui.preset_list, TRUE);
+	gtk_box_append(GTK_BOX(row), sd->ui.preset_list);
+	sd->ui.preset_name = gtk_entry_new();
+	gtk_entry_set_placeholder_text(GTK_ENTRY(sd->ui.preset_name), _("Preset name"));
+	gtk_editable_set_width_chars(GTK_EDITABLE(sd->ui.preset_name), 16);
+	gtk_entry_set_max_length(GTK_ENTRY(sd->ui.preset_name), 128);
+	gtk_box_append(GTK_BOX(row), sd->ui.preset_name);
+	g_object_set_data(G_OBJECT(sd->ui.preset_name), "search-preset-name", GINT_TO_POINTER(1));
+	search_entry_attach_focus_controller(sd->ui.preset_name, sd);
+	g_signal_connect(sd->ui.preset_list, "notify::selected", G_CALLBACK(search_preset_selected_cb), sd);
+	row = pref_box_new(group, FALSE, GTK_ORIENTATION_HORIZONTAL, PREF_PAD_GAP);
+	for (const auto &item : std::initializer_list<std::pair<SearchPresetOperation, const char *>>{
+	         {SearchPresetOperation::Save, _("Save As…")},
+	         {SearchPresetOperation::Replace, _("Replace")}, {SearchPresetOperation::Delete, _("Delete")}})
+		{
+		auto *button = pref_button_new(row, nullptr, item.second, G_CALLBACK(search_preset_button_cb), sd);
+		g_object_set_data(G_OBJECT(button), "search-preset-operation", GINT_TO_POINTER(static_cast<int>(item.first)));
+		}
+	sd->ui.preset_status = pref_label_new(group, _("Presets restore criteria, not results. Loading does not start a search."));
+	gtk_label_set_wrap(GTK_LABEL(sd->ui.preset_status), TRUE);
+	search_presets_refresh(sd);
+}
+}
+
 void search_new(FileData *dir_fd, FileData *example_file)
 {
 	GtkWidget *vbox;
@@ -3223,23 +3509,23 @@ void search_new(FileData *dir_fd, FileData *example_file)
 	gtk_widget_set_visible(sd->ui.box_collection, FALSE);
 
 	/* Search for file name */
-	hbox = menu_choice(sd->ui.box_search, _("File"), &sd->match_name_enable);
+	hbox = menu_choice(sd->ui, "file", sd->ui.box_search, _("File"), &sd->match_name_enable);
 	sd->ui.menu_name = menu_choice_menu(hbox, text_search_menu_name,
 	                                    nullptr, nullptr);
 	GtkWidget *combo = history_combo_new(&sd->ui.entry_name, "", "search_name", -1);
 	gtk_widget_set_hexpand(combo, gtk_orientable_get_orientation(GTK_ORIENTABLE(GTK_BOX(hbox))) == GTK_ORIENTATION_HORIZONTAL ? TRUE : FALSE);
 	gtk_widget_set_vexpand(combo, gtk_orientable_get_orientation(GTK_ORIENTABLE(GTK_BOX(hbox))) == GTK_ORIENTATION_VERTICAL ? TRUE : FALSE);
 	gtk_box_append(GTK_BOX(hbox), combo);
-	pref_checkbox_new_int(hbox, _("Match case"),
-			      sd->search_name_match_case, &sd->search_name_match_case);
-	pref_checkbox_new_int(hbox, _("Symbolic link"), sd->search_name_symbolic_link, &sd->search_name_symbolic_link);
+	search_preset_bind(sd->ui, "file.case-sensitive", pref_checkbox_new_int(hbox, _("Match case"),
+			      sd->search_name_match_case, &sd->search_name_match_case));
+	search_preset_bind(sd->ui, "file.symbolic-link", pref_checkbox_new_int(hbox, _("Symbolic link"), sd->search_name_symbolic_link, &sd->search_name_symbolic_link));
 	gtk_widget_set_tooltip_text(combo,
 	                            _("When set to 'contains' or 'path contains', this field uses Perl Compatible Regular Expressions.\ne.g. use \n.*\\.jpg\n and not \n*.jpg\n\nSee the Help file."));
 
 	search_entry_attach_focus_controller(sd->ui.entry_name, sd);
 
 	/* Search for file size */
-	hbox = menu_choice(sd->ui.box_search, _("File size is"), &sd->match_size_enable);
+	hbox = menu_choice(sd->ui, "size", sd->ui.box_search, _("File size is"), &sd->match_size_enable);
 	sd->ui.menu_size = menu_choice_menu(hbox, text_search_menu_size,
 	                                    G_CALLBACK(menu_choice_size_cb), sd);
 	constexpr std::size_t file_size_max = 1024*1024*1024;
@@ -3250,7 +3536,7 @@ void search_new(FileData *dir_fd, FileData *example_file)
 	sd->ui.spin_size_end = menu_spin(hbox2, 0, file_size_max, &sd->search_size_end);
 
 	/* Search for file date */
-	hbox = menu_choice(sd->ui.box_search, _("File date is"), &sd->match_date_enable);
+	hbox = menu_choice(sd->ui, "date", sd->ui.box_search, _("File date is"), &sd->match_date_enable);
 	sd->ui.menu_date = menu_choice_menu(hbox, text_search_menu_date,
 	                                    G_CALLBACK(menu_choice_date_cb), sd);
 
@@ -3276,20 +3562,20 @@ void search_new(FileData *dir_fd, FileData *example_file)
 	gtk_box_append(GTK_BOX(hbox), sd->ui.date_type);
 
 	/* Search for image dimensions */
-	hbox = menu_choice(sd->ui.box_search, _("Image dimensions are"), &sd->match_dimensions_enable);
+	hbox = menu_choice(sd->ui, "dimensions", sd->ui.box_search, _("Image dimensions are"), &sd->match_dimensions_enable);
 	sd->ui.menu_dimensions = menu_choice_menu(hbox, text_search_menu_dimensions,
 	                                          G_CALLBACK(menu_choice_dimensions_cb), sd);
 	pad_box = pref_box_new(hbox, FALSE, GTK_ORIENTATION_HORIZONTAL, 2);
-	menu_dimensions_spin(pad_box, sd->search_dimensions);
+	menu_dimensions_spin(sd->ui, pad_box, sd->search_dimensions, "dimensions.start");
 	hbox2 = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
 	gtk_box_append(GTK_BOX(hbox), hbox2);
 	pref_label_new(hbox2, _("and"));
 	pref_spacer(hbox2, PREF_PAD_SPACE - (2*2));
-	menu_dimensions_spin(hbox2, sd->search_dimensions_end);
+	menu_dimensions_spin(sd->ui, hbox2, sd->search_dimensions_end, "dimensions.end");
 	sd->ui.box_dimensions_end = hbox2;
 
 	/* Search for image similarity */
-	hbox = menu_choice(sd->ui.box_search, _("Image content is"), &sd->match_similarity_enable);
+	hbox = menu_choice(sd->ui, "similarity", sd->ui.box_search, _("Image content is"), &sd->match_similarity_enable);
 	sd->ui.spin_similarity = menu_spin(hbox, 80, 100, &sd->search_similarity);
 
 	/* xgettext:no-c-format */
@@ -3301,8 +3587,8 @@ void search_new(FileData *dir_fd, FileData *example_file)
 	search_entry_attach_focus_controller(sd->ui.entry_similarity, sd);
 
 	tab_completion_add_select_button(sd->ui.entry_similarity, nullptr, FALSE, nullptr, nullptr, nullptr);
-	pref_checkbox_new_int(hbox, _("Ignore rotation"),
-				options->rot_invariant_sim, &options->rot_invariant_sim);
+	search_preset_bind(sd->ui, "similarity.ignore-rotation", pref_checkbox_new_int(hbox, _("Ignore rotation"),
+				options->rot_invariant_sim, &options->rot_invariant_sim));
 
 	const gchar *algorithms[] = {_("Standard similarity algorithm"), _("Perceptual hash algorithm"), nullptr};
 	sd->ui.algorithm_similarity = gtk_drop_down_new_from_strings(algorithms);
@@ -3323,7 +3609,7 @@ void search_new(FileData *dir_fd, FileData *example_file)
 
 	/* Search for image keywords */
 	GtkWidget *check_keywords = nullptr;
-	hbox = menu_choice(sd->ui.box_search, _("Keywords"), &sd->match_keywords_enable,
+	hbox = menu_choice(sd->ui, "keywords", sd->ui.box_search, _("Keywords"), &sd->match_keywords_enable,
 	                   &check_keywords);
 	sd->ui.menu_keywords = menu_choice_menu(hbox, text_search_menu_keywords,
 	                                        nullptr, nullptr);
@@ -3340,7 +3626,7 @@ void search_new(FileData *dir_fd, FileData *example_file)
 
 	/* Search for image comment */
 	GtkWidget *check_comment = nullptr;
-	hbox = menu_choice(sd->ui.box_search, _("Description"), &sd->match_comment_enable,
+	hbox = menu_choice(sd->ui, "description", sd->ui.box_search, _("Description"), &sd->match_comment_enable,
 	                   &check_comment);
 	sd->ui.menu_comment = menu_choice_menu(hbox, text_search_menu_comment,
 	                                       nullptr, nullptr);
@@ -3354,14 +3640,14 @@ void search_new(FileData *dir_fd, FileData *example_file)
 	gtk_widget_set_sensitive(sd->ui.entry_comment, sd->match_comment_enable);
 	g_signal_connect(G_OBJECT(check_comment), "toggled",
 	                 G_CALLBACK(menu_choice_check_cb), sd->ui.entry_comment);
-	pref_checkbox_new_int(hbox, _("Match case"),
-			      sd->search_comment_match_case, &sd->search_comment_match_case);
+	search_preset_bind(sd->ui, "description.case-sensitive", pref_checkbox_new_int(hbox, _("Match case"),
+			      sd->search_comment_match_case, &sd->search_comment_match_case));
 	gtk_widget_set_tooltip_text(sd->ui.entry_comment,
 	                            _("This field uses Perl Compatible Regular Expressions.\ne.g. use \nabc.*ghk\n and not \nabc*ghk\n\nSee the Help file."));
 
 	/* Search for Exif tag */
 	GtkWidget *check_exif = nullptr;
-	hbox = menu_choice(sd->ui.box_search, _("Exif"), &sd->match_exif_enable,
+	hbox = menu_choice(sd->ui, "exif", sd->ui.box_search, _("Exif"), &sd->match_exif_enable,
 	                   &check_exif);
 	sd->ui.menu_exif = menu_choice_menu(hbox, text_search_menu_exif,
 	                                    nullptr, nullptr);
@@ -3397,15 +3683,15 @@ void search_new(FileData *dir_fd, FileData *example_file)
 	gtk_widget_set_tooltip_text(sd->ui.entry_exif_value,
 	                            _("e.g. Canon EOS\n\nThis field uses Perl Compatible Regular Expressions.\ne.g. use \nabc.*ghk\n and not \nabc*ghk\n\nSee the Help file."));
 
-	pref_checkbox_new_int(hbox, _("Match case"), sd->search_exif_match_case, &sd->search_exif_match_case);
+	search_preset_bind(sd->ui, "exif.case-sensitive", pref_checkbox_new_int(hbox, _("Match case"), sd->search_exif_match_case, &sd->search_exif_match_case));
 
 	/* Search for image rating */
-	hbox = menu_choice(sd->ui.box_search, _("Image rating is"), &sd->match_rating_enable);
+	hbox = menu_choice(sd->ui, "rating", sd->ui.box_search, _("Image rating is"), &sd->match_rating_enable);
 	sd->ui.menu_rating = menu_choice_menu(hbox, text_search_menu_rating,
 	                                      G_CALLBACK(menu_choice_rating_cb), sd);
 	constexpr gint rating_min = -1;
 	constexpr gint rating_max = 5;
-	sd->ui.spin_size = menu_spin(hbox, rating_min, rating_max, &sd->search_rating);
+	sd->ui.spin_rating = menu_spin(hbox, rating_min, rating_max, &sd->search_rating);
 	hbox2 = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, PREF_PAD_SPACE);
 	gtk_box_append(GTK_BOX(hbox), hbox2);
 	pref_label_new(hbox2, _("and"));
@@ -3413,7 +3699,7 @@ void search_new(FileData *dir_fd, FileData *example_file)
 
 	/* Search for images within a specified range of a lat/long coordinate
 	*/
-	hbox = menu_choice(sd->ui.box_search, _("Image is"), &sd->match_gps_enable);
+	hbox = menu_choice(sd->ui, "gps", sd->ui.box_search, _("Image is"), &sd->match_gps_enable);
 	sd->ui.menu_gps = menu_choice_menu(hbox, text_search_menu_gps,
 	                                   G_CALLBACK(menu_choice_gps_cb), sd);
 
@@ -3441,7 +3727,7 @@ void search_new(FileData *dir_fd, FileData *example_file)
 
 
 	/* Search for image class */
-	hbox = menu_choice(sd->ui.box_search, _("Image class"), &sd->match_class_enable);
+	hbox = menu_choice(sd->ui, "class", sd->ui.box_search, _("Image class"), &sd->match_class_enable);
 	sd->ui.menu_class = menu_choice_menu(hbox, text_search_menu_class,
 	                                     nullptr, nullptr);
 
@@ -3461,7 +3747,7 @@ void search_new(FileData *dir_fd, FileData *example_file)
 	gtk_box_append(GTK_BOX(hbox), sd->ui.class_type);
 
 	/* Search for image marks */
-	hbox = menu_choice(sd->ui.box_search, _("Marks"), &sd->match_marks_enable);
+	hbox = menu_choice(sd->ui, "marks", sd->ui.box_search, _("Marks"), &sd->match_marks_enable);
 	sd->ui.menu_marks = menu_choice_menu(hbox, text_search_menu_marks,
 	                                     nullptr, nullptr);
 
@@ -3477,11 +3763,40 @@ void search_new(FileData *dir_fd, FileData *example_file)
 	gtk_box_append(GTK_BOX(hbox), sd->ui.marks_type);
 	gtk_drop_down_set_selected(GTK_DROP_DOWN(sd->ui.marks_type), 0);
 
+	for (const auto &field : std::initializer_list<std::pair<const char *, GtkWidget *>>{
+	         {"folder", sd->ui.path_entry}, {"recursive", sd->ui.check_recurse},
+	         {"collection", sd->ui.entry_collection}, {"file.operator", sd->ui.menu_name}, {"file.text", sd->ui.entry_name},
+	         {"size.operator", sd->ui.menu_size}, {"size.start", sd->ui.spin_size}, {"size.end", sd->ui.spin_size_end},
+	         {"date.operator", sd->ui.menu_date}, {"dimensions.operator", sd->ui.menu_dimensions},
+	         {"similarity.threshold", sd->ui.spin_similarity}, {"similarity.reference", sd->ui.entry_similarity},
+	         {"keywords.operator", sd->ui.menu_keywords}, {"keywords.text", sd->ui.entry_keywords},
+	         {"description.operator", sd->ui.menu_comment}, {"description.text", sd->ui.entry_comment},
+	         {"exif.operator", sd->ui.menu_exif}, {"exif.tag", sd->ui.entry_exif_tag}, {"exif.text", sd->ui.entry_exif_value},
+	         {"rating.operator", sd->ui.menu_rating}, {"rating.start", sd->ui.spin_rating}, {"rating.end", sd->ui.spin_rating_end},
+	         {"gps.operator", sd->ui.menu_gps}, {"gps.radius", sd->ui.spin_gps}, {"gps.coordinates", sd->ui.entry_gps_coord},
+	         {"class.operator", sd->ui.menu_class}, {"marks.operator", sd->ui.menu_marks}})
+		{
+		search_preset_bind(sd->ui, field.first, field.second);
+		}
+	search_preset_bind(sd->ui, "scope", sd->ui.menu_path, {"folder", "metadata", "results", "collection"});
+	search_preset_bind(sd->ui, "date.start", sd->ui.date_sel, {}, true);
+	search_preset_bind(sd->ui, "date.end", sd->ui.date_sel_end, {}, true);
+	search_preset_bind(sd->ui, "date.type", sd->ui.date_type, {"modified", "status-changed", "original", "digitized"});
+	search_preset_bind(sd->ui, "similarity.algorithm", sd->ui.algorithm_similarity, {"standard", "phash"});
+	search_preset_bind(sd->ui, "gps.units", sd->ui.units_gps, {"km", "miles", "nautical-miles"});
+	search_preset_bind(sd->ui, "class.type", sd->ui.class_type, {"image", "raw", "video", "document", "metadata", "archive", "unknown", "broken"});
+	std::vector<std::string> mark_ids{"any"};
+	for (int i = 1; i <= FILEDATA_MARKS_SIZE; ++i) mark_ids.push_back(std::to_string(i));
+	search_preset_bind(sd->ui, "marks.number", sd->ui.marks_type, std::move(mark_ids));
+
 	/* Done the types of searches */
 	for (auto *row = gtk_widget_get_first_child(sd->ui.box_search); row; row = gtk_widget_get_next_sibling(row))
 		{
 		auto *check = gtk_widget_get_first_child(row);
-		if (GTK_IS_CHECK_BUTTON(check)) g_signal_connect(check, "toggled", G_CALLBACK(search_criteria_check_cb), sd);
+		if (GTK_IS_CHECK_BUTTON(check))
+			{
+			g_signal_connect(check, "toggled", G_CALLBACK(search_criteria_check_cb), sd);
+			}
 		}
 	search_criteria_summary(sd);
 
@@ -3595,6 +3910,7 @@ void search_new(FileData *dir_fd, FileData *example_file)
 
 	search_status_update(sd);
 	search_progress_update(sd, FALSE, -1.0);
+	search_presets_ui_new(sd);
 
 	file_data_register_notify_func(search_notify_cb, sd, NOTIFY_PRIORITY_MEDIUM);
 

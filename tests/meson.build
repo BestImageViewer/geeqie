@@ -61,6 +61,7 @@ unit_test_sources = files(
 'renderer-tiles.cc',
 'search.cc',
 'signal-handler.cc',
+'search-presets.cc',
 'similar.cc',
 'slideshow.cc',
 'thumbnail-benchmark.cc',

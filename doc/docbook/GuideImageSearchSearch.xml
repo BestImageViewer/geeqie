@@ -35,6 +35,13 @@
     .
   </para>
   <para>The <guilabel>Criteria</guilabel> and <guilabel>Results</guilabel> tabs each use the full window area. The Criteria tab shows the number of enabled conditions, and the Results tab shows the number of matches. Starting a search switches to Results automatically. Returning to Criteria preserves your settings and results. Each tab scrolls independently, and search controls and progress remain visible below both tabs.</para>
+  <section id="SavedSearches">
+    <title>Saved Searches</title>
+    <para>The Saved searches controls on the Criteria tab store named sets of search criteria. Enter a name and choose <guibutton>Save As…</guibutton> to create a preset. Selecting a preset immediately restores its criteria. Choose <guibutton>Replace</guibutton> to overwrite the selected preset with the current criteria, or <guibutton>Delete</guibutton> to remove it. Save As does not overwrite an existing name.</para>
+    <para>Presets retain the search scope, folder or collection, recursion, enabled conditions, comparison methods, values, case options, dates, units, and similarity settings. Values in disabled conditions are retained too. The Ignore rotation control retains its existing shared setting behavior.</para>
+    <para>Search windows initially show Select a saved search… and do not load a preset automatically. Selecting a preset does not start a search or clear existing results. To reload the currently selected preset after editing its criteria, select the placeholder and then select the preset again. Check the restored criteria and click Find. Missing folders, collections, and similarity reference images are checked when you start the search. A preset using the results scope operates on the results currently in that Search window; the results themselves are not saved.</para>
+    <para>Presets are kept in the <filename>search-presets/</filename> subfolder of your Geeqie configuration directory and are available after restarting Geeqie. Reopen another Search window to discover presets created or deleted elsewhere. Preset files contain private search text, paths, and possibly GPS coordinates; they are not included in diagnostic reports. Saving results as a collection is a separate operation and does not save the search criteria.</para>
+  </section>
   <para>The progress of an active search is displayed as a progress bar at the bottom of the window. The progress bar will also display the total files that match the search parameters, and the total number of files searched.</para>
   <para>When a search is completed, the total number of files found and their total size will be displayed in the status bar.</para>
   <para />

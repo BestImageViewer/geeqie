@@ -53,6 +53,7 @@
 #include "preferences.h"
 #include "rcfile.h"
 #include "search.h"
+#include "search-presets.h"
 #include "slideshow.h"
 #include "shortcuts.h"
 #include "signal-handler.h"
@@ -61,6 +62,7 @@
 #include "ui-bookmark.h"
 #include "ui-fileops.h"
 #include "ui-menu.h"
+#include "ui-misc.h"
 #include "ui-tabcomp.h"
 #include "ui-utildlg.h"
 #include "view-dir.h"
@@ -2701,6 +2703,190 @@ TEST_F(SearchCriteriaLayout, ReopeningStartsOnCriteriaAndKeepsWindowGeometry)
 	ASSERT_NO_FATAL_FAILURE(open_search());
 	EXPECT_EQ(gtk_notebook_get_current_page(notebook), 0);
 	EXPECT_EQ(gtk_widget_get_width(search), 800);
+}
+
+class SearchPresetLayout : public SearchCriteriaLayout
+{
+protected:
+	void SetUp() override
+	{
+		SearchCriteriaLayout::SetUp();
+		if (!search) return;
+		name = std::string("Preset test ") + filename_from_path(directory);
+		g_autofree gchar *path = g_build_filename(get_rc_dir(), "search-presets", nullptr);
+		preset_directory = path;
+	}
+
+	void TearDown() override
+	{
+		if (!preset_directory.empty())
+			{
+			search_preset_delete(preset_directory.c_str(), name, nullptr);
+			g_rmdir(preset_directory.c_str());
+			}
+		SearchCriteriaLayout::TearDown();
+	}
+
+	static GtkWidget *property_widget(GtkWidget *root, const char *property, const char *value = nullptr)
+	{
+		const auto *stored = static_cast<const char *>(g_object_get_data(G_OBJECT(root), property));
+		if (stored && (!value || strcmp(stored, value) == 0)) return root;
+		for (auto *child = gtk_widget_get_first_child(root); child; child = gtk_widget_get_next_sibling(child))
+			if (auto *found = property_widget(child, property, value)) return found;
+		return nullptr;
+	}
+
+	GtkWidget *field(const char *key)
+	{
+		return property_widget(search, "search-preset-field", key);
+	}
+
+	void click(const char *label)
+	{
+		auto *button = find_widget(search, GTK_TYPE_BUTTON, label);
+		ASSERT_NE(button, nullptr);
+		g_signal_emit_by_name(button, "clicked");
+	}
+
+	void select_preset()
+	{
+		auto *list = GTK_DROP_DOWN(property_widget(search, "search-preset-list"));
+		ASSERT_NE(list, nullptr);
+		// Selecting the placeholder also permits explicitly reloading the same preset.
+		gtk_drop_down_set_selected(list, 0);
+		auto *model = gtk_drop_down_get_model(list);
+		for (guint i = 1; i < g_list_model_get_n_items(model); ++i)
+			{
+			g_autoptr(GtkStringObject) item = GTK_STRING_OBJECT(g_list_model_get_item(model, i));
+			if (name == gtk_string_object_get_string(item))
+				{
+				gtk_drop_down_set_selected(list, i);
+				return;
+				}
+			}
+		FAIL() << "Preset is missing from the selector";
+	}
+
+	void save()
+	{
+		auto *entry = property_widget(search, "search-preset-name");
+		ASSERT_NE(entry, nullptr);
+		gtk_editable_set_text(GTK_EDITABLE(entry), name.c_str());
+		ASSERT_NO_FATAL_FAILURE(click(_("Save As…")));
+	}
+
+	std::string name;
+	std::string preset_directory;
+};
+
+TEST_F(SearchPresetLayout, PreservesAllCriteriaAcrossWindowReopeningWithoutStartingSearch)
+{
+	gtk_editable_set_text(GTK_EDITABLE(field("file.text")), "match.*\\.svg");
+	gtk_editable_set_text(GTK_EDITABLE(field("keywords.text")), "birds, café");
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(field("file.enabled")), FALSE);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(field("file.case-sensitive")), TRUE);
+	gtk_check_button_set_active(GTK_CHECK_BUTTON(field("rating.enabled")), TRUE);
+	gtk_spin_button_set_value(GTK_SPIN_BUTTON(field("size.start")), 1024);
+	gtk_spin_button_set_value(GTK_SPIN_BUTTON(field("size.end")), 4096);
+	gtk_spin_button_set_value(GTK_SPIN_BUTTON(field("rating.start")), 3);
+	gtk_spin_button_set_value(GTK_SPIN_BUTTON(field("rating.end")), 5);
+	gtk_spin_button_set_value(GTK_SPIN_BUTTON(field("dimensions.start.width")), 1200);
+	date_selection_set(field("date.start"), 29, 2, 2024);
+	gtk_drop_down_set_selected(GTK_DROP_DOWN(field("scope")), 3);
+	gtk_editable_set_text(GTK_EDITABLE(field("collection")), "/missing/example.gqv");
+	gtk_drop_down_set_selected(GTK_DROP_DOWN(field("date.type")), 2);
+	gtk_drop_down_set_selected(GTK_DROP_DOWN(field("similarity.algorithm")), 1);
+	gtk_drop_down_set_selected(GTK_DROP_DOWN(field("gps.units")), 2);
+	ASSERT_NO_FATAL_FAILURE(save());
+	g_autoptr(GError) error = nullptr;
+	const auto saved = search_preset_load(preset_directory.c_str(), name, &error);
+	ASSERT_TRUE(saved) << (error ? error->message : "");
+	EXPECT_EQ(saved->values.at("scope"), "collection");
+	EXPECT_EQ(saved->values.at("similarity.algorithm"), "phash");
+	EXPECT_EQ(saved->values.at("date.type"), "original");
+	EXPECT_EQ(saved->values.at("gps.units"), "nautical-miles");
+	EXPECT_EQ(saved->values.at("keywords.text"), "birds, café");
+	EXPECT_EQ(saved->values.at("keywords.enabled"), "false");
+	EXPECT_EQ(saved->values.at("size.start"), "1024");
+	EXPECT_EQ(saved->values.at("rating.start"), "3");
+	EXPECT_EQ(saved->values.at("date.start"), "2024-02-29");
+	EXPECT_GT(saved->values.size(), 50U);
+
+	gtk_window_close(GTK_WINDOW(search));
+	search = nullptr;
+	ASSERT_NO_FATAL_FAILURE(open_search());
+	auto *selector = GTK_DROP_DOWN(property_widget(search, "search-preset-list"));
+	ASSERT_NE(selector, nullptr);
+	EXPECT_EQ(gtk_drop_down_get_selected(selector), 0U);
+	EXPECT_STREQ(gtk_editable_get_text(GTK_EDITABLE(field("file.text"))), "");
+	EXPECT_EQ(find_widget(search, GTK_TYPE_BUTTON, _("Load")), nullptr);
+	ASSERT_NO_FATAL_FAILURE(select_preset());
+	EXPECT_EQ(gtk_notebook_get_current_page(notebook), 0);
+	auto *find = find_widget(search, GTK_TYPE_BUTTON, _("Find"));
+	ASSERT_NE(find, nullptr);
+	EXPECT_TRUE(gtk_widget_get_sensitive(find));
+	auto *view = GTK_COLUMN_VIEW(find_widget(results, GTK_TYPE_COLUMN_VIEW));
+	ASSERT_NE(view, nullptr);
+	EXPECT_EQ(g_list_model_get_n_items(G_LIST_MODEL(gtk_column_view_get_model(view))), 0U);
+	// Replacing the preset captures every restored field, including disabled ones.
+	ASSERT_NO_FATAL_FAILURE(click(_("Replace")));
+	const auto restored = search_preset_load(preset_directory.c_str(), name, &error);
+	ASSERT_TRUE(restored);
+	EXPECT_EQ(restored->values, saved->values);
+	EXPECT_TRUE(gtk_widget_get_visible(gtk_widget_get_parent(field("collection"))));
+	ASSERT_NO_FATAL_FAILURE(click(_("Delete")));
+	EXPECT_FALSE(search_preset_load(preset_directory.c_str(), name, nullptr));
+	EXPECT_STREQ(gtk_editable_get_text(GTK_EDITABLE(field("file.text"))), "match.*\\.svg");
+}
+
+TEST_F(SearchPresetLayout, LoadingDoesNotClearResults)
+{
+	gtk_editable_set_text(GTK_EDITABLE(field("file.text")), "match");
+	ASSERT_NO_FATAL_FAILURE(save());
+	ASSERT_NO_FATAL_FAILURE(click(_("Find")));
+	auto *find = find_widget(search, GTK_TYPE_BUTTON, _("Find"));
+	auto *view = GTK_COLUMN_VIEW(find_widget(results, GTK_TYPE_COLUMN_VIEW));
+	ASSERT_NE(find, nullptr);
+	ASSERT_NE(view, nullptr);
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_sensitive(find) &&
+	    g_list_model_get_n_items(G_LIST_MODEL(gtk_column_view_get_model(view))) == 1; }));
+	gtk_notebook_set_current_page(notebook, 0);
+	gtk_editable_set_text(GTK_EDITABLE(field("file.text")), "absent");
+	ASSERT_NO_FATAL_FAILURE(select_preset());
+	EXPECT_STREQ(gtk_editable_get_text(GTK_EDITABLE(field("file.text"))), "match");
+	EXPECT_EQ(g_list_model_get_n_items(G_LIST_MODEL(gtk_column_view_get_model(view))), 1U);
+	EXPECT_TRUE(gtk_widget_get_sensitive(find));
+}
+
+TEST_F(SearchPresetLayout, InvalidCriteriaAreRejectedBeforeAnyControlChanges)
+{
+	gtk_editable_set_text(GTK_EDITABLE(field("file.text")), "original");
+	ASSERT_NO_FATAL_FAILURE(save());
+	const auto saved = search_preset_load(preset_directory.c_str(), name, nullptr);
+	ASSERT_TRUE(saved);
+	for (int kind = 0; kind < 4; ++kind)
+		{
+		auto invalid = *saved;
+		invalid.values["file.text"] = "must not be applied";
+		if (kind == 0) invalid.values.erase("marks.number");
+		else if (kind == 1) invalid.values["future-option"] = "unsupported";
+		else if (kind == 2) invalid.values["size.start"] = "-1";
+		else invalid.values["date.start"] = "2024-02-31";
+		ASSERT_TRUE(search_preset_save(preset_directory.c_str(), name, invalid, true, nullptr));
+		ASSERT_NO_FATAL_FAILURE(select_preset());
+		EXPECT_STREQ(gtk_editable_get_text(GTK_EDITABLE(field("file.text"))), "original");
+		auto *windows = gtk_window_get_toplevels();
+		for (guint i = 0; i < g_list_model_get_n_items(windows); ++i)
+			{
+			g_autoptr(GtkWindow) candidate = GTK_WINDOW(g_list_model_get_item(windows, i));
+			const gchar *title = gtk_window_get_title(candidate);
+			if (title && g_str_has_prefix(title, _("Saved search")))
+				{
+				gtk_window_close(candidate);
+				break;
+				}
+			}
+		}
 }
 
 TEST_F(PartialLayoutConfig, SortManagerWidthSurvivesWindowResizeAndSidebarToggles)
