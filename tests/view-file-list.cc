@@ -1476,6 +1476,8 @@ TEST_P(ThumbnailWorkingSet, BackgroundGenerationCachesTheRestAndDoesNotRetryEvic
 	const gint64 deadline = g_get_monotonic_time() + 10 * G_TIME_SPAN_SECOND;
 	do { settle(); } while (vf->thumbs_running && g_get_monotonic_time() < deadline);
 	ASSERT_FALSE(vf->thumbs_running);
+	// Loading finishes before asynchronous standard-cache writes complete.
+	thumb_std_wait_for_saves();
 	auto last = FileData::new_simple(large);
 	ASSERT_GE(vf_index_by_fd(vf, last), 0);
 	g_autofree gchar *cached = cache_find_location(CacheType::THUMB, last->path);

@@ -64,6 +64,7 @@
 #include "image.h"
 #include "img-view.h"
 #include "intl.h"
+#include "keyword-tree-file.h"
 #include "layout-util.h"
 #include "layout.h"
 #include "main-defines.h"
@@ -228,6 +229,7 @@ std::vector<ActionItem> get_action_items()
 
 
 GtkWidget *keyword_text;
+GtkWidget *keyword_tree_file_entry;
 
 enum {
 	FE_ENABLE,
@@ -798,6 +800,17 @@ static void config_window_ok_cb(GtkWidget *widget, gpointer data)
 			warning_dialog(_("Unable to use cache folder"),
 			               _("Geeqie could not create its cache folder, or an existing geeqie-cache folder is not identified as a Geeqie cache. Choose another parent folder."),
 			               GQ_ICON_DIALOG_WARNING, configwindow);
+			return;
+			}
+		}
+
+	const gchar *keyword_path = gtk_editable_get_text(GTK_EDITABLE(keyword_tree_file_entry));
+	if (g_strcmp0(keyword_path, options->keyword_tree_file ? options->keyword_tree_file : "") != 0)
+		{
+		g_autoptr(GError) error = nullptr;
+		if (!keyword_tree_file_select(keyword_path, &error))
+			{
+			warning_dialog(_("Unable to select keyword-tree file"), error->message, GQ_ICON_DIALOG_WARNING, configwindow);
 			return;
 			}
 		}
@@ -3440,6 +3453,11 @@ static void config_tab_keywords_save()
 static void config_tab_keywords(GtkWidget *notebook)
 {
 	GtkWidget *vbox = scrolled_notebook_page(notebook, _("Keywords"));
+	GtkWidget *tree_group = pref_group_new(vbox, FALSE, _("External keyword tree (optional)"), GTK_ORIENTATION_VERTICAL);
+	GtkWidget *description = pref_label_new(tree_group, _("Leave empty to use embedded storage. An existing file is loaded; a new file exports the current tree.\nA local recovery copy is kept in geeqierc.xml. Shared files contain keyword names and mark assignments."));
+	gtk_label_set_wrap(GTK_LABEL(description), TRUE);
+	keyword_tree_file_entry = tab_completion_new(tree_group, options->keyword_tree_file);
+	tab_completion_add_select_button(keyword_tree_file_entry, nullptr, FALSE, nullptr, nullptr, nullptr);
 	GtkWidget *group = pref_group_new(vbox, TRUE, _("Edit keywords autocompletion list"), GTK_ORIENTATION_VERTICAL);
 	GtkWidget *hbox = pref_box_new(group, FALSE, GTK_ORIENTATION_HORIZONTAL, PREF_PAD_BUTTON_GAP);
 

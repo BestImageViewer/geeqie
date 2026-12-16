@@ -1,5 +1,7 @@
 {
   "excluded": {
+    "src/rcfile.cc::write_global_attributes::keyword_tree_file": "private-text",
+    "src/rcfile.cc::write_global_attributes::keyword_tree_file_pending": "not-collected",
     "src/rcfile.cc::write_global_attributes::image_click_command": "private-text",
     "src/rcfile.cc::write_global_attributes::image_click_command_standalone": "private-text",
     "src/bar-comment.cc::bar_pane_comment_write_config::height": "appearance",

@@ -69,6 +69,7 @@
 #include "image.h"
 #include "img-view.h"
 #include "intl.h"
+#include "keyword-tree-file.h"
 #include "layout-image.h"
 #include "layout-util.h"
 #include "layout.h"
@@ -331,6 +332,7 @@ void exit_program_final()
 {
 	memory_guard_shutdown();
 	GFile *archive_file;
+	keyword_tree_file_stop();
 	keyword_tree_autosave_set_enabled(FALSE);
 
 	 /* make sure that external editors are loaded, we would save incomplete configuration otherwise */
@@ -916,6 +918,7 @@ void startup_cb(GtkApplication *app, gpointer)
 	g_object_unref(provider);
 
 	gtk_application_window_new(app);
+	keyword_tree_file_init();
 	keyword_tree_autosave_set_enabled(TRUE);
 }
 

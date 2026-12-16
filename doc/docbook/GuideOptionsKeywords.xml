@@ -3,6 +3,14 @@
   <title id="titleGuideOptionsKeywords">Keywords</title>
   <para>This section describes the keywords list used for autocompletion.</para>
   <para />
+  <section id="ExternalKeywordTree">
+    <title>External Keyword Tree (Optional)</title>
+    <para>By default, the keyword tree is stored in Geeqie's configuration as before. Leave the external file path empty to retain this behavior.</para>
+    <para>To share a keyword hierarchy between computers, select an absolute file path in Preferences → Keywords. When you save Preferences, an existing keyword-tree file replaces the current hierarchy. A new file receives a copy of the current hierarchy. Use a new filename to export without replacing an existing file.</para>
+    <para>The file contains keyword names, hierarchy, and mark assignments. It does not contain image assignments or the autocompletion list. The file path is local to each computer and is omitted from diagnostic reports. A synchronization service can synchronize the external file; Geeqie does not provide synchronization itself.</para>
+    <para>Tree edits are saved automatically after a short delay. External replacements are monitored and loaded when there are no unsaved local edits. Invalid, missing, or conflicting files produce a warning and are not overwritten. A recovery copy remains in the local geeqierc.xml file. Unsynchronized local edits remain protected after restarting Geeqie; they are not silently replaced by the external version. Synchronization services can still produce conflicts between computers; this is not a multi-user database.</para>
+    <para>To resolve a conflict by loading the external version, clear the external path and save Preferences, then select the existing file again. To preserve your local version separately, select a new filename. Back up both versions before resolving a synchronization conflict.</para>
+  </section>
   <section id="KeywordSearch">
     <title>Keyword Search</title>
     <para />

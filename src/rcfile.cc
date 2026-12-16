@@ -410,6 +410,8 @@ static void write_global_attributes(const ConfOptions *options, RcString &rc)
 	WRITE_NL(); WRITE_BOOL(*options, show_collection_infotext);
 	WRITE_NL(); WRITE_BOOL(*options, show_collection_marks);
 	WRITE_NL(); WRITE_BOOL(*options, show_predefined_keyword_tree);
+	WRITE_NL(); WRITE_CHAR(*options, keyword_tree_file);
+	WRITE_NL(); WRITE_BOOL(*options, keyword_tree_file_pending);
 	WRITE_SEPARATOR();
 
 	WRITE_NL(); WRITE_BOOL(*options, tree_descend_subdirs);
@@ -908,6 +910,8 @@ static gboolean load_global_params(const gchar **attribute_names, const gchar **
 		if (READ_BOOL(*options, show_collection_infotext)) continue;
 		if (READ_BOOL(*options, show_collection_marks)) continue;
 		if (READ_BOOL(*options, show_predefined_keyword_tree)) continue;
+		if (READ_CHAR(*options, keyword_tree_file)) continue;
+		if (READ_BOOL(*options, keyword_tree_file_pending)) continue;
 
 		if (READ_BOOL(*options, tree_descend_subdirs)) continue;
 		if (READ_BOOL(*options, view_dir_list_single_click_enter)) continue;

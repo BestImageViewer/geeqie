@@ -24,6 +24,7 @@
 #include <gdk-pixbuf/gdk-pixbuf.h>
 
 #include "intl.h"
+#include "keyword-tree-file.h"
 #include "layout-image.h"
 #include "layout.h"
 #include "main-defines.h"
@@ -335,6 +336,7 @@ static void sync_options_with_current_state(ConfOptions *options)
 
 gboolean save_options(ConfOptions *options)
 {
+	keyword_tree_file_save();
 	sync_options_with_current_state(options);
 
 	g_autofree gchar *rc_path = g_build_filename(get_rc_dir(), RC_FILE_NAME, NULL);

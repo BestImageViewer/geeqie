@@ -127,6 +127,8 @@ struct ConfOptions
 	gboolean show_collection_marks;
 	gboolean draw_rectangle;
 	gboolean show_predefined_keyword_tree;
+	gchar *keyword_tree_file;
+	gboolean keyword_tree_file_pending;
 	gboolean overunderexposed;
 	gboolean expand_menu_toolbar;
 	gboolean hamburger_menu;

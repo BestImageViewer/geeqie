@@ -1580,7 +1580,8 @@ GtkWidget *bar_pane_keywords_new(const gchar *id, const gchar *title, const gcha
 	gtk_widget_add_controller(pkd->autocomplete, autocomplete_controller);
 
 	GtkTreeStore *keyword_tree = keyword_tree_get_or_new();
-	if (!gtk_tree_model_get_iter_first(GTK_TREE_MODEL(keyword_tree), &iter))
+	if ((!options->keyword_tree_file || !*options->keyword_tree_file) &&
+	    !gtk_tree_model_get_iter_first(GTK_TREE_MODEL(keyword_tree), &iter))
 		{
 		/* keyword tree is empty - fill with defaults */
 		keyword_tree_set_default(keyword_tree);
