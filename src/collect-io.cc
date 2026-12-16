@@ -38,6 +38,7 @@
 
 #include "collect.h"
 #include "filedata.h"
+#include "filedata/ref.h"
 #include "history-list.h"
 #include "layout-util.h"
 #include "main-defines.h"
@@ -747,14 +748,9 @@ void collect_manager_notify_cb(FileData *fd, NotifyType type, gpointer)
  */
 void collect_manager_list(GList **names_exc, GList **names_inc, GList **paths)
 {
-	FileData *dir_fd;
+	if (!names_exc && !names_inc && !paths) return;
 
-	if (names_exc == nullptr && names_inc == nullptr && paths == nullptr)
-		{
-		return;
-		}
-
-	dir_fd = file_data_new_dir((get_collections_dir()));
+	FileDataRef dir_fd = FileData::new_dir(get_collections_dir());
 
 	g_autoptr(FileDataList) list = nullptr;
 	filelist_read(dir_fd, &list, nullptr);
@@ -764,24 +760,33 @@ void collect_manager_list(GList **names_exc, GList **names_inc, GList **paths)
 		auto *fd = static_cast<FileData *>(work->data);
 		const gchar *filename = filename_from_path(fd->path);
 
-		if (file_extension_match(filename, GQ_COLLECTION_EXT))
+		if (!file_extension_match(filename, GQ_COLLECTION_EXT)) continue;
+
+		if (names_exc != nullptr)
 			{
-			if (names_exc != nullptr)
-				{
-				*names_exc = g_list_insert_sorted(*names_exc, remove_extension_from_path(filename),
-				                                  reinterpret_cast<GCompareFunc>(g_strcmp0));
-				}
-			if (names_inc != nullptr)
-				{
-				*names_inc = g_list_insert_sorted(*names_inc, g_strdup(filename),
-				                                  reinterpret_cast<GCompareFunc>(g_strcmp0));
-				}
-			if (paths != nullptr)
-				{
-				*paths = g_list_insert_sorted(*paths, g_strdup(fd->path),
-				                              reinterpret_cast<GCompareFunc>(g_strcmp0));
-				}
+			*names_exc = g_list_prepend(*names_exc, remove_extension_from_path(filename));
 			}
+		if (names_inc != nullptr)
+			{
+			*names_inc = g_list_prepend(*names_inc, g_strdup(filename));
+			}
+		if (paths != nullptr)
+			{
+			*paths = g_list_prepend(*paths, g_strdup(fd->path));
+			}
+		}
+
+	if (names_exc != nullptr)
+		{
+		*names_exc = g_list_sort(*names_exc, reinterpret_cast<GCompareFunc>(g_strcmp0));
+		}
+	if (names_inc != nullptr)
+		{
+		*names_inc = g_list_sort(*names_inc, reinterpret_cast<GCompareFunc>(g_strcmp0));
+		}
+	if (paths != nullptr)
+		{
+		*paths = g_list_sort(*paths, reinterpret_cast<GCompareFunc>(g_strcmp0));
 		}
 }
 
