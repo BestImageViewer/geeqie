@@ -860,6 +860,59 @@ TEST_F(PartialLayoutConfig, UnavailableLocationHistoryCanBeRemovedAndRechecked)
 	g_unlink(collection);
 }
 
+TEST_F(PartialLayoutConfig, HistoryOpensWithDestinationFocusAndActivationNavigates)
+{
+	history_list_free_key("path_list");
+	tab_completion_append_to_history(layout->path_entry, directory);
+	auto activations = std::make_shared<int>(0);
+	tab_completion_set_history_func(layout->path_entry, [activations](const gchar *) { ++*activations; });
+	gtk_window_present(GTK_WINDOW(layout->window));
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->path_entry); }));
+	auto *destination = find_widget(gtk_widget_get_parent(layout->path_entry), GTK_TYPE_BUTTON, directory);
+	ASSERT_NE(destination, nullptr);
+	auto *popover = gtk_widget_get_ancestor(destination, GTK_TYPE_POPOVER);
+	ASSERT_NE(popover, nullptr);
+	for (int i = 0; i < 3; ++i)
+		{
+		ASSERT_TRUE(gtk_widget_grab_focus(layout->path_entry));
+		tab_completion_show_history(layout->path_entry);
+		ASSERT_TRUE(wait_layout([&]()
+			{
+			return gtk_widget_get_mapped(popover) &&
+			       gtk_root_get_focus(GTK_ROOT(layout->window)) == destination;
+			}));
+		ASSERT_TRUE(gtk_widget_activate(destination));
+		ASSERT_TRUE(wait_layout([&]() { return *activations == i + 1 && !gtk_widget_get_mapped(popover); }));
+		const auto *history = history_list_find_by_key("path_list");
+		ASSERT_NE(history, nullptr);
+		EXPECT_NE(std::find(history->begin(), history->end(), directory), history->end());
+		}
+}
+
+TEST_F(PartialLayoutConfig, UnavailableHistoryDoesNotDefaultToRemoval)
+{
+	g_autofree gchar *missing = g_build_filename(directory, "missing", nullptr);
+	history_list_free_key("path_list");
+	tab_completion_append_to_history(layout->path_entry, missing);
+	gtk_window_present(GTK_WINDOW(layout->window));
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->path_entry); }));
+	tab_completion_show_history(layout->path_entry);
+	auto *destination = find_widget(gtk_widget_get_parent(layout->path_entry), GTK_TYPE_BUTTON, missing);
+	ASSERT_NE(destination, nullptr);
+	auto *list = gtk_widget_get_parent(gtk_widget_get_parent(destination));
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		return gtk_widget_get_mapped(list) &&
+		       GPOINTER_TO_INT(g_object_get_data(G_OBJECT(gtk_widget_get_parent(destination)), "history-available")) == 2 &&
+		       gtk_root_get_focus(GTK_ROOT(layout->window)) == list;
+		}));
+	EXPECT_FALSE(gtk_widget_activate(list));
+	EXPECT_NE(history_list_find_by_key("path_list"), nullptr);
+	// Removal remains reachable through normal keyboard focus navigation.
+	EXPECT_TRUE(gtk_widget_child_focus(list, GTK_DIR_TAB_FORWARD));
+	EXPECT_EQ(gtk_root_get_focus(GTK_ROOT(layout->window)), gtk_widget_get_next_sibling(destination));
+}
+
 TEST_F(PartialLayoutConfig, HistoryRemovalKeepsPopupFocusAndSupportsRemapping)
 {
 	ShortcutOverride binding("history.remove-entry");

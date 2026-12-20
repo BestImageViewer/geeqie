@@ -168,6 +168,23 @@ static void tab_completion_history_sort(GtkWidget *list)
 		}
 }
 
+static gboolean tab_completion_history_focus_cb(GtkWidget *list)
+{
+	if (!gtk_widget_get_mapped(list)) return G_SOURCE_REMOVE;
+	for (auto *row = gtk_widget_get_first_child(list); row; row = gtk_widget_get_next_sibling(row))
+		{
+		auto *destination = GTK_IS_BUTTON(row) ? row : gtk_widget_get_first_child(row);
+		if (destination && gtk_widget_is_sensitive(destination))
+			{
+			gtk_widget_grab_focus(destination);
+			return G_SOURCE_REMOVE;
+			}
+		}
+	// Wait for availability checks without making removal the default action.
+	gtk_widget_grab_focus(list);
+	return G_SOURCE_REMOVE;
+}
+
 static void tab_completion_history_check(GtkWidget *row)
 {
 	auto *button = gtk_widget_get_first_child(row);
@@ -179,7 +196,12 @@ static void tab_completion_history_check(GtkWidget *row)
 		gtk_widget_set_sensitive(button, available);
 		gtk_widget_set_tooltip_text(button, available ? nullptr : _("Currently unavailable"));
 		g_object_set_data(G_OBJECT(target), "history-available", GINT_TO_POINTER(available ? 1 : 2));
-		if (auto *list = gtk_widget_get_parent(target)) tab_completion_history_sort(list);
+		if (auto *list = gtk_widget_get_parent(target))
+			{
+			tab_completion_history_sort(list);
+			auto *root = gtk_widget_get_root(list);
+			if (root && gtk_root_get_focus(root) == list) tab_completion_history_focus_cb(list);
+			}
 		});
 }
 
@@ -264,13 +286,6 @@ static gboolean tab_completion_history_key_pressed(GtkEventControllerKey *contro
 	                                 history_actions, keyval, state);
 }
 
-static gboolean tab_completion_history_focus_cb(GtkWidget *list)
-{
-	if (!gtk_widget_get_mapped(list)) return G_SOURCE_REMOVE;
-	gtk_widget_child_focus(list, GTK_DIR_TAB_FORWARD);
-	return G_SOURCE_REMOVE;
-}
-
 static void tab_completion_history_map_cb(GtkWidget *list, gpointer)
 {
 	g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, +[](gpointer data) -> gboolean
@@ -282,6 +297,7 @@ static void tab_completion_history_map_cb(GtkWidget *list, gpointer)
 static void tab_completion_history_rebuild(TabCompData *td)
 {
 	GtkWidget *list = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+	gtk_widget_set_focusable(list, TRUE);
 	GtkWidget *scrolled = gtk_scrolled_window_new();
 	gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scrolled), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
 	gtk_scrolled_window_set_max_content_height(GTK_SCROLLED_WINDOW(scrolled), 400);
