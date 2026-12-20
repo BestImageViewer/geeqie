@@ -591,30 +591,20 @@ void gq_get_collection(GtkApplication *, GApplicationCommandLine *app_command_li
 		}
 }
 
-void gq_get_collection_list(GtkApplication *, GApplicationCommandLine *app_command_line, GVariantDict *command_line_options_dict, GList *)
+void gq_get_collection_list(GtkApplication *, GApplicationCommandLine *app_command_line, GVariantDict *, GList *)
 {
-	gchar *text;
-	g_variant_dict_lookup(command_line_options_dict, "get-collection-list", "&s", &text);
-
-	GList *collection_list = nullptr;
-	GList *work;
 	g_autoptr(GString) out_string = g_string_new(nullptr);
 
+	StringList collection_list;
 	collect_manager_list(&collection_list, nullptr, nullptr);
 
-	work = collection_list;
-	while (work)
+	for (const std::string &collection_name : collection_list)
 		{
-		auto collection_name = static_cast<const gchar *>(work->data);
-		out_string = g_string_append(out_string, collection_name);
+		out_string = g_string_append(out_string, collection_name.c_str());
 		out_string = g_string_append_c(out_string, print0 ? 0 : '\n');
-
-		work = work->next;
 		}
 
 	g_application_command_line_print(app_command_line, "%s%c", out_string->str, print0 ? 0 : '\n');
-
-	g_list_free_full(collection_list, g_free);
 }
 
 void gq_get_destination(GtkApplication *, GApplicationCommandLine *app_command_line, GVariantDict *command_line_options_dict, GList *)
