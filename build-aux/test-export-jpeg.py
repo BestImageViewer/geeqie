@@ -47,7 +47,7 @@ esac
     cat > "$TEST_ROWS"
     printf 'chooser\\n' >> "$TEST_LOG"
     [ "$TEST_CANCEL" = 1 ] && exit 1
-    printf '1:PreviewImage:%s\\n' "$TEST_MIME" ;;
+    printf '1:PreviewImage:%s%s\\n' "$TEST_MIME" "$TEST_SUFFIX" ;;
 *'jpgicc is not installed'*) printf 'warning\\n' >> "$TEST_LOG" ;;
 *) printf 'info\\n' >> "$TEST_LOG" ;;
 esac
@@ -79,6 +79,9 @@ esac
             self.assertEqual(rows.read_text().splitlines(),
                              ['TRUE', 'Preview 1: image/tiff,\t 4x3 pixels,\t 13 bytes',
                               '1:PreviewImage:image/tiff'])
+            self.assertEqual(run(TEST_MIME='image/jpeg', TEST_SUFFIX="|'").returncode, 0)
+            self.assertEqual(sorted(path.name for path in root.glob('geeqie.*/*jpeg*')),
+                             ['first-preview1.jpeg', 'second-preview1.jpeg'])
             self.assertEqual(run(TEST_CANCEL='1').returncode, 0)
             self.assertEqual(log.read_text().splitlines(), ['chooser'])
             self.assertEqual(run(TEST_EMPTY='1').returncode, 0)

@@ -151,6 +151,8 @@ export_image()
 	fi
 	image_selected=$(printf '%b' "$image_list" | zenity --title="Geeqie export jpeg" --list --text "Select embedded image" --radiolist --column "Select" --column "Image" --column "n" --hide-column=3 --print-column=3 2> /dev/null) || return 2
 
+	# Keep only the first selection if Zenity appends a field separator.
+	image_selected=${image_selected%%"|"*}
 	[ -n "$image_selected" ] || return 2
 
 	if [ -n "$image_selected" ]
