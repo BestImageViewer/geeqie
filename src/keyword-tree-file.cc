@@ -235,7 +235,7 @@ gboolean reload(gpointer)
 	return G_SOURCE_REMOVE;
 }
 
-void file_changed(GFileMonitor *, GFile *file, GFile *other, [[maybe_unused]] GFileMonitorEvent event, gpointer)
+void file_changed(GFileMonitor *, GFile *file, GFile *other, GFileMonitorEvent event, gpointer)
 {
 	g_autoptr(GFile) target = g_file_new_for_path(active_path.c_str());
 	if (!g_file_equal(target, file) && (!other || !g_file_equal(target, other))) return;
