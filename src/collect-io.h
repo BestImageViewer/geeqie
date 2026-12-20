@@ -26,6 +26,9 @@
 #ifndef COLLECT_IO_H
 #define COLLECT_IO_H
 
+#include <list>
+#include <string>
+
 #include <glib.h>
 
 enum NotifyType : gint;
@@ -55,7 +58,8 @@ void collect_manager_remove(FileData *fd, const gchar *collection);
 void collect_manager_flush();
 
 void collect_manager_notify_cb(FileData *fd, NotifyType type, gpointer data);
-void collect_manager_list(GList **names_exc, GList **names_inc, GList **paths);
+using StringList = std::list<std::string>;
+void collect_manager_list(StringList *names_exc, StringList *names_inc, StringList *paths);
 GList *collect_manager_list_with_history();
 
 /** @} */

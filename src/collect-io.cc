@@ -742,11 +742,8 @@ void collect_manager_notify_cb(FileData *fd, NotifyType type, gpointer)
  * @param[out] names_exc sorted list of collections names excluding extension
  * @param[out] names_inc sorted list of collections names including extension
  * @param[out] paths sorted list of collection paths
- *
- * Lists of type gchar.
- * Used lists must be freed with data.
  */
-void collect_manager_list(GList **names_exc, GList **names_inc, GList **paths)
+void collect_manager_list(StringList *names_exc, StringList *names_inc, StringList *paths)
 {
 	if (!names_exc && !names_inc && !paths) return;
 
@@ -758,36 +755,22 @@ void collect_manager_list(GList **names_exc, GList **names_inc, GList **paths)
 	for (GList *work = list; work; work = work->next)
 		{
 		auto *fd = static_cast<FileData *>(work->data);
-		const gchar *filename = filename_from_path(fd->path);
 
+		const gchar *filename = filename_from_path(fd->path);
 		if (!file_extension_match(filename, GQ_COLLECTION_EXT)) continue;
 
-		if (names_exc != nullptr)
+		if (names_exc)
 			{
-			*names_exc = g_list_prepend(*names_exc, remove_extension_from_path(filename));
+			g_autofree gchar *name = remove_extension_from_path(filename);
+			names_exc->emplace_back(name);
 			}
-		if (names_inc != nullptr)
-			{
-			*names_inc = g_list_prepend(*names_inc, g_strdup(filename));
-			}
-		if (paths != nullptr)
-			{
-			*paths = g_list_prepend(*paths, g_strdup(fd->path));
-			}
+		if (names_inc) names_inc->emplace_back(filename);
+		if (paths) paths->emplace_back(fd->path);
 		}
 
-	if (names_exc != nullptr)
-		{
-		*names_exc = g_list_sort(*names_exc, reinterpret_cast<GCompareFunc>(g_strcmp0));
-		}
-	if (names_inc != nullptr)
-		{
-		*names_inc = g_list_sort(*names_inc, reinterpret_cast<GCompareFunc>(g_strcmp0));
-		}
-	if (paths != nullptr)
-		{
-		*paths = g_list_sort(*paths, reinterpret_cast<GCompareFunc>(g_strcmp0));
-		}
+	if (names_exc) names_exc->sort();
+	if (names_inc) names_inc->sort();
+	if (paths) paths->sort();
 }
 
 /**
