@@ -78,7 +78,7 @@ esac
                               'chooser', 'rotate', 'view'])
             self.assertEqual(rows.read_text().splitlines(),
                              ['TRUE', 'Preview 1: image/tiff,\t 4x3 pixels,\t 13 bytes',
-                              '1:PreviewImage:image/tiff', ''])
+                              '1:PreviewImage:image/tiff'])
             self.assertEqual(run(TEST_CANCEL='1').returncode, 0)
             self.assertEqual(log.read_text().splitlines(), ['chooser'])
             self.assertEqual(run(TEST_EMPTY='1').returncode, 0)

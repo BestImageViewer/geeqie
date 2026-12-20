@@ -149,7 +149,7 @@ export_image()
 		zenity --info --no-markup --text="No usable embedded images found in: $1" --title="Geeqie export jpeg"
 		return 0
 	fi
-	image_selected=$(printf '%b\n' "$image_list" | zenity --title="Geeqie export jpeg" --list --text "Select embedded image" --radiolist --column "Select" --column "Image" --column "n" --hide-column=3 --print-column=3 2> /dev/null) || return 2
+	image_selected=$(printf '%b' "$image_list" | zenity --title="Geeqie export jpeg" --list --text "Select embedded image" --radiolist --column "Select" --column "Image" --column "n" --hide-column=3 --print-column=3 2> /dev/null) || return 2
 
 	[ -n "$image_selected" ] || return 2
 
