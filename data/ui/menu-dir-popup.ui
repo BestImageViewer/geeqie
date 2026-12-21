@@ -29,6 +29,10 @@
         <attribute name="action">win.dir-win-new-folder</attribute>
       </item>
       <item>
+        <attribute name="label" translatable="yes">New Collection…</attribute>
+        <attribute name="action">win.dir-win-new-collection</attribute>
+      </item>
+      <item>
         <attribute name="label" translatable="yes">_Copy to clipboard</attribute>
         <attribute name="action">win.dir-win-copy-path</attribute>
       </item>

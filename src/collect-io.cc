@@ -32,6 +32,7 @@
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gdk/gdk.h>
+#include <gio/gio.h>
 #include <glib-object.h>
 
 #include <config.h>
@@ -389,6 +390,24 @@ static gboolean collection_save_private(CollectionData *cd, const gchar *path)
 
 	collection_changed(cd);
 
+	return TRUE;
+}
+
+gboolean collection_create_empty(const gchar *path, gboolean relative_paths, GError **error)
+{
+	g_autofree gchar *path_fs = path_from_utf8(path);
+	g_autoptr(GFile) file = g_file_new_for_path(path_fs);
+	g_autoptr(GFileOutputStream) stream = g_file_create(file, G_FILE_CREATE_NONE, nullptr, error);
+	if (!stream) return FALSE;
+	g_autofree gchar *contents = g_strdup_printf(GQ_COLLECTION_MARKER "\n#created with " GQ_APPNAME " version " VERSION "\n%s#end\n",
+	                                            relative_paths ? "#relative-paths: true\n" : "");
+	const gboolean written = g_output_stream_write_all(G_OUTPUT_STREAM(stream), contents, strlen(contents), nullptr, nullptr, error);
+	const gboolean closed = g_output_stream_close(G_OUTPUT_STREAM(stream), nullptr, written ? error : nullptr);
+	if (!written || !closed)
+		{
+		g_file_delete(file, nullptr, nullptr);
+		return FALSE;
+		}
 	return TRUE;
 }
 

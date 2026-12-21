@@ -10,6 +10,8 @@
 #include <gtk/gtk.h>
 
 #include "accelerators.h"
+#include "collect-io.h"
+#include "collect.h"
 #include "compat.h"
 #include "filedata.h"
 #include "filefilter.h"
@@ -166,16 +168,17 @@ protected:
 			while (const gchar *name = g_dir_read_name(dir))
 				{
 				g_autofree gchar *path = g_build_filename(directory, name, nullptr);
-				g_rmdir(path);
+				if (g_rmdir(path) != 0) g_unlink(path);
 				}
 			g_rmdir(directory);
 			g_free(directory);
 			}
 	}
 
-	GtkWidget *start()
+	GtkWidget *start(bool collection = false)
 	{
-		vd_new_folder(vd, layout.dir_fd);
+		if (collection) vd_new_collection(vd, layout.dir_fd);
+		else vd_new_folder(vd, layout.dir_fd);
 		// Opening the editor may need multiple frame-clock ticks to lay out the
 		// placeholder, scroll it into view, and then map the popover.
 		const gint64 deadline = g_get_monotonic_time() + 5 * G_TIME_SPAN_SECOND;
@@ -422,6 +425,109 @@ TEST_P(ViewDirNewFolder, FocusMovesToCreatedFolderWithoutEnteringIt)
 		gtk_tree_model_get(model, &iter, DIR_COLUMN_NAME, &name, -1);
 		EXPECT_STREQ(name, "created");
 		}
+}
+
+TEST_P(ViewDirNewFolder, NewCollectionSavesPathModeAndFocusesWithoutOpening)
+{
+	for (bool relative : {false, true})
+		{
+		auto *entry = start(true);
+		ASSERT_NE(entry, nullptr);
+		auto *checkbox = gtk_widget_get_next_sibling(entry);
+		ASSERT_TRUE(GTK_IS_CHECK_BUTTON(checkbox));
+		const char *name = relative ? "relative.gqv" : "absolute";
+		g_autofree gchar *path = g_build_filename(directory, relative ? name : "absolute.gqv", nullptr);
+		EXPECT_FALSE(isname(path));
+		gtk_editable_set_text(GTK_EDITABLE(entry), name);
+		// Moving between controls must not cancel the editor.
+		ASSERT_TRUE(gtk_widget_grab_focus(checkbox));
+		drain_events();
+		ASSERT_NE(vd->new_folder, nullptr);
+		gtk_check_button_set_active(GTK_CHECK_BUTTON(checkbox), relative);
+		if (relative) g_signal_emit_by_name(entry, "activate");
+		else g_signal_emit_by_name(gtk_widget_get_next_sibling(checkbox), "clicked");
+		drain_events();
+		drain_events();
+		ASSERT_EQ(vd->new_folder, nullptr);
+		ASSERT_TRUE(isfile(path));
+		g_autoptr(CollectionData) cd = collection_new(nullptr);
+		ASSERT_TRUE(collection_load(cd, path, COLLECTION_LOAD_NONE));
+		EXPECT_EQ(collection_list_size(cd), 0U);
+		EXPECT_EQ(cd->relative_paths, relative);
+		EXPECT_STREQ(vd->dir_fd->path, directory);
+		if (GetParam() == DIRVIEW_LIST)
+			{
+			auto *focus = gtk_root_get_focus(GTK_ROOT(layout.window));
+			ASSERT_TRUE(GTK_IS_BUTTON(focus));
+			auto *fd = static_cast<FileData *>(g_object_get_data(G_OBJECT(focus), "vdlist-fd"));
+			ASSERT_NE(fd, nullptr);
+			EXPECT_STREQ(fd->path, path);
+			}
+		else
+			{
+			g_autoptr(GtkTreePath) cursor = nullptr;
+			auto *tree = GTK_TREE_VIEW(vd->view);
+			gtk_tree_view_get_cursor(tree, &cursor, nullptr);
+			ASSERT_NE(cursor, nullptr);
+			GtkTreeIter iter;
+			auto *model = gtk_tree_view_get_model(tree);
+			ASSERT_TRUE(gtk_tree_model_get_iter(model, &iter, cursor));
+			g_autofree gchar *focused_name = nullptr;
+			gtk_tree_model_get(model, &iter, DIR_COLUMN_NAME, &focused_name, -1);
+			EXPECT_STREQ(focused_name, filename_from_path(path));
+			}
+		g_unlink(path);
+		}
+}
+
+TEST_P(ViewDirNewFolder, NewCollectionRejectsInvalidNamesAndExistingFiles)
+{
+	g_autofree gchar *path = g_build_filename(directory, "existing.gqv", nullptr);
+	ASSERT_TRUE(g_file_set_contents(path, "keep existing contents", -1, nullptr));
+	auto *entry = start(true);
+	ASSERT_NE(entry, nullptr);
+	for (const char *name : {"", ".", "..", "../invalid", "existing", "existing.gqv"})
+		{
+		gtk_editable_set_text(GTK_EDITABLE(entry), name);
+		g_signal_emit_by_name(entry, "activate");
+		drain_events();
+		EXPECT_NE(vd->new_folder, nullptr);
+		EXPECT_TRUE(gtk_widget_has_css_class(entry, "error"));
+		}
+	g_autofree gchar *contents = nullptr;
+	ASSERT_TRUE(g_file_get_contents(path, &contents, nullptr, nullptr));
+	EXPECT_STREQ(contents, "keep existing contents");
+	gtk_editable_set_text(GTK_EDITABLE(entry), "recovered");
+	g_signal_emit_by_name(entry, "activate");
+	drain_events();
+	EXPECT_EQ(vd->new_folder, nullptr);
+	g_autofree gchar *created = g_build_filename(directory, "recovered.gqv", nullptr);
+	EXPECT_TRUE(isfile(created));
+	g_unlink(created);
+	g_unlink(path);
+}
+
+TEST_P(ViewDirNewFolder, NewCollectionEscapeCancelsFromRelativePathControl)
+{
+	auto *entry = start(true);
+	ASSERT_NE(entry, nullptr);
+	auto *checkbox = gtk_widget_get_next_sibling(entry);
+	ASSERT_TRUE(gtk_widget_grab_focus(checkbox));
+	g_autoptr(GListModel) controllers = gtk_widget_observe_controllers(gtk_widget_get_parent(entry));
+	bool handled = false;
+	for (guint i = 0; i < g_list_model_get_n_items(controllers); ++i)
+		{
+		g_autoptr(GObject) controller = G_OBJECT(g_list_model_get_item(controllers, i));
+		if (!GTK_IS_EVENT_CONTROLLER_KEY(controller)) continue;
+		gboolean result = FALSE;
+		g_signal_emit_by_name(controller, "key-pressed", GDK_KEY_Escape, 0, GDK_NO_MODIFIER_MASK, &result);
+		handled = result;
+		}
+	EXPECT_TRUE(handled);
+	drain_events();
+	EXPECT_EQ(vd->new_folder, nullptr);
+	g_autofree gchar *path = g_build_filename(directory, "new-collection.gqv", nullptr);
+	EXPECT_FALSE(isname(path));
 }
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
 G_GNUC_END_IGNORE_DEPRECATIONS

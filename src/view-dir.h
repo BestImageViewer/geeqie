@@ -113,6 +113,7 @@ GtkWidget *vd_drop_menu(ViewDir *vd, gboolean writable, GdkDragAction allowed_ac
 void vd_pop_menu(ViewDir *vd, FileData *fd, GtkWidget *parent = nullptr, gdouble x = 0, gdouble y = 0);
 
 void vd_new_folder(ViewDir *vd, FileData *dir_fd);
+void vd_new_collection(ViewDir *vd, FileData *dir_fd);
 
 void vd_dnd_drop_scroll_cancel(ViewDir *vd);
 void vd_dnd_init(ViewDir *vd);

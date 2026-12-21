@@ -1960,6 +1960,19 @@ const ActionDef main_actions[] =
 		},
 
 		{
+		"win.main-win-new-collection-here",
+		GQ_ICON_FOLDER_PICTURES,
+		N_("New Collection…"),
+		layout_menu_new_collection_here_cb,
+		nullptr,
+		ActionStateType::NONE,
+		FALSE,
+		nullptr,
+		0,
+		nullptr,
+		},
+
+		{
 		"win.main-win-new-window",
 		nullptr,
 		N_("New window"),

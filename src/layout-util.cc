@@ -453,6 +453,12 @@ static void layout_menu_dir_cb(GSimpleAction *, GVariant *, gpointer)
 	if (lw->vd && (!lw->vf || !lw->vf->collection)) vd_new_folder(lw->vd, lw->dir_fd);
 }
 
+static void layout_menu_new_collection_here_cb(GSimpleAction *, GVariant *, gpointer)
+{
+	auto *lw = get_current_layout();
+	if (lw->vd && (!lw->vf || !lw->vf->collection)) vd_new_collection(lw->vd, lw->dir_fd);
+}
+
 static void layout_menu_copy_cb(GSimpleAction *, GVariant *, gpointer)
 {
 	auto lw = get_current_layout();

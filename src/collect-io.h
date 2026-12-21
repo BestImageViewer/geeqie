@@ -36,6 +36,9 @@ enum NotifyType : gint;
 struct CollectionData;
 class FileData;
 
+/** @brief Create an empty collection without replacing any existing file. */
+gboolean collection_create_empty(const gchar *path, gboolean relative_paths, GError **error);
+
 /** @addtogroup collections
  * @{
  */

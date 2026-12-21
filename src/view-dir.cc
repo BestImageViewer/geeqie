@@ -36,6 +36,7 @@
 
 #include "accelerators.h"
 #include "actions.h"
+#include "collect-io.h"
 #include "compat.h"
 #include "dnd.h"
 #include "dupe.h"
@@ -119,6 +120,7 @@ struct NewFolderData
 	GtkWidget *row = nullptr;
 	GtkWidget *entry = nullptr;
 	GtkWidget *popover = nullptr;
+	GtkWidget *relative_paths = nullptr;
 	GtkTreeRowReference *tree_row = nullptr;
 	gchar *parent_path = nullptr;
 	gchar *created_path = nullptr;
@@ -168,6 +170,7 @@ static gboolean vd_new_folder_finish(gpointer data)
 	auto *vd = static_cast<ViewDir *>(data);
 	vd->new_folder->finish_id = 0;
 	g_autofree gchar *path = g_strdup(vd->new_folder->created_path);
+	const bool collection = vd->new_folder->relative_paths != nullptr;
 	vd_new_folder_cancel(vd);
 	vd_refresh(vd);
 	if (path)
@@ -178,7 +181,7 @@ static gboolean vd_new_folder_finish(gpointer data)
 			}
 		else
 			{
-			auto fd = FileData::new_dir(path);
+			auto fd = collection ? FileData::new_simple(path) : FileData::new_dir(path);
 			vdtree_populate_path(vd, fd, TRUE, TRUE);
 			GtkTreeIter iter;
 			if (vd_find_row(vd, fd, &iter))
@@ -209,21 +212,27 @@ static void vd_new_folder_activate(GtkEntry *entry, gpointer data)
 	auto *pending = vd->new_folder;
 	if (!pending || pending->finish_id) return;
 	const gchar *name = gtk_editable_get_text(GTK_EDITABLE(entry));
-	const gchar *error = nullptr;
+	g_autofree gchar *error = nullptr;
 	if (!*name || strchr(name, G_DIR_SEPARATOR) || strcmp(name, ".") == 0 || strcmp(name, "..") == 0)
 		{
-		error = _("Invalid folder name");
+		error = g_strdup(pending->relative_paths ? _("Invalid collection name") : _("Invalid folder name"));
 		}
 	else
 		{
-		g_autofree gchar *path = g_build_filename(pending->parent_path, name, nullptr);
-		if (mkdir_utf8(path, 0755))
+		g_autofree gchar *filename = pending->relative_paths && !file_extension_match(name, GQ_COLLECTION_EXT)
+		    ? g_strconcat(name, GQ_COLLECTION_EXT, nullptr) : g_strdup(name);
+		g_autofree gchar *path = g_build_filename(pending->parent_path, filename, nullptr);
+		g_autoptr(GError) create_error = nullptr;
+		const bool created = pending->relative_paths
+		    ? collection_create_empty(path, gtk_check_button_get_active(GTK_CHECK_BUTTON(pending->relative_paths)), &create_error)
+		    : mkdir_utf8(path, 0755);
+		if (created)
 			{
 			pending->created_path = g_strdup(path);
 			vd_new_folder_queue_finish(vd);
 			return;
 			}
-		error = g_strerror(errno);
+		error = g_strdup(create_error ? create_error->message : g_strerror(errno));
 		}
 	gtk_widget_add_css_class(GTK_WIDGET(entry), "error");
 	gtk_widget_set_tooltip_text(GTK_WIDGET(entry), error);
@@ -791,6 +800,7 @@ static void vd_toggle_show_hidden_files_cb(GSimpleAction *, GVariant *, gpointer
 	if (vd->layout) layout_refresh(vd->layout);
 }
 
+template<bool collection>
 static void vd_pop_menu_new_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto vd = static_cast<ViewDir *>(data);
@@ -813,7 +823,8 @@ static void vd_pop_menu_new_cb(GSimpleAction *, GVariant *, gpointer data)
 			break;
 		}
 
-	vd_new_folder(vd, dir_fd);
+	if (collection) vd_new_collection(vd, dir_fd);
+	else vd_new_folder(vd, dir_fd);
 }
 
 static void vd_pop_menu_rename_cb(GSimpleAction *, GVariant *, gpointer data)
@@ -981,6 +992,8 @@ void vd_pop_menu(ViewDir *vd, FileData *fd, GtkWidget *parent, gdouble x, gdoubl
 
 	action = g_action_map_lookup_action(G_ACTION_MAP(vd->layout->window), "dir-win-new-folder");
 	g_simple_action_set_enabled(G_SIMPLE_ACTION(action), new_folder_active);
+	action = g_action_map_lookup_action(G_ACTION_MAP(vd->layout->window), "dir-win-new-collection");
+	g_simple_action_set_enabled(G_SIMPLE_ACTION(action), new_folder_active);
 
 	action = g_action_map_lookup_action(G_ACTION_MAP(vd->layout->window), "dir-win-rename");
 	g_simple_action_set_enabled(G_SIMPLE_ACTION(action), rename_delete_active);
@@ -1119,7 +1132,7 @@ static gboolean vd_new_folder_start(GtkWidget *, GdkFrameClock *, gpointer data)
 	return G_SOURCE_REMOVE;
 }
 
-void vd_new_folder(ViewDir *vd, FileData *dir_fd)
+static void vd_new_item(ViewDir *vd, FileData *dir_fd, bool collection)
 {
 	if (!dir_fd || vd_is_collection(dir_fd)) return;
 	g_autofree gchar *parent_path = g_strdup(dir_fd->path);
@@ -1127,14 +1140,15 @@ void vd_new_folder(ViewDir *vd, FileData *dir_fd)
 	auto *pending = new NewFolderData();
 	pending->parent_path = g_strdup(parent_path);
 	pending->entry = gtk_entry_new();
-	gtk_editable_set_text(GTK_EDITABLE(pending->entry), _("new-folder"));
+	const gchar *name = collection ? _("new-collection.gqv") : _("new-folder");
+	gtk_editable_set_text(GTK_EDITABLE(pending->entry), name);
 	gtk_editable_select_region(GTK_EDITABLE(pending->entry), 0, -1);
 
 	if (vd->type == DIRVIEW_LIST)
 		{
 		pending->row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
-		gtk_box_append(GTK_BOX(pending->row), ui_image_new_from_icon_name(GQ_ICON_DIRECTORY));
-		gtk_box_append(GTK_BOX(pending->row), gtk_label_new(_("new-folder")));
+		gtk_box_append(GTK_BOX(pending->row), ui_image_new_from_icon_name(collection ? GQ_ICON_FOLDER_PICTURES : GQ_ICON_DIRECTORY));
+		gtk_box_append(GTK_BOX(pending->row), gtk_label_new(name));
 		gtk_box_append(GTK_BOX(vd->view), pending->row);
 		}
 	else
@@ -1157,8 +1171,8 @@ void vd_new_folder(ViewDir *vd, FileData *dir_fd)
 		GtkTreeIter iter;
 		auto *node = g_new0(NodeData, 1);
 		gtk_tree_store_insert_with_values(GTK_TREE_STORE(model), &iter, &parent, -1,
-		                                 DIR_COLUMN_POINTER, node, DIR_COLUMN_ICON, vd->pf->close,
-		                                 DIR_COLUMN_NAME, _("new-folder"), -1);
+		                                 DIR_COLUMN_POINTER, node, DIR_COLUMN_ICON, collection ? vd->pf->collection : vd->pf->close,
+		                                 DIR_COLUMN_NAME, name, -1);
 		g_autoptr(GtkTreePath) path = gtk_tree_model_get_path(model, &iter);
 		pending->tree_row = gtk_tree_row_reference_new(model, path);
 		gtk_tree_view_scroll_to_cell(tree, path, nullptr, TRUE, 0.5, 0.0);
@@ -1170,7 +1184,23 @@ void vd_new_folder(ViewDir *vd, FileData *dir_fd)
 	gtk_popover_set_position(GTK_POPOVER(pending->popover), GTK_POS_BOTTOM);
 	if (pending->row) gtk_widget_set_halign(pending->popover, GTK_ALIGN_START);
 	gtk_widget_set_parent(pending->popover, vd->widget);
-	gtk_popover_set_child(GTK_POPOVER(pending->popover), pending->entry);
+	auto *content = pending->entry;
+	if (collection)
+		{
+		content = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
+		gtk_box_append(GTK_BOX(content), gtk_label_new(_("New Collection")));
+		gtk_box_append(GTK_BOX(content), pending->entry);
+		pending->relative_paths = gtk_check_button_new_with_label(_("Save paths relative to the collection file"));
+		gtk_box_append(GTK_BOX(content), pending->relative_paths);
+		auto *create = gtk_button_new_with_label(_("Create"));
+		g_signal_connect(create, "clicked", G_CALLBACK(+[](GtkButton *, gpointer data)
+			{
+			auto *vd = static_cast<ViewDir *>(data);
+			if (vd->new_folder) vd_new_folder_activate(GTK_ENTRY(vd->new_folder->entry), vd);
+			}), vd);
+		gtk_box_append(GTK_BOX(content), create);
+		}
+	gtk_popover_set_child(GTK_POPOVER(pending->popover), content);
 	g_signal_connect(pending->popover, "closed", G_CALLBACK(vd_new_folder_closed), vd);
 
 	vd->new_folder = pending;
@@ -1178,12 +1208,22 @@ void vd_new_folder(ViewDir *vd, FileData *dir_fd)
 	auto *keys = gtk_event_controller_key_new();
 	gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
 	g_signal_connect(keys, "key-pressed", G_CALLBACK(vd_new_folder_key), vd);
-	gtk_widget_add_controller(pending->entry, keys);
+	gtk_widget_add_controller(content, keys);
 	auto *focus = gtk_event_controller_focus_new();
 	g_signal_connect(focus, "leave", G_CALLBACK(vd_new_folder_leave), vd);
-	gtk_widget_add_controller(pending->entry, focus);
+	gtk_widget_add_controller(content, focus);
 	// Start after the context menu has finished closing.
 	pending->start_id = gtk_widget_add_tick_callback(vd->widget, vd_new_folder_start, vd, nullptr);
+}
+
+void vd_new_folder(ViewDir *vd, FileData *dir_fd)
+{
+	vd_new_item(vd, dir_fd, false);
+}
+
+void vd_new_collection(ViewDir *vd, FileData *dir_fd)
+{
+	vd_new_item(vd, dir_fd, true);
 }
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
 G_GNUC_END_IGNORE_DEPRECATIONS

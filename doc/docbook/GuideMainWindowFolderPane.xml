@@ -387,6 +387,18 @@
           </row>
           <row>
             <entry />
+            <entry>New Collection…</entry>
+            <entry>
+              <para>Creates an empty collection in the displayed folder (list view) or selected folder (tree view).
+                Enter a name and optionally select <guilabel>Save paths relative to the collection file</guilabel>.
+                Press Enter or click <guibutton>Create</guibutton> to save; the <literal>.gqv</literal> extension is added if needed.
+                Existing files are not replaced. Escape cancels. The new collection receives focus without being opened.</para>
+              <para>A shortcut can be assigned to <guimenuitem>New Collection…</guimenuitem> in Keyboard preferences
+                to create a collection in the currently displayed folder.</para>
+            </entry>
+          </row>
+          <row>
+            <entry />
             <entry>Rename</entry>
             <entry>
               <para>Renames the selected folder.</para>
