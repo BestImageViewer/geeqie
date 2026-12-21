@@ -346,7 +346,7 @@ gboolean editor_add_desktop_file(const EditorDesktopFile &file)
 			*ext = '\0';
 			}
 		}
-	if (editor->icon && !register_theme_icon_as_stock(editor->key, editor->icon))
+	if (editor->icon && !theme_icon_is_loadable(editor->key, editor->icon))
 		{
 		g_free(editor->icon);
 		editor->icon = nullptr;
