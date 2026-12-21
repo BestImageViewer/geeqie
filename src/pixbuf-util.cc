@@ -59,6 +59,9 @@ struct PixbufInline
 	const gchar *data;
 };
 
+/* GTK4 has no GtkIconFactory. Icons are resolved by name from GtkIconTheme.
+ * Built-in Geeqie icons are exposed by gtk_icon_theme_add_resource_path().
+ */
 constexpr PixbufInline inline_pixbuf_data[] = {
 	{ PIXBUF_INLINE_ARCHIVE,                "gq-icon-archive-file" },
 	{ PIXBUF_INLINE_BROKEN,                 "gq-icon-broken" },
@@ -363,8 +366,6 @@ GdkPixbuf *pixbuf_from_cairo_surface(cairo_surface_t *surface)
 
 GdkPixbuf *pixbuf_inline(const gchar *key)
 {
-	GInputStream *in_stream;
-
 	if (!key) return nullptr;
 
 	if (strcmp(key, PIXBUF_INLINE_COLLECTION) == 0)
@@ -374,12 +375,6 @@ GdkPixbuf *pixbuf_inline(const gchar *key)
 		if (pixbuf) return pixbuf;
 		}
 
-	GtkSettings *settings = gtk_settings_get_default();
-	g_autofree gchar *theme_name = nullptr;
-	g_object_get(settings, "gtk-theme-name", &theme_name, nullptr);
-	g_autofree gchar *theme_name_lc = g_ascii_strdown(theme_name, -1);
-	gboolean dark = g_str_has_suffix(theme_name_lc, "dark");
-
 	const auto it = std::find_if(std::cbegin(inline_pixbuf_data), std::cend(inline_pixbuf_data),
 	                             [key](const PixbufInline &pi){ return strcmp(pi.key, key) == 0; });
 	if (it == std::cend(inline_pixbuf_data))
@@ -388,26 +383,30 @@ GdkPixbuf *pixbuf_inline(const gchar *key)
 		return nullptr;
 		}
 
-	const auto get_input_stream = [](const gchar *data, gboolean dark, GError **error) -> GInputStream *
+	const auto get_input_stream = [&it](gboolean dark, GError **error) -> GInputStream *
 	{
-		g_autofree gchar *file_name = g_strconcat(data, dark ? "-dark" : "", ".svg", nullptr);
+		g_autofree gchar *file_name = g_strconcat(it->data, dark ? "-dark" : "", ".svg", nullptr);
 		g_autofree gchar *path = g_build_filename(GQ_RESOURCE_PATH_ICONS, file_name, nullptr);
 		return g_resources_open_stream(path, G_RESOURCE_LOOKUP_FLAGS_NONE, error);
 	};
 
+	GtkSettings *settings = gtk_settings_get_default();
+	g_autofree gchar *theme_name = nullptr;
+	g_object_get(settings, "gtk-theme-name", &theme_name, nullptr);
+	g_autofree gchar *theme_name_lc = g_ascii_strdown(theme_name, -1);
+	const gboolean dark = g_str_has_suffix(theme_name_lc, "dark");
+
 	g_autoptr(GError) error = nullptr;
-	in_stream = get_input_stream(it->data, dark, &error);
+	g_autoptr(GInputStream) in_stream = get_input_stream(dark, &error);
 	if (error && dark)
 		{
-		g_error_free(error);
-		error = nullptr;
-		in_stream = get_input_stream(it->data, FALSE, &error);
+		g_clear_error(&error);
+		in_stream = get_input_stream(FALSE, &error);
 		}
 
 	if (error)
 		{
 		log_printf("warning: inline pixbuf error: %s", error->message);
-		g_object_unref(in_stream);
 		return nullptr;
 		}
 
@@ -431,7 +430,6 @@ GdkPixbuf *pixbuf_inline(const gchar *key)
 		{
 		icon_pixbuf = gdk_pixbuf_new_from_stream(in_stream, nullptr, &error);
 		}
-	g_object_unref(in_stream);
 
 	if (error)
 		{
@@ -442,57 +440,31 @@ GdkPixbuf *pixbuf_inline(const gchar *key)
 	return icon_pixbuf;
 }
 
-static void register_stock_icon(const gchar *, GdkPixbuf *)
+bool theme_icon_is_loadable(const gchar *key, const gchar *icon)
 {
-/* GTK4 has no GtkIconFactory. Icons are resolved by name from GtkIconTheme.
- * Built-in Geeqie icons are exposed by gtk_icon_theme_add_resource_path().
- */
-}
+	GtkIconTheme *icon_theme = gtk_icon_theme_get_for_display(gdk_display_get_default());
 
-void pixbuf_inline_register_stock_icons()
-{
-for (const PixbufInline &pi : inline_pixbuf_data)
+	if (gtk_icon_theme_has_icon(icon_theme, key)) return false;
+
+	g_autoptr(GdkPixbuf) pixbuf = icon_theme_load_pixbuf_copy(icon_theme, icon, 64, GTK_ICON_LOOKUP_NONE);
+	if (!pixbuf && strchr(icon, '.'))
 		{
-		g_autoptr(GdkPixbuf) pixbuf = pixbuf_inline(pi.key);
-		register_stock_icon(pi.key, pixbuf);
-		}
-}
-
-gboolean register_theme_icon_as_stock(const gchar *key, const gchar *icon)
-{
-	GtkIconTheme *icon_theme;
-	GdkPixbuf *pixbuf;
-	GError *error = nullptr;
-
-	icon_theme = gtk_icon_theme_get_for_display(gdk_display_get_default());
-
-	if (gtk_icon_theme_has_icon(icon_theme, key)) return FALSE;
-
-	pixbuf = icon_theme_load_pixbuf_copy(icon_theme, icon, 64, GTK_ICON_LOOKUP_NONE);
-	if (!pixbuf)
-		{
-		if (strchr(icon, '.'))
+		/* try again without extension */
+		g_autofree gchar *icon2 = remove_extension_from_path(icon);
+		pixbuf = icon_theme_load_pixbuf_copy(icon_theme, icon2, 64, GTK_ICON_LOOKUP_NONE);
+		if (!pixbuf)
 			{
-			/* try again without extension */
-			g_autofree gchar *icon2 = remove_extension_from_path(icon);
-			pixbuf = icon_theme_load_pixbuf_copy(icon_theme, icon2, 64, GTK_ICON_LOOKUP_NONE);
-			if (!pixbuf)
+			/* try as an absolute path */
+			g_autoptr(GError) error = nullptr;
+			pixbuf = gdk_pixbuf_new_from_file(icon, &error);
+			if (error)
 				{
-				/* try as an absolute path */
-				pixbuf = gdk_pixbuf_new_from_file(icon, &error);
-				if (error)
-					{
-					DEBUG_LOG(DebugCategory::UI, 1, "Couldn't load icon as absolute path %s: %s", icon, error->message); // NOTRANSLATE: Diagnostic message.
-					g_error_free(error);
-					}
+				DEBUG_LOG(DebugCategory::UI, 1, "Couldn't load icon as absolute path %s: %s", icon, error->message); // NOTRANSLATE: Diagnostic message.
 				}
 			}
 		}
 
-	if (!pixbuf) return FALSE;
-
-	register_stock_icon(key, pixbuf);
-	return TRUE;
+	return !!pixbuf;
 }
 
 gboolean pixbuf_scale_aspect(gint req_w, gint req_h, gint old_w, gint old_h, gint &new_w, gint &new_h)

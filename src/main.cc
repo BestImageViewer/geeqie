@@ -734,9 +734,8 @@ void startup_common(GtkApplication *, gpointer)
 		log_printf("!!! %s may quit unexpectedly with a relocation error.\n", GQ_APPNAME);
 		}
 
-	DEBUG_LOG(DebugCategory::GENERAL, 2, "main: pixbuf_inline_register_stock_icons"); // NOTRANSLATE: Diagnostic message.
+	DEBUG_LOG(DebugCategory::GENERAL, 2, "main: gtk_icon_theme_add_resource_path"); // NOTRANSLATE: Diagnostic message.
 	gtk_icon_theme_add_resource_path(gtk_icon_theme_get_for_display(gdk_display_get_default()), GQ_RESOURCE_PATH_ICONS);
-	pixbuf_inline_register_stock_icons();
 
 	DEBUG_LOG(DebugCategory::GENERAL, 2, "main: setting default options before commandline handling"); // NOTRANSLATE: Diagnostic message.
 	options = conf_options_new();
