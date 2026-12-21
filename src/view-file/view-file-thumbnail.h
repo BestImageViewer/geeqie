@@ -3,7 +3,7 @@
 #ifndef VIEW_FILE_THUMBNAIL_H
 #define VIEW_FILE_THUMBNAIL_H
 
-#include <glib.h>
+#include <gio/gio.h>
 
 class FileData;
 struct ThumbLoader;
@@ -16,8 +16,8 @@ void vf_thumbnail_model_changed(ViewFile *vf);
 void vf_thumbnail_schedule(ViewFile *vf);
 void vf_thumbnail_loaded(ViewFile *vf, FileData *fd);
 void vf_thumbnail_trim();
-/** @brief Cancel queued thumbnail work and evict non-visible thumbnails. */
-void vf_thumbnail_memory_pressure();
+/** @brief Evict unused thumbnails; cancel queued work only at critical pressure. */
+void vf_thumbnail_memory_pressure(GMemoryMonitorWarningLevel level);
 FileData *vf_thumbnail_next(ViewFile *vf);
 /** @return How many thumbnails each pane loads at the same time. */
 gsize vf_thumbnail_max_loads();

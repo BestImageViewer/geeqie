@@ -2208,15 +2208,15 @@ void image_stereo_pixbuf_set(ImageWindow *imd, StereoPixbufData stereo_mode)
 }
 
 /**
- * @brief Read ahead, pass NULL to cancel
+ * @brief Release expendable pixels and cancel loading according to memory pressure.
  */
-void image_memory_pressure()
+void image_memory_pressure(GMemoryMonitorWarningLevel level)
 {
 	for (GList *work = image_list; work; work = work->next)
 		{
 		auto *imd = static_cast<ImageWindow *>(work->data);
-		image_read_ahead_cancel(imd);
-		if (imd->il)
+		if (level >= G_MEMORY_MONITOR_WARNING_LEVEL_MEDIUM) image_read_ahead_cancel(imd);
+		if (level >= G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL && imd->il)
 			{
 			image_reset(imd);
 			imd->unknown = TRUE;

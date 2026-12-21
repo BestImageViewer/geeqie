@@ -398,16 +398,19 @@ void vf_thumbnail_trim()
 	trim();
 }
 
-void vf_thumbnail_memory_pressure()
+void vf_thumbnail_memory_pressure(GMemoryMonitorWarningLevel level)
 {
-	for (auto *vf : thumbnail_cache().views)
+	if (level >= G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL)
 		{
-		vf_thumb_stop(vf);
-		vf_star_stop(vf);
-		g_clear_handle_id(&vf->read_metadata_in_idle_id, g_source_remove);
-		vf->thumbnails->queue.clear();
-		vf->thumbnails->next = 0;
-		vf->thumbnails->background_next = vf->thumbnails->rows.size();
+		for (auto *vf : thumbnail_cache().views)
+			{
+			vf_thumb_stop(vf);
+			vf_star_stop(vf);
+			g_clear_handle_id(&vf->read_metadata_in_idle_id, g_source_remove);
+			vf->thumbnails->queue.clear();
+			vf->thumbnails->next = 0;
+			vf->thumbnails->background_next = vf->thumbnails->rows.size();
+			}
 		}
 	trim(true);
 }

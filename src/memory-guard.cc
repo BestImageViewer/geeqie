@@ -45,13 +45,19 @@ void owner_destroyed(GtkWidget *owner, gpointer)
 gboolean handle_warning(gpointer)
 {
 	g_mutex_lock(&pending_mutex);
-	const gint level = pending_level;
+	const auto level = static_cast<GMemoryMonitorWarningLevel>(pending_level);
 	pending_id = 0;
 	pending_level = 0;
 	g_mutex_unlock(&pending_mutex);
+	DEBUG_LOG(DebugCategory::GENERAL, 1, "Low-memory guard: warning level=%d", level); // NOTRANSLATE: Memory-pressure diagnostic.
+	if (level < G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL)
+		{
+		image_memory_pressure(level);
+		vf_thumbnail_memory_pressure(level);
+		return G_SOURCE_REMOVE;
+		}
 	paused = true;
 	log_printf("%s\n", _("Memory is low. Stopping resource-intensive operations and releasing unused caches."));
-	DEBUG_LOG(DebugCategory::GENERAL, 1, "Low-memory guard: warning level=%d", level); // NOTRANSLATE: Memory-pressure diagnostic.
 
 	// A cancellation callback may destroy its own or another registered window.
 	std::vector<GtkWidget *> owners;
@@ -65,8 +71,8 @@ gboolean handle_warning(gpointer)
 		DEBUG_LOG(DebugCategory::GENERAL, 1, "Low-memory guard: stopping %s", found->second.name.c_str()); // NOTRANSLATE: Memory-pressure diagnostic.
 		stop();
 		}
-	image_memory_pressure();
-	vf_thumbnail_memory_pressure();
+	image_memory_pressure(level);
+	vf_thumbnail_memory_pressure(level);
 
 	if (!warning && GTK_IS_APPLICATION(g_application_get_default()))
 		{

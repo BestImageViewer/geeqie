@@ -35,6 +35,7 @@
 #include "fullscreen.h"
 #include "history-list.h"
 #include "image.h"
+#include "image-load.h"
 #include "img-view.h"
 #include "intl.h"
 #include "layout-config.h"
@@ -5285,6 +5286,88 @@ TEST_F(PartialLayoutConfig, MemoryGuardCoalescesWarningsAndUnregistersDestroyedO
 	while (g_main_context_iteration(nullptr, FALSE)) {}
 	EXPECT_EQ(pending_calls, 0);
 	gtk_window_destroy(GTK_WINDOW(pending_owner));
+}
+
+TEST_F(PartialLayoutConfig, MemoryGuardLowerLevelsPreserveForegroundWork)
+{
+	struct Restore
+	{
+		gboolean read_ahead = options->image.enable_read_ahead;
+		~Restore() { memory_guard_shutdown(); options->image.enable_read_ahead = read_ahead; }
+	} restore;
+	options->image.enable_read_ahead = TRUE;
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 32, 24);
+	gdk_pixbuf_fill(pixels, 0x4080c0ff);
+	image_change_pixbuf(layout->image, pixels, 1.0, FALSE);
+	g_autofree gchar *path = g_build_filename(directory, "queued.png", nullptr);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, path, "png", nullptr, nullptr));
+	struct Remove { const gchar *path; ~Remove() { g_unlink(path); } } remove{path};
+	auto queued = FileData::new_simple(path);
+	g_autoptr(FileDataList) files = g_list_append(nullptr, file_data_ref(queued));
+	memory_guard_init();
+	g_autoptr(GMemoryMonitor) monitor = g_memory_monitor_dup_default();
+	int cancellations = 0;
+	memory_guard_register(layout->window, "Test foreground operation", [&]() { ++cancellations; });
+	for (int level : {static_cast<int>(G_MEMORY_MONITOR_WARNING_LEVEL_LOW),
+	                  G_MEMORY_MONITOR_WARNING_LEVEL_MEDIUM - 1,
+	                  static_cast<int>(G_MEMORY_MONITOR_WARNING_LEVEL_MEDIUM),
+	                  G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL - 1})
+		{
+		SCOPED_TRACE(level);
+		image_prebuffer_set_list(layout->image, files);
+		ASSERT_NE(layout->image->read_ahead_queue, nullptr);
+		g_clear_object(&layout->image->il);
+		layout->image->il = image_loader_new(queued);
+		auto *active = layout->image->il;
+		g_signal_emit_by_name(monitor, "low-memory-warning", static_cast<GMemoryMonitorWarningLevel>(level));
+		// The guard's high-priority source runs before deferred image work.
+		ASSERT_TRUE(g_main_context_iteration(nullptr, FALSE));
+		EXPECT_EQ(cancellations, 0);
+		EXPECT_FALSE(memory_guard_background_paused());
+		EXPECT_EQ(layout->image->il, active);
+		EXPECT_EQ(image_get_pixbuf(layout->image), pixels);
+		EXPECT_EQ(layout->image->read_ahead_queue != nullptr, level < G_MEMORY_MONITOR_WARNING_LEVEL_MEDIUM);
+		}
+}
+
+TEST_F(PartialLayoutConfig, MemoryGuardDismissalAllowsNewWork)
+{
+	gtk_window_present(GTK_WINDOW(layout->window));
+	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_mapped(layout->image->widget); }));
+	memory_guard_init();
+	struct Shutdown { ~Shutdown() { memory_guard_shutdown(); } } shutdown;
+	g_autoptr(GMemoryMonitor) monitor = g_memory_monitor_dup_default();
+	int cancellations = 0;
+	memory_guard_register(layout->window, "Test operation", [&]() { ++cancellations; });
+	g_signal_emit_by_name(monitor, "low-memory-warning", G_MEMORY_MONITOR_WARNING_LEVEL_CRITICAL);
+	ASSERT_TRUE(wait_layout([&]() { return memory_guard_background_paused(); }));
+	EXPECT_EQ(cancellations, 1);
+	// A lower warning is not evidence of recovery from the critical warning.
+	g_signal_emit_by_name(monitor, "low-memory-warning", G_MEMORY_MONITOR_WARNING_LEVEL_LOW);
+	while (g_main_context_iteration(nullptr, FALSE)) {}
+	EXPECT_TRUE(memory_guard_background_paused());
+	EXPECT_EQ(cancellations, 1);
+	GtkWindow *warning = nullptr;
+	for (GList *work = gtk_application_get_windows(app); work; work = work->next)
+		{
+		auto *window = GTK_WINDOW(work->data);
+		const auto *title = gtk_window_get_title(window);
+		if (title && g_str_has_prefix(title, "Operations stopped: memory is low")) warning = window;
+		}
+	ASSERT_NE(warning, nullptr);
+	gtk_window_close(warning);
+	ASSERT_TRUE(wait_layout([&]() { return !memory_guard_background_paused(); }));
+	// A newly requested image load can start after the warning is dismissed.
+	g_autofree gchar *path = g_build_filename(directory, "new-image.png", nullptr);
+	g_autoptr(GdkPixbuf) pixels = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 32, 24);
+	gdk_pixbuf_fill(pixels, 0x4080c0ff);
+	ASSERT_TRUE(gdk_pixbuf_save(pixels, path, "png", nullptr, nullptr));
+	struct Remove { const gchar *path; ~Remove() { g_unlink(path); } } remove{path};
+	auto fd = FileData::new_simple(path);
+	image_change_fd(layout->image, fd, 1.0);
+	ASSERT_TRUE(wait_layout([&]() { return !layout->image->il && image_get_pixbuf(layout->image); }));
+	EXPECT_EQ(gdk_pixbuf_get_width(image_get_pixbuf(layout->image)), 32);
+	EXPECT_EQ(cancellations, 1);
 }
 
 TEST_F(PartialLayoutConfig, MemoryGuardCancelsReadAheadAndPreservesDisplayedPixels)
