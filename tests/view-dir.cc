@@ -739,6 +739,127 @@ TEST_P(ViewDirNewFolder, DropPopupCopiesMovesAndCancels)
 		}
 }
 
+TEST_P(ViewDirNewFolder, CollectionDropPersistsReferencesAndPreservesSources)
+{
+	DropFiles files(directory);
+	ASSERT_TRUE(files.create());
+	g_autofree gchar *path = g_build_filename(directory, "target.gqv", nullptr);
+	ASSERT_TRUE(collection_create_empty(path, TRUE, nullptr));
+	struct Remove { const gchar *path; ~Remove() { g_unlink(path); } } remove{path};
+	vd_refresh(vd);
+	drain_events();
+	auto destination = FileData::new_simple(path);
+	GtkTreeIter iter;
+	if (GetParam() == DIRVIEW_TREE) EXPECT_TRUE(vd_find_row(vd, destination, &iter));
+	else EXPECT_NE(vdlist_row_by_path(vd, path, nullptr), nullptr);
+	g_autoptr(FileDataList) dropped = g_list_append(nullptr, file_data_new_simple(files.source.c_str()));
+	dropped = g_list_append(dropped, file_data_new_dir(files.folder.c_str()));
+	dropped = g_list_append(dropped, file_data_ref(destination));
+	EXPECT_EQ(vd_drop_collection(destination, dropped, static_cast<GdkDragAction>(GDK_ACTION_COPY | GDK_ACTION_MOVE)), GDK_ACTION_COPY);
+	g_autoptr(CollectionData) cd = collection_new(nullptr);
+	ASSERT_TRUE(collection_load(cd, path, COLLECTION_LOAD_NONE));
+	EXPECT_TRUE(cd->relative_paths);
+	ASSERT_EQ(collection_list_size(cd), 1U);
+	EXPECT_NE(collection_list_find_fd(cd, static_cast<FileData *>(dropped->data)), nullptr);
+	EXPECT_EQ(vd_drop_collection(destination, dropped, GDK_ACTION_COPY), GDK_ACTION_COPY);
+	EXPECT_EQ(collection_list_size(cd), 1U);
+	EXPECT_TRUE(isfile(files.source.c_str()));
+	EXPECT_FALSE(isname(files.destination.c_str()));
+	EXPECT_STREQ(vd->dir_fd->path, directory);
+}
+
+TEST_P(ViewDirNewFolder, CollectionDropPreservesUnsavedChangesInOpenCollection)
+{
+	DropFiles files(directory);
+	ASSERT_TRUE(files.create());
+	g_autofree gchar *path = g_build_filename(directory, "open.gqv", nullptr);
+	struct Remove { const gchar *path; ~Remove() { g_unlink(path); } } remove{path};
+	g_autoptr(CollectionData) cd = collection_new(nullptr);
+	cd->relative_paths = TRUE;
+	ASSERT_TRUE(collection_save(cd, path));
+	g_autofree gchar *before = nullptr;
+	ASSERT_TRUE(g_file_get_contents(path, &before, nullptr, nullptr));
+	auto first = FileData::new_simple(files.source.c_str());
+	ASSERT_TRUE(collection_add(cd, first, FALSE));
+	g_autofree gchar *second_path = g_build_filename(directory, "second.svg", nullptr);
+	struct Remove remove_second{second_path};
+	ASSERT_TRUE(g_file_set_contents(second_path, "<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'/>", -1, nullptr));
+	g_autoptr(FileDataList) dropped = g_list_append(nullptr, file_data_new_simple(second_path));
+	auto destination = FileData::new_simple(path);
+	EXPECT_EQ(vd_drop_collection(destination, dropped, GDK_ACTION_COPY), GDK_ACTION_COPY);
+	EXPECT_TRUE(cd->changed);
+	EXPECT_TRUE(cd->relative_paths);
+	EXPECT_EQ(collection_list_size(cd), 2U);
+	EXPECT_NE(collection_list_find_fd(cd, first), nullptr);
+	EXPECT_NE(collection_list_find_fd(cd, static_cast<FileData *>(dropped->data)), nullptr);
+	g_autofree gchar *after = nullptr;
+	ASSERT_TRUE(g_file_get_contents(path, &after, nullptr, nullptr));
+	EXPECT_STREQ(before, after);
+	EXPECT_TRUE(isfile(files.source.c_str()));
+	EXPECT_TRUE(isfile(second_path));
+	EXPECT_STREQ(vd->dir_fd->path, directory);
+}
+
+TEST_P(ViewDirNewFolder, CollectionDropRejectsMoveOnlyAndInvalidTargets)
+{
+	DropFiles files(directory);
+	ASSERT_TRUE(files.create());
+	g_autofree gchar *path = g_build_filename(directory, "target.gqv", nullptr);
+	ASSERT_TRUE(collection_create_empty(path, FALSE, nullptr));
+	struct Remove { const gchar *path; ~Remove() { g_unlink(path); } } remove{path};
+	auto destination = FileData::new_simple(path);
+	g_autoptr(FileDataList) dropped = g_list_append(nullptr, file_data_new_simple(files.source.c_str()));
+	EXPECT_EQ(vd_drop_collection(destination, dropped, GDK_ACTION_MOVE), GDK_ACTION_NONE);
+	EXPECT_EQ(vd_drop_collection(destination, nullptr, GDK_ACTION_COPY), GDK_ACTION_NONE);
+	auto folder = FileData::new_dir(files.folder.c_str());
+	EXPECT_EQ(vd_drop_collection(folder, dropped, GDK_ACTION_COPY), GDK_ACTION_NONE);
+	g_autoptr(FileDataList) directories = g_list_append(nullptr, file_data_ref(folder));
+	EXPECT_EQ(vd_drop_collection(destination, directories, GDK_ACTION_COPY), GDK_ACTION_NONE);
+	ASSERT_EQ(g_unlink(path), 0);
+	EXPECT_EQ(vd_drop_collection(destination, dropped, GDK_ACTION_COPY), GDK_ACTION_NONE);
+	// A collection replaced by a directory during an async read is never a move destination.
+	ASSERT_EQ(g_mkdir(path, 0700), 0);
+	EXPECT_EQ(vd_drop_collection(destination, dropped, static_cast<GdkDragAction>(GDK_ACTION_COPY | GDK_ACTION_MOVE)), GDK_ACTION_NONE);
+	EXPECT_TRUE(isfile(files.source.c_str()));
+	EXPECT_EQ(g_rmdir(path), 0);
+}
+
+TEST_P(ViewDirNewFolder, CollectionDropReportsLoadFailureWithoutReplacingTheFile)
+{
+	DropFiles files(directory);
+	ASSERT_TRUE(files.create());
+	g_autofree gchar *path = g_build_filename(directory, "invalid.gqv", nullptr);
+	struct Remove { const gchar *path; ~Remove() { g_unlink(path); } } remove{path};
+	std::string contents;
+	for (int i = 0; i < 302; ++i) contents += "\"invalid-relative-path\"\n";
+	ASSERT_TRUE(g_file_set_contents(path, contents.c_str(), -1, nullptr));
+	auto destination = FileData::new_simple(path);
+	g_autoptr(FileDataList) dropped = g_list_append(nullptr, file_data_new_simple(files.source.c_str()));
+	g_autoptr(GError) error = nullptr;
+	EXPECT_EQ(vd_drop_collection(destination, dropped, GDK_ACTION_COPY, &error), GDK_ACTION_NONE);
+	ASSERT_NE(error, nullptr);
+	EXPECT_EQ(error->code, G_IO_ERROR_FAILED);
+	g_autofree gchar *after = nullptr;
+	ASSERT_TRUE(g_file_get_contents(path, &after, nullptr, nullptr));
+	EXPECT_EQ(contents, after);
+	EXPECT_TRUE(isfile(files.source.c_str()));
+}
+
+TEST_P(ViewDirNewFolder, CollectionDropRejectsReadOnlyCollections)
+{
+	DropFiles files(directory);
+	ASSERT_TRUE(files.create());
+	g_autofree gchar *path = g_build_filename(directory, "readonly.gqv", nullptr);
+	ASSERT_TRUE(collection_create_empty(path, FALSE, nullptr));
+	struct Remove { const gchar *path; ~Remove() { g_chmod(path, 0600); g_unlink(path); } } remove{path};
+	ASSERT_EQ(g_chmod(path, 0400), 0);
+	if (access_file(path, W_OK)) GTEST_SKIP() << "Requires file write permissions to be enforced";
+	auto destination = FileData::new_simple(path);
+	g_autoptr(FileDataList) dropped = g_list_append(nullptr, file_data_new_simple(files.source.c_str()));
+	EXPECT_EQ(vd_drop_collection(destination, dropped, GDK_ACTION_COPY), GDK_ACTION_NONE);
+	EXPECT_TRUE(isfile(files.source.c_str()));
+}
+
 TEST_P(ViewDirNewFolder, DropPopupKeepsFilesAndDestinationAfterViewIsDestroyed)
 {
 	DropFiles files(directory);

@@ -110,6 +110,8 @@ void vd_popup_destroy_cb(GtkWidget *widget, gpointer data);
 void vd_pop_menu_close(ViewDir *vd);
 
 GtkWidget *vd_drop_menu(ViewDir *vd, gboolean writable, GdkDragAction allowed_actions, gdouble x = 0, gdouble y = 0);
+/** @brief Add borrowed file references to a collection; never return a move action. */
+GdkDragAction vd_drop_collection(FileData *destination, const GList *files, GdkDragAction allowed_actions, GError **error = nullptr);
 void vd_pop_menu(ViewDir *vd, FileData *fd, GtkWidget *parent = nullptr, gdouble x = 0, gdouble y = 0);
 
 void vd_new_folder(ViewDir *vd, FileData *dir_fd);

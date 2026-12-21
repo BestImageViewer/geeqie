@@ -37,6 +37,7 @@
 #include "accelerators.h"
 #include "actions.h"
 #include "collect-io.h"
+#include "collect.h"
 #include "compat.h"
 #include "dnd.h"
 #include "dupe.h"
@@ -1309,7 +1310,6 @@ static void vd_dnd_drop_update(ViewDir *vd, gint x, gint y)
 			}
 		}
 
-	if (vd_is_collection(fd)) fd = nullptr;
 	if (fd == vd->drop_fd) return;
 
 	if (vd->drop_fd != vd->click_fd)
@@ -1410,6 +1410,9 @@ static GdkDragAction vd_dnd_drop_motion(GtkDropTargetAsync *target, GdkDrop *dro
 	if (!vd->drop_fd) return GDK_ACTION_NONE;
 
 	const GdkDragAction actions = gdk_drop_get_actions(drop);
+	if (vd_is_collection(vd->drop_fd))
+		return (actions & GDK_ACTION_COPY) && access_file(vd->drop_fd->path, R_OK | W_OK)
+		    ? GDK_ACTION_COPY : GDK_ACTION_NONE;
 	switch (vd_dnd_requested_action(target, drop))
 		{
 		case DND_ACTION_COPY:
@@ -1447,7 +1450,40 @@ struct VdDropReadData
 	GdkDragAction allowed_actions;
 	graphene_point_t position;
 	DnDAction action;
+	gboolean collection;
 };
+
+GdkDragAction vd_drop_collection(FileData *destination, const GList *files, GdkDragAction allowed_actions, GError **error)
+{
+	if (!(allowed_actions & GDK_ACTION_COPY) || !vd_is_collection(destination) ||
+	    !files || !access_file(destination->path, R_OK | W_OK)) return GDK_ACTION_NONE;
+	g_autoptr(CollectionData) cd = collection_find(destination->path);
+	const bool already_open = cd != nullptr;
+	if (cd)
+		collection_ref(cd);
+	else
+		{
+		cd = collection_new(destination->path);
+		if (!collection_load(cd, destination->path, COLLECTION_LOAD_NONE))
+			{
+			g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED, _("Unable to load collection:\n%s"), destination->path);
+			return GDK_ACTION_NONE;
+			}
+		}
+	bool accepted = false;
+	for (auto *work = files; work; work = work->next)
+		{
+		auto *fd = static_cast<FileData *>(work->data);
+		if (!isfile(fd->path) || file_extension_match(fd->path, GQ_COLLECTION_EXT)) continue;
+		if (collection_list_find_fd(cd, fd) || collection_add(cd, fd, FALSE)) accepted = true;
+		}
+	if (accepted && !already_open && cd->changed && !collection_save(cd, destination->path))
+		{
+		g_set_error(error, G_IO_ERROR, G_IO_ERROR_FAILED, _("Unable to save collection:\n%s"), destination->path);
+		return GDK_ACTION_NONE;
+		}
+	return accepted ? GDK_ACTION_COPY : GDK_ACTION_NONE;
+}
 
 static void vd_dnd_drop_data_free(VdDropReadData *drop_data)
 {
@@ -1479,6 +1515,15 @@ static void vd_dnd_drop_file_received(GdkDrop *drop, GList *list, gpointer data)
 	auto *drop_data = static_cast<VdDropReadData *>(data);
 	auto *vd = static_cast<ViewDir *>(g_object_get_data(G_OBJECT(drop_data->view), VIEW_DIR_DATA_KEY));
 	auto action = GDK_ACTION_NONE;
+	if (drop_data->collection)
+		{
+		g_autoptr(GError) error = nullptr;
+		if (vd) action = vd_drop_collection(drop_data->drop_fd, list, gdk_drop_get_actions(drop), &error);
+		gdk_drop_finish(drop, action);
+		if (error) file_util_warning_dialog(_("Collection update failed"), error->message, GQ_ICON_DIALOG_ERROR, vd->widget);
+		vd_dnd_drop_data_free(drop_data);
+		return;
+		}
 
 	if (vd && drop_data->drop_fd && list)
 		{
@@ -1530,11 +1575,15 @@ static gboolean vd_dnd_drop(GtkDropTargetAsync *target, GdkDrop *drop, gdouble x
 	widget_auto_scroll_stop(vd->view);
 
 	if (!vd->drop_fd) return FALSE;
+	const bool collection = vd_is_collection(vd->drop_fd);
+	if (collection && (!(gdk_drop_get_actions(drop) & GDK_ACTION_COPY) ||
+	                   !access_file(vd->drop_fd->path, R_OK | W_OK))) return FALSE;
 
 	auto *drop_data = g_new0(VdDropReadData, 1);
 	drop_data->view = GTK_WIDGET(g_object_ref(vd->view));
 	drop_data->drop_fd = file_data_ref(vd->drop_fd);
 	drop_data->action = vd_dnd_requested_action(target, drop);
+	drop_data->collection = collection;
 	graphene_point_t point{static_cast<float>(x), static_cast<float>(y)};
 	if (!gtk_widget_compute_point(vd->view, vd->widget, &point, &drop_data->position)) drop_data->position = point;
 
