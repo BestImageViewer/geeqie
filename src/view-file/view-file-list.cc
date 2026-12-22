@@ -124,6 +124,7 @@ static void vflist_select_cancel(ViewFile *vf)
 {
 	g_clear_handle_id(&VFLIST(vf)->select_idle_id, g_source_remove);
 	vflist_select_set(vf, nullptr);
+	VFLIST(vf)->select_cursor_locked = FALSE;
 }
 
 static gboolean vflist_thumb_size_changed(ViewFile *vf)
@@ -844,18 +845,41 @@ static gboolean vflist_select_idle_cb(gpointer data)
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
 G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 #endif
-static gboolean vflist_select_cb(GtkTreeSelection *, GtkTreeModel *store, GtkTreePath *tpath, gboolean path_currently_selected, gpointer data)
+static gboolean vflist_select_cb(GtkTreeSelection *selection, GtkTreeModel *store, GtkTreePath *tpath, gboolean path_currently_selected, gpointer data)
 {
 	auto vf = static_cast<ViewFile *>(data);
 	GtkTreeIter iter;
 
 	if (vf->preserve_selection && path_currently_selected) return FALSE;
 
-	if (!path_currently_selected && gtk_tree_model_get_iter(store, &iter, tpath))
+	if (!path_currently_selected && !VFLIST(vf)->select_cursor_locked &&
+	    gtk_tree_model_get_iter(store, &iter, tpath))
 		{
 		FileData *fd = nullptr;
 		gtk_tree_model_get(store, &iter, FILE_COLUMN_POINTER, &fd, -1);
 		vflist_select_set(vf, fd);
+
+		/* GtkTreeSelection selects a range (e.g. Shift+Up) top to bottom, so the
+		 * last selected row is not necessarily the one the cursor moved to.
+		 * For user changes the cursor is set before the selection, so keep the
+		 * cursor row for the rest of this batch (until "changed").
+		 * Programmatic updates do not keep the cursor current, so skip them. */
+		GtkTreeView *cursor_view = nullptr;
+		if (VFLIST(vf)->syncing_from_details)
+			{
+			cursor_view = GTK_TREE_VIEW(VFLIST(vf)->details_view);
+			}
+		else if (!VFLIST(vf)->syncing_selection)
+			{
+			cursor_view = gtk_tree_selection_get_tree_view(selection);
+			}
+
+		if (cursor_view)
+			{
+			g_autoptr(GtkTreePath) cursor = nullptr;
+			gtk_tree_view_get_cursor(cursor_view, &cursor, nullptr);
+			VFLIST(vf)->select_cursor_locked = (cursor && gtk_tree_path_compare(cursor, tpath) == 0);
+			}
 		}
 
 	if (vf->layout &&
@@ -2231,11 +2255,15 @@ static void vflist_selection_sync_cb(GtkTreeSelection *source, gpointer data)
 	auto *vf = static_cast<ViewFile *>(data);
 	if (VFLIST(vf)->syncing_selection) return;
 
+	/* A selection batch has ended. */
+	VFLIST(vf)->select_cursor_locked = FALSE;
+
 	GtkTreeSelection *name_selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(vf->listview));
 	GtkTreeSelection *details_selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(VFLIST(vf)->details_view));
 	GtkTreeSelection *destination = source == name_selection ? details_selection : name_selection;
 
 	VFLIST(vf)->syncing_selection = TRUE;
+	VFLIST(vf)->syncing_from_details = (source == details_selection);
 	gtk_tree_selection_unselect_all(destination);
 
 	g_autolist(GtkTreePath) paths = gtk_tree_selection_get_selected_rows(source, nullptr);
@@ -2243,7 +2271,9 @@ static void vflist_selection_sync_cb(GtkTreeSelection *source, gpointer data)
 		{
 		gtk_tree_selection_select_path(destination, static_cast<GtkTreePath *>(work->data));
 		}
+	VFLIST(vf)->syncing_from_details = FALSE;
 	VFLIST(vf)->syncing_selection = FALSE;
+	VFLIST(vf)->select_cursor_locked = FALSE;
 }
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
 G_GNUC_END_IGNORE_DEPRECATIONS

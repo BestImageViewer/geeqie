@@ -40,6 +40,8 @@ struct ViewFileInfoList
 	gint thumb_width;
 	gint thumb_height;
 	gboolean syncing_selection;
+	gboolean syncing_from_details; /**< syncing a user change of the details view selection */
+	gboolean select_cursor_locked; /**< select_fd is the cursor row of the current selection batch */
 	gboolean syncing_expansion;
 
 	GtkWidget *paned;
