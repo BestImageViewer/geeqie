@@ -56,6 +56,8 @@ struct ViewFileIconScrollAnchor
 	std::vector<std::pair<FileData *, float>> files;
 	gint position = 0;
 	guint frames = 0;
+	guint stable_frames = 0;
+	gdouble value = 0;
 };
 
 namespace
@@ -657,31 +659,24 @@ void vficon_selection_to_mark(ViewFile *vf, gint mark, SelectionToMarkMode mode)
 		}
 }
 
-static void vficon_select_closest(ViewFile *vf, FileData *sel_fd)
+/** Pick a survivor in the displayed order, independent of invalidated sort metadata. */
+static FileData *vficon_find_replacement(GList *old_list, const GList *new_list, FileData *selected)
 {
-	GList *work;
-	FileData *fd = nullptr;
+	if (selected->parent) selected = selected->parent;
+	const GList *position = g_list_find(old_list, selected);
+	if (!position) return new_list ? static_cast<FileData *>(new_list->data) : nullptr;
+	for (const GList *work = new_list; work; work = work->next)
+		if (work->data == selected) return nullptr;
 
-	if (sel_fd->parent) sel_fd = sel_fd->parent;
-	work = vf->list;
+	g_autoptr(GHashTable) surviving = g_hash_table_new(g_direct_hash, g_direct_equal);
+	for (const GList *work = new_list; work; work = work->next)
+		g_hash_table_add(surviving, work->data);
 
-	while (work)
-		{
-		gint match;
-
-		fd = static_cast<FileData *>(work->data);
-		work = work->next;
-
-		match = vf_filelist_compare(vf, fd, sel_fd);
-
-		if (match >= 0) break;
-		}
-
-	if (fd)
-		{
-		vficon_select(vf, fd);
-		vficon_send_layout_select(vf, fd);
-		}
+	for (const GList *work = position->next; work; work = work->next)
+		if (g_hash_table_contains(surviving, work->data)) return static_cast<FileData *>(work->data);
+	for (const GList *work = position->prev; work; work = work->prev)
+		if (g_hash_table_contains(surviving, work->data)) return static_cast<FileData *>(work->data);
+	return new_list ? static_cast<FileData *>(new_list->data) : nullptr;
 }
 
 
@@ -772,6 +767,7 @@ static void vficon_move_focus(ViewFile *vf, gint row, gint col, gboolean relativ
 
 static void vficon_set_focus(ViewFile *vf, FileData *fd, gboolean scroll)
 {
+	DEBUG_LOG(DebugCategory::UI, 3, "Icon focus request: position=%d, scroll=%d, refreshing=%d", vficon_index_by_fd(vf, fd), scroll, VFICON(vf)->refreshing); // NOTRANSLATE: Scroll diagnostic.
 	scroll = scroll && !VFICON(vf)->refreshing;
 	if (scroll) vficon_scroll_cancel(vf);
 	gint row;
@@ -867,6 +863,7 @@ static void vficon_sync_displayed_columns(ViewFile *vf)
 
 gboolean vficon_press_key_cb(ViewFile *vf, GtkWidget *, guint keyval, GdkModifierType state)
 {
+	DEBUG_LOG(DebugCategory::UI, 3, "Icon key pressed: key=%u, modifiers=%u", keyval, static_cast<guint>(state)); // NOTRANSLATE: Scroll diagnostic.
 	vficon_scroll_cancel(vf);
 	vficon_sync_displayed_columns(vf);
 	gint focus_row = 0;
@@ -1129,6 +1126,8 @@ void vficon_release_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 
 void vficon_scroll_cancel(ViewFile *vf)
 {
+	if (VFICON(vf)->scroll_anchor)
+		DEBUG_LOG(DebugCategory::UI, 3, "Icon viewport restoration canceled: frame=%u", VFICON(vf)->scroll_anchor->frames); // NOTRANSLATE: Scroll diagnostic.
 	if (VFICON(vf)->scroll_tick_id && vf->listview)
 		gtk_widget_remove_tick_callback(vf->listview, VFICON(vf)->scroll_tick_id);
 	VFICON(vf)->scroll_tick_id = 0;
@@ -1136,11 +1135,18 @@ void vficon_scroll_cancel(ViewFile *vf)
 	VFICON(vf)->scroll_anchor = nullptr;
 }
 
+static void vficon_scroll_changed_cb(GtkAdjustment *adjustment, gpointer)
+{
+	DEBUG_LOG(DebugCategory::UI, 3, "Icon vertical scroll: value=%.1f, upper=%.1f, page=%.1f", gtk_adjustment_get_value(adjustment), gtk_adjustment_get_upper(adjustment), gtk_adjustment_get_page_size(adjustment)); // NOTRANSLATE: Scroll diagnostic.
+}
+
 static void vficon_scroll_capture(ViewFile *vf)
 {
 	// Keep the original anchor if several refreshes arrive before allocation.
 	if (VFICON(vf)->scroll_anchor || !gtk_widget_get_mapped(vf->listview)) return;
 	auto anchor = std::make_unique<ViewFileIconScrollAnchor>();
+	anchor->value = gtk_adjustment_get_value(gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(vf->scrolled)));
+	std::vector<std::pair<float, float>> positions;
 	for (auto *fd : vficon_thumb_visible(vf))
 		{
 		for (auto *child = gtk_widget_get_first_child(vf->listview); child; child = gtk_widget_get_next_sibling(child))
@@ -1149,6 +1155,11 @@ static void vficon_scroll_capture(ViewFile *vf)
 			graphene_rect_t bounds;
 			if (gtk_widget_compute_bounds(child, vf->scrolled, &bounds))
 				{
+				// Newly bound rows can overlap before their first allocation. Such
+				// coordinates must not override a pending startup scroll.
+				const std::pair<float, float> point{bounds.origin.x, bounds.origin.y};
+				if (std::find(positions.begin(), positions.end(), point) != positions.end()) return;
+				positions.push_back(point);
 				anchor->owners.emplace_back(fd);
 				anchor->files.emplace_back(fd, bounds.origin.y);
 				}
@@ -1159,6 +1170,7 @@ static void vficon_scroll_capture(ViewFile *vf)
 	std::stable_sort(anchor->files.begin(), anchor->files.end(), [](const auto &a, const auto &b)
 		{ return a.second < b.second; });
 	anchor->position = vficon_index_by_fd(vf, anchor->files.front().first);
+	DEBUG_LOG(DebugCategory::UI, 3, "Icon viewport captured: position=%d, offset=%.1f, rows=%zu", anchor->position, anchor->files.front().second, anchor->files.size()); // NOTRANSLATE: Scroll diagnostic.
 	VFICON(vf)->scroll_anchor = anchor.release();
 }
 
@@ -1180,6 +1192,18 @@ static gboolean vficon_scroll_restore(GtkWidget *, GdkFrameClock *, gpointer dat
 			}
 		}
 	if (!file) file = vf_index_get_data(vf, std::min(anchor.position, static_cast<gint>(vf_count(vf)) - 1));
+	auto *adjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(vf->scrolled));
+	if (file && anchor.frames >= 3 && anchor.frames <= 8 &&
+	    anchor.value > 1 && gtk_adjustment_get_value(adjustment) < 1)
+		{
+		// GTK can reset its internal anchor to the top after the first measurement.
+		// Revalidate that case without disturbing normal compensation for insertions.
+		anchor.stable_frames = 0;
+		auto *scroll = gtk_scroll_info_new();
+		gtk_scroll_info_set_enable_horizontal(scroll, FALSE);
+		gtk_grid_view_scroll_to(GTK_GRID_VIEW(vf->listview), vficon_index_by_fd(vf, file), GTK_LIST_SCROLL_NONE, scroll);
+		return G_SOURCE_CONTINUE;
+		}
 	bool finished = !file || anchor.frames > 8;
 	bool found = false;
 	if (!finished)
@@ -1190,15 +1214,20 @@ static gboolean vficon_scroll_restore(GtkWidget *, GdkFrameClock *, gpointer dat
 			graphene_rect_t bounds;
 			if (!gtk_widget_compute_bounds(child, vf->scrolled, &bounds)) break;
 			found = true;
-			auto *adjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(vf->scrolled));
 			const double before = gtk_adjustment_get_value(adjustment);
 			const double delta = bounds.origin.y - offset;
+			DEBUG_LOG(DebugCategory::UI, 3, "Icon viewport restore: frame=%u, position=%d, value=%.1f, delta=%.1f", anchor.frames, vficon_index_by_fd(vf, file), before, delta); // NOTRANSLATE: Scroll diagnostic.
 			gtk_adjustment_set_value(adjustment, before + delta);
-			finished = std::abs(delta) < 1 || std::abs(gtk_adjustment_get_value(adjustment) - before) < 1;
+			const bool settled = std::abs(delta) < 1 || std::abs(gtk_adjustment_get_value(adjustment) - before) < 1;
+			// A tick runs before allocation. A matching offset on frame 2 can still
+			// be the old allocation, before GTK moves the viewport for the new model.
+			anchor.stable_frames = settled && anchor.frames >= 3 ? anchor.stable_frames + 1 : 0;
+			finished = anchor.stable_frames >= 2;
 			break;
 			}
 		if (!found)
 			{
+			anchor.stable_frames = 0;
 			auto *scroll = gtk_scroll_info_new();
 			gtk_scroll_info_set_enable_horizontal(scroll, FALSE);
 			gtk_grid_view_scroll_to(GTK_GRID_VIEW(vf->listview), vficon_index_by_fd(vf, file), GTK_LIST_SCROLL_NONE, scroll);
@@ -1434,6 +1463,7 @@ gint vficon_index_by_fd(const ViewFile *vf, const FileData *fd)
 
 static gboolean vficon_refresh_real(ViewFile *vf, gboolean keep_position)
 {
+	DEBUG_LOG(DebugCategory::UI, 3, "Icon refresh: keep_position=%d, focus=%d", keep_position, vficon_index_by_fd(vf, VFICON(vf)->focus_fd)); // NOTRANSLATE: Scroll diagnostic.
 	if (keep_position) vficon_scroll_capture(vf);
 	const gboolean refreshing = VFICON(vf)->refreshing;
 	VFICON(vf)->refreshing = keep_position;
@@ -1441,6 +1471,7 @@ static gboolean vficon_refresh_real(ViewFile *vf, gboolean keep_position)
 	GList *work;
 	GList *new_work;
 	FileData *first_selected = nullptr;
+	FileData *replacement = nullptr; // Borrowed from the old and new lists until refresh completes.
 	GList *new_filelist = nullptr;
 	GList *new_fd_list = nullptr;
 	GList *old_selected = nullptr;
@@ -1462,17 +1493,20 @@ static gboolean vficon_refresh_real(ViewFile *vf, gboolean keep_position)
 		new_filelist = color_label_filter(new_filelist, vf->color_label_filter);
 		}
 
-	vf->list = vf_filelist_sort(vf, vf->list); /* the list might not be sorted if there were renames */
 	new_filelist = vf_filelist_sort(vf, new_filelist);
 
 	if (VFICON(vf)->selection)
 		{
 		old_selected = g_list_copy(VFICON(vf)->selection);
 		first_selected = static_cast<FileData *>(VFICON(vf)->selection->data);
+		replacement = vficon_find_replacement(vf->list, new_filelist, first_selected);
 		file_data_ref(first_selected);
 		g_list_free(VFICON(vf)->selection);
 		VFICON(vf)->selection = nullptr;
 		}
+
+	// Find the replacement in the displayed order before re-sorting changed FileDatas.
+	vf->list = vf_filelist_sort(vf, vf->list); /* the list might not be sorted if there were renames */
 
 	/* iterate old list and new list, looking for differences */
 	work = vf->list;
@@ -1577,7 +1611,11 @@ static gboolean vficon_refresh_real(ViewFile *vf, gboolean keep_position)
 	if (first_selected && !VFICON(vf)->selection)
 		{
 		/* all selected files disappeared */
-		vficon_select_closest(vf, first_selected);
+		if (replacement)
+			{
+			vficon_select(vf, replacement);
+			vficon_send_layout_select(vf, replacement);
+			}
 		}
 
 	/* Refresh can remove the keyboard range anchor or move the focused row. */
@@ -1872,6 +1910,8 @@ ViewFile *vficon_new(ViewFile *vf)
 	g_signal_connect(factory, "bind", G_CALLBACK(vficon_factory_bind), nullptr);
 	g_signal_connect(factory, "unbind", G_CALLBACK(vficon_factory_unbind), nullptr);
 	vf->listview = gtk_grid_view_new(GTK_SELECTION_MODEL(selection), factory);
+	g_signal_connect_object(gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(vf->scrolled)),
+	                        "value-changed", G_CALLBACK(vficon_scroll_changed_cb), vf->listview, G_CONNECT_DEFAULT);
 	auto *scroll_controller = gtk_event_controller_scroll_new(GTK_EVENT_CONTROLLER_SCROLL_BOTH_AXES);
 	gtk_event_controller_set_propagation_phase(scroll_controller, GTK_PHASE_CAPTURE);
 	g_signal_connect(scroll_controller, "scroll", G_CALLBACK(+[](GtkEventControllerScroll *, gdouble, gdouble, gpointer data) -> gboolean

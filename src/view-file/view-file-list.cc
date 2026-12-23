@@ -23,7 +23,9 @@
 
 #include <algorithm>
 #include <cstring>
+#include <memory>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
@@ -110,6 +112,7 @@ enum {
 static gboolean vflist_row_rename_cb(TreeEditData *td, const gchar *old_name, const gchar *new_name, gpointer data);
 static void vflist_populate_view(ViewFile *vf, gboolean force);
 static gboolean vflist_is_multiline(ViewFile *vf);
+static void vflist_scroll_cancel(ViewFile *vf);
 static void vflist_selection_sync_cb(GtkTreeSelection *source, gpointer data);
 
 static void vflist_select_set(ViewFile *vf, FileData *fd)
@@ -564,6 +567,7 @@ G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 #endif
 gboolean vflist_press_key_cb(ViewFile *vf, GtkWidget *widget, guint keyval, GdkModifierType)
 {
+	vflist_scroll_cancel(vf);
 	if (keyval != GDK_KEY_Menu)
 		{
 		return FALSE;
@@ -591,6 +595,7 @@ gboolean vflist_press_key_cb(ViewFile *vf, GtkWidget *widget, guint keyval, GdkM
 
 void vflist_press_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 {
+	vflist_scroll_cancel(vf);
 	FileData *fd = nullptr;
 	GtkTreeViewColumn *column;
 	g_autoptr(GtkTreePath) tpath = nullptr;
@@ -1720,6 +1725,83 @@ void vflist_select_invert(ViewFile *vf)
 		}
 }
 
+struct ViewFileListScrollAnchor
+{
+	ViewFile *vf;
+	std::vector<FileDataRef> owners;
+	std::vector<std::pair<FileData *, gint>> rows;
+	guint frames = 0;
+};
+
+static void vflist_scroll_cancel(ViewFile *vf)
+{
+	if (!VFLIST(vf)->scroll_tick_id) return;
+	gtk_widget_remove_tick_callback(vf->listview, VFLIST(vf)->scroll_tick_id);
+	VFLIST(vf)->scroll_tick_id = 0;
+}
+
+static std::unique_ptr<ViewFileListScrollAnchor> vflist_scroll_capture(ViewFile *vf)
+{
+	if (!gtk_widget_get_mapped(vf->listview)) return nullptr;
+	auto *view = GTK_TREE_VIEW(vf->listview);
+	g_autoptr(GtkTreePath) first = nullptr;
+	g_autoptr(GtkTreePath) last = nullptr;
+	if (!gtk_tree_view_get_visible_range(view, &first, &last)) return nullptr;
+	auto anchor = std::make_unique<ViewFileListScrollAnchor>();
+	anchor->vf = vf;
+	auto *model = gtk_tree_view_get_model(view);
+	while (gtk_tree_path_compare(first, last) <= 0)
+		{
+		GtkTreeIter iter;
+		if (!gtk_tree_model_get_iter(model, &iter, first)) break;
+		FileData *fd = nullptr;
+		gtk_tree_model_get(model, &iter, FILE_COLUMN_POINTER, &fd, -1);
+		GdkRectangle bounds;
+		gtk_tree_view_get_background_area(view, first, nullptr, &bounds);
+		if (fd)
+			{
+			anchor->owners.emplace_back(fd);
+			anchor->rows.emplace_back(fd, bounds.y);
+			}
+		if (gtk_tree_view_row_expanded(view, first))
+			{
+			gtk_tree_path_down(first);
+			continue;
+			}
+		while (!gtk_tree_model_iter_next(model, &iter))
+			{
+			if (!gtk_tree_path_up(first) || gtk_tree_path_get_depth(first) == 0 ||
+			    !gtk_tree_model_get_iter(model, &iter, first)) return anchor;
+			}
+		gtk_tree_path_next(first);
+		}
+	return anchor;
+}
+
+static gboolean vflist_scroll_restore(GtkWidget *, GdkFrameClock *, gpointer data)
+{
+	auto *anchor = static_cast<ViewFileListScrollAnchor *>(data);
+	auto *vf = anchor->vf;
+	// GTK applies cursor scrolling while validating the changed model.
+	if (anchor->frames++ == 0) return G_SOURCE_CONTINUE;
+	for (const auto &row : anchor->rows)
+		{
+		GtkTreeIter iter;
+		if (!vflist_find_row(vf, row.first, &iter)) continue;
+		auto *view = GTK_TREE_VIEW(vf->listview);
+		g_autoptr(GtkTreePath) path = gtk_tree_model_get_path(gtk_tree_view_get_model(view), &iter);
+		GdkRectangle bounds;
+		gtk_tree_view_get_background_area(view, path, nullptr, &bounds);
+		auto *adjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(VFLIST(vf)->name_scrolled));
+		gtk_adjustment_set_value(adjustment, gtk_adjustment_get_value(adjustment) + bounds.y - row.second);
+		break;
+		}
+	// Cursor validation and thumbnail allocation can span several frames.
+	if (anchor->frames < 6) return G_SOURCE_CONTINUE;
+	VFLIST(vf)->scroll_tick_id = 0;
+	return G_SOURCE_REMOVE;
+}
+
 static gboolean vflist_startup_scroll_cb(GtkWidget *widget, GdkFrameClock *, gpointer data)
 {
 	if (gtk_widget_get_height(widget) == 0) return G_SOURCE_CONTINUE;
@@ -1737,6 +1819,7 @@ static gboolean vflist_startup_scroll_cb(GtkWidget *widget, GdkFrameClock *, gpo
 
 void vflist_scroll_to_file(ViewFile *vf, FileData *fd)
 {
+	vflist_scroll_cancel(vf);
 	GtkTreeIter iter;
 	if (!vflist_find_row(vf, fd, &iter)) return;
 
@@ -1766,6 +1849,7 @@ void vflist_select_by_fd(ViewFile *vf, FileData *fd)
 
 	if (vflist_is_selected(vf, fd)) return;
 
+	vflist_scroll_cancel(vf);
 	const FileListSelectionUpdate selection_update(vf);
 	GtkTreeSelection *selection = gtk_tree_view_get_selection(GTK_TREE_VIEW(vf->listview));
 	gtk_tree_selection_unselect_all(selection);
@@ -2021,6 +2105,8 @@ G_GNUC_END_IGNORE_DEPRECATIONS
 
 gboolean vflist_refresh(ViewFile *vf)
 {
+	// Coalesce refreshes arriving before GTK finishes allocating the model.
+	auto scroll_anchor = VFLIST(vf)->scroll_tick_id ? nullptr : vflist_scroll_capture(vf);
 #ifdef DEBUG
 	const gint64 refresh_start = g_get_monotonic_time();
 #endif
@@ -2084,6 +2170,16 @@ gboolean vflist_refresh(ViewFile *vf)
 	DEBUG_LOG(DebugCategory::UI, 2, "vflist_refresh: free filelist"); // NOTRANSLATE: Diagnostic message.
 
 	file_data_list_free(old_list);
+	if (scroll_anchor && !scroll_anchor->rows.empty())
+		{
+		VFLIST(vf)->scroll_tick_id = gtk_widget_add_tick_callback(vf->listview, vflist_scroll_restore,
+		                                                        scroll_anchor.release(), [](gpointer data)
+			{
+			auto *anchor = static_cast<ViewFileListScrollAnchor *>(data);
+			VFLIST(anchor->vf)->scroll_tick_id = 0;
+			delete anchor;
+			});
+		}
 	DEBUG_LOG(DebugCategory::UI, 2, "File list refreshed: files=%u, success=%d, elapsed=%.3f s", g_list_length(vf->list), ret, static_cast<double>(g_get_monotonic_time() - refresh_start) / G_USEC_PER_SEC); // NOTRANSLATE: Diagnostic message.
 
 	return ret;
@@ -2214,6 +2310,7 @@ G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 #endif
 gboolean vflist_set_fd(ViewFile *vf, FileData *dir_fd)
 {
+	vflist_scroll_cancel(vf);
 	gboolean ret;
 	if (!dir_fd) return FALSE;
 	if (vf->dir_fd == dir_fd) return TRUE;
@@ -2239,6 +2336,7 @@ gboolean vflist_set_fd(ViewFile *vf, FileData *dir_fd)
 
 void vflist_destroy_cb(ViewFile *vf)
 {
+	vflist_scroll_cancel(vf);
 	g_clear_pointer(&VFLIST(vf)->selection_anchor, gtk_tree_row_reference_free);
 	file_data_unregister_notify_func(vf_notify_cb, vf);
 
@@ -2320,6 +2418,17 @@ ViewFile *vflist_new(ViewFile *vf)
 
 	vf->listview = gtk_tree_view_new_with_model(GTK_TREE_MODEL(store));
 	VFLIST(vf)->details_view = gtk_tree_view_new_with_model(GTK_TREE_MODEL(store));
+	for (auto *view : {vf->listview, VFLIST(vf)->details_view})
+		{
+		auto *scroll = gtk_event_controller_scroll_new(GTK_EVENT_CONTROLLER_SCROLL_BOTH_AXES);
+		gtk_event_controller_set_propagation_phase(scroll, GTK_PHASE_CAPTURE);
+		g_signal_connect(scroll, "scroll", G_CALLBACK(+[](GtkEventControllerScroll *, gdouble, gdouble, gpointer data) -> gboolean
+			{
+			vflist_scroll_cancel(static_cast<ViewFile *>(data));
+			return FALSE;
+			}), vf);
+		gtk_widget_add_controller(view, scroll);
+		}
 	gtk_widget_add_css_class(vf->listview, "geeqie-file-list");
 	gtk_widget_add_css_class(VFLIST(vf)->details_view, "geeqie-file-list");
 	g_object_unref(store);

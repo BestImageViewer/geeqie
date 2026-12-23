@@ -173,6 +173,44 @@ shrinking, paging, and the visible focus outline. Tests that call the navigation
 handler directly cover the remaining modifier combinations. Real-input tests
 are skipped when `xdotool` or an X11 display is unavailable.
 
+### Deletion viewport regression tests (#2845)
+
+The `FileViews/DeletionViewport` tests create 180 temporary PNG images
+and open a full main window. They exercise single and multiple selection deletion,
+and deletion of an unselected context-menu target, in list view, list view with
+details, and icon view. They also verify that navigation overrides a pending
+viewport restoration. They check deletion, remaining file count and selection,
+and the screen position of a nearby surviving image after refresh settles.
+The temporary images are removed afterward. Most cases invoke application and context-menu actions directly; the icon
+keyboard cases send real input events.
+
+Run them with a test-enabled build from the repository root:
+
+```sh
+ninja -C build
+./build-aux/isolate-test.sh xvfb-run --auto-servernum \
+  env GDK_BACKEND=x11 GSK_RENDERER=cairo timeout 120s \
+  "$PWD/build/src/geeqie" --run-unit-tests \
+  '--gtest_filter=FileViews/DeletionViewport.*'
+```
+
+The icon cases also cover Delete with Enter confirmation using real X11 input,
+and selection after missing-file checks clear the removed image's date and size.
+They verify both date sort directions and removal of the last image.
+Real-input cases require `xdotool` and X11. The
+`RevealFile.IconRefreshRestoresScrollAfterTheFirstAllocation` test also reproduces
+GTK scrolling to the first item after the second frame has painted, so a matching
+pre-allocation offset cannot prematurely end viewport restoration.
+
+For a local reproduction, set `GEEQIE_TEST_DELETE_SOURCE` to a sample folder
+and run an `IconConfirmed*` case. Regular files are copied into the fixture's
+temporary folder, with timestamps preserved; originals are never deleted.
+Set `GEEQIE_TEST_DELETE_FILE` to a filename to target one image. The copied-folder
+reproducer uses ascending date order and a 901 by 758 window.
+
+A viewport failure reports the displacement in pixels. The tests run with the
+normal integration suite when a display is available.
+
 ## Functional tests
 
 The Geeqie functional tests rely on `xvfb` in order to be able to start the app

@@ -49,6 +49,7 @@ struct ViewFileInfoList
 	GtkWidget *details_scrolled;
 	GtkWidget *details_view;
 
+	guint scroll_tick_id; /**< Pending viewport restoration, canceled on navigation or destruction. */
 	guint select_idle_id; /**< event source id */
 };
 

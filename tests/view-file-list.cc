@@ -7,6 +7,7 @@
 #include <cstring>
 #include <functional>
 #include <map>
+#include <memory>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -14,6 +15,11 @@
 #include <config.h>
 #include <glib/gstdio.h>
 #include <gtk/gtk.h>
+
+#ifdef GDK_WINDOWING_X11
+#include <gdk/x11/gdkx.h>
+#undef Bool // Xlib macro conflicts with testing::Bool().
+#endif
 
 #include "accelerators.h"
 #include "actions.h"
@@ -1312,6 +1318,356 @@ GtkWidget *find_file_widget(GtkWidget *widget, FileData *fd)
 	return nullptr;
 }
 
+#ifndef SHOW_ALL_DEPRECATED_WARNINGS
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+#endif
+// Issue #2845: preserve the viewport when deleting through the mapped main window.
+class DeletionViewport : public RepeatedDelete
+{
+protected:
+	void SetUp() override
+	{
+		RepeatedDelete::SetUp();
+		if (!layout) return;
+		saved_thumbnail_size = options->thumbnails.size;
+		const gchar *source_path = g_getenv("GEEQIE_TEST_DELETE_SOURCE");
+		if (source_path)
+			{
+			g_autoptr(GDir) source = g_dir_open(source_path, 0, nullptr);
+			ASSERT_NE(source, nullptr);
+			while (const gchar *name = g_dir_read_name(source))
+				{
+				g_autofree gchar *from = g_build_filename(source_path, name, nullptr);
+				if (!g_file_test(from, G_FILE_TEST_IS_REGULAR)) continue;
+				g_autofree gchar *to = g_build_filename(directory, name, nullptr);
+				g_autoptr(GFile) from_file = g_file_new_for_path(from);
+				g_autoptr(GFile) to_file = g_file_new_for_path(to);
+				ASSERT_TRUE(g_file_copy(from_file, to_file, G_FILE_COPY_ALL_METADATA, nullptr, nullptr, nullptr, nullptr));
+				}
+			}
+		else
+			{
+			for (int i = 0; i < sample_count; ++i)
+				{
+				g_autofree gchar *name = g_strdup_printf("sample-%03d.png", i);
+				g_autofree gchar *path = g_build_filename(directory, name, nullptr);
+				g_autoptr(GdkPixbuf) image = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, 64, 48);
+				gdk_pixbuf_fill(image, 0x4080c0ff);
+				ASSERT_TRUE(gdk_pixbuf_save(image, path, "png", nullptr, nullptr));
+				}
+			}
+		options->thumbnails.size = {96, 72};
+		vf_refresh(layout->vf);
+		if (layout->vf->type == FILEVIEW_LIST)
+			vf_thumb_set(layout->vf, !std::get<1>(GetParam()));
+		gtk_window_set_default_size(GTK_WINDOW(layout->window), source_path ? 901 : 1000, source_path ? 758 : 600);
+		if (source_path)
+			{
+			layout_sort_set_files(layout, {SORT_TIME, TRUE, TRUE});
+			gtk_paned_set_position(GTK_PANED(layout->h_pane), 514);
+			gtk_paned_set_position(GTK_PANED(layout->v_pane), 397);
+			}
+		gtk_window_present(GTK_WINDOW(layout->window));
+		settle();
+	}
+
+	void TearDown() override
+	{
+		if (directory)
+			{
+			g_autoptr(GDir) generated = g_dir_open(directory, 0, nullptr);
+			while (const gchar *name = g_dir_read_name(generated))
+				{
+				g_autofree gchar *path = g_build_filename(directory, name, nullptr);
+				if (!g_file_test(path, G_FILE_TEST_IS_DIR)) g_remove(path);
+				}
+			}
+		if (directory) options->thumbnails.size = saved_thumbnail_size;
+		RepeatedDelete::TearDown();
+	}
+
+	GqSize saved_thumbnail_size{};
+	static constexpr int sample_count = 180;
+
+	static void settle()
+	{
+		const gint64 deadline = g_get_monotonic_time() + G_TIME_SPAN_SECOND;
+		while (g_get_monotonic_time() < deadline)
+			{
+			g_main_context_iteration(nullptr, FALSE);
+			g_usleep(1000);
+			}
+	}
+
+	void check_missing_file_replacement(SortType sort, gboolean ascending, bool last)
+	{
+		auto *vf = layout->vf;
+		layout_sort_set_files(layout, {sort, ascending, TRUE});
+		const int target = last ? vf_count(vf) - 1 : vf_count(vf) / 2;
+		auto removed = FileDataRef(vf_index_get_data(vf, target));
+		const int index = vf_index_by_fd(vf, removed);
+		auto next = FileDataRef(vf_index_get_data(vf, last ? index - 1 : index + 1));
+		vf_select_by_fd(vf, removed);
+		vf_scroll_to_file(vf, removed);
+		settle();
+		ASSERT_GT(removed->date, 0);
+		ASSERT_GT(removed->size, 0);
+		ASSERT_EQ(g_remove(removed->path), 0);
+		// The filesystem monitor may observe the missing file before the pane refresh.
+		file_data_check_changed_files(removed);
+		ASSERT_EQ(removed->date, 0);
+		ASSERT_EQ(removed->size, 0);
+		vf_refresh(vf);
+		settle();
+		g_autoptr(FileDataList) selected = vf_selection_get_list(vf);
+		ASSERT_EQ(g_list_length(selected), 1U);
+		EXPECT_EQ(selected->data, static_cast<FileData *>(next));
+		EXPECT_EQ(layout_image_get_fd(layout), static_cast<FileData *>(next));
+	}
+
+	void check_deletion(int count, bool context_menu, bool keyboard = false, bool confirm = false)
+	{
+		auto *vf = layout->vf;
+		int target_index = vf_count(vf) / 2;
+		if (const gchar *name = g_getenv("GEEQIE_TEST_DELETE_FILE"))
+			{
+			target_index = -1;
+			for (guint i = 0; i < vf_count(vf); ++i)
+				if (g_strcmp0(vf_index_get_data(vf, i)->name, name) == 0) target_index = i;
+			}
+		ASSERT_GT(target_index, 0);
+		const guint initial_count = vf_count(vf);
+		auto target = FileDataRef(vf_index_get_data(vf, target_index));
+		// Thumbnail rows can fill the pane before the complete range is visible.
+		// Use its next survivor there; keep the preceding reference for other views.
+		const bool after_selection = count > 1 && vf->type == FILEVIEW_LIST && VFLIST(vf)->thumbs_enabled;
+		const int anchor_index = after_selection ? target_index + count : target_index - 1;
+		auto anchor = FileDataRef(vf_index_get_data(vf, anchor_index));
+		SCOPED_TRACE(target->name);
+		vf_select_by_fd(vf, target);
+		if (count > 1)
+			{
+			g_autoptr(FileDataList) selection = nullptr;
+			for (int i = 0; i < count; ++i)
+				selection = g_list_append(selection, file_data_ref(vf_index_get_data(vf, target_index + i)));
+			vf_select_none(vf);
+			vf_select_list(vf, selection);
+			}
+		vf_scroll_to_file(vf, target);
+		settle();
+		const auto anchor_y = [&]() -> double
+			{
+			if (vf->type == FILEVIEW_ICON)
+				{
+				auto *widget = find_file_widget(vf->listview, anchor);
+				if (!widget) return -10000;
+				graphene_rect_t bounds;
+				if (!gtk_widget_compute_bounds(widget, vf->scrolled, &bounds)) return -10000;
+				return bounds.origin.y;
+				}
+			g_autoptr(GtkTreePath) path = gtk_tree_path_new_from_indices(vf_index_by_fd(vf, anchor), -1);
+			GdkRectangle bounds;
+			gtk_tree_view_get_background_area(GTK_TREE_VIEW(vf->listview), path, nullptr, &bounds);
+			return bounds.y;
+			};
+		if (context_menu) vf_select_by_fd(vf, anchor);
+		settle();
+		auto *scrolled = vf->type == FILEVIEW_LIST ? VFLIST(vf)->name_scrolled : vf->scrolled;
+		auto *adjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scrolled));
+		// Put the surviving reference image inside the viewport, including in icon view.
+		gtk_adjustment_set_value(adjustment, gtk_adjustment_get_value(adjustment) + anchor_y() - 100);
+		settle();
+		g_autofree gchar *xdotool = nullptr;
+		g_autofree gchar *window_id = nullptr;
+		if (keyboard)
+			{
+			xdotool = g_find_program_in_path("xdotool");
+			if (!xdotool || !g_getenv("DISPLAY")) GTEST_SKIP() << "Requires xdotool and X11";
+#ifdef GDK_WINDOWING_X11
+			if (!GDK_IS_X11_DISPLAY(gtk_widget_get_display(layout->window))) GTEST_SKIP() << "Requires X11";
+			window_id = g_strdup_printf("%lu", gdk_x11_surface_get_xid(gtk_native_get_surface(GTK_NATIVE(layout->window))));
+#else
+			GTEST_SKIP() << "Requires X11";
+#endif
+			auto *widget = find_file_widget(vf->listview, target);
+			ASSERT_NE(widget, nullptr);
+			graphene_rect_t bounds;
+			ASSERT_TRUE(gtk_widget_compute_bounds(widget, layout->window, &bounds));
+			g_autofree gchar *x = g_strdup_printf("%d", static_cast<int>(bounds.origin.x + bounds.size.width / 2));
+			g_autofree gchar *y = g_strdup_printf("%d", static_cast<int>(bounds.origin.y + bounds.size.height / 2));
+			const gchar *click[] = {xdotool, "windowfocus", "--sync", window_id,
+			                        "mousemove", "--window", window_id, x, y, "click", "1", nullptr};
+			gint status = 0;
+			ASSERT_TRUE(g_spawn_sync(nullptr, const_cast<gchar **>(click), nullptr, G_SPAWN_DEFAULT,
+			                         nullptr, nullptr, nullptr, nullptr, &status, nullptr));
+			ASSERT_TRUE(g_spawn_check_wait_status(status, nullptr));
+			settle();
+			ASSERT_TRUE(vficon_is_selected(vf, target));
+			}
+		options->file_ops.confirm_delete = confirm;
+		options->file_ops.confirm_move_to_trash = confirm;
+		if (keyboard) options->file_ops.safe_delete_enable = TRUE;
+		const double before = anchor_y();
+		ASSERT_GE(before, 0);
+		ASSERT_LT(before, gtk_widget_get_height(scrolled));
+		ASSERT_GT(gtk_adjustment_get_value(adjustment), 0);
+		if (keyboard)
+			{
+			const gchar *keys[] = {xdotool, "windowfocus", "--sync", window_id,
+			                       "key", "--clearmodifiers", "Delete", nullptr};
+			gint status = 0;
+			ASSERT_TRUE(g_spawn_sync(nullptr, const_cast<gchar **>(keys), nullptr, G_SPAWN_DEFAULT,
+			                         nullptr, nullptr, nullptr, nullptr, &status, nullptr));
+			ASSERT_TRUE(g_spawn_check_wait_status(status, nullptr));
+			}
+		else if (context_menu)
+			{
+			vf->click_fd = target;
+			vf_pop_menu(vf);
+			ASSERT_TRUE(gtk_widget_activate_action(layout->window, "win.view-file-delete-permanent", nullptr));
+			}
+		else
+			{
+			const ActionDef *action = get_main_actions();
+			const gchar *action_name = confirm ? "win.main-win-delete" : "win.main-win-delete-permanent";
+			while (action->action_name && g_strcmp0(action->action_name, action_name) != 0) ++action;
+			ASSERT_NE(action->action_name, nullptr);
+			action->callback(nullptr, nullptr, nullptr);
+			}
+		settle();
+		if (confirm)
+			{
+			bool accepted = false;
+			auto *windows = gtk_window_get_toplevels();
+			for (guint i = 0; i < g_list_model_get_n_items(windows); ++i)
+				{
+				g_autoptr(GtkWindow) window = GTK_WINDOW(g_list_model_get_item(windows, i));
+				const gchar *title = gtk_window_get_title(window);
+				if (!title || !g_str_has_prefix(title, "Move to Trash")) continue;
+				auto *button = gtk_window_get_default_widget(window);
+				ASSERT_TRUE(GTK_IS_BUTTON(button));
+				if (keyboard)
+					{
+#ifdef GDK_WINDOWING_X11
+					g_autofree gchar *dialog_id = g_strdup_printf("%lu", gdk_x11_surface_get_xid(gtk_native_get_surface(GTK_NATIVE(window))));
+					const gchar *keys[] = {xdotool, "windowfocus", "--sync", dialog_id,
+					                       "key", "--clearmodifiers", "Return", nullptr};
+					gint status = 0;
+					ASSERT_TRUE(g_spawn_sync(nullptr, const_cast<gchar **>(keys), nullptr, G_SPAWN_DEFAULT,
+					                         nullptr, nullptr, nullptr, nullptr, &status, nullptr));
+					ASSERT_TRUE(g_spawn_check_wait_status(status, nullptr));
+#endif
+					}
+				else
+					{
+					ASSERT_TRUE(gtk_widget_activate(button));
+					}
+				accepted = true;
+				break;
+				}
+			ASSERT_TRUE(accepted);
+			settle();
+			}
+		ASSERT_FALSE(isname(target->path));
+		if (g_getenv("GEEQIE_TEST_DELETE_SOURCE"))
+			EXPECT_LT(vf_count(vf), initial_count); // Removing a grouped image can also remove visible sidecars.
+		else
+			EXPECT_EQ(vf_count(vf), initial_count - count);
+		EXPECT_GT(vf_selection_count(vf, nullptr), 0U);
+		EXPECT_NEAR(anchor_y(), before, 1.0) << "A surviving image above the deletion moved on screen";
+	}
+};
+
+TEST_P(DeletionViewport, SingleImageKeepsNearbyImageInPlace)
+{
+	check_deletion(1, false);
+}
+
+TEST_P(DeletionViewport, MultipleImagesKeepNearbyImageInPlace)
+{
+	if (layout->vf->type == FILEVIEW_LIST && VFLIST(layout->vf)->thumbs_enabled)
+		{
+		// The complete selection need not fit inside the thumbnail list pane.
+		gtk_widget_set_size_request(layout->vf->scrolled, -1, 200);
+		gtk_paned_set_position(GTK_PANED(layout->v_pane), gtk_widget_get_height(layout->v_pane) - 200);
+		settle();
+		}
+	check_deletion(3, false);
+}
+
+TEST_P(DeletionViewport, UnselectedContextTargetKeepsNearbyImageInPlace)
+{
+	check_deletion(1, true);
+}
+TEST_P(DeletionViewport, IconKeyboardDeletionKeepsNearbyImageInPlace)
+{
+	if (layout->vf->type != FILEVIEW_ICON) GTEST_SKIP() << "Requires icon view";
+	check_deletion(1, false, true);
+}
+
+TEST_P(DeletionViewport, IconConfirmedKeyboardDeletionKeepsNearbyImageInPlace)
+{
+	if (layout->vf->type != FILEVIEW_ICON) GTEST_SKIP() << "Requires icon view";
+	for (int i = 0; i < (g_getenv("GEEQIE_TEST_DELETE_FILE") ? 1 : 3); ++i) check_deletion(1, false, true, true);
+}
+
+TEST_P(DeletionViewport, IconConfirmedDeletionAfterFocusReturnKeepsNearbyImageInPlace)
+{
+	if (layout->vf->type != FILEVIEW_ICON) GTEST_SKIP() << "Requires icon view";
+	gtk_widget_grab_focus(layout->vf->listview);
+	for (int i = 0; i < (g_getenv("GEEQIE_TEST_DELETE_FILE") ? 1 : 3); ++i) check_deletion(1, false, false, true);
+}
+
+TEST_P(DeletionViewport, DateSortedDeletionSelectsTheNextSurvivingImage)
+{
+	if (layout->vf->type != FILEVIEW_ICON) GTEST_SKIP() << "Requires icon view";
+	check_missing_file_replacement(SORT_TIME, TRUE, false);
+}
+
+TEST_P(DeletionViewport, DescendingDateDeletionSelectsTheNextSurvivingImage)
+{
+	if (layout->vf->type != FILEVIEW_ICON) GTEST_SKIP() << "Requires icon view";
+	check_missing_file_replacement(SORT_TIME, FALSE, false);
+}
+
+TEST_P(DeletionViewport, LastDateSortedImageDeletionSelectsThePreviousSurvivor)
+{
+	if (layout->vf->type != FILEVIEW_ICON) GTEST_SKIP() << "Requires icon view";
+	check_missing_file_replacement(SORT_TIME, TRUE, true);
+}
+
+TEST_P(DeletionViewport, SizeSortedDeletionSelectsTheNextSurvivingImage)
+{
+	if (layout->vf->type != FILEVIEW_ICON) GTEST_SKIP() << "Requires icon view";
+	check_missing_file_replacement(SORT_SIZE, TRUE, false);
+}
+
+TEST_P(DeletionViewport, NavigationOverridesPendingViewportRestoration)
+{
+	auto *vf = layout->vf;
+	vf_scroll_to_file(vf, vf_index_get_data(vf, 90));
+	settle();
+	vf_refresh(vf);
+	auto first = FileDataRef(vf_index_get_data(vf, 0));
+	vf_select_by_fd(vf, first);
+	vf_scroll_to_file(vf, first);
+	settle();
+	g_autoptr(FileDataList) selected = vf_selection_get_list(vf);
+	EXPECT_NE(g_list_find(selected, static_cast<FileData *>(first)), nullptr);
+	auto *scrolled = vf->type == FILEVIEW_LIST ? VFLIST(vf)->name_scrolled : vf->scrolled;
+	auto *adjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scrolled));
+	EXPECT_NEAR(gtk_adjustment_get_value(adjustment), 0, 1.0);
+}
+
+#ifndef SHOW_ALL_DEPRECATED_WARNINGS
+G_GNUC_END_IGNORE_DEPRECATIONS
+#endif
+
+INSTANTIATE_TEST_SUITE_P(FileViews, DeletionViewport,
+                        testing::Values(std::make_tuple(FILEVIEW_LIST, false),
+                                        std::make_tuple(FILEVIEW_LIST, true),
+                                        std::make_tuple(FILEVIEW_ICON, false)));
+
 class GroupedFileRefresh : public testing::TestWithParam<bool>
 {
 protected:
@@ -2383,6 +2739,60 @@ TEST_P(RevealFile, IconRefreshAnchorsVisibleImageAcrossInsertionsAndDeletions)
 	ASSERT_NE(widget, nullptr);
 	ASSERT_TRUE(gtk_widget_compute_bounds(widget, vf->scrolled, &after));
 	EXPECT_NEAR(after.origin.y, before.origin.y, 1.0);
+}
+
+TEST_P(RevealFile, IconRefreshRestoresScrollAfterTheFirstAllocation)
+{
+	if (vf->type != FILEVIEW_ICON) GTEST_SKIP() << "Requires icon view";
+	auto anchor = FileDataRef(vf_index_get_data(vf, 120));
+	vf_scroll_to_file(vf, anchor);
+	settle();
+	auto *widget = find_file_widget(vf->listview, anchor);
+	ASSERT_NE(widget, nullptr);
+	graphene_rect_t before;
+	ASSERT_TRUE(gtk_widget_compute_bounds(widget, vf->scrolled, &before));
+	auto *clock = gtk_widget_get_frame_clock(vf->listview);
+	ASSERT_NE(clock, nullptr);
+	struct LateScroll
+	{
+		GtkAdjustment *adjustment = nullptr;
+		GtkWidget *view = nullptr;
+		guint frames = 0;
+		gulong handler = 0;
+		bool injected = false;
+		~LateScroll()
+			{
+			g_clear_object(&adjustment);
+			g_clear_object(&view);
+			}
+	};
+	auto state = std::make_shared<LateScroll>();
+	state->view = GTK_WIDGET(g_object_ref(vf->listview));
+	state->adjustment = GTK_ADJUSTMENT(g_object_ref(gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(vf->scrolled))));
+	ASSERT_GT(gtk_adjustment_get_value(state->adjustment), 0);
+	// Reproduce the trace: GTK moves to the top after the second pre-allocation
+	// tick has reported an unchanged offset, not before that tick measures it.
+	state->handler = g_signal_connect_data(clock, "after-paint", G_CALLBACK(+[](GdkFrameClock *frame_clock, gpointer data)
+		{
+		auto reset = *static_cast<std::shared_ptr<LateScroll> *>(data);
+		if (++reset->frames != 2) return;
+		gtk_grid_view_scroll_to(GTK_GRID_VIEW(reset->view), 0, GTK_LIST_SCROLL_NONE, nullptr);
+		reset->injected = true;
+		g_signal_handler_disconnect(frame_clock, reset->handler);
+		reset->handler = 0;
+		}), new std::shared_ptr<LateScroll>(state), [](gpointer data, GClosure *)
+			{ delete static_cast<std::shared_ptr<LateScroll> *>(data); }, G_CONNECT_DEFAULT);
+	EXPECT_EQ(g_remove(vf_index_get_data(vf, 121)->path), 0);
+	vf_refresh(vf);
+	settle();
+	if (state->handler) g_signal_handler_disconnect(clock, state->handler);
+	ASSERT_TRUE(state->injected);
+	widget = find_file_widget(vf->listview, anchor);
+	ASSERT_NE(widget, nullptr);
+	graphene_rect_t after;
+	ASSERT_TRUE(gtk_widget_compute_bounds(widget, vf->scrolled, &after));
+	EXPECT_NEAR(after.origin.y, before.origin.y, 1.0);
+	EXPECT_GT(gtk_adjustment_get_value(state->adjustment), 0);
 }
 
 TEST_P(RevealFile, ClickingPartlyVisibleIconSelectsThePressedImage)
