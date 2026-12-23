@@ -4,6 +4,7 @@
 
 #include <config.h>
 
+#include "exif.h"
 #include "filedata.h"
 #include "intl.h"
 #include "metadata.h"
@@ -62,7 +63,9 @@ const gchar *color_label_read(FileData *fd)
 	if (!fd->color_label || fd->color_label_version != fd->version)
 		{
 		g_free(fd->color_label);
-		fd->color_label = metadata_read_string(fd, COLOR_LABEL_KEY, METADATA_PLAIN);
+		// Reading all metadata is slow for large images; only unwritten changes need it.
+		fd->color_label = fd->modified_xmp ? metadata_read_string(fd, COLOR_LABEL_KEY, METADATA_PLAIN)
+		                                   : exif_read_xmp_text_fd(fd, COLOR_LABEL_KEY);
 		if (!fd->color_label) fd->color_label = g_strdup("");
 		fd->color_label_version = fd->version;
 		}
@@ -135,14 +138,16 @@ void color_label_cell_data(GtkTreeViewColumn *view_column, GtkCellRenderer *rend
 G_GNUC_END_IGNORE_DEPRECATIONS
 #endif
 
-void color_label_refresh_visible(ViewFile *vf)
+gboolean color_label_refresh_next(ViewFile *vf)
 {
-	if (!options->color_labels.enabled || !gtk_widget_get_mapped(vf->listview)) return;
+	if (!options->color_labels.enabled || !gtk_widget_get_mapped(vf->listview)) return FALSE;
 	const auto visible = vf->type == FILEVIEW_ICON ? vficon_thumb_visible(vf) : vflist_thumb_visible(vf);
 	for (auto *fd : visible)
 		{
 		if (fd->color_label && fd->color_label_version == fd->version) continue;
 		color_label_read(fd);
 		vf_set_thumb_fd(vf, fd);
+		return TRUE;
 		}
+	return FALSE;
 }

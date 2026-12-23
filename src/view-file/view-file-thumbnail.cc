@@ -33,6 +33,8 @@ struct ViewFileThumbnails
 	gint request_height = 0;
 	bool model_dirty = false;
 	guint idle_id = 0;
+	guint labels_id = 0;
+	gint64 last_scroll = 0; /**< monotonic time */
 	gulong map_handler = 0;
 	gulong unmap_handler = 0;
 	gulong scale_handler = 0;
@@ -170,11 +172,43 @@ void update_range(ViewFile *vf)
 	          state.visible.size(), state.queue.size(), state.rows.size());
 }
 
+/**
+ * @brief Reads the labels of the visible files once scrolling pauses
+ *
+ * The first read of a file waits for the disk, which would interrupt scrolling.
+ * Several labels are read at once, since the view is redrawn after each callback.
+ */
+gboolean labels_cb(gpointer data)
+{
+	constexpr gint64 scroll_pause = 150 * G_TIME_SPAN_MILLISECOND;
+	constexpr gint64 read_time = 5 * G_TIME_SPAN_MILLISECOND;
+	auto *vf = static_cast<ViewFile *>(data);
+	auto &state = *vf->thumbnails;
+	state.labels_id = 0;
+
+	const gint64 start = g_get_monotonic_time();
+	const gint64 wait = state.last_scroll + scroll_pause - start;
+	if (state.last_scroll != 0 && wait > 0)
+		{
+		state.labels_id = g_timeout_add_full(G_PRIORITY_LOW, (wait / G_TIME_SPAN_MILLISECOND) + 1, labels_cb, vf, nullptr);
+		return G_SOURCE_REMOVE;
+		}
+
+	while (color_label_refresh_next(vf))
+		{
+		if (g_get_monotonic_time() - start < read_time) continue;
+
+		state.labels_id = g_idle_add_full(G_PRIORITY_LOW, labels_cb, vf, nullptr);
+		break;
+		}
+	return G_SOURCE_REMOVE;
+}
+
 gboolean viewport_idle(gpointer data)
 {
 	auto *vf = static_cast<ViewFile *>(data);
 	vf->thumbnails->idle_id = 0;
-	color_label_refresh_visible(vf);
+	if (!vf->thumbnails->labels_id) vf->thumbnails->labels_id = g_idle_add_full(G_PRIORITY_LOW, labels_cb, vf, nullptr);
 	if (vf->thumbnails->model_dirty)
 		{
 		vf_thumb_update(vf);
@@ -214,7 +248,11 @@ void vf_thumbnail_init(ViewFile *vf)
 		{
 		vf->thumbnails->adjustments.push_back(GTK_ADJUSTMENT(g_object_ref(adjustment)));
 		g_signal_connect(adjustment, "value-changed", G_CALLBACK(+[](GtkAdjustment *, gpointer data)
-			{ vf_thumbnail_schedule(static_cast<ViewFile *>(data)); }), vf);
+			{
+			auto *vf = static_cast<ViewFile *>(data);
+			vf->thumbnails->last_scroll = g_get_monotonic_time();
+			vf_thumbnail_schedule(vf);
+			}), vf);
 		g_signal_connect(adjustment, "changed", G_CALLBACK(+[](GtkAdjustment *, gpointer data)
 			{ vf_thumbnail_schedule(static_cast<ViewFile *>(data)); }), vf);
 		}
@@ -233,6 +271,7 @@ void vf_thumbnail_destroy(ViewFile *vf)
 	auto &cache = thumbnail_cache();
 	vf_thumbnail_cancel_loads(vf);
 	g_clear_handle_id(&vf->thumbnails->idle_id, g_source_remove);
+	g_clear_handle_id(&vf->thumbnails->labels_id, g_source_remove);
 	for (auto *adjustment : vf->thumbnails->adjustments)
 		{
 		g_signal_handlers_disconnect_by_data(adjustment, vf);

@@ -907,6 +907,30 @@ gchar *exif_get_data_as_text(ExifData *exif, const gchar *key)
 }
 
 
+/** @return The XMP file with the metadata of @a fd, or nullptr if the image has its own */
+static gchar *exif_find_sidecar(FileData *fd)
+{
+#if HAVE_EXIV2
+	/* CacheType::XMP_METADATA file should exist only if the metadata are
+	 * not writable directly, thus it should contain the most up-to-date version */
+	gchar *sidecar_path = cache_find_location(CacheType::XMP_METADATA, fd->path);
+
+	return sidecar_path ? sidecar_path : file_data_get_sidecar_path(fd, TRUE);
+#else
+	/* we are not able to handle XMP sidecars without exiv2 */
+	(void)fd;
+	return nullptr;
+#endif
+}
+
+gchar *exif_read_xmp_text_fd(FileData *fd, const gchar *key)
+{
+	if (!fd) return nullptr;
+
+	g_autofree gchar *sidecar_path = exif_find_sidecar(fd);
+	return exif_read_xmp_text(sidecar_path ? sidecar_path : fd->path, key);
+}
+
 ExifData *exif_read_fd(FileData *fd)
 {
 	if (!fd) return nullptr;
@@ -916,17 +940,7 @@ ExifData *exif_read_fd(FileData *fd)
 	if (file_cache_get(exif_cache, fd)) return fd->exif;
 	g_assert(fd->exif == nullptr);
 
-	/* CacheType::XMP_METADATA file should exist only if the metadata are
-	 * not writable directly, thus it should contain the most up-to-date version */
-	g_autofree gchar *sidecar_path = nullptr;
-
-#if HAVE_EXIV2
-	/* we are not able to handle XMP sidecars without exiv2 */
-	sidecar_path = cache_find_location(CacheType::XMP_METADATA, fd->path);
-
-	if (!sidecar_path) sidecar_path = file_data_get_sidecar_path(fd, TRUE);
-#endif
-
+	g_autofree gchar *sidecar_path = exif_find_sidecar(fd);
 	fd->exif = exif_read(fd->path, sidecar_path, fd->modified_xmp);
 
 	file_cache_put(exif_cache, fd, 1);

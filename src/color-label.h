@@ -19,7 +19,14 @@ const gchar *color_label_read(FileData *fd);
 gboolean color_label_assign(FileData *fd, int index);
 GList *color_label_filter(GList *files, guint mask);
 void color_label_widget_update(GtkWidget *label, FileData *fd);
-void color_label_refresh_visible(ViewFile *vf);
+/**
+ * @brief Reads the label of one visible file that is not read yet
+ *
+ * Call it repeatedly from an idle callback, so that reading the labels of files
+ * that become visible does not interrupt scrolling.
+ * @return Whether a label was read, so there may be more
+ */
+gboolean color_label_refresh_next(ViewFile *vf);
 void color_label_cell_data(GtkTreeViewColumn *, GtkCellRenderer *renderer, GtkTreeModel *model, GtkTreeIter *iter, gpointer column);
 
 #endif

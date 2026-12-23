@@ -2489,7 +2489,14 @@ TEST_P(RevealFile, ColorLabelsReadOnlyVisibleMetadataWithoutAFilter)
 		if (std::find(visible.begin(), visible.end(), fd) == visible.end()) unseen = fd;
 		}
 	ASSERT_NE(unseen, nullptr);
-	color_label_refresh_visible(vf);
+	// One label at a time, so that events are handled in between.
+	const auto labels_read = [&visible]()
+		{
+		return std::count_if(visible.begin(), visible.end(), [](FileData *fd) { return fd->color_label != nullptr; });
+		};
+	ASSERT_TRUE(color_label_refresh_next(vf));
+	EXPECT_EQ(labels_read(), 1);
+	while (color_label_refresh_next(vf)) {}
 	for (GList *work = vf->list; work; work = work->next)
 		{
 		auto *fd = static_cast<FileData *>(work->data);
@@ -2498,6 +2505,42 @@ TEST_P(RevealFile, ColorLabelsReadOnlyVisibleMetadataWithoutAFilter)
 	vf_scroll_to_file(vf, unseen);
 	settle();
 	EXPECT_NE(unseen->color_label, nullptr);
+}
+
+TEST_P(RevealFile, ColorLabelsWaitForScrollingToPause)
+{
+	const auto clear_labels = [this]()
+		{
+		for (GList *work = vf->list; work; work = work->next)
+			g_clear_pointer(&static_cast<FileData *>(work->data)->color_label, g_free);
+		};
+	const auto any_label = [this]()
+		{
+		for (GList *work = vf->list; work; work = work->next)
+			if (static_cast<FileData *>(work->data)->color_label) return true;
+		return false;
+		};
+	auto *scrolled = vf->type == FILEVIEW_LIST ? VFLIST(vf)->name_scrolled : vf->scrolled;
+	auto *adjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scrolled));
+	clear_labels();
+	for (gint step = 1; step <= 5; ++step)
+		{
+		const gint64 start = g_get_monotonic_time();
+		gtk_adjustment_set_value(adjustment, step * 60);
+		while (g_get_monotonic_time() - start < 80 * G_TIME_SPAN_MILLISECOND)
+			{
+			g_main_context_iteration(nullptr, FALSE);
+			g_usleep(500);
+			}
+		const bool read = any_label();
+		// A slow machine can exceed the pause between two steps.
+		if (g_get_monotonic_time() - start < 150 * G_TIME_SPAN_MILLISECOND) EXPECT_FALSE(read);
+		clear_labels();
+		}
+	settle();
+	const auto visible = vf->type == FILEVIEW_ICON ? vficon_thumb_visible(vf) : vflist_thumb_visible(vf);
+	ASSERT_FALSE(visible.empty());
+	for (auto *fd : visible) EXPECT_NE(fd->color_label, nullptr) << fd->name;
 }
 
 // Retained GtkTreeView APIs pending migration to GTK list models.
