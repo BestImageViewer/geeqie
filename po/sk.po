@@ -852,7 +852,7 @@ msgstr "Otvoriť súbor…"
 # src/menu.cc:713
 #: ../data/ui/menu-main.ui:16
 msgid "Open recent…"
-msgstr "Otvoriť nedávne…"
+msgstr "Otvoriť nedávny…"
 
 #: ../data/ui/menu-main.ui:24 ../src/layout-util-main-actions.inc:873
 msgid "Save Clipboard Image…"
@@ -1294,12 +1294,12 @@ msgstr "Prepojené priblíženie"
 # src/img-view.cc:789 src/menu.cc:944 src/menu.cc:1079
 #: ../data/ui/menu-main.ui:748 ../data/ui/menu-main.ui:801
 msgid "Zoom _in"
-msgstr "_Zväčšiť"
+msgstr "Pr_iblížiť"
 
 # src/img-view.cc:790 src/menu.cc:945 src/menu.cc:1081
 #: ../data/ui/menu-main.ui:752 ../data/ui/menu-main.ui:805
 msgid "Zoom _out"
-msgstr "Z_menšiť"
+msgstr "_Oddialiť"
 
 # src/menu.cc:758
 #: ../data/ui/menu-main.ui:756 ../data/ui/menu-main.ui:809
@@ -1317,7 +1317,7 @@ msgstr "P_rispôsobiť zvisle"
 # src/img-view.cc:791 src/menu.cc:946
 #: ../data/ui/menu-main.ui:768
 msgid "Zoom _1:1"
-msgstr "Zobrazenie _1:1"
+msgstr "Zobraziť _1:1"
 
 # src/img-view.cc:791 src/menu.cc:946
 #: ../data/ui/menu-main.ui:772
@@ -1381,7 +1381,7 @@ msgstr "Zobraziť 4:1"
 # src/collect-table.cc:627 src/dupe.cc:1391 src/dupe.cc:1563
 #: ../data/ui/menu-main.ui:849 ../src/layout-util-main-actions.inc:3538
 msgid "Zoom to rectangle"
-msgstr "Zväčšiť obdĺžnik"
+msgstr "Priblížiť na obdĺžnik"
 
 #: ../data/ui/menu-main.ui:853
 msgid "Spli_t"
@@ -1478,7 +1478,7 @@ msgstr "Prekrytie obrázka"
 
 #: ../data/ui/menu-main.ui:969
 msgid "Select Overlay Screen Display"
-msgstr "Vyberte informácie v okne obrázka (OSD)"
+msgstr "Vybrať informácie v okne obrázka (OSD)"
 
 #: ../data/ui/menu-main.ui:972
 msgid "OSD 1"
@@ -1502,7 +1502,7 @@ msgstr "_Zobraziť histogram"
 
 #: ../data/ui/menu-main.ui:1001
 msgid "_Cycle through overlay modes"
-msgstr "_Prepínať medzi režimami informácií v obrázku"
+msgstr "_Prepínať medzi režimami prekrytia"
 
 #: ../data/ui/menu-main.ui:1006
 msgid "Histogram on Red"
@@ -2247,7 +2247,7 @@ msgstr "RGB _histogram"
 
 #: ../src/bar-histogram.cc:323
 msgid "Histogram on _Value"
-msgstr "Histogram ho_dnôt"
+msgstr "Histogram ho_dnoty"
 
 #: ../src/bar-histogram.cc:326
 msgid "Li_near Histogram"
@@ -2318,7 +2318,7 @@ msgstr "Toto odpojí všetky prepojenia kľúčových slov so značkami"
 #: ../src/bar-keywords.cc:1210
 #, c-format
 msgid "Add \"%s\" to all selected images"
-msgstr "Pridať \"%s\" do všetkých vybraných súborov"
+msgstr "Pridať „%s“ do všetkých vybraných súborov"
 
 #: ../src/bar-keywords.cc:1213
 #, c-format
@@ -2328,12 +2328,12 @@ msgstr "Odstrániť „%s“ zo všetkých vybraných obrázkov"
 #: ../src/bar-keywords.cc:1218
 #, c-format
 msgid "Hide \"%s\""
-msgstr "Skryť \"%s\""
+msgstr "Skryť „%s“"
 
 #: ../src/bar-keywords.cc:1223
 #, c-format
 msgid "Connect \"%s\" to mark"
-msgstr "Prepojiť \"%s\" so značkou"
+msgstr "Prepojiť „%s“ so značkou"
 
 #: ../src/bar-keywords.cc:1227 ../src/view-file/view-file.cc:2190
 #, c-format
@@ -2344,18 +2344,18 @@ msgstr "Značka %d"
 #: ../src/bar-keywords.cc:1234
 #, c-format
 msgid "Edit \"%s\""
-msgstr "Upraviť \"%s\""
+msgstr "Upraviť „%s“"
 
 # src/collect-table.cc:622 src/dupe.cc:1410 src/dupe.cc:1568
 #: ../src/bar-keywords.cc:1238
 #, c-format
 msgid "Remove \"%s\""
-msgstr "Odstrániť \"%s\""
+msgstr "Odstrániť „%s“"
 
 #: ../src/bar-keywords.cc:1243
 #, c-format
 msgid "Disconnect \"%s\" from mark %s"
-msgstr "Odpojiť \"%s\" od značky %s"
+msgstr "Odpojiť „%s“ od značky %s"
 
 #: ../src/bar-keywords.cc:1249
 msgid "Disconnect all Mark Keyword connections"
@@ -3695,7 +3695,7 @@ msgstr "Skript musí byť lokálny spustiteľný súbor"
 #: ../src/editors.cc:342
 #, c-format
 msgid "Desktop file '%s' should not include extension in Icon key: '%s'\n"
-msgstr "Desktop súbor '%s' by nemal obsahovať príponu v kľúči Icon: '%s'\n"
+msgstr "Desktop súbor „%s“ by nemal obsahovať príponu v kľúči Icon: „%s“\n"
 
 # src/utilops.cc:343
 #: ../src/editors.cc:394 ../src/exif.cc:220 ../src/exif-common.cc:388
@@ -3742,7 +3742,7 @@ msgid ""
 "\"%s\""
 msgstr ""
 "%s\n"
-"\"%s\""
+"„%s“"
 
 # src/utilops.cc:543
 #: ../src/editors.cc:1358
@@ -4432,7 +4432,7 @@ msgstr "detegované snímacím impulzom"
 
 #: ../src/exif-common.cc:416
 msgid "red-eye reduction"
-msgstr "redukcia \"červených očí\""
+msgstr "redukcia „červených očí“"
 
 #: ../src/exif-common.cc:439 ../src/exif-common.cc:460
 #: ../src/exif-common.cc:479
@@ -5248,7 +5248,7 @@ msgstr "Vyberte, či sa majú zahrnúť aj podpriečinky."
 # src/collect-table.cc:1818 src/dupe.cc:2170
 #: ../src/img-view.cc:1378
 msgid "Dropped list includes folders."
-msgstr "Umiestnený zoznam obsahuje priečinky."
+msgstr "Pretiahnutý zoznam obsahuje priečinky."
 
 # src/collect-table.cc:1820 src/dupe.cc:2172
 #: ../src/img-view.cc:1381 ../src/view-file/view-file.cc:790
@@ -5819,7 +5819,7 @@ msgstr "Vyberte okno, ktorého skratky sa majú zobraziť."
 #: ../src/layout-util.cc:2797
 #, c-format
 msgid "Window layout name \"%s\" already exists."
-msgstr "Súbor s rozložením okien s názvom \"%s\" už existuje."
+msgstr "Súbor s rozložením okien s názvom „%s“ už existuje."
 
 # src/menu.cc:711
 #: ../src/layout-util.cc:2986
@@ -5850,7 +5850,7 @@ msgstr ""
 
 #: ../src/layout-util.cc:3550
 msgid "Click to enable color management"
-msgstr "Kliknite pre povolenie správy farieb"
+msgstr "Kliknutím povolíte správu farieb"
 
 #: ../src/layout-util.cc:3555
 msgid "Color profiles not supported"
@@ -6018,32 +6018,32 @@ msgstr "Prepojené zobrazenie 1:1"
 # src/img-view.cc:791 src/menu.cc:946
 #: ../src/layout-util-main-actions.inc:691
 msgid "Connected Zoom 1:2"
-msgstr "Prepojené Zobrazenie 1:2"
+msgstr "Prepojené zobrazenie 1:2"
 
 # src/img-view.cc:791 src/menu.cc:946
 #: ../src/layout-util-main-actions.inc:704
 msgid "Connected Zoom 1:3"
-msgstr "Prepojené Zobrazenie 1:3"
+msgstr "Prepojené zobrazenie 1:3"
 
 # src/img-view.cc:791 src/menu.cc:946
 #: ../src/layout-util-main-actions.inc:717
 msgid "Connected Zoom 1:4"
-msgstr "Prepojené Zobrazenie 1:4"
+msgstr "Prepojené zobrazenie 1:4"
 
 # src/menu.cc:1085
 #: ../src/layout-util-main-actions.inc:730
 msgid "Connected Zoom 2:1"
-msgstr "Prepojené Zobrazenie 2:1"
+msgstr "Prepojené zobrazenie 2:1"
 
 # src/menu.cc:1085
 #: ../src/layout-util-main-actions.inc:743
 msgid "Connected Zoom 3:1"
-msgstr "Prepojené Zobrazenie 3:1"
+msgstr "Prepojené zobrazenie 3:1"
 
 # src/menu.cc:1085
 #: ../src/layout-util-main-actions.inc:756
 msgid "Connected Zoom 4:1"
-msgstr "Prepojené Zobrazenie 4:1"
+msgstr "Prepojené zobrazenie 4:1"
 
 #: ../src/layout-util-main-actions.inc:769
 msgid "Connected Fill Horizontally"
@@ -6253,7 +6253,7 @@ msgstr "Zobraziť histogram"
 
 #: ../src/layout-util-main-actions.inc:1692
 msgid "Cycle through Overlay modes"
-msgstr "Prepínať medzi režimami informácií v obrázku"
+msgstr "Prepínať medzi režimami prekrytia"
 
 #: ../src/layout-util-main-actions.inc:1705
 msgid "Info sidebar"
@@ -8064,7 +8064,7 @@ msgstr "Priblíženie obrázka"
 #: ../src/pan-view/pan-view.cc:398
 #, c-format
 msgid "The pan view does not support the folder \"%s\"."
-msgstr "Rozšírený pohľad nepodporuje priečinok \"%s\"."
+msgstr "Rozšírený pohľad nepodporuje priečinok „%s“."
 
 #: ../src/pan-view/pan-view.cc:400
 msgid "Folder not supported"
@@ -8119,7 +8119,7 @@ msgstr "Dátum:"
 # src/preferences.cc:595
 #: ../src/pan-view/pan-view.cc:1033 ../src/preferences.cc:2182
 msgid "Size:"
-msgstr "Rozmer:"
+msgstr "Veľkosť:"
 
 #: ../src/pan-view/pan-view.cc:1395 ../src/search.cc:2582
 msgid "Folder not found"
@@ -9086,7 +9086,7 @@ msgstr ""
 # src/preferences.cc:751
 #: ../src/preferences.cc:2503
 msgid "Zoom increment:"
-msgstr "Krok zväčšenia/zmenšenia:"
+msgstr "Krok priblíženia:"
 
 # src/img-view.cc:790 src/menu.cc:945 src/menu.cc:1081
 #: ../src/preferences.cc:2510
@@ -9138,8 +9138,8 @@ msgid ""
 "border around the image (values lower than 100%) or to auto zoom the image "
 "(values greater than 100%). It affects fullscreen mode too."
 msgstr ""
-"Táto voľba nastavuje virtuálnu veľkosť okna pri aktívnej voľbe \"Prispôsobiť "
-"obrázok oknu\". Miesto skutočnej veľkosti okna sa použije percentuálna "
+"Táto voľba nastavuje virtuálnu veľkosť okna pri aktívnej voľbe „Prispôsobiť "
+"obrázok oknu“. Miesto skutočnej veľkosti okna sa použije percentuálna "
 "hodnota jeho veľkosti. To vám umožní pridať okolo obrázkov rámik (hodnoty "
 "nižšie ako 100%) alebo automaticky obrázky približovať (hodnoty vyššie ako "
 "100%). Nastavenie sa použije aj pri zobrazení na celú obrazovku."
@@ -9167,7 +9167,7 @@ msgid ""
 msgstr ""
 "Táto hodnota mení veľkosť dlaždíc, na ktoré sú veľké obrázky rozdelené. "
 "Zväčšením veľkosti dlaždíc zmenšíte dlaždicový efekt pozorovateľný pri zmene "
-"obrázka, ale takisto mierne zvýšite oneskorenie pred tým,ako sa objaví prvá "
+"obrázka, ale takisto mierne zvýšite oneskorenie pred tým, ako sa objaví prvá "
 "časť veľkého obrázka."
 
 # src/collect-dlg.cc:182
@@ -9628,7 +9628,7 @@ msgstr "Povoliť rozlišovanie veľkosti písmen v kľúčových slovách"
 #: ../src/preferences.cc:3165
 msgid "When selected, 'Place' and 'place' are two different keywords"
 msgstr ""
-"Ak je zapnuté, 'Miesto' a 'miesto' budú považované za rozdielne kľúčové slová"
+"Ak je zapnuté, „Miesto“ a „miesto“ budú považované za rozdielne kľúčové slová"
 
 #: ../src/preferences.cc:3167
 msgid "Write altered image orientation to the metadata"
@@ -9746,7 +9746,7 @@ msgid ""
 "Intent is not available"
 msgstr ""
 "Predvolené nastavenia, ktoré sa použijú, ak nie je vybraný Intent dostupný, "
-"nájdete v dokumentácií lcms"
+"nájdete v dokumentácii lcms"
 
 # src/menu.cc:526
 #: ../src/preferences.cc:3570
@@ -10130,7 +10130,7 @@ msgstr "Nástroj na identifikáciu súborov"
 
 #: ../src/preferences.cc:4141
 msgid "Select file identification tool"
-msgstr "Vyberte nástroj na identifikáciu súborov"
+msgstr "Vybrať nástroj na identifikáciu súborov"
 
 # src/utilops.cc:339 src/utilops.cc:459 src/utilops.cc:826 src/utilops.cc:1032
 #: ../src/preferences.cc:4143
@@ -10139,7 +10139,7 @@ msgstr "Nástroj na extrakciu náhľadov"
 
 #: ../src/preferences.cc:4145
 msgid "Select preview extraction tool"
-msgstr "Vyberte nástroj na extrakciu náhľadov"
+msgstr "Vybrať nástroj na extrakciu náhľadov"
 
 #: ../src/preferences.cc:4151
 msgid "Thread pool limits"
@@ -10536,7 +10536,7 @@ msgstr "Súbor sa nenašiel"
 # src/utilops.cc:544
 #: ../src/search.cc:2418
 msgid "Please enter an existing file for image content."
-msgstr "Prosím zadajte existujúci súbor pre obsah obrázka."
+msgstr "Zadajte existujúci súbor pre obsah obrázka."
 
 #: ../src/search.cc:2439
 msgid "Entry does not contain a valid lat/long value"
@@ -10563,7 +10563,7 @@ msgstr "Ľubovoľná značka"
 # src/utilops.cc:544
 #: ../src/search.cc:2583
 msgid "Please enter an existing folder to search."
-msgstr "Prosím zadajte existujúci priečinok pre vyhľadávanie."
+msgstr "Zadajte existujúci priečinok pre vyhľadávanie."
 
 #: ../src/search.cc:2627
 msgid "Collection not found"
@@ -10572,7 +10572,7 @@ msgstr "Zbierka nebola nájdená"
 # src/utilops.cc:544
 #: ../src/search.cc:2627
 msgid "Please enter an existing collection name."
-msgstr "Prosím zadajte existujúci názov zbierky."
+msgstr "Zadajte existujúci názov zbierky."
 
 #: ../src/search.cc:2988
 #, c-format
@@ -10694,7 +10694,7 @@ msgid ""
 "\n"
 "See the Help file."
 msgstr ""
-"Ak je nastavené na 'obsahuje' alebo 'cesta obsahuje', toto pole bude "
+"Ak je nastavené na „obsahuje“ alebo „cesta obsahuje“, toto pole bude "
 "rozoznávať regulárne výrazy kompatibilné s jazykom Perl.\n"
 "napr. použite \n"
 ".*\\.jpg\n"
@@ -11425,7 +11425,7 @@ msgstr "Náhľad"
 # src/collect-table.cc:627 src/dupe.cc:1391 src/dupe.cc:1563
 #: ../src/ui-file-chooser.cc:938
 msgid "Select path"
-msgstr "Vyberte cestu"
+msgstr "Vybrať cestu"
 
 # src/ui-pathsel.cc:398 src/utilops.cc:760
 #: ../src/ui-file-chooser.cc:1002
@@ -11469,7 +11469,7 @@ msgid ""
 "The locale appears to be set to \"%s\"\n"
 "(set by the LANG environment variable)\n"
 msgstr ""
-"Locale je zrejme nastavené na \"%s\"\n"
+"Locale je zrejme nastavené na „%s“\n"
 "(nastavené premennou prostredia LANG)\n"
 
 #: ../src/ui-fileops.cc:92
@@ -11487,12 +11487,12 @@ msgstr "[názov nie je možné zobraziť]"
 #: ../src/ui-fileops.cc:96
 #, c-format
 msgid "\"%s\" is encoded in valid UTF-8."
-msgstr "\"%s\" je v platnom kódovaní UTF-8."
+msgstr "„%s“ je v platnom kódovaní UTF-8."
 
 #: ../src/ui-fileops.cc:98
 #, c-format
 msgid "\"%s\" is not encoded in valid UTF-8."
-msgstr "\"%s\" nie je v platnom kódovaní UTF-8."
+msgstr "„%s“ nie je v platnom kódovaní UTF-8."
 
 #: ../src/ui-fileops.cc:102 ../src/ui-fileops.cc:107
 msgid "Filename encoding locale mismatch"
@@ -11919,7 +11919,7 @@ msgstr "Používa sa kôš Geeqie"
 
 #: ../src/utilops.cc:1865 ../src/utilops.cc:1957
 msgid "Sidecars"
-msgstr "Postranné súbory"
+msgstr "Pomocné súbory"
 
 # src/utilops.cc:339 src/utilops.cc:459 src/utilops.cc:826 src/utilops.cc:1032
 #: ../src/utilops.cc:1867
@@ -12002,7 +12002,7 @@ msgstr "Momentálne prebieha iná operácia.\n"
 #: ../src/utilops.cc:2246
 #, c-format
 msgid "File: '%s'\n"
-msgstr "Súbor: '%s'\n"
+msgstr "Súbor: „%s“\n"
 
 #: ../src/utilops.cc:2251
 msgid "with sidecar files:\n"
@@ -12011,7 +12011,7 @@ msgstr "s pomocnými súbormi:\n"
 #: ../src/utilops.cc:2257
 #, c-format
 msgid " '%s'\n"
-msgstr " '%s'\n"
+msgstr " „%s“\n"
 
 #: ../src/utilops.cc:2261
 msgid ""
@@ -12040,7 +12040,7 @@ msgid ""
 "'%s'."
 msgstr ""
 "Nasledujúce položky metadát budú zapísané do\n"
-"'%s'."
+"„%s“."
 
 #: ../src/utilops.cc:2351
 msgid "The following metadata tags will be written to the image file itself."
@@ -12305,7 +12305,7 @@ msgstr "Predvolené v systéme"
 
 #: ../src/video-player.cc:108
 msgid "Choose Video Player"
-msgstr "Vyberte prehrávač videa"
+msgstr "Vybrať prehrávač videa"
 
 #: ../src/video-player.cc:114
 msgid "Video player"
