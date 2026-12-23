@@ -234,11 +234,13 @@ static gboolean vdlist_populate(ViewDir *vd, gboolean clear)
 			emblem_name = GQ_ICON_UNREADABLE;
 			}
 
-		g_autofree gchar *link = islink(fd->path) ? realpath(fd->path, nullptr) : nullptr;
+		g_autofree gchar *link = vd_is_collection(fd) ? g_strdup(fd->path) :
+		    islink(fd->path) ? realpath(fd->path, nullptr) : nullptr;
+		g_autofree gchar *display_name = vd_display_name(fd);
 		GtkWidget *button = gtk_button_new();
 		GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
 		GtkWidget *icon_widget = vdlist_icon_widget_new(icon_name, emblem_name, vd_is_collection(fd) ? vd->pf->collection : nullptr);
-		GtkWidget *name = gtk_label_new(fd->name);
+		GtkWidget *name = gtk_label_new(display_name);
 		GtkWidget *date_label = gtk_label_new(date);
 
 		gtk_widget_set_hexpand(button, TRUE);

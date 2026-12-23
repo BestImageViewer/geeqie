@@ -302,6 +302,15 @@ gboolean vd_is_collection(FileData *fd)
 	return fd && file_extension_match(fd->path, GQ_COLLECTION_EXT) && isfile(fd->path);
 }
 
+gchar *vd_display_name(FileData *fd)
+{
+	const gsize length = strlen(fd->name);
+	const gsize suffix_length = strlen(GQ_COLLECTION_EXT);
+	if (vd_is_collection(fd) && length > suffix_length)
+		return g_strndup(fd->name, length - suffix_length);
+	return g_strdup(fd->name);
+}
+
 gboolean vd_read_directories(FileData *dir_fd, GList **list)
 {
 	const gboolean result = filelist_read(dir_fd, nullptr, list);

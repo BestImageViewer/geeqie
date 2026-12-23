@@ -399,8 +399,9 @@ static void vdtree_add_by_data(ViewDir *vd, FileData *fd, GtkTreeIter *parent)
 	nd->expanded = FALSE;
 	nd->last_update = time(nullptr);
 
-	g_autofree gchar *link = nullptr;
-	if (islink(fd->path))
+	g_autofree gchar *display_name = vd_display_name(fd);
+	g_autofree gchar *link = vd_is_collection(fd) ? g_strdup(fd->path) : nullptr;
+	if (!link && islink(fd->path))
 		{
 		link = realpath(fd->path, nullptr);
 		}
@@ -410,7 +411,7 @@ static void vdtree_add_by_data(ViewDir *vd, FileData *fd, GtkTreeIter *parent)
 	gtk_tree_store_set(store, &child,
 	                   DIR_COLUMN_POINTER, nd,
 	                   DIR_COLUMN_ICON, icon,
-	                   DIR_COLUMN_NAME, nd->fd->name,
+	                   DIR_COLUMN_NAME, display_name,
 	                   DIR_COLUMN_LINK, link,
 	                   DIR_COLUMN_COLOR, FALSE,
 	                   -1);
@@ -558,10 +559,11 @@ gboolean vdtree_populate_path_by_iter(ViewDir *vd, GtkTreeIter *iter, gboolean f
 					vdtree_populate_path_by_iter(vd, &child, FALSE, target_fd);
 					}
 
-				gtk_tree_store_set(GTK_TREE_STORE(store), &child, DIR_COLUMN_NAME, fd->name, -1);
+				g_autofree gchar *display_name = vd_display_name(fd);
+				gtk_tree_store_set(GTK_TREE_STORE(store), &child, DIR_COLUMN_NAME, display_name, -1);
 
-				g_autofree gchar *link = nullptr;
-				if (islink(fd->path))
+				g_autofree gchar *link = vd_is_collection(fd) ? g_strdup(fd->path) : nullptr;
+				if (!link && islink(fd->path))
 					{
 					link = realpath(fd->path, nullptr);
 					}

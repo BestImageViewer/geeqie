@@ -393,6 +393,8 @@
                 Enter a name and optionally select <guilabel>Save paths relative to the collection file</guilabel>.
                 Press Enter or click <guibutton>Create</guibutton> to save; the <literal>.gqv</literal> extension is added if needed.
                 Existing files are not replaced. Escape cancels. The new collection receives focus without being opened.</para>
+              <para>Collection names in the folder pane omit the final <literal>.gqv</literal> extension.
+                The tooltip shows the full path, including the extension.</para>
               <para>A shortcut can be assigned to <guimenuitem>New Collection…</guimenuitem> in Keyboard preferences
                 to create a collection in the currently displayed folder.</para>
             </entry>

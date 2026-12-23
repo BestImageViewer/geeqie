@@ -462,6 +462,11 @@ TEST_P(ViewDirNewFolder, NewCollectionSavesPathModeAndFocusesWithoutOpening)
 			auto *fd = static_cast<FileData *>(g_object_get_data(G_OBJECT(focus), "vdlist-fd"));
 			ASSERT_NE(fd, nullptr);
 			EXPECT_STREQ(fd->path, path);
+			EXPECT_STREQ(gtk_widget_get_tooltip_text(focus), path);
+			auto *row = gtk_button_get_child(GTK_BUTTON(focus));
+			auto *label = gtk_widget_get_next_sibling(gtk_widget_get_first_child(row));
+			ASSERT_TRUE(GTK_IS_LABEL(label));
+			EXPECT_STREQ(gtk_label_get_text(GTK_LABEL(label)), relative ? "relative" : "absolute");
 			}
 		else
 			{
@@ -474,7 +479,10 @@ TEST_P(ViewDirNewFolder, NewCollectionSavesPathModeAndFocusesWithoutOpening)
 			ASSERT_TRUE(gtk_tree_model_get_iter(model, &iter, cursor));
 			g_autofree gchar *focused_name = nullptr;
 			gtk_tree_model_get(model, &iter, DIR_COLUMN_NAME, &focused_name, -1);
-			EXPECT_STREQ(focused_name, filename_from_path(path));
+			EXPECT_STREQ(focused_name, relative ? "relative" : "absolute");
+			g_autofree gchar *tooltip = nullptr;
+			gtk_tree_model_get(model, &iter, DIR_COLUMN_LINK, &tooltip, -1);
+			EXPECT_STREQ(tooltip, path);
 			}
 		g_unlink(path);
 		}

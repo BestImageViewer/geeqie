@@ -94,6 +94,8 @@ struct ViewDir
 };
 
 gboolean vd_is_collection(FileData *fd);
+/** Return an owned display name, omitting the final suffix for collection files. */
+gchar *vd_display_name(FileData *fd);
 gboolean vd_read_directories(FileData *dir_fd, GList **list);
 
 ViewDir *vd_new(LayoutWindow *lw);
