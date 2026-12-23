@@ -1473,7 +1473,6 @@ CommandLineOptionEntry command_line_options[] =
 	{ "tools",                       gq_tools,                       PRIMARY_REMOTE, GUI  },
 	{ "version",                     gq_version,                     PRIMARY_REMOTE, TEXT_QUIET },
 	{ "view",                        gq_view,                        PRIMARY_REMOTE, GUI  },
-	{ nullptr,                       nullptr,                        NA,             N_A }
 };
 
 /*
@@ -1559,7 +1558,6 @@ CommandLineOptionEntry command_line_options_cache_maintenance[] =
 {
 	{ "cache-maintenance", gq_cm_dir,  REMOTE, N_A },
 	{ "quit",              gq_cm_quit, REMOTE, N_A },
-	{ nullptr,             nullptr,    NA,     N_A }
 };
 
 } // namespace
@@ -1567,7 +1565,6 @@ CommandLineOptionEntry command_line_options_cache_maintenance[] =
 gint process_command_line(GtkApplication *app, GApplicationCommandLine *app_command_line, gpointer data)
 {
 	GVariantDict* command_line_options_dict;
-	gint i;
 	GList *file_list = nullptr;
 	CommandLineProcessResult default_result;
 	auto *result = &default_result;
@@ -1630,30 +1627,26 @@ gint process_command_line(GtkApplication *app, GApplicationCommandLine *app_comm
 		}
 
 	/* Execute the command line options */
-	i = 0;
-	while (command_line_options[i].func != nullptr)
+	for (const CommandLineOptionEntry &entry : command_line_options)
 		{
-		if (g_variant_dict_contains(command_line_options_dict, command_line_options[i].option_name))
+		if (g_variant_dict_contains(command_line_options_dict, entry.option_name))
 			{
 			option_found = TRUE;
 
 			/* Exit if option is a remote only and the instance is primary */
-			if (command_line_options[i].option_type == REMOTE)
+			if (entry.option_type == REMOTE && !g_application_command_line_get_is_remote(app_command_line))
 				{
-				if (! g_application_command_line_get_is_remote(app_command_line))
-					{
-					g_application_command_line_print(app_command_line, "%s%s%s%s%s", _("Geeqie is not running: --"), BOLD_ON, command_line_options[i].option_name, BOLD_OFF, _(" is a Remote command\n"));
+				g_application_command_line_print(app_command_line, "%s%s%s%s%s", _("Geeqie is not running: --"), BOLD_ON, entry.option_name, BOLD_OFF, _(" is a Remote command\n"));
 
-					g_application_quit(G_APPLICATION(app));
-					result->status = EXIT_FAILURE;
-					return result->status;
-					}
+				g_application_quit(G_APPLICATION(app));
+				result->status = EXIT_FAILURE;
+				return result->status;
 				}
 
 			/* Instance is either primary or remote */
-			command_line_options[i].func(app, app_command_line, command_line_options_dict, file_list);
+			entry.func(app, app_command_line, command_line_options_dict, file_list);
 
-			if (command_line_options[i].display_type == GUI)
+			if (entry.display_type == GUI)
 				{
 				result->activate = TRUE;
 				}
@@ -1661,17 +1654,13 @@ gint process_command_line(GtkApplication *app, GApplicationCommandLine *app_comm
 			/* If the instance is a primary and the option only outputs text,
 			 * e.g. --version, kill the application after the text is output
 			 */
-			if (! g_application_command_line_get_is_remote(app_command_line))
+			if (!g_application_command_line_get_is_remote(app_command_line) &&
+			    (entry.display_type == TEXT || entry.display_type == TEXT_QUIET))
 				{
-				if (command_line_options[i].display_type == TEXT || command_line_options[i].display_type == TEXT_QUIET)
-					{
-					g_application_quit(G_APPLICATION(app));
-					return result->status;
-					}
+				g_application_quit(G_APPLICATION(app));
+				return result->status;
 				}
 			}
-
-		i++;
 		}
 
 	if (!option_found && !file_list)
@@ -1689,23 +1678,19 @@ gint process_command_line(GtkApplication *app, GApplicationCommandLine *app_comm
 gint process_command_line_cache_maintenance(GtkApplication *app, GApplicationCommandLine *app_command_line, gpointer)
 {
 	gboolean option_found = FALSE;
-	gint i;
 	GVariantDict* command_line_options_dict;
 
 	command_line_options_dict = g_application_command_line_get_options_dict(app_command_line);
 
 	/* Execute the command line options */
-	i = 0;
-	while (command_line_options_cache_maintenance[i].func != nullptr)
+	for (const CommandLineOptionEntry &entry : command_line_options_cache_maintenance)
 		{
-		if (g_variant_dict_contains(command_line_options_dict, command_line_options_cache_maintenance[i].option_name))
+		if (g_variant_dict_contains(command_line_options_dict, entry.option_name))
 			{
-			command_line_options_cache_maintenance[i].func(app, app_command_line, command_line_options_dict, nullptr);
-
 			option_found = TRUE;
-			}
 
-		i++;
+			entry.func(app, app_command_line, command_line_options_dict, nullptr);
+			}
 		}
 
 	if (!option_found)
