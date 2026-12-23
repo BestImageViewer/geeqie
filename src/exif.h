@@ -112,6 +112,14 @@ gchar *exif_get_tag_description_by_key(const gchar *key);
 bool exif_update_metadata(ExifData *exif, const gchar *key, const GList *values);
 GList *exif_get_metadata(ExifData *exif, const gchar *key, MetadataFormat format);
 
+/**
+ * @brief Reads one XMP text value from an image or XMP sidecar
+ *
+ * Much faster than exif_read() for large images, which are not loaded into memory.
+ * @return Newly allocated text, or nullptr if the file has no such value
+ */
+gchar *exif_read_xmp_text(const gchar *path, const gchar *key);
+
 guchar *exif_get_color_profile(ExifData *exif, guint *data_len);
 
 /* jpeg embedded icc support */
@@ -139,6 +147,13 @@ gchar *exif_get_description_by_key(const gchar *key);
 gchar *exif_get_data_as_text(ExifData *exif, const gchar *key);
 
 ExifData *exif_read_fd(FileData *fd);
+
+/**
+ * @brief Reads one saved XMP text value, from the same source as exif_read_fd()
+ *
+ * Does not include unwritten changes.
+ */
+gchar *exif_read_xmp_text_fd(FileData *fd, const gchar *key);
 void exif_free_fd(FileData *fd, ExifData *exif);
 
 ColorManMemData exif_get_color_profile(FileData *fd, ColorManProfileType &color_profile_from_image);

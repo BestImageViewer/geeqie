@@ -1526,6 +1526,12 @@ bool exif_update_metadata(ExifData *, const gchar *, const GList *)
 	return false;
 }
 
+gchar *exif_read_xmp_text(const gchar *, const gchar *)
+{
+	/* XMP is not supported without Exiv2 */
+	return nullptr;
+}
+
 GList *exif_get_metadata(ExifData *exif, const gchar *key, MetadataFormat format)
 {
 	gchar *str;

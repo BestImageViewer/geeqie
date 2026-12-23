@@ -151,6 +151,28 @@ TEST_F(ColorLabel, AssignmentClearAndRevertInvalidateCachedText)
 	EXPECT_FALSE(color_label_assign(image, COLOR_LABEL_OTHER));
 }
 
+#if HAVE_EXIV2
+TEST_F(ColorLabel, XmpTextMatchesTheMetadataOfImagesAndSidecars)
+{
+	EXPECT_EQ(exif_read_xmp_text_fd(image, COLOR_LABEL_KEY), nullptr);
+	EXPECT_EQ(exif_read_xmp_text("/nonexistent/image.jpg", COLOR_LABEL_KEY), nullptr);
+
+	ASSERT_TRUE(metadata_write_string(image, COLOR_LABEL_KEY, "Grün <1>"));
+	EXPECT_STREQ(color_label_read(image), "Grün <1>");
+	save(path);
+	g_autofree gchar *embedded = exif_read_xmp_text_fd(image, COLOR_LABEL_KEY);
+	g_autofree gchar *metadata = metadata_read_string(image, COLOR_LABEL_KEY, METADATA_PLAIN);
+	EXPECT_STREQ(embedded, "Grün <1>");
+	EXPECT_STREQ(embedded, metadata);
+
+	g_autofree gchar *sidecar = g_build_filename(directory, "image.xmp", nullptr);
+	ASSERT_TRUE(metadata_write_string(image, COLOR_LABEL_KEY, "Blue"));
+	save(sidecar);
+	g_autofree gchar *separate = exif_read_xmp_text(sidecar, COLOR_LABEL_KEY);
+	EXPECT_STREQ(separate, "Blue");
+}
+#endif
+
 TEST_F(ColorLabel, LegacyDestinationDoesNotDiscardLabelEdits)
 {
 	ASSERT_TRUE(metadata_write_string(image, COLOR_LABEL_KEY, "Approved"));

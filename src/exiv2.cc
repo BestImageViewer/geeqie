@@ -1104,6 +1104,27 @@ GList *exif_get_metadata(ExifData *exif, const gchar *key, MetadataFormat format
 }
 
 
+gchar *exif_read_xmp_text(const gchar *path, const gchar *key)
+{
+	try
+		{
+		g_autofree gchar *pathl = path_from_utf8(path);
+		auto image = Exiv2::ImageFactory::open(pathl);
+		image->readMetadata();
+
+		const Exiv2::XmpData &xmp = image->xmpData();
+		const auto pos = xmp.findKey(Exiv2::XmpKey(key));
+		if (pos == xmp.end()) return nullptr;
+
+		return utf8_validate_or_convert(pos->toString().c_str());
+		}
+	catch (Exiv2::AnyError &e)
+		{
+		debug_exception(e);
+		return nullptr;
+		}
+}
+
 void exif_add_jpeg_color_profile(ExifData *exif, unsigned char *cp_data, guint cp_length)
 {
 	exif->add_jpeg_color_profile(cp_data, cp_length);
