@@ -321,6 +321,7 @@ static void tab_completion_history_rebuild(TabCompData *td)
 		for (const std::string &item : *history)
 			{
 			GtkWidget *button = gtk_button_new_with_label(item.c_str());
+			gtk_widget_set_halign(gtk_button_get_child(GTK_BUTTON(button)), GTK_ALIGN_START);
 			gtk_widget_set_halign(button, GTK_ALIGN_FILL);
 			gtk_widget_add_css_class(button, "flat");
 			g_object_set_data_full(G_OBJECT(button), "history-text", g_strdup(item.c_str()), g_free);
