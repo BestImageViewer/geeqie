@@ -4063,12 +4063,12 @@ static void config_tab_accelerators(GtkWidget *notebook)
 
 	hbox = pref_box_new(group, FALSE, GTK_ORIENTATION_HORIZONTAL, PREF_PAD_BUTTON_GAP);
 
-	GtkWidget *key_label = gtk_label_new_with_mnemonic("_Keystroke converter:");
+	GtkWidget *key_label = gtk_label_new_with_mnemonic(_("_Keystroke converter:"));
 	GtkWidget *key_value = gtk_entry_new();
 	const char *tooltip = _("Click here and type the required key combination \n \
 The converted keycode is copied to the clipboard. \n\n \
 Use a semicolon to separate multiple entries. \n \
-Double-click on the Key column and add or replace the text.\n");
+Double-click on the Shortcut column and add or replace the text.\n");
 
 	gtk_widget_set_tooltip_text(key_label, tooltip);
 	gtk_widget_set_tooltip_text(key_value, tooltip);

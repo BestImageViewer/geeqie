@@ -1902,7 +1902,7 @@ void cache_manager_show()
 
 	button = pref_table_button(table, 0, 0, GQ_ICON_RUN, _("Select"),
 				   G_CALLBACK(cache_manager_cache_maintenance_load_cb), cache_manager);
-	gtk_widget_set_tooltip_text(button, _("Removes orphaned and outdated files from Geeqie's central cache, then creates or updates thumbnails and similarity data for the selected folder and all subfolders. Uses saved settings, including the similarity algorithm, and reuses valid cache data. Runs in a separate process and continues if you close Geeqie. To stop the job, use the Quit button in its desktop notification."));
+	gtk_widget_set_tooltip_text(button, _("Removes orphaned and outdated files from Geeqie's central cache, then creates or updates thumbnails and similarity data for the selected folder and all subfolders. Uses saved settings, including the similarity algorithm, and reuses valid cache data. Runs in a separate process and continues if you close Geeqie. To stop the job, use the Stop button in its progress window."));
 	gtk_size_group_add_widget(sizegroup, button);
 	pref_table_label(table, 1, 0, _("Remove stale cache files, then create thumbnails and similarity data in the background."), GTK_ALIGN_START);
 	gtk_widget_set_sensitive(group, options->thumbnails.enable_caching);
