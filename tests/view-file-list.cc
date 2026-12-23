@@ -1668,6 +1668,61 @@ INSTANTIATE_TEST_SUITE_P(FileViews, DeletionViewport,
                                         std::make_tuple(FILEVIEW_LIST, true),
                                         std::make_tuple(FILEVIEW_ICON, false)));
 
+// Loading color labels changes the visible rows at startup, which can hide a
+// startup scroll that GTK still has pending.
+class ViewportWithoutColorLabels : public DeletionViewport
+{
+protected:
+	void SetUp() override
+	{
+		if (!options) options = conf_options_new();
+		saved_color_labels = options->color_labels.enabled;
+		options->color_labels.enabled = FALSE;
+		DeletionViewport::SetUp();
+	}
+
+	void TearDown() override
+	{
+		DeletionViewport::TearDown();
+		options->color_labels.enabled = saved_color_labels;
+	}
+
+	gboolean saved_color_labels = FALSE;
+};
+
+TEST_P(ViewportWithoutColorLabels, HighlightingRowKeepsScrollPosition)
+{
+	auto *vf = layout->vf;
+	auto *adjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(VFLIST(vf)->name_scrolled));
+	// The startup scroll runs in the first frames, which can take long to appear.
+	// A refresh for the new files also restores the earlier position for some frames.
+	auto *clock = gtk_widget_get_frame_clock(vf->listview);
+	const auto scrolling = [vf, clock]()
+		{
+		return gdk_frame_clock_get_frame_counter(clock) < 5 || VFLIST(vf)->scroll_tick_id != 0;
+		};
+	for (gint i = 0; i < 10 && scrolling(); ++i) settle();
+	ASSERT_FALSE(scrolling());
+	gtk_adjustment_set_value(adjustment, gtk_adjustment_get_upper(adjustment) / 2);
+	settle();
+	const double before = gtk_adjustment_get_value(adjustment);
+	ASSERT_GT(before, 0);
+	const auto visible = vflist_thumb_visible(vf);
+	ASSERT_FALSE(visible.empty());
+	vflist_color_set(vf, visible.front(), TRUE);
+	settle();
+	EXPECT_NEAR(gtk_adjustment_get_value(adjustment), before, 1.0);
+}
+
+TEST_P(ViewportWithoutColorLabels, UnselectedContextTargetKeepsNearbyImageInPlace)
+{
+	check_deletion(1, true);
+}
+
+INSTANTIATE_TEST_SUITE_P(FileViews, ViewportWithoutColorLabels,
+                        testing::Values(std::make_tuple(FILEVIEW_LIST, false),
+                                        std::make_tuple(FILEVIEW_LIST, true)));
+
 class GroupedFileRefresh : public testing::TestWithParam<bool>
 {
 protected:
