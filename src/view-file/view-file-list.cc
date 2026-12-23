@@ -1837,15 +1837,18 @@ void vflist_select_by_fd(ViewFile *vf, FileData *fd)
 
 	if (!gtk_widget_get_mapped(vf->listview))
 		{
-		// Repeat the startup scroll after both panes have allocated their shared adjustment.
+		// Scroll after both panes have allocated their shared adjustment. GTK can keep
+		// an earlier request pending until a row changes, and would scroll back then.
 		auto *model = gtk_tree_view_get_model(GTK_TREE_VIEW(vf->listview));
 		g_autoptr(GtkTreePath) path = gtk_tree_model_get_path(model, &iter);
 		gtk_widget_add_tick_callback(vf->listview, vflist_startup_scroll_cb,
 		                             gtk_tree_row_reference_new(model, path),
 		                             reinterpret_cast<GDestroyNotify>(gtk_tree_row_reference_free));
 		}
-
-	tree_view_row_make_visible(GTK_TREE_VIEW(vf->listview), &iter, TRUE);
+	else
+		{
+		tree_view_row_make_visible(GTK_TREE_VIEW(vf->listview), &iter, TRUE);
+		}
 
 	if (vflist_is_selected(vf, fd)) return;
 
