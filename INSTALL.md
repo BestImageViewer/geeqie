@@ -113,6 +113,14 @@ Thumbnails and similarity data will also not be available. You must regenerate t
 $HOME/snap/geeqie/common/.cache
 ```
 
+## Bash completion
+
+Native and Snap packages provide a Bash completion script. Flatpak and AppImage
+users can export the same script with `--bash-completion=COMMAND` and install it
+for a named host launcher. See the [setup instructions in the manual](https://www.geeqie.org/help/GuideReferenceCommandLine.html#BashCompletion).
+The host needs the `bash-completion` package. Regenerate exported scripts after
+upgrading Geeqie.
+
 ## Project branches
 
 The master branch contains the latest commits and is continually updated.
