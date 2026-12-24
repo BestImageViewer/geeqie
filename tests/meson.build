@@ -3,6 +3,7 @@
 unit_test_sources = files(
 'action-history.cc',
 'advanced-exif.cc',
+'bar-rating.cc',
 'bar-sort.cc',
 'cache.cc',
 'cache-maint.cc',

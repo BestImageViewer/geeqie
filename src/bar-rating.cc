@@ -126,18 +126,13 @@ void bar_pane_rating_selected_cb(GtkCheckButton *checkbutton, gpointer data)
 	auto prd = static_cast<PaneRatingData *>(data);
 	if (prd->updating || !gtk_check_button_get_active(checkbutton)) return;
 
-	const char *rating = gtk_check_button_get_label(checkbutton);
-
-	if (g_strcmp0(rating, "Rejected") == 0) // NOTRANSLATE: Unlocalized metadata value.
+	for (gint i = 0; i < 7; ++i)
 		{
-		rating = "-1";
+		if (prd->rating_buttons[i] != checkbutton) continue;
+		const std::string rating = std::to_string(i - 1);
+		metadata_write_string(prd->pane.fd, RATING_KEY, rating.c_str());
+		return;
 		}
-	else if (g_strcmp0(rating, "Unrated") == 0) // NOTRANSLATE: Unlocalized metadata value.
-		{
-		rating = "0";
-		}
-
-	metadata_write_string(prd->pane.fd, RATING_KEY, rating);
 }
 
 GtkWidget *bar_pane_rating_new(const gchar *id, const gchar *title, gboolean expanded)
