@@ -101,33 +101,33 @@ TAG_GPSOFFSET = 0x8825
  *-----------------------------------------------------------------------------
  */
 static ExifTextList ExifCompressionList[] = {
-	{ 1, "Uncompressed" }, // NOTRANSLATE: File-format identifier or raw metadata value.
-	{ 2, "CCITT 1D" },
-	{ 3, "T4/Group 3 Fax" },
-	{ 4, "T6/Group 4 Fax" },
-	{ 5, "LZW" },
-	{ 6, "JPEG (old style)" },
-	{ 7, "JPEG" },
-	{ 8, "Adobe Deflate" }, // NOTRANSLATE: File-format identifier or raw metadata value.
-	{ 9, "JBIG B&W" },
-	{ 10, "JBIG Color" },
-	{ 32766, "Next" }, // NOTRANSLATE: File-format identifier or raw metadata value.
-	{ 32771, "CCIRLEW" },
-	{ 32773, "PackBits" }, // NOTRANSLATE: File-format identifier or raw metadata value.
-	{ 32809, "ThunderScan" }, // NOTRANSLATE: File-format identifier or raw metadata value.
-	{ 32895, "IT8CTPAD" },
-	{ 32896, "IT8LW" },
-	{ 32897, "IT8MP" },
-	{ 32898, "IT8BL" },
-	{ 32908, "PixasFilm" }, // NOTRANSLATE: File-format identifier or raw metadata value.
-	{ 32909, "PixasLog" }, // NOTRANSLATE: File-format identifier or raw metadata value.
-	{ 32946, "Deflate" }, // NOTRANSLATE: File-format identifier or raw metadata value.
-	{ 32947, "DCS" },
-	{ 34661, "JBIG" },
-	{ 34676, "SGILog" },
-	{ 34677, "SGILog24" },
-	{ 34712, "JPEF 2000" },
-	{ 34713, "Nikon NEF Compressed" }, // NOTRANSLATE: File-format identifier or raw metadata value.
+	{ 1, "Uncompressed", false }, // NOTRANSLATE: File-format identifier or raw metadata value.
+	{ 2, "CCITT 1D", false },
+	{ 3, "T4/Group 3 Fax", false },
+	{ 4, "T6/Group 4 Fax", false },
+	{ 5, "LZW", false },
+	{ 6, "JPEG (old style)", false },
+	{ 7, "JPEG", false },
+	{ 8, "Adobe Deflate", false }, // NOTRANSLATE: File-format identifier or raw metadata value.
+	{ 9, "JBIG B&W", false },
+	{ 10, "JBIG Color", false },
+	{ 32766, "NeXT", false }, // NOTRANSLATE: File-format identifier or raw metadata value.
+	{ 32771, "CCIRLEW", false },
+	{ 32773, "PackBits", false }, // NOTRANSLATE: File-format identifier or raw metadata value.
+	{ 32809, "ThunderScan", false }, // NOTRANSLATE: File-format identifier or raw metadata value.
+	{ 32895, "IT8CTPAD", false },
+	{ 32896, "IT8LW", false },
+	{ 32897, "IT8MP", false },
+	{ 32898, "IT8BL", false },
+	{ 32908, "PixasFilm", false }, // NOTRANSLATE: File-format identifier or raw metadata value.
+	{ 32909, "PixasLog", false }, // NOTRANSLATE: File-format identifier or raw metadata value.
+	{ 32946, "Deflate", false }, // NOTRANSLATE: File-format identifier or raw metadata value.
+	{ 32947, "DCS", false },
+	{ 34661, "JBIG", false },
+	{ 34676, "SGILog", false },
+	{ 34677, "SGILog24", false },
+	{ 34712, "JPEF 2000", false },
+	{ 34713, "Nikon NEF Compressed", false }, // NOTRANSLATE: File-format identifier or raw metadata value.
 	EXIF_TEXT_LIST_END
 };
 
@@ -663,7 +663,10 @@ gchar *exif_text_list_find_value(ExifTextList *list, guint value)
 	i = 0;
 	while (!result && list[i].value >= 0)
 		{
-		if (value == static_cast<guint>(list[i].value)) result = g_strdup(_(list[i].description));
+		if (value == static_cast<guint>(list[i].value))
+			{
+			result = g_strdup(list[i].translatable ? _(list[i].description) : list[i].description);
+			}
 		i++;
 		}
 	if (!result) result = g_strdup_printf("%d (%s)", value, _("unknown"));

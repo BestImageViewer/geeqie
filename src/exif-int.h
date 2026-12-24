@@ -82,6 +82,7 @@ struct ExifTextList
 {
 	gint value;
 	const gchar *description;
+	bool translatable = true; /**< False for literal format identifiers. */
 };
 
 struct ExifMarker

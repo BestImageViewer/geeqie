@@ -24,6 +24,7 @@ unit_test_sources = files(
 'exif-color-profile.cc',
 'exif-digital-zoom.cc',
 'exif-resolution.cc',
+'exif-text.cc',
 'filecache.cc',
 'filedata/filedata.cc',
 'filedata/filelist.cc',
