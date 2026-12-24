@@ -1475,7 +1475,17 @@ protected:
 		auto *scrolled = vf->type == FILEVIEW_LIST ? VFLIST(vf)->name_scrolled : vf->scrolled;
 		auto *adjustment = gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(scrolled));
 		// Put the surviving reference image inside the viewport, including in icon view.
-		gtk_adjustment_set_value(adjustment, gtk_adjustment_get_value(adjustment) + anchor_y() - 100);
+		if (after_selection)
+			{
+			// Fit the reference in the usable row area, excluding headers and scrollbars.
+			// Use GTK's own scroll anchor rather than a fixed pixel offset.
+			g_autoptr(GtkTreePath) path = gtk_tree_path_new_from_indices(vf_index_by_fd(vf, anchor), -1);
+			gtk_tree_view_scroll_to_cell(GTK_TREE_VIEW(vf->listview), path, nullptr, TRUE, 0.5, 0.0);
+			}
+		else
+			{
+			gtk_adjustment_set_value(adjustment, gtk_adjustment_get_value(adjustment) + anchor_y() - 100);
+			}
 		settle();
 		g_autofree gchar *xdotool = nullptr;
 		g_autofree gchar *window_id = nullptr;
@@ -1508,8 +1518,21 @@ protected:
 		options->file_ops.confirm_move_to_trash = confirm;
 		if (keyboard) options->file_ops.safe_delete_enable = TRUE;
 		const double before = anchor_y();
+		SCOPED_TRACE(testing::Message() << "Reference y=" << before
+		             << ", scroll page=" << gtk_adjustment_get_page_size(adjustment)
+		             << ", scroller height=" << gtk_widget_get_height(scrolled));
 		ASSERT_GE(before, 0);
 		ASSERT_LT(before, gtk_widget_get_height(scrolled));
+		if (vf->type == FILEVIEW_LIST)
+			{
+			ASSERT_LT(before, gtk_adjustment_get_page_size(adjustment));
+			g_autoptr(GtkTreePath) first = nullptr;
+			g_autoptr(GtkTreePath) last = nullptr;
+			ASSERT_TRUE(gtk_tree_view_get_visible_range(GTK_TREE_VIEW(vf->listview), &first, &last));
+			g_autoptr(GtkTreePath) reference = gtk_tree_path_new_from_indices(vf_index_by_fd(vf, anchor), -1);
+			ASSERT_GE(gtk_tree_path_compare(reference, first), 0);
+			ASSERT_LE(gtk_tree_path_compare(reference, last), 0);
+			}
 		ASSERT_GT(gtk_adjustment_get_value(adjustment), 0);
 		if (keyboard)
 			{

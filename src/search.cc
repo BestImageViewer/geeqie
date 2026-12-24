@@ -30,6 +30,7 @@
 #include <initializer_list>
 #include <optional>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -329,6 +330,18 @@ bool SearchDate::is_equal(const std::tm *lt) const
 	       mday == lt->tm_mday;
 }
 
+struct SearchResultChange
+{
+	SearchResultChange(FileData *fd, bool remove_file) : file(fd), remove(remove_file) {}
+	SearchResultChange(const SearchResultChange &) = delete;
+	SearchResultChange &operator=(const SearchResultChange &) = delete;
+	SearchResultChange(SearchResultChange &&) = default;
+	SearchResultChange &operator=(SearchResultChange &&) = default;
+
+	FileDataRef file;
+	bool remove;
+};
+
 struct SearchData
 {
 	SearchUi ui;
@@ -406,6 +419,9 @@ struct SearchData
 
 	guint search_idle_id; /* event source id */
 	guint update_idle_id; /* event source id */
+	guint result_changes_id = 0;
+	// Notifications outlive FileDataChangeInfo; retain the file and removal decision.
+	std::unordered_map<FileData *, SearchResultChange> result_changes;
 
 	ImageLoader *img_loader;
 	std::unique_ptr<CacheData> img_cd;
@@ -565,6 +581,13 @@ static gint search_result_selection_count(SearchData *sd, gint64 *bytes = nullpt
 static gint search_result_count(SearchData *sd, gint64 *bytes = nullptr);
 
 static void search_notify_cb(FileData *fd, NotifyType type, gpointer data);
+static void search_result_changes_flush(SearchData *sd);
+
+static void search_result_changes_clear(SearchData *sd)
+{
+	g_clear_handle_id(&sd->result_changes_id, g_source_remove);
+	sd->result_changes.clear();
+}
 static void search_start_do(SearchData *sd);
 static void search_result_menu(SearchData *sd, bool on_row, GtkWidget *parent = nullptr, gdouble x = 0, gdouble y = 0);
 
@@ -736,6 +759,7 @@ static void search_result_append(SearchData *sd, MatchFileData *mfd)
 
 static GList *search_result_refine_list(SearchData *sd)
 {
+	search_result_changes_flush(sd);
 	GList *list = nullptr;
 	for (guint position = 0; position < g_list_model_get_n_items(G_LIST_MODEL(sd->ui.result_store)); position++)
 		{
@@ -754,6 +778,7 @@ static GList *search_result_refine_list(SearchData *sd)
 
 static void search_result_clear(SearchData *sd, gboolean update_status = TRUE)
 {
+	search_result_changes_clear(sd);
 	while (g_list_model_get_n_items(G_LIST_MODEL(sd->ui.result_store)) > 0)
 		{
 		auto *row = static_cast<SearchResultRow *>(g_list_model_get_item(G_LIST_MODEL(sd->ui.result_store), 0));
@@ -3047,6 +3072,7 @@ static void search_window_destroy_cb(GtkWidget *, gpointer data)
 	auto sd = static_cast<SearchData *>(data);
 
 	g_clear_handle_id(&sd->update_idle_id, g_source_remove);
+	search_result_changes_clear(sd);
 
 	static const auto mfd_fd_unref = [](gpointer data)
 	{
@@ -3932,33 +3958,53 @@ void search_new(FileData *dir_fd, FileData *example_file)
  *-------------------------------------------------------------------
  */
 
-static void search_result_change_path(SearchData *sd, FileData *fd)
+static void search_result_changes_flush(SearchData *sd)
 {
-	for (guint position = 0; position < g_list_model_get_n_items(G_LIST_MODEL(sd->ui.result_store));)
+	g_clear_handle_id(&sd->result_changes_id, g_source_remove);
+	if (sd->result_changes.empty()) return;
+	auto changes = std::exchange(sd->result_changes, {});
+	std::vector<std::pair<guint, guint>> ranges;
+	std::vector<MatchFileData *> removed;
+	bool renamed = false;
+	const guint count = g_list_model_get_n_items(G_LIST_MODEL(sd->ui.result_store));
+	for (guint position = 0; position < count; ++position)
 		{
 		auto *row = static_cast<SearchResultRow *>(g_list_model_get_item(G_LIST_MODEL(sd->ui.result_store), position));
 		MatchFileData *mfd = row->mfd;
-		if (mfd->fd == fd)
+		const auto change = changes.find(mfd->fd);
+		if (change != changes.end())
 			{
-			if (fd->change && fd->change->dest)
+			if (change->second.remove)
 				{
-				gpointer items[] = { row };
-				g_list_store_splice(sd->ui.result_store, position, 1, items, 1);
-				position++;
+				if (!ranges.empty() && ranges.back().first + ranges.back().second == position)
+					++ranges.back().second;
+				else
+					ranges.emplace_back(position, 1);
+				removed.push_back(mfd);
+				if (sd->click_fd == mfd->fd) sd->click_fd = nullptr;
+				if (sd->thumb_fd == mfd->fd) sd->thumb_fd = nullptr;
 				}
 			else
 				{
-				g_object_unref(row);
-				search_result_remove_item(sd, mfd, position);
-				continue;
+				g_signal_emit(row, search_result_row_signals[SEARCH_RESULT_ROW_CHANGED], 0);
+				renamed = true;
 				}
-			}
-		else
-			{
-			position++;
 			}
 		g_object_unref(row);
 		}
+	// Removing from the end preserves the positions of earlier ranges.
+	for (auto range = ranges.rbegin(); range != ranges.rend(); ++range)
+		g_list_store_splice(sd->ui.result_store, range->first, range->second, nullptr, 0);
+	for (auto *mfd : removed)
+		{
+		file_data_unref(mfd->fd);
+		g_free(mfd);
+		}
+	if (renamed)
+		gtk_sorter_changed(gtk_column_view_get_sorter(GTK_COLUMN_VIEW(sd->ui.result_view)), GTK_SORTER_CHANGE_DIFFERENT);
+	// Selection changes during splicing need only one totals update per batch.
+	g_clear_handle_id(&sd->update_idle_id, g_source_remove);
+	search_status_update(sd);
 }
 
 static void search_notify_cb(FileData *fd, NotifyType type, gpointer data)
@@ -3974,7 +4020,19 @@ static void search_notify_cb(FileData *fd, NotifyType type, gpointer data)
 		case FILEDATA_CHANGE_MOVE:
 		case FILEDATA_CHANGE_RENAME:
 		case FILEDATA_CHANGE_DELETE:
-			search_result_change_path(sd, fd);
+			sd->result_changes.insert_or_assign(fd, SearchResultChange{fd,
+			                                   fd->change->type == FILEDATA_CHANGE_DELETE || !fd->change->dest});
+			if (!sd->result_changes_id)
+				{
+				// A timeout collects notifications across consecutive file-operation idles.
+				sd->result_changes_id = g_timeout_add(50, +[](gpointer data) -> gboolean
+					{
+					auto *sd = static_cast<SearchData *>(data);
+					sd->result_changes_id = 0;
+					search_result_changes_flush(sd);
+					return G_SOURCE_REMOVE;
+					}, sd);
+				}
 			break;
 		case FILEDATA_CHANGE_COPY:
 		case FILEDATA_CHANGE_UNSPECIFIED:

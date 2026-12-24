@@ -211,6 +211,33 @@ reproducer uses ascending date order and a 901 by 758 window.
 A viewport failure reports the displacement in pixels. The tests run with the
 normal integration suite when a display is available.
 
+### Search deletion benchmark
+
+The opt-in Search benchmark creates temporary SVG files, searches for them,
+selects every result, and invokes the real Move to Trash action using a private
+temporary trash folder. It never deletes existing images or uses your normal
+trash. With a test-enabled build, run:
+
+```sh
+./build-aux/isolate-test.sh xvfb-run --auto-servernum \
+  env GDK_BACKEND=x11 GSK_RENDERER=cairo GEEQIE_TEST_SEARCH_FILES=2000 \
+  "$PWD/build/src/geeqie" --run-unit-tests \
+  --gtest_also_run_disabled_tests \
+  '--gtest_filter=SearchResultChanges.DISABLED_BenchmarkMoveToTrash' \
+  --gtest_repeat=3
+```
+
+`GEEQIE_TEST_SEARCH_FILES` selects the total result count, from 3 to 20000.
+Each run reports elapsed milliseconds, process CPU milliseconds, and result-model
+update count. Timing starts before activating Move to Trash and ends when the
+results are empty; file creation, searching, and trash cleanup are excluded.
+Each deletion run has a 120-second timeout.
+
+Compare the same benchmark in before/after builds with identical counts, build
+options, display settings, and filesystems. Repeat runs and compare medians;
+filesystem caching and competing workloads affect elapsed time. There is no
+timing pass/fail threshold, and the benchmark is disabled in ordinary test runs.
+
 ## Functional tests
 
 The Geeqie functional tests rely on `xvfb` in order to be able to start the app

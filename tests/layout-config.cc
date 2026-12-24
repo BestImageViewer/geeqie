@@ -2,6 +2,8 @@
 
 #include "gtest/gtest.h"
 
+#include <sys/resource.h>
+
 #include <algorithm>
 #include <cstdlib>
 #include <filesystem>
@@ -2793,6 +2795,218 @@ TEST_F(SearchCriteriaLayout, StartingSearchShowsResultsAndUpdatesMatchCount)
 	EXPECT_EQ(gtk_notebook_get_current_page(notebook), 1);
 	ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_sensitive(find); }));
 	EXPECT_EQ(g_list_model_get_n_items(G_LIST_MODEL(gtk_column_view_get_model(view))), 0U);
+}
+
+class SearchResultChanges : public SearchCriteriaLayout
+{
+protected:
+	void SetUp() override
+	{
+		SearchCriteriaLayout::SetUp();
+		if (!search) return;
+		saved_file_ops = options->file_ops;
+		saved_file_ops_valid = true;
+		options->file_ops.confirm_delete = FALSE;
+		options->file_ops.confirm_move_to_trash = FALSE;
+		options->file_ops.use_system_trash = FALSE;
+		options->file_ops.no_trash = FALSE;
+		options->file_ops.safe_delete_path = g_build_filename(directory, "trash", nullptr);
+		options->file_ops.safe_delete_folder_maxsize = 0;
+		guint generated_files = 256;
+		if (const gchar *count = g_getenv("GEEQIE_TEST_SEARCH_FILES"))
+			{
+			const guint64 requested = g_ascii_strtoull(count, nullptr, 10);
+			ASSERT_GE(requested, 3U);
+			ASSERT_LE(requested, 20000U);
+			generated_files = requested - 2;
+			}
+		for (guint i = 0; i < generated_files; ++i)
+			{
+			g_autofree gchar *name = g_strdup_printf("batch-%05u.svg", i);
+			g_autofree gchar *path = g_build_filename(directory, name, nullptr);
+			ASSERT_TRUE(g_file_set_contents(path, "<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'/>", -1, nullptr));
+			files.push_back(FileData::new_group(path));
+			}
+		for (const gchar *name : {"match.svg", "other.svg"})
+			{
+			g_autofree gchar *path = g_build_filename(directory, name, nullptr);
+			files.push_back(FileData::new_group(path));
+			}
+		auto *entry = find_widget(gtk_widget_get_parent(first_condition()), GTK_TYPE_ENTRY);
+		ASSERT_NE(entry, nullptr);
+		gtk_editable_set_text(GTK_EDITABLE(entry), "");
+		auto *find = find_widget(search, GTK_TYPE_BUTTON, _("Find"));
+		ASSERT_NE(find, nullptr);
+		g_signal_emit_by_name(find, "clicked");
+		view = GTK_COLUMN_VIEW(find_widget(results, GTK_TYPE_COLUMN_VIEW));
+		ASSERT_NE(view, nullptr);
+		model = G_LIST_MODEL(gtk_column_view_get_model(view));
+		ASSERT_TRUE(wait_layout([&]() { return gtk_widget_get_sensitive(find) &&
+		                                      g_list_model_get_n_items(model) == files.size(); }));
+		auto *sorted = GTK_SORT_LIST_MODEL(gtk_multi_selection_get_model(GTK_MULTI_SELECTION(model)));
+		store = G_LIST_MODEL(g_object_ref(gtk_sort_list_model_get_model(sorted)));
+		g_signal_connect(store, "items-changed", G_CALLBACK(+[](GListModel *, guint, guint removed, guint, gpointer data)
+			{
+			auto *test = static_cast<SearchResultChanges *>(data);
+			++test->updates;
+			test->removed_count += removed;
+			}), this);
+		gtk_selection_model_select_all(GTK_SELECTION_MODEL(model));
+	}
+
+	void TearDown() override
+	{
+		if (store) g_signal_handlers_disconnect_by_data(store, this);
+		g_clear_object(&store);
+		if (search) gtk_window_close(GTK_WINDOW(search));
+		search = nullptr;
+		for (const auto &file : files)
+			{
+			file_data_sc_free_ci(file);
+			g_remove(file->path);
+			}
+		files.clear();
+		if (saved_file_ops_valid)
+			{
+			file_util_trash_clear();
+			for (const gchar *name : {"files", "info"})
+				{
+				g_autofree gchar *path = g_build_filename(options->file_ops.safe_delete_path, name, nullptr);
+				g_rmdir(path);
+				}
+			g_rmdir(options->file_ops.safe_delete_path);
+			g_free(options->file_ops.safe_delete_path);
+			options->file_ops = saved_file_ops;
+			}
+		SearchCriteriaLayout::TearDown();
+	}
+
+	void complete_delete(FileData *fd)
+	{
+		ASSERT_TRUE(file_data_sc_add_ci_delete(fd));
+		ASSERT_EQ(g_remove(fd->path), 0);
+		ASSERT_TRUE(file_data_apply_ci(fd));
+		file_data_sc_free_ci(fd);
+		ASSERT_EQ(fd->change, nullptr);
+	}
+
+	std::vector<FileDataRef> files;
+	GtkColumnView *view = nullptr;
+	GListModel *model = nullptr;
+	GListModel *store = nullptr;
+	guint updates = 0;
+	guint removed_count = 0;
+	decltype(options->file_ops) saved_file_ops{};
+	bool saved_file_ops_valid = false;
+};
+
+TEST_F(SearchResultChanges, BulkDeletionUsesOneModelRemoval)
+{
+	for (const auto &file : files) ASSERT_NO_FATAL_FAILURE(complete_delete(file));
+	EXPECT_EQ(updates, 0U);
+	EXPECT_EQ(g_list_model_get_n_items(model), files.size());
+	ASSERT_TRUE(wait_layout([&]() { return g_list_model_get_n_items(model) == 0; }));
+	EXPECT_EQ(updates, 1U);
+	EXPECT_EQ(removed_count, files.size());
+	g_autofree gchar *expected = g_strdup_printf(_("Results (%d)"), 0);
+	EXPECT_STREQ(gtk_label_get_text(GTK_LABEL(gtk_notebook_get_tab_label(notebook, results))), expected);
+}
+
+TEST_F(SearchResultChanges, PartialDeletionRetainsUnprocessedAndFailedFiles)
+{
+	for (guint i = 0; i < 64; ++i) ASSERT_NO_FATAL_FAILURE(complete_delete(files[i]));
+	// A failed operation sends no successful-change notification.
+	ASSERT_TRUE(file_data_sc_add_ci_delete(files[64]));
+	file_data_sc_free_ci(files[64]);
+	for (guint i = 128; i < 160; ++i) ASSERT_NO_FATAL_FAILURE(complete_delete(files[i]));
+	ASSERT_TRUE(wait_layout([&]() { return g_list_model_get_n_items(model) == files.size() - 96; }));
+	EXPECT_LT(updates, 96U);
+	EXPECT_EQ(removed_count, 96U);
+	g_autoptr(GtkBitset) selected = gtk_selection_model_get_selection(GTK_SELECTION_MODEL(model));
+	EXPECT_EQ(gtk_bitset_get_size(selected), files.size() - 96);
+	EXPECT_TRUE(isfile(files[64]->path));
+	EXPECT_TRUE(isfile(files[100]->path));
+}
+
+TEST_F(SearchResultChanges, MoveToTrashActionRemovesAllSelectedResults)
+{
+	ASSERT_TRUE(gtk_widget_activate_action(search, "win.search-win-delete", nullptr));
+	// Moving hundreds of files and writing trash metadata can exceed the
+	// layout helper's short wait, especially on a busy filesystem.
+	const gint64 deadline = g_get_monotonic_time() + 10 * G_TIME_SPAN_SECOND;
+	while (g_list_model_get_n_items(model) && g_get_monotonic_time() < deadline)
+		{
+		g_main_context_iteration(nullptr, FALSE);
+		g_usleep(1000);
+		}
+	ASSERT_EQ(g_list_model_get_n_items(model), 0U);
+	EXPECT_EQ(removed_count, files.size());
+	for (const auto &file : files) EXPECT_FALSE(isfile(file->path));
+}
+
+// Opt in with --gtest_also_run_disabled_tests and GEEQIE_TEST_SEARCH_FILES.
+// No timing threshold: compare the same test in before/after builds instead.
+TEST_F(SearchResultChanges, DISABLED_BenchmarkMoveToTrash)
+{
+	bool timed_out = false;
+	const guint timeout = g_timeout_add_seconds(120, +[](gpointer data) -> gboolean
+		{
+		*static_cast<bool *>(data) = true;
+		return G_SOURCE_REMOVE;
+		}, &timed_out);
+	rusage before{};
+	rusage after{};
+	getrusage(RUSAGE_SELF, &before);
+	const gint64 start = g_get_monotonic_time();
+	const bool activated = gtk_widget_activate_action(search, "win.search-win-delete", nullptr);
+	while (activated && !timed_out && g_list_model_get_n_items(model))
+		g_main_context_iteration(nullptr, TRUE);
+	const gint64 elapsed = g_get_monotonic_time() - start;
+	getrusage(RUSAGE_SELF, &after);
+	if (!timed_out) g_source_remove(timeout);
+	ASSERT_TRUE(activated);
+	ASSERT_FALSE(timed_out);
+	ASSERT_EQ(g_list_model_get_n_items(model), 0U);
+	ASSERT_EQ(removed_count, files.size());
+	const auto microseconds = [](const timeval &time)
+		{
+		return static_cast<gint64>(time.tv_sec) * G_USEC_PER_SEC + time.tv_usec;
+		};
+	const gint64 cpu = microseconds(after.ru_utime) + microseconds(after.ru_stime) -
+	                   microseconds(before.ru_utime) - microseconds(before.ru_stime);
+	g_print("SEARCH_DELETE_BENCHMARK files=%zu elapsed_ms=%.3f cpu_ms=%.3f model_updates=%u\n",
+	        files.size(), elapsed / 1000.0, cpu / 1000.0, updates);
+	for (const auto &file : files) EXPECT_FALSE(isfile(file->path));
+}
+
+TEST_F(SearchResultChanges, RenamingRefreshesAndResortsWithoutRemovingTheResult)
+{
+	g_autoptr(GtkColumnViewColumn) column = GTK_COLUMN_VIEW_COLUMN(g_list_model_get_item(gtk_column_view_get_columns(view), 2));
+	gtk_column_view_sort_by_column(view, column, GTK_SORT_ASCENDING);
+	g_autoptr(GObject) first = G_OBJECT(g_list_model_get_item(model, 0));
+	g_autofree gchar *destination = g_build_filename(directory, "zz-renamed.svg", nullptr);
+	ASSERT_TRUE(file_data_sc_add_ci_rename(files.front(), destination));
+	ASSERT_EQ(g_rename(files.front()->path, destination), 0);
+	ASSERT_TRUE(file_data_apply_ci(files.front()));
+	file_data_sc_free_ci(files.front());
+	ASSERT_TRUE(wait_layout([&]()
+		{
+		g_autoptr(GObject) last = G_OBJECT(g_list_model_get_item(model, files.size() - 1));
+		return last == first;
+		}));
+	EXPECT_EQ(g_list_model_get_n_items(model), files.size());
+	EXPECT_EQ(removed_count, 0U);
+}
+
+TEST_F(SearchResultChanges, ClosingTheWindowCancelsPendingChanges)
+{
+	ASSERT_NO_FATAL_FAILURE(complete_delete(files.front()));
+	EXPECT_EQ(updates, 0U);
+	gtk_window_close(GTK_WINDOW(search));
+	search = nullptr;
+	const gint64 deadline = g_get_monotonic_time() + 100 * G_TIME_SPAN_MILLISECOND;
+	ASSERT_TRUE(wait_layout([&]() { return g_get_monotonic_time() >= deadline; }));
+	EXPECT_EQ(g_list_model_get_n_items(store), 0U);
 }
 
 TEST_F(SearchCriteriaLayout, ReopeningStartsOnCriteriaAndKeepsWindowGeometry)

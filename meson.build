@@ -916,7 +916,9 @@ endif
 
 # Ancillary files test
 test_ancillary_files_sh = find_program('test-ancillary-files.sh', dirs : buildauxdir, required : true)
-test('Ancillary files', test_ancillary_files_sh, args: [meson.current_source_dir()], timeout: 100, suite : 'analysis')
+# The combined validators spawn many tools and need predictable resources.
+test('Ancillary files', test_ancillary_files_sh, args: [meson.current_source_dir()],
+     is_parallel: false, timeout: 180, suite : 'analysis')
 
 summary({'Ancillary files' : ['Test runs:', true]}, section : 'Testing', bool_yn : true)
 
