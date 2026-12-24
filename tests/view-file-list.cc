@@ -2612,7 +2612,10 @@ TEST_P(RevealFile, ColorLabelsWaitForScrollingToPause)
 			}
 		const bool read = any_label();
 		// A slow machine can exceed the pause between two steps.
-		if (g_get_monotonic_time() - start < 150 * G_TIME_SPAN_MILLISECOND) EXPECT_FALSE(read);
+		if (g_get_monotonic_time() - start < 150 * G_TIME_SPAN_MILLISECOND)
+			{
+			EXPECT_FALSE(read);
+			}
 		clear_labels();
 		}
 	settle();
