@@ -566,7 +566,7 @@ CollectInfo *collection_get_last(CollectionData *cd)
 	return nullptr;
 }
 
-const gchar *collection_get_info_text(CollectionData *cd, FileData *fd)
+const gchar *collection_get_info_text(const CollectionData *cd, const FileData *fd)
 {
 	if (!cd || !fd) return nullptr;
 

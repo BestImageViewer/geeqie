@@ -1317,25 +1317,21 @@ static void vf_collection_info_text_save_cb(GenericDialog *gd, gpointer data)
 	vf_collection_info_text_dialog_free(dialog);
 }
 
-static gchar *vf_collection_info_text_common_text(CollectionData *collection, GList *files)
+static const gchar *vf_collection_info_text_common_text(const CollectionData *collection, const GList *files)
 {
-	const gchar *common = nullptr;
-	gboolean first = TRUE;
+	const auto get_infotext = [collection](const GList *file)
+	{
+		const gchar *infotext = collection_get_info_text(collection, static_cast<FileData *>(file->data));
+		return infotext ? infotext : "";
+	};
+	const gchar *common = get_infotext(files);
 
-	for (GList *work = files; work; work = work->next)
+	for (GList *work = files->next; work; work = work->next)
 		{
-		const gchar *infotext = collection_get_info_text(collection, static_cast<FileData *>(work->data));
-		infotext = infotext ? infotext : "";
-		if (first)
-			{
-			common = infotext;
-			first = FALSE;
-			continue;
-			}
-		if (g_strcmp0(common, infotext) != 0) return g_strdup("");
+		if (g_strcmp0(common, get_infotext(work)) != 0) return "";
 		}
 
-	return g_strdup(common ? common : "");
+	return common;
 }
 
 static void vf_collection_edit_infotext_action_cb(GSimpleAction *, GVariant *, gpointer data)
@@ -1374,8 +1370,7 @@ static void vf_collection_edit_infotext_action_cb(GSimpleAction *, GVariant *, g
 
 	dialog->entry = gtk_entry_new();
 	gtk_widget_set_size_request(dialog->entry, 420, -1);
-	g_autofree gchar *common_text = vf_collection_info_text_common_text(dialog->collection, files);
-	entry_set_text(GTK_ENTRY(dialog->entry), common_text);
+	entry_set_text(GTK_ENTRY(dialog->entry), vf_collection_info_text_common_text(dialog->collection, files));
 	gtk_grid_attach(GTK_GRID(table), dialog->entry, 1, 0, 1, 1);
 	generic_dialog_attach_default(gd, dialog->entry);
 	gtk_window_present(GTK_WINDOW(gd->dialog));
