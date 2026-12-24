@@ -48,6 +48,7 @@
 #include "intl.h"
 #include "layout-util.h"
 #include "layout.h"
+#include "log.h"
 #include "main-defines.h"
 #include "metadata.h"
 #include "options.h"
@@ -153,7 +154,7 @@ void config_file_error(const gchar *message)
 
 	g_object_unref(notification);
 
-	log_printf("%s", error_text);
+	log_error("%s", error_text);
 }
 
 /*

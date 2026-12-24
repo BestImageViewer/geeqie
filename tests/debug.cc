@@ -110,6 +110,20 @@ TEST(LogSeverity, ExplicitMessagesReachTheConfiguredFile)
 	EXPECT_NE(std::string(contents).find("[error] cannot read image\n"), std::string::npos);
 }
 
+TEST(LogSeverity, LegacyEnglishAndLocalizedPrefixesHaveTheSameSeverity)
+{
+	EXPECT_EQ(log_message_type("Error: cannot open file", "Fehler", "Warnung"), LOG_ERROR);
+	EXPECT_EQ(log_message_type("WARNING: cannot open file", "Fehler", "Warnung"), LOG_WARN);
+	EXPECT_EQ(log_message_type("FEHLER: Datei fehlt", "Fehler", "Warnung"), LOG_ERROR);
+	EXPECT_EQ(log_message_type("Warnung: Datei fehlt", "Fehler", "Warnung"), LOG_WARN);
+	EXPECT_EQ(log_message_type("エラー: file", "エラー", "警告"), LOG_ERROR);
+	EXPECT_EQ(log_message_type("警告: file", "エラー", "警告"), LOG_WARN);
+	EXPECT_EQ(log_message_type("Ordinary message", "Fehler", "Warnung"), LOG_NORMAL);
+	EXPECT_EQ(log_message_type("Ordinary message", "", ""), LOG_NORMAL);
+	EXPECT_EQ(log_message_type("Ordinary message", nullptr, nullptr), LOG_NORMAL);
+	EXPECT_EQ(log_message_type(nullptr, "Fehler", "Warnung"), LOG_NORMAL);
+}
+
 TEST(LogQueue, BatchesPreserveOrderAndScheduleOnlyOneCallback)
 {
 	LogQueue queue;

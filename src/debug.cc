@@ -82,15 +82,17 @@ static LogQueue log_queue;
 static GMutex queue_source_mutex;
 static guint queue_source = 0;
 
-static LogType log_normal_type(const gchar *buf)
+LogType log_message_type(const gchar *message, const gchar *error_prefix, const gchar *warning_prefix)
 {
-	g_autofree gchar *buf_casefold = g_utf8_casefold(buf, -1);
-	g_autofree gchar *error_casefold = g_utf8_casefold(_("error"), -1);
-	g_autofree gchar *warning_casefold = g_utf8_casefold(_("warning"), -1);
-	LogType type = LOG_NORMAL;
-	if (g_str_has_prefix(buf_casefold, error_casefold)) type = LOG_ERROR;
-	else if (g_str_has_prefix(buf_casefold, warning_casefold)) type = LOG_WARN;
-	return type;
+	if (!message) return LOG_NORMAL;
+	g_autofree gchar *buf_casefold = g_utf8_casefold(message, -1);
+	g_autofree gchar *error_casefold = g_utf8_casefold(error_prefix ? error_prefix : "", -1);
+	g_autofree gchar *warning_casefold = g_utf8_casefold(warning_prefix ? warning_prefix : "", -1);
+	if (g_str_has_prefix(buf_casefold, "error") || // NOTRANSLATE: English legacy diagnostic prefix.
+	    (*error_casefold && g_str_has_prefix(buf_casefold, error_casefold))) return LOG_ERROR;
+	if (g_str_has_prefix(buf_casefold, "warning") || // NOTRANSLATE: English legacy diagnostic prefix.
+	    (*warning_casefold && g_str_has_prefix(buf_casefold, warning_casefold))) return LOG_WARN;
+	return LOG_NORMAL;
 }
 
 static gboolean log_queue_cb(gpointer)
@@ -222,7 +224,7 @@ static void log_domain_print_message(const gchar *domain, const gchar *buf)
 		print_term(false, buf_nl);
 		}
 
-	log_enqueue(buf_nl, strcmp(domain, DOMAIN_INFO) == 0 ? log_normal_type(buf_nl) : LOG_MSG);
+	log_enqueue(buf_nl, strcmp(domain, DOMAIN_INFO) == 0 ? log_message_type(buf_nl, _("error"), _("warning")) : LOG_MSG);
 }
 
 void log_domain_printf(const gchar *domain, const gchar *format, ...)

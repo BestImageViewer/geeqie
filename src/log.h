@@ -28,4 +28,9 @@ void log_error(const gchar *format, ...) G_GNUC_PRINTF(1, 2);
 gchar *format_log_record(LogSeverity severity, const gchar *message);
 LogType log_severity_type(LogSeverity severity);
 
+/** @brief Classifies legacy messages using English or localized severity prefixes.
+ * Explicit log_warning() and log_error() calls do not need prefix recognition.
+ */
+LogType log_message_type(const gchar *message, const gchar *error_prefix, const gchar *warning_prefix);
+
 #endif

@@ -23,6 +23,7 @@
 #include <config.h>
 
 #include "intl.h"
+#include "log.h"
 
 #if HAVE_ARCHIVE
 #include <unistd.h>
@@ -212,7 +213,7 @@ gchar *open_archive(const FileData *fd)
 #else
 gchar *open_archive(const FileData *)
 {
-	log_printf("%s", _("Warning: libarchive not installed"));
+	log_warning("%s", _("Warning: libarchive not installed"));
 	return nullptr;
 }
 #endif /* HAVE_ARCHIVE */
