@@ -2896,7 +2896,7 @@ void vf_set_status_func(ViewFile *vf, void (*func)(ViewFile *vf, gpointer data),
 	vf->data_status = data;
 }
 
-void vf_set_thumb_status_func(ViewFile *vf, void (*func)(ViewFile *vf, gdouble val, const gchar *text, gpointer data), gpointer data)
+void vf_set_thumb_status_func(ViewFile *vf, void (*func)(ViewFile *vf, FileViewProgressKind kind, gdouble val, const gchar *text, gpointer data), gpointer data)
 {
 	vf->func_thumb_status = func;
 	vf->data_thumb_status = data;
@@ -2937,11 +2937,11 @@ void vf_set_thumb_fd(ViewFile *vf, FileData *fd)
 	}
 }
 
-static void vf_thumb_status(ViewFile *vf, gdouble val, const gchar *text)
+static void vf_thumb_status(ViewFile *vf, FileViewProgressKind kind, gdouble val, const gchar *text)
 {
 	if (vf->func_thumb_status)
 		{
-		vf->func_thumb_status(vf, val, text, vf->data_thumb_status);
+		vf->func_thumb_status(vf, kind, val, text, vf->data_thumb_status);
 		}
 }
 
@@ -2951,12 +2951,12 @@ static void vf_thumb_do(ViewFile *vf, FileData *fd)
 
 	vf_set_thumb_fd(vf, fd);
 	vf_thumbnail_loaded(vf, fd);
-	vf_thumb_status(vf, vf_thumbnail_progress(vf), _("Loading thumbs…"));
+	vf_thumb_status(vf, FileViewProgressKind::THUMBNAILS, vf_thumbnail_progress(vf), _("Loading thumbs…"));
 }
 
 void vf_thumb_cleanup(ViewFile *vf)
 {
-	vf_thumb_status(vf, 0.0, nullptr);
+	vf_thumb_status(vf, FileViewProgressKind::THUMBNAILS, 0.0, nullptr);
 
 	vf->thumbs_running = FALSE;
 
@@ -3077,7 +3077,7 @@ void vf_thumb_update(ViewFile *vf)
 
 	if (vf->type == FILEVIEW_LIST && !VFLIST(vf)->thumbs_enabled) return;
 
-	vf_thumb_status(vf, 0.0, _("Loading thumbs…"));
+	vf_thumb_status(vf, FileViewProgressKind::THUMBNAILS, 0.0, _("Loading thumbs…"));
 
 	if (thumb_format_changed)
 		{
@@ -3469,7 +3469,7 @@ static gboolean vf_read_metadata_in_idle_cb(gpointer data)
 	auto vf = static_cast<ViewFile *>(data);
 	GList *work;
 
-	vf_thumb_status(vf, vf_read_metadata_in_idle_progress(vf), _("Loading meta…"));
+	vf_thumb_status(vf, FileViewProgressKind::METADATA, vf_read_metadata_in_idle_progress(vf), _("Loading meta…"));
 
 	work = vf->list;
 
@@ -3501,7 +3501,7 @@ static gboolean vf_read_metadata_in_idle_cb(gpointer data)
 		work = work->next;
 		}
 
-	vf_thumb_status(vf, 0.0, nullptr);
+	vf_thumb_status(vf, FileViewProgressKind::METADATA, 0.0, nullptr);
 	vf->read_metadata_in_idle_id = 0;
 	vf_refresh(vf);
 	return G_SOURCE_REMOVE;
@@ -3511,7 +3511,7 @@ static void vf_read_metadata_in_idle_finished_cb(gpointer data)
 {
 	auto vf = static_cast<ViewFile *>(data);
 
-	vf_thumb_status(vf, 0.0, _("Loading meta…"));
+	vf_thumb_status(vf, FileViewProgressKind::METADATA, 0.0, _("Loading meta…"));
 	vf->read_metadata_in_idle_id = 0;
 }
 

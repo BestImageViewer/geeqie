@@ -431,6 +431,39 @@ protected:
 	bool saved_menu_settings = false;
 };
 
+TEST_F(PartialLayoutConfig, MetadataProgressTakesPriorityRegardlessOfTranslatedText)
+{
+	auto *bar = GTK_PROGRESS_BAR(layout->info_progress_bar);
+	layout_status_update_progress(layout, FileViewProgressKind::METADATA, 0.4, "Metadaten werden geladen");
+	layout_status_update_progress(layout, FileViewProgressKind::THUMBNAILS, 0.8, "Vorschaubilder werden geladen");
+	EXPECT_DOUBLE_EQ(gtk_progress_bar_get_fraction(bar), 0.4);
+	EXPECT_STREQ(gtk_progress_bar_get_text(bar), "Metadaten werden geladen");
+
+	// Finishing thumbnails must not clear an ongoing metadata operation.
+	layout_status_update_progress(layout, FileViewProgressKind::THUMBNAILS, 0, nullptr);
+	EXPECT_DOUBLE_EQ(gtk_progress_bar_get_fraction(bar), 0.4);
+	layout_status_update_progress(layout, FileViewProgressKind::METADATA, 0, nullptr);
+	layout_status_update_progress(layout, FileViewProgressKind::THUMBNAILS, 0.8, "Vorschaubilder werden geladen");
+	EXPECT_DOUBLE_EQ(gtk_progress_bar_get_fraction(bar), 0.8);
+
+	layout_status_update_progress(layout, FileViewProgressKind::METADATA, 0.4, "Metadaten werden geladen");
+	layout_status_update_progress(layout, FileViewProgressKind::RESET, 0, nullptr);
+	layout_status_update_progress(layout, FileViewProgressKind::THUMBNAILS, 0.2, "Vorschaubilder werden geladen");
+	EXPECT_DOUBLE_EQ(gtk_progress_bar_get_fraction(bar), 0.2);
+}
+
+TEST_F(PartialLayoutConfig, ProgressPriorityIsIndependentForEachWindow)
+{
+	std::unique_ptr<LayoutWindow, decltype(&layout_free)> other(layout_new_from_default(), layout_free);
+	ASSERT_NE(other, nullptr);
+	layout_status_update_progress(layout, FileViewProgressKind::METADATA, 0.4, "metadata");
+	layout_status_update_progress(other.get(), FileViewProgressKind::THUMBNAILS, 0.8, "thumbnails");
+	EXPECT_DOUBLE_EQ(gtk_progress_bar_get_fraction(GTK_PROGRESS_BAR(other->info_progress_bar)), 0.8);
+	layout_status_update_progress(other.get(), FileViewProgressKind::RESET, 0, nullptr);
+	layout_status_update_progress(layout, FileViewProgressKind::THUMBNAILS, 0.8, "thumbnails");
+	EXPECT_DOUBLE_EQ(gtk_progress_bar_get_fraction(GTK_PROGRESS_BAR(layout->info_progress_bar)), 0.4);
+}
+
 TEST_F(PartialLayoutConfig, SkippingSavedLayoutsStillLoadsGlobalPreferences)
 {
 	const gboolean saved = options->tree_descend_subdirs;

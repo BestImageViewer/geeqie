@@ -34,6 +34,7 @@
 
 enum DirViewType : guint;
 enum FileViewType : guint;
+enum class FileViewProgressKind;
 enum ImageSplitMode : gint;
 
 struct CollectionData;
@@ -247,6 +248,7 @@ GtkBuilder *builder;
 
 	GtkWidget *info_box; /**< status bar */
 	GtkWidget *info_progress_bar; /**< status bar */
+	gdouble metadata_progress = 0;
 	GtkWidget *info_sort; /**< status bar */
 	GtkWidget *info_status; /**< status bar */
 	GtkWidget *info_details; /**< status bar */
@@ -313,7 +315,7 @@ gboolean layout_set_fd(LayoutWindow *lw, FileData *fd);
 gboolean layout_set_collection(LayoutWindow *lw, CollectionData *cd);
 gboolean layout_confirm_collection_leave(LayoutWindow *lw, const std::function<void()> &continuation, gboolean force);
 
-void layout_status_update_progress(LayoutWindow *lw, gdouble val, const gchar *text);
+void layout_status_update_progress(LayoutWindow *lw, FileViewProgressKind kind, gdouble val, const gchar *text);
 void layout_status_update_info(LayoutWindow *lw, const gchar *text);
 void layout_status_update_image(LayoutWindow *lw);
 void layout_status_update_all(LayoutWindow *lw);

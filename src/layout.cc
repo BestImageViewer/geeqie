@@ -1055,25 +1055,22 @@ static GtkWidget *layout_zoom_button(LayoutWindow *, GtkWidget *box, gint size, 
  */
 
 
-void layout_status_update_progress(LayoutWindow *lw, gdouble val, const gchar *text)
+void layout_status_update_progress(LayoutWindow *lw, FileViewProgressKind kind, gdouble val, const gchar *text)
 {
-	static gdouble meta = 0;
-
 	if (!layout_valid(&lw)) return;
 	if (!lw->info_progress_bar) return;
 
-	/* Give priority to the loading meta data message
-	 */
-	if(!g_strcmp0(text, "Loading thumbs…")) // NOTRANSLATE: Internal progress-message comparison.
+	// Metadata progress takes priority over thumbnails in this window only.
+	if (kind == FileViewProgressKind::THUMBNAILS)
 		{
-		if (meta)
+		if (lw->metadata_progress)
 			{
 			return;
 			}
 		}
 	else
 		{
-		meta = val;
+		lw->metadata_progress = kind == FileViewProgressKind::METADATA ? val : 0;
 		}
 
 	gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(lw->info_progress_bar), val);
@@ -1266,7 +1263,7 @@ void layout_status_update_image(LayoutWindow *lw)
 
 void layout_status_update_all(LayoutWindow *lw)
 {
-	layout_status_update_progress(lw, 0.0, nullptr);
+	layout_status_update_progress(lw, FileViewProgressKind::RESET, 0.0, nullptr);
 	layout_status_update_info(lw, nullptr);
 	layout_status_update_image(lw);
 	layout_util_status_update_write(lw);
@@ -1427,11 +1424,11 @@ static void layout_list_status_cb(ViewFile *, gpointer data)
 	layout_status_update_info(lw, nullptr);
 }
 
-static void layout_list_thumb_cb(ViewFile *, gdouble val, const gchar *text, gpointer data)
+static void layout_list_thumb_cb(ViewFile *, FileViewProgressKind kind, gdouble val, const gchar *text, gpointer data)
 {
 	auto lw = static_cast<LayoutWindow *>(data);
 
-	layout_status_update_progress(lw, val, text);
+	layout_status_update_progress(lw, kind, val, text);
 }
 
 static void layout_list_sync_thumb(LayoutWindow *lw)

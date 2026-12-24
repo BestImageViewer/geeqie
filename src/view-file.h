@@ -45,6 +45,9 @@ struct CollectionData;
 
 enum class FileViewSource { DIRECTORY, COLLECTION };
 
+/** Identifies progress independently of its translated display text. */
+enum class FileViewProgressKind { RESET, THUMBNAILS, METADATA };
+
 struct ViewFile
 {
 	FileViewType type; 	/**< @todo (xsdg): Turn this into a union (see VFLIST and VFICON). */
@@ -83,7 +86,7 @@ struct ViewFile
 	FileData::FileList::SortSettings sort;
 
 	/* func list */
-	void (*func_thumb_status)(ViewFile *vf, gdouble val, const gchar *text, gpointer data);
+	void (*func_thumb_status)(ViewFile *vf, FileViewProgressKind kind, gdouble val, const gchar *text, gpointer data);
 	gpointer data_thumb_status;
 
 	void (*func_status)(ViewFile *vf, gpointer data);
@@ -143,7 +146,7 @@ void vf_send_update(ViewFile *vf);
 ViewFile *vf_new(FileViewType type, FileData *dir_fd);
 
 void vf_set_status_func(ViewFile *vf, void (*func)(ViewFile *vf, gpointer data), gpointer data);
-void vf_set_thumb_status_func(ViewFile *vf, void (*func)(ViewFile *vf, gdouble val, const gchar *text, gpointer data), gpointer data);
+void vf_set_thumb_status_func(ViewFile *vf, void (*func)(ViewFile *vf, FileViewProgressKind kind, gdouble val, const gchar *text, gpointer data), gpointer data);
 
 void vf_set_layout(ViewFile *vf, LayoutWindow *layout);
 
