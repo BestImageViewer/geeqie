@@ -788,14 +788,15 @@ static gchar *editor_command_path_parse(const FileData *fd, gboolean consider_si
 
 	g_assert(p);
 
-	g_autoptr(GString) string = g_string_new(p);
-	if (type == PATH_FILE_URL) g_string_prepend(string, "file://");
-
-	gchar *pathl = path_from_utf8(string->str);
-	if (pathl && !pathl[0]) /* empty string case */
+	g_autofree gchar *file_path = path_from_utf8(p);
+	if (file_path && !file_path[0]) /* empty string case */
 		{
-		g_clear_pointer(&pathl, g_free);
+		g_clear_pointer(&file_path, g_free);
 		}
+	// Escape reserved URI characters after converting to the filename encoding.
+	gchar *pathl = file_path && type == PATH_FILE_URL
+	               ? g_filename_to_uri(file_path, nullptr, nullptr)
+	               : g_steal_pointer(&file_path);
 
 	DEBUG_LOG(DebugCategory::EXTERNAL, 3, "editor_command_path_parse: return %s", pathl); // NOTRANSLATE: Diagnostic message.
 	return pathl;
@@ -1020,13 +1021,8 @@ EditorFlags editor_command_parse(const EditorDescription *editor, GList *list, g
 							{
 							g_autofree gchar *pathl = editor_command_path_parse(fd,
 							                                                    expand ? FALSE : consider_sidecars,
-							                                                    expand ? PATH_FILE : path_type,
+							                                                    path_type,
 							                                                    editor);
-							if (pathl && expand && path_type == PATH_FILE_URL)
-								{
-								g_autofree gchar *file_path = g_steal_pointer(&pathl);
-								pathl = g_filename_to_uri(file_path, nullptr, nullptr);
-								}
 							if (pathl)
 								{
 								if (ok) result.append_c(' ');

@@ -610,12 +610,16 @@ protected:
 	void SetUp() override
 	{
 		PluginDiscovery::SetUp();
+		g_autofree gchar *special_directory = g_strconcat(directory, " #? 100% Grüße", nullptr);
+		ASSERT_EQ(g_rename(directory, special_directory), 0);
+		g_free(directory);
+		directory = g_steal_pointer(&special_directory);
 		filter_add_defaults();
 		filter_rebuild();
 		sidecar_ext_parse(".cr2;.jpg;.xmp");
 		for (const auto *extension : {".cr2", ".jpg", ".xmp"})
 			{
-			const auto path = folder() + "/photo 'quoted' $cash `literal` ; &" + extension;
+			const auto path = folder() + "/photo #? 100% Grüße 'quoted' $cash `literal` ; &" + extension;
 			ASSERT_TRUE(g_file_set_contents(path.c_str(), "test", -1, nullptr));
 			paths.push_back(path);
 			members.push_back(path);
@@ -719,6 +723,36 @@ TEST_F(PluginGroups, ProducesEscapedFileUris)
 		g_autofree gchar *path = g_filename_from_uri(uris[i].c_str(), nullptr, nullptr);
 		EXPECT_STREQ(path, members[i].c_str());
 		EXPECT_EQ(uris[i].find(' '), std::string::npos);
+		}
+}
+
+TEST_F(PluginGroups, LegacyPluginsEscapeUrisAndPreserveLiteralPaths)
+{
+	g_autoptr(FileDataList) list = selection({group, child});
+	for (const auto *field : {"%f", "%F", "%u", "%U"})
+		{
+		SCOPED_TRACE(field);
+		auto *editor = plugin(std::string("printf '%%s\\n' ") + field, "");
+		ASSERT_NE(editor, nullptr);
+		ASSERT_FALSE(editor->expand_groups);
+		std::vector<std::string> expected{group->path};
+		if (field[1] == 'F' || field[1] == 'U') expected.emplace_back(child->path);
+		const auto arguments = run(editor, list);
+		ASSERT_EQ(arguments.size(), expected.size());
+		if (field[1] == 'f' || field[1] == 'F')
+			{
+			EXPECT_EQ(arguments, expected);
+			continue;
+			}
+		for (size_t i = 0; i < arguments.size(); ++i)
+			{
+			g_autofree gchar *path = g_filename_from_uri(arguments[i].c_str(), nullptr, nullptr);
+			EXPECT_STREQ(path, expected[i].c_str());
+			EXPECT_EQ(arguments[i].find_first_of("#? "), std::string::npos);
+			EXPECT_NE(arguments[i].find("%23"), std::string::npos);
+			EXPECT_NE(arguments[i].find("%25"), std::string::npos);
+			EXPECT_TRUE(g_str_is_ascii(arguments[i].c_str()));
+			}
 		}
 }
 
