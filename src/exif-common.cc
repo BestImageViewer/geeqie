@@ -32,7 +32,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
-#include <numeric>
 
 #include <glib.h>
 
@@ -46,7 +45,6 @@
 #include "image-load-jpegxl.h"
 #endif
 #include "intl.h"
-#include "jpeg-parser.h"
 #include "main-defines.h"
 #include "misc.h"
 #include "third-party/zonedetect.h"
@@ -65,18 +63,26 @@ struct ExifFormattedText
 	gchar *(*build_func)(ExifData *exif);
 };
 
-std::optional<gint> exif_get_integer(ExifData *exif, const gchar *key)
+std::optional<gint> exif_get_integer([[maybe_unused]] ExifData *exif, [[maybe_unused]] const gchar *key)
 {
+#if HAVE_EXIV2
 	ExifItem *item = exif_get_item(exif, key);
 
 	return exif_item_get_integer(item);
+#else
+	return std::nullopt;
+#endif
 }
 
-ExifRational *exif_get_rational(ExifData *exif, const gchar *key, bool *sign = nullptr)
+ExifRational *exif_get_rational([[maybe_unused]] ExifData *exif, [[maybe_unused]] const gchar *key, [[maybe_unused]] bool *sign = nullptr)
 {
+#if HAVE_EXIV2
 	ExifItem *item = exif_get_item(exif, key);
 
 	return exif_item_get_rational(item, 0, sign);
+#else
+	return nullptr;
+#endif
 }
 
 gdouble exif_rational_to_double(const ExifRational *r, bool sign)
@@ -419,8 +425,9 @@ gchar *exif_build_formatted_Flash(ExifData *exif)
 	return g_string_free(string, FALSE);
 }
 
-gchar *exif_build_file_resolution(ExifData *exif)
+gchar *exif_build_file_resolution([[maybe_unused]] ExifData *exif)
 {
+#if HAVE_EXIV2
 	g_autofree gchar *path = exif_get_image_path(exif);
 	if (!path) return nullptr;
 	g_autofree gchar *pathl = path_from_utf8(path);
@@ -462,6 +469,7 @@ gchar *exif_build_file_resolution(ExifData *exif)
 			}
 		if (fseek(file, static_cast<long>(length) + 4, SEEK_CUR) != 0) return nullptr;
 		}
+#endif
 	return nullptr;
 }
 
@@ -485,10 +493,19 @@ gchar *exif_build_formatted_ColorProfile(ExifData *exif)
 {
 	const gchar *name = "";
 	const gchar *source = "";
-	guint profile_len;
 
+#if HAVE_EXIV2
+	guint profile_len;
 	g_autofree guchar *profile_data = exif_get_color_profile(exif, &profile_len);
-	if (!profile_data)
+	if (profile_data)
+		{
+		const gchar *profile_name = get_profile_name(profile_data, profile_len);
+		if (profile_name) name = profile_name;
+
+		source = _("embedded");
+		}
+	else
+#endif
 		{
 		auto cs = exif_get_integer(exif, "Exif.Photo.ColorSpace"); // NOTRANSLATE: Metadata key defined by the file format.
 
@@ -506,22 +523,16 @@ gchar *exif_build_formatted_ColorProfile(ExifData *exif)
 			source = (cs == 2) ? "ColorSpace" : "Iop"; // NOTRANSLATE: Color-profile identifier.
 			}
 		}
-	else
-		{
-		const gchar *profile_name = get_profile_name(profile_data, profile_len);
-		if (profile_name) name = profile_name;
-
-		source = _("embedded");
-		}
 
 	if (name[0] == 0 && source[0] == 0) return nullptr;
 	return g_strdup_printf("%s (%s)", name, source);
 }
 
-gchar *exif_build_formatted_GPSPosition(ExifData *exif)
+gchar *exif_build_formatted_GPSPosition([[maybe_unused]] ExifData *exif)
 {
 	GString *string = g_string_new("");
 
+#if HAVE_EXIV2
 	const auto build = [exif, string](const gchar *item_key, const gchar *ref_key)
 	{
 		ExifItem *item = exif_get_item(exif, item_key);
@@ -550,6 +561,7 @@ gchar *exif_build_formatted_GPSPosition(ExifData *exif)
 
 	build("Exif.GPSInfo.GPSLatitude", "Exif.GPSInfo.GPSLatitudeRef"); // NOTRANSLATE: Metadata key defined by the file format.
 	build("Exif.GPSInfo.GPSLongitude", "Exif.GPSInfo.GPSLongitudeRef"); // NOTRANSLATE: Metadata key defined by the file format.
+#endif
 
 	return g_string_free(string, FALSE);
 }
@@ -557,6 +569,7 @@ gchar *exif_build_formatted_GPSPosition(ExifData *exif)
 gchar *exif_build_formatted_GPSAltitude(ExifData *exif)
 {
 	std::optional<gint> reference;
+#if HAVE_EXIV2
 	for (auto *item = exif_get_first_item(exif); item; item = exif_get_next_item(exif))
 		{
 		g_autofree gchar *key = exif_item_get_tag_name(item);
@@ -567,6 +580,7 @@ gchar *exif_build_formatted_GPSAltitude(ExifData *exif)
 		if (reference && *reference != *value) return nullptr;
 		reference = value;
 		}
+#endif
 	if (!reference) return nullptr;
 
 	ExifRational *r = exif_get_rational(exif, "Exif.GPSInfo.GPSAltitude"); // NOTRANSLATE: Metadata key defined by the file format.
@@ -845,9 +859,11 @@ const ExifFormattedText ExifFormattedList[] = {
 	{"lua.lensID",				N_("Lens"), 		nullptr},
 };
 
-void exif_release_cb(FileData *fd)
+void exif_release_cb([[maybe_unused]] FileData *fd)
 {
+#if HAVE_EXIV2
 	g_clear_pointer(&fd->exif, exif_free);
+#endif
 }
 
 } // namespace
@@ -892,7 +908,11 @@ gchar *exif_get_description_by_key(const gchar *key)
 				return g_strdup(_(eft.description));
 		}
 
+#if HAVE_EXIV2
 	return exif_get_tag_description_by_key(key);
+#else
+	return nullptr;
+#endif
 }
 
 gchar *exif_get_data_as_text(ExifData *exif, const gchar *key)
@@ -901,35 +921,36 @@ gchar *exif_get_data_as_text(ExifData *exif, const gchar *key)
 
 	if (auto text = exif_get_formatted_by_key(exif, key); text.has_value()) return text.value();
 
+#if HAVE_EXIV2
 	ExifItem *item = exif_get_item(exif, key);
 	if (item) return exif_item_get_data_as_text(item, exif);
-
+#endif
 	return nullptr;
 }
 
 
+/* we are not able to handle XMP sidecars without exiv2 */
+#if HAVE_EXIV2
 /** @return The XMP file with the metadata of @a fd, or nullptr if the image has its own */
 static gchar *exif_find_sidecar(FileData *fd)
 {
-#if HAVE_EXIV2
 	/* CacheType::XMP_METADATA file should exist only if the metadata are
 	 * not writable directly, thus it should contain the most up-to-date version */
 	gchar *sidecar_path = cache_find_location(CacheType::XMP_METADATA, fd->path);
 
 	return sidecar_path ? sidecar_path : file_data_get_sidecar_path(fd, TRUE);
-#else
-	/* we are not able to handle XMP sidecars without exiv2 */
-	(void)fd;
-	return nullptr;
-#endif
 }
+#endif
 
-gchar *exif_read_xmp_text_fd(FileData *fd, const gchar *key)
+gchar *exif_read_xmp_text_fd(FileData *fd, [[maybe_unused]] const gchar *key)
 {
 	if (!fd) return nullptr;
-
+#if HAVE_EXIV2
 	g_autofree gchar *sidecar_path = exif_find_sidecar(fd);
 	return exif_read_xmp_text(sidecar_path ? sidecar_path : fd->path, key);
+#else
+	return nullptr;
+#endif
 }
 
 ExifData *exif_read_fd(FileData *fd)
@@ -941,8 +962,10 @@ ExifData *exif_read_fd(FileData *fd)
 	if (file_cache_get(exif_cache, fd)) return fd->exif;
 	g_assert(fd->exif == nullptr);
 
+#if HAVE_EXIV2
 	g_autofree gchar *sidecar_path = exif_find_sidecar(fd);
 	fd->exif = exif_read(fd->path, sidecar_path, fd->modified_xmp);
+#endif
 
 	file_cache_put(exif_cache, fd, 1);
 	return fd->exif;
@@ -980,10 +1003,12 @@ ColorManMemData exif_get_color_profile(FileData *fd, ColorManProfileType &color_
 		profile.ptr.reset(heif_color_profile(fd->path, profile.len));
 		}
 
+#if HAVE_EXIV2
 	if (!profile.ptr)
 		{
 		profile.ptr.reset(exif_get_color_profile(exif, &profile.len));
 		}
+#endif
 
 	if (profile.ptr)
 		{
@@ -1030,71 +1055,5 @@ ColorManMemData exif_get_color_profile(FileData *fd, ColorManProfileType &color_
 	exif_free_fd(fd, exif);
 
 	return profile;
-}
-
-/* embedded icc in jpeg */
-
-bool exif_jpeg_parse_color(ExifData *exif, const guchar *data, guint size)
-{
-	std::vector<JpegSegment> chunks;
-	chunks.reserve(255);
-
-	/* For jpeg/jfif, ICC color profile data can be in more than one segment.
-	   the data is in APP2 data segments that start with "ICC_PROFILE\x00\xNN\xTT"
-	   NN = segment number for data
-	   TT = total number of ICC segments (TT in each ICC segment should match)
-	 */
-	constexpr std::string_view magic{ "ICC_PROFILE\x00", 12 };
-	constexpr guint magic_len = magic.size();
-	JpegSegment seg;
-	guint offset = 0;
-	while (jpeg_segment_find(data + offset, size - offset,
-	                         JPEG_MARKER_APP2, magic, seg))
-		{
-		// The segment finder returns offsets relative to its input buffer.
-		seg.offset += offset;
-		offset = seg.offset + seg.length;
-		if (seg.length < magic_len + 2) return false;
-
-		const guchar chunk_num = data[seg.offset + magic_len];
-		const guchar chunk_tot = data[seg.offset + magic_len + 1];
-
-		if (chunk_num == 0 || chunk_tot == 0) return false;
-
-		if (chunks.empty())
-			{
-			chunks.resize(chunk_tot);
-			}
-
-		if (chunk_tot != chunks.size() ||
-		    chunk_num > chunks.size() ||
-		    chunks[chunk_num - 1].offset != 0) return false;
-
-		chunks[chunk_num - 1] = { seg.offset + (magic_len + 2), seg.length - (magic_len + 2) };
-		}
-
-	if (chunks.empty()) return false;
-
-	const guint cp_length = std::accumulate(chunks.cbegin(), chunks.cend(), 0,
-	                                        [](guint len, const JpegSegment &chunk){ return len + chunk.length; });
-	g_autofree auto *cp_data = static_cast<guchar *>(g_malloc(cp_length));
-
-	guint cp_offset = 0;
-	for (const JpegSegment &chunk : chunks)
-		{
-		if (chunk.offset == 0)
-			{
-			/* error, we never saw this chunk */
-			return false;
-			}
-
-		memcpy(cp_data + cp_offset, data + chunk.offset, chunk.length);
-		cp_offset += chunk.length;
-		}
-
-	DEBUG_LOG(DebugCategory::RENDER, 2, "Found embedded icc profile in jpeg"); // NOTRANSLATE: Diagnostic message.
-	exif_add_jpeg_color_profile(exif, g_steal_pointer(&cp_data), cp_length);
-
-	return true;
 }
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */

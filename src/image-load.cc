@@ -941,6 +941,7 @@ static gboolean image_loader_setup_source(ImageLoader *il)
 		{
 		ExifData *exif = exif_read_fd(il->fd);
 
+#if HAVE_EXIV2
 		if (options->thumbnails.use_exif)
 			{
 			il->input_buffer = exif_get_preview(exif, il->bytes_total, il->requested_width, il->requested_height);
@@ -951,6 +952,7 @@ static gboolean image_loader_setup_source(ImageLoader *il)
 				}
 			}
 		else
+#endif
 			{
 			il->input_buffer = libraw_get_preview(il->fd->path, il->bytes_total);
 
@@ -960,6 +962,7 @@ static gboolean image_loader_setup_source(ImageLoader *il)
 				}
 			}
 
+#if HAVE_EXIV2
 		/* If libraw does not find a thumbnail, try exiv2 */
 		if (!il->input_buffer)
 			{
@@ -978,6 +981,7 @@ static gboolean image_loader_setup_source(ImageLoader *il)
 					}
 				}
 			}
+#endif
 
 		if (il->input_buffer)
 			{

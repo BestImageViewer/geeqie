@@ -139,7 +139,7 @@ GdkPixbuf *image_crop_pixbuf(GdkPixbuf *source, const GdkRectangle &rectangle, g
 }
 
 gboolean image_crop_save(FileData *source, GdkPixbuf *crop, const gchar *destination,
-                         gboolean png, gint quality, const gchar *profile, gboolean metadata, GError **error)
+                         gboolean png, gint quality, const gchar *profile, [[maybe_unused]] gboolean metadata, GError **error)
 {
 	if (is_source_file(source->path, destination))
 		{
@@ -178,8 +178,10 @@ gboolean image_crop_save(FileData *source, GdkPixbuf *crop, const gchar *destina
 	const gchar *values[] = {png ? "6" : quality_text, profile, nullptr};
 	gboolean saved = gdk_pixbuf_savev(output, temporary, png ? "png" : "jpeg",
 	                                  const_cast<gchar **>(keys), const_cast<gchar **>(values), error);
+#if HAVE_EXIV2
 	if (saved && metadata)
 		saved = exif_copy_crop_metadata(source, temporary, gdk_pixbuf_get_width(output), gdk_pixbuf_get_height(output), error);
+#endif
 	if (saved && g_rename(temporary, destination) != 0)
 		{
 		g_set_error(error, G_FILE_ERROR, g_file_error_from_errno(errno), "%s", g_strerror(errno));

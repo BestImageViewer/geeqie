@@ -9,9 +9,7 @@
 #include <config.h>
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <glib/gstdio.h>
-#if HAVE_EXIV2
 #include <exiv2/exiv2.hpp>
-#endif
 
 #include "gtest/gtest.h"
 
@@ -137,7 +135,6 @@ TEST_F(ImageResolution, TruncatedDensityDoesNotProduceAValue)
 		}
 }
 
-#if HAVE_EXIV2
 TEST_F(ImageResolution, ExifTakesPrecedenceOverJfif)
 {
 	save("jpeg");
@@ -161,6 +158,5 @@ TEST_F(ImageResolution, InvalidExifDensityFallsBackToJfif)
 	image->writeMetadata();
 	expect("300 x 150 (dot/inch)");
 }
-#endif
 
 } // namespace

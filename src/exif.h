@@ -75,7 +75,7 @@ enum ExifOrientationType {
  * implementation-specific functions
  *-----------------------------------------------------------------------------
  */
-
+#if HAVE_EXIV2
 void exif_init();
 
 ExifData *exif_read(gchar *path, gchar *sidecar_path, GHashTable *modified_xmp);
@@ -133,6 +133,9 @@ void exif_set_image_comment(FileData* fd, const gchar* comment);
 guchar *exif_get_preview(const ExifData *exif, gsize &data_len, gint requested_width, gint requested_height);
 void exif_free_preview(const guchar *buf);
 
+/* jpeg embedded icc support */
+bool exif_jpeg_parse_color(ExifData *exif, const guchar *data, guint size);
+#endif
 /*
  *-----------------------------------------------------------------------------
  * common functions
@@ -157,9 +160,6 @@ gchar *exif_read_xmp_text_fd(FileData *fd, const gchar *key);
 void exif_free_fd(FileData *fd, ExifData *exif);
 
 ColorManMemData exif_get_color_profile(FileData *fd, ColorManProfileType &color_profile_from_image);
-
-/* jpeg embedded icc support */
-bool exif_jpeg_parse_color(ExifData *exif, const guchar *data, guint size);
 
 /** @} */
 

@@ -204,10 +204,12 @@ gchar *get_osd_data(gchar *name, FileData *fd, const OsdTemplate &vars, const gc
 		return metadata_read_string(fd, COMMENT_KEY, METADATA_PLAIN);
 		}
 
+#if HAVE_EXIV2
 	if (strcmp(name, "imagecomment") == 0)
 		{
 		return exif_get_image_comment(fd);
 		}
+#endif
 
 	if (strcmp(name, "rating") == 0)
 		{

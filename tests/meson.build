@@ -20,11 +20,6 @@ unit_test_sources = files(
 'dupe-folder.cc',
 'dupe-delete.cc',
 'editors.cc',
-'exiv2.cc',
-'exif-color-profile.cc',
-'exif-digital-zoom.cc',
-'exif-resolution.cc',
-'exif-text.cc',
 'filecache.cc',
 'filedata/filedata.cc',
 'filedata/filelist.cc',
@@ -84,5 +79,14 @@ unit_test_sources = files(
 'view-file-thumbnail.cc',
 'view-file-list.cc',
 'window-placement.cc')
+
+if conf_data.get('HAVE_EXIV2', 0) == 1
+    unit_test_sources += files(
+        'exif-color-profile.cc',
+        'exif-digital-zoom.cc',
+        'exif-resolution.cc',
+        'exiv2.cc',
+    )
+endif
 
 project_sources += unit_test_sources
