@@ -1513,6 +1513,23 @@ protected:
 			ASSERT_TRUE(g_spawn_check_wait_status(status, nullptr));
 			settle();
 			ASSERT_TRUE(vficon_is_selected(vf, target));
+			// Focusing the clicked icon can scroll its row into view. Choose a
+			// surviving reference from that final viewport, before pressing Delete.
+			if (anchor_y() < 0 || anchor_y() >= gtk_widget_get_height(scrolled))
+				{
+				for (auto *candidate : vficon_thumb_visible(vf))
+					{
+					if (candidate == static_cast<FileData *>(target)) continue;
+					auto *reference = find_file_widget(vf->listview, candidate);
+					graphene_rect_t visible;
+					if (reference && gtk_widget_compute_bounds(reference, scrolled, &visible) &&
+					    visible.origin.y >= 0 && visible.origin.y < gtk_widget_get_height(scrolled))
+						{
+						anchor = FileDataRef(candidate);
+						break;
+						}
+					}
+				}
 			}
 		options->file_ops.confirm_delete = confirm;
 		options->file_ops.confirm_move_to_trash = confirm;
