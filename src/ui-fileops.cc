@@ -1055,8 +1055,11 @@ gboolean tree_mount_check(GFile *file, GFileInfo *info, guint32 root_device, GEr
 	return FALSE;
 }
 #else
-gboolean tree_mount_check(GFile *, GFileInfo *, guint32, GError **error)
+gboolean tree_mount_check(GFile *, GFileInfo *info, guint32, GError **error)
 {
+	// Trash also scans individual files, which require no directory traversal.
+	if (g_file_info_get_file_type(info) == G_FILE_TYPE_REGULAR) return TRUE;
+
 	// Do not traverse junctions or volume mount points without native boundary checks.
 	g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
 	                    _("Recursive file operations are not supported on this platform yet."));
