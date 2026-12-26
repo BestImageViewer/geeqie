@@ -78,6 +78,7 @@ Path(warning_file).write_text('malformed test comment\\n' if os.environ.get('FAK
 with open(os.environ['FAKE_DOXYGEN_LOG'], 'a') as stream:
     stream.write('check\\n' if checking else 'index\\n' if index else 'html\\n')
 if checking:
+    assert Path(os.environ['DOCDIR']) not in Path(sys.argv[1]).resolve().parents
     sys.exit(1 if os.environ.get('FAKE_DOXYGEN_WARN') else 0)
 if os.environ.get('FAKE_DOXYGEN_FAIL') == ('index' if index else 'html'):
     sys.exit(1)
@@ -206,6 +207,21 @@ if index:
         jar.write_bytes(b'second version')
         self.run_build()
         self.assertEqual(len(self.calls()), 4)
+
+    @unittest.skipUnless(shutil.which('doxygen'), 'Requires Doxygen')
+    def test_explicit_inputs_do_not_recursively_scan_excluded_build_tree(self):
+        real = shutil.which('doxygen')
+        fake = self.bin / 'doxygen'
+        fake.unlink()
+        fake.symlink_to(real)
+        config = self.root / 'doc/doxygen.conf'
+        with config.open('a') as stream:
+            stream.write('RECURSIVE = YES\nEXCLUDE = build\n')
+        nested = self.root / 'build/deep/generated'
+        nested.mkdir(parents=True)
+        (nested / 'invalid.cc').write_text('/** @not_a_doxygen_command Invalid. */\n')
+        result = self.run_build('--check')
+        self.assertNotIn(str(nested), result.stdout)
 
     @unittest.skipUnless(shutil.which('doxygen'), 'Requires Doxygen')
     def test_real_check_accepts_undocumented_code_and_rejects_bad_comments(self):

@@ -135,10 +135,12 @@ def generate(root, output, files, environment, html_only, check=False):
     if check and not shutil.which('doxygen-bash.sed'):
         inputs = [path for path in inputs if path.suffix not in ('.sh', '.pl', '.awk')]
         print('Script comment checks skipped: install doxygen-bash.sed to include shell/Perl/AWK documentation.')
-    with tempfile.TemporaryDirectory(prefix='.doxygen-', dir=output) as temporary:
+    # Checks generate disposable XML; keep it off potentially slow network builds.
+    with tempfile.TemporaryDirectory(prefix='.doxygen-', dir=None if check else output) as temporary:
         work = Path(temporary)
         common = ('@INCLUDE = ' + quoted(config) + '\nINPUT = ' +
                   ' \\\n'.join(quoted(path) for path in inputs) + '\n' +
+                  'RECURSIVE = NO\n' +
                   'IMAGE_PATH = ' + quoted(root / 'doc/images') + '\n' +
                   'HTML_EXTRA_STYLESHEET = ' + quoted(root / 'doc/image-style.css') + '\n')
         if not check and environment.get('PLANTUML_JAR_PATH') and shutil.which('java'):
