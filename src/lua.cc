@@ -43,6 +43,7 @@
 #include "main.h"
 #include "metadata.h"
 #include "ui-fileops.h"
+#include "win32-compat.h"
 
 struct ExifData;
 

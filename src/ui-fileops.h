@@ -124,7 +124,7 @@ struct FileTreeStats
 
 enum class FileTreePhase { SCAN, COPY, REMOVE };
 
-enum class FileTreeConflictAction { CANCEL, SKIP, RENAME, DUPLICATE, MERGE };
+enum class FileTreeConflictAction { CANCEL, SKIP, RENAME, KEEP_BOTH, MERGE };
 
 struct FileTreeConflict
 {

@@ -300,7 +300,17 @@ void quit_activated_cb(GSimpleAction *, GVariant *, gpointer app)
 void setup_env_path()
 {
 	const gchar *old_path = g_getenv("PATH");
-	g_autofree gchar *path = g_strconcat(gq_bindir, ":", old_path, NULL);
+#ifdef _WIN32
+	g_autofree gchar *executable_dir = g_path_get_dirname(gq_executable_path);
+	// Mixing utilities from different MSYS installations can break pipes.
+	g_autofree gchar *shell_dir = options->shell.path && g_path_is_absolute(options->shell.path)
+	                                ? g_path_get_dirname(options->shell.path) : nullptr;
+	g_autofree gchar *path = shell_dir
+	                         ? g_strjoin(G_SEARCHPATH_SEPARATOR_S, gq_bindir, executable_dir, shell_dir, old_path, nullptr)
+	                         : g_strjoin(G_SEARCHPATH_SEPARATOR_S, gq_bindir, executable_dir, old_path, nullptr);
+#else
+	g_autofree gchar *path = g_strjoin(G_SEARCHPATH_SEPARATOR_S, gq_bindir, old_path, nullptr);
+#endif
 	g_setenv("PATH", path, TRUE);
 }
 
@@ -753,8 +763,9 @@ void startup_common(GtkApplication *, gpointer)
 	mkdir_if_not_exists(get_metadata_cache_dir());
 	mkdir_if_not_exists(get_window_layouts_dir());
 
+#ifndef _WIN32
 	setup_env_path();
-
+#endif
 	keys_load();
 
 	/* If this is the first run with the revised style action/accelerator list,
@@ -899,6 +910,10 @@ void startup_cb(GtkApplication *app, gpointer)
 		filter_add_defaults();
 		filter_rebuild();
 		}
+
+#ifdef _WIN32
+	setup_env_path();
+#endif
 
 	/* If this is the first run with multiple OSD tabs, fill OSD_1 with the user's last setting.
 	 * If the user has intentionally set OSD_1 template to null, that will cause a problem...

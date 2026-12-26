@@ -56,6 +56,7 @@
 #include "ui-fileops.h"
 #include "ui-misc.h"
 #include "ui-utildlg.h"
+#include "win32-compat.h"
 
 namespace
 {

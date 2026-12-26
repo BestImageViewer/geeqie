@@ -9,6 +9,7 @@
 /subprojects/googletest-*
 
 /build
+/build-win
 /debian/geeqie*
 /debian/files
 /geeqie-cppcheck-build-dir

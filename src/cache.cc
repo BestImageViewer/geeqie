@@ -41,6 +41,7 @@
 #include "similar.h"
 #include "thumb-standard.h"
 #include "ui-fileops.h"
+#include "win32-compat.h"
 
 
 /**

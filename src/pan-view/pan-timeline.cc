@@ -30,6 +30,7 @@
 #include "pan-types.h"
 #include "pan-util.h"
 #include "pan-view.h"
+#include "win32-compat.h"
 
 namespace
 {

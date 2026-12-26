@@ -21,7 +21,9 @@
 
 #include "ui-misc.h"
 
+#ifndef _WIN32
 #include <langinfo.h>
+#endif
 
 #include <algorithm>
 #include <cstdlib>
@@ -740,14 +742,18 @@ GtkWidget *date_selection_new()
 	GtkWidget *icon;
 
 	ds = g_new0(DateSelection, 1);
-	gchar *date_format;
+	const gchar *date_format;
 	gint i;
 
 	ds->box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
 	g_signal_connect(G_OBJECT(ds->box), "destroy",
 			 G_CALLBACK(date_selection_destroy_cb), ds);
 
+#ifdef _WIN32
+	date_format = "%m/%d/%Y";
+#else
 	date_format = nl_langinfo(D_FMT);
+#endif
 
 	if (strlen(date_format) == 8)
 		{

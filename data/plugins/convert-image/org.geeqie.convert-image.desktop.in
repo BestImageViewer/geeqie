@@ -6,6 +6,7 @@ Type=Application
 Name=Convert image…
 Comment=Create JPEG or PNG copies of selected images
 Exec=geeqie-convert-image.sh %F
+X-Geeqie-Windows-Requires=magick;
 TryExec=zenity
 Categories=X-Geeqie;Graphics;
 OnlyShowIn=X-Geeqie;

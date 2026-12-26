@@ -3,9 +3,14 @@
 #include "signal-handler.h"
 
 #include <fcntl.h>
+#ifdef _WIN32
+#include <io.h>
+#include <windows.h>
+#else
 #include <pthread.h>
 #include <sys/file.h>
 #include <sys/stat.h>
+#endif
 #include <unistd.h>
 
 #include <atomic>
@@ -32,9 +37,9 @@
 #include <execinfo.h>
 #endif
 
+#ifndef _WIN32
 namespace
 {
-
 int report_fd = -1;
 std::atomic<int> snapshot_fd{-1};
 std::atomic<bool> crash_started{false};
@@ -236,6 +241,8 @@ void setup_sig_handler()
 
 }
 
+#endif
+
 namespace
 {
 
@@ -243,19 +250,43 @@ constexpr const char acknowledged[] = "\nCrash notification acknowledged\n"; // 
 
 int pending_report_open(const char *path)
 {
+#ifdef _WIN32
+	g_autofree gunichar2 *wide = g_utf8_to_utf16(path, -1, nullptr, nullptr, nullptr);
+	if (!wide) return -1;
+	// Exclusive access excludes other readers and live writers. Never follow links.
+	HANDLE file = CreateFileW(reinterpret_cast<LPCWSTR>(wide), GENERIC_READ | GENERIC_WRITE, 0,
+	                          nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+	if (file == INVALID_HANDLE_VALUE) return -1;
+	BY_HANDLE_FILE_INFORMATION info{};
+	if (!GetFileInformationByHandle(file, &info) || (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) ||
+	    info.nNumberOfLinks != 1 || info.nFileSizeHigh || info.nFileSizeLow > 65536)
+		{
+		CloseHandle(file);
+		return -1;
+		}
+	const int fd = _open_osfhandle(reinterpret_cast<intptr_t>(file), _O_BINARY | _O_RDWR);
+	if (fd < 0) CloseHandle(file);
+#else
 	const int fd = open(path, O_RDWR | O_CLOEXEC | O_NOFOLLOW);
+#endif
 	if (fd < 0) return -1;
+#ifndef _WIN32
 	struct stat status{};
-	char contents[65537]{};
 	if (fstat(fd, &status) != 0 || !S_ISREG(status.st_mode) || status.st_uid != getuid() || status.st_size > 65536 ||
 	    flock(fd, LOCK_EX | LOCK_NB) != 0)
 		{
 		close(fd);
 		return -1;
 		}
+#endif
+	char contents[65537]{};
 	const auto count = read(fd, contents, sizeof(contents) - 1);
-	if (count <= 0 || !g_str_has_prefix(contents, "Geeqie ") || // NOTRANSLATE: Report signature.
-	    !strstr(contents, "Geeqie fatal error\n") || strstr(contents, acknowledged)) // NOTRANSLATE: Fatal report marker.
+	bool interrupted = strstr(contents, "Geeqie fatal error\n") != nullptr; // NOTRANSLATE: fatal report marker.
+#ifdef _WIN32
+	// An exclusive open rules out running sessions, even after a forced exit.
+	interrupted = interrupted || g_str_has_prefix(contents, "Geeqie crash report\nWindows session started\n"); // NOTRANSLATE: Windows report signature.
+#endif
+	if (count <= 0 || !g_str_has_prefix(contents, "Geeqie ") || !interrupted || strstr(contents, acknowledged)) // NOTRANSLATE: report signature.
 		{
 		close(fd);
 		return -1;
@@ -287,6 +318,12 @@ void report_save_selected(GFile *destination, gpointer data)
 std::vector<std::string> crash_reports_pending(const char *directory)
 {
 	std::vector<std::string> paths;
+#ifdef _WIN32
+	g_autofree gchar *default_dir = g_build_filename(g_get_user_cache_dir(), "geeqie", "crashes", nullptr);
+	if (!directory) directory = default_dir;
+#else
+	if (!directory) directory = "/tmp";
+#endif
 	g_autoptr(GDir) dir = g_dir_open(directory, 0, nullptr);
 	if (!dir) return paths;
 	while (const char *name = g_dir_read_name(dir))
@@ -320,7 +357,7 @@ void crash_report_notification_show(GtkWindow *parent, const char *directory)
 	gtk_window_set_default_size(GTK_WINDOW(dialog->dialog), 560, -1);
 	gtk_window_set_modal(GTK_WINDOW(dialog->dialog), TRUE);
 	auto *message = generic_dialog_add_message(dialog, GQ_ICON_DIALOG_WARNING, _("Geeqie ended unexpectedly"),
-	                           _("Diagnostic reports from a previous crash are available below. You can open a report or save a copy to include with a bug report. Files in /tmp may be removed when your computer restarts."), FALSE);
+	                           _("Diagnostic reports from a previous crash are available below. You can open a report or save a copy to include with a bug report. Temporary files may be removed automatically."), FALSE);
 	auto *explanation = gtk_widget_get_last_child(message);
 	gtk_label_set_max_width_chars(GTK_LABEL(explanation), 60);
 	g_autoptr(GtkStringList) names = gtk_string_list_new(nullptr);

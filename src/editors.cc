@@ -21,7 +21,6 @@
 
 #include "editors.h"
 
-#include <dirent.h>
 #include <unistd.h>
 
 #include <algorithm>
@@ -432,19 +431,14 @@ void editor_table_clear()
 
 static GList *editor_add_desktop_dir(GList *list, const gchar *path, GCancellable *cancellable)
 {
-	DIR *dp;
-	struct dirent *dir;
-
 	g_autofree gchar *pathl = path_from_utf8(path);
-	dp = opendir(pathl);
-	if (!dp)
+	g_autoptr(GDir) directory = g_dir_open(pathl, 0, nullptr);
+	if (!directory) return list;
+
+	while (!g_cancellable_is_cancelled(cancellable))
 		{
-		/* dir not found */
-		return list;
-		}
-	while (!g_cancellable_is_cancelled(cancellable) && (dir = readdir(dp)) != nullptr)
-		{
-		gchar *namel = dir->d_name;
+		const gchar *namel = g_dir_read_name(directory);
+		if (!namel) break;
 
 		if (g_str_has_suffix(namel, ".desktop"))
 			{
@@ -453,7 +447,6 @@ static GList *editor_add_desktop_dir(GList *list, const gchar *path, GCancellabl
 			list = g_list_prepend(list, dpath);
 			}
 		}
-	closedir(dp);
 	return list;
 }
 
@@ -461,19 +454,30 @@ std::vector<std::string> editor_get_desktop_dirs()
 {
 	std::vector<std::string> directories;
 
-	const gchar *xdg_data_dirs_env = getenv("XDG_DATA_DIRS");
-	g_autofree gchar *xdg_data_dirs = (xdg_data_dirs_env && *xdg_data_dirs_env) ? path_to_utf8(xdg_data_dirs_env) : g_strdup("/usr/share");
-
-	g_autofree gchar *all_dirs = g_strjoin(":", get_rc_dir(), gq_appdir, xdg_data_home_get(), xdg_data_dirs, NULL);
-
-	g_auto(GStrv) split_dirs = g_strsplit(all_dirs, ":", 0);
-
-	for (guint i = 0; split_dirs[i]; ++i)
+	const auto add_directory = [&directories](const gchar *root)
 		{
-		g_autofree gchar *path = g_build_filename(split_dirs[i], "applications", NULL);
+		if (!root || !*root) return;
+		g_autofree gchar *path = g_build_filename(root, "applications", nullptr);
 		directories.emplace_back(path);
-		}
+		};
 
+	add_directory(get_rc_dir());
+	add_directory(gq_appdir);
+	add_directory(xdg_data_home_get());
+
+	const gchar *data_dirs = g_getenv("XDG_DATA_DIRS");
+	if (data_dirs && *data_dirs)
+		{
+		g_autofree gchar *utf8 = path_to_utf8(data_dirs);
+		g_auto(GStrv) roots = g_strsplit(utf8, G_SEARCHPATH_SEPARATOR_S, 0);
+		for (guint i = 0; roots[i]; ++i) add_directory(roots[i]);
+		}
+#ifndef _WIN32
+	else
+		{
+		add_directory("/usr/share");
+		}
+#endif
 	return directories;
 }
 
@@ -497,6 +501,18 @@ EditorDesktopFiles editor_load_desktop_files(const std::vector<std::string> &dir
 				g_autofree gchar *executable = g_find_program_in_path(try_exec);
 				file.try_exec_available = executable != nullptr;
 				}
+#ifdef _WIN32
+			g_auto(GStrv) required = g_key_file_get_string_list(file.key_file.get(), DESKTOP_GROUP, "X-Geeqie-Windows-Requires", nullptr, nullptr);
+			for (guint i = 0; required && required[i] && file.try_exec_available; ++i)
+				{
+				g_auto(GStrv) alternatives = g_strsplit(required[i], "|", -1);
+				file.try_exec_available = std::any_of(alternatives, alternatives + g_strv_length(alternatives), [](const gchar *program)
+					{
+					g_autofree gchar *executable = g_find_program_in_path(program);
+					return executable != nullptr;
+					});
+				}
+#endif
 			files.push_back(std::move(file));
 			}
 		g_list_free_full(paths, g_free);
@@ -588,7 +604,7 @@ static void editor_verbose_window_close(GenericDialog *gd, gpointer data)
 
 	generic_dialog_close(gd);
 	ed->vw.reset();
-	if (ed->pid == -1) editor_data_free(ed); /* the process has already terminated */
+	if (!ed->pid) editor_data_free(ed); /* the process has already terminated */
 }
 
 static void editor_verbose_window_stop(GenericDialog *, gpointer data)
@@ -684,12 +700,7 @@ void EditorVerboseWindow::progress(const EditorData *ed, const gchar *text) cons
 
 static gboolean editor_verbose_io_cb(GIOChannel *source, GIOCondition condition, gpointer data)
 {
-	if (condition & (G_IO_ERR | G_IO_HUP))
-		{
-		g_io_channel_shutdown(source, TRUE, nullptr);
-		return FALSE;
-		}
-
+	// A short-lived command can close the pipe before its output is read.
 	if (condition & G_IO_IN)
 		{
 		auto *vw = static_cast<EditorVerboseWindow *>(data);
@@ -707,7 +718,17 @@ static gboolean editor_verbose_io_cb(GIOChannel *source, GIOCondition condition,
 				{
 				vw->fill(buf, count);
 				}
+#ifdef _WIN32
+			// Win32 pipe channels use a blocking reader thread.
+			return G_SOURCE_CONTINUE;
+#endif
 			}
+		}
+
+	if (condition & (G_IO_ERR | G_IO_HUP))
+		{
+		g_io_channel_shutdown(source, TRUE, nullptr);
+		return FALSE;
 		}
 
 	return TRUE;
@@ -715,8 +736,12 @@ static gboolean editor_verbose_io_cb(GIOChannel *source, GIOCondition condition,
 
 void EditorVerboseWindow::watch_channel(int fd)
 {
+#ifdef _WIN32
+	g_autoptr(GIOChannel) channel = g_io_channel_win32_new_fd(fd);
+#else
 	g_autoptr(GIOChannel) channel = g_io_channel_unix_new(fd);
 	g_io_channel_set_flags(channel, G_IO_FLAG_NONBLOCK, nullptr);
+#endif
 	g_io_channel_set_encoding(channel, nullptr, nullptr);
 
 	g_io_add_watch_full(channel, G_PRIORITY_HIGH, static_cast<GIOCondition>(G_IO_IN | G_IO_ERR | G_IO_HUP),
@@ -1089,7 +1114,7 @@ static void editor_child_exit_cb(GPid pid, gint status, gpointer data)
 {
 	auto ed = static_cast<EditorData *>(data);
 	g_spawn_close_pid(pid);
-	ed->pid = -1;
+	ed->pid = 0;
 
 	editor_command_next_finish(ed, status);
 }
@@ -1104,7 +1129,7 @@ static EditorFlags editor_command_one(EditorData *ed)
 	gint standard_error;
 	gboolean ok;
 
-	ed->pid = -1;
+	ed->pid = 0;
 	ed->flags = static_cast<EditorFlags>(ed->editor->flags | editor_command_parse(ed->editor, ed->list, TRUE, &command));
 
 	ok = !editor_errors(ed->flags);
@@ -1116,7 +1141,11 @@ static EditorFlags editor_command_one(EditorData *ed)
 
 		if (ok)
 			{
+#ifdef _WIN32
+			ok = g_file_test(options->shell.path, G_FILE_TEST_IS_REGULAR);
+#else
 			ok = (access(options->shell.path, X_OK) == 0);
+#endif
 			if (!ok) log_printf("ERROR: cannot execute shell command '%s'\n", options->shell.path);
 			}
 

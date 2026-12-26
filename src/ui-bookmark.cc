@@ -55,6 +55,7 @@
 #include "ui-misc.h"
 #include "ui-tabcomp.h"
 #include "ui-utildlg.h"
+#include "win32-compat.h"
 
 /*
  *-----------------------------------------------------------------------------

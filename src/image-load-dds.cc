@@ -37,6 +37,8 @@
 namespace
 {
 
+using uint = unsigned int;
+
 struct ImageLoaderDDS : public ImageLoaderBackend
 {
 public:

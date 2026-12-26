@@ -470,6 +470,25 @@ TEST_F(PluginDiscovery, UserFilesTakePrecedenceAndHiddenFilesMaskFallbacks)
 	EXPECT_STREQ(get_editor_by_command("invalid.desktop")->file, fallback.c_str());
 }
 
+#ifdef _WIN32
+TEST_F(PluginDiscovery, WindowsPluginPathsAndRequirements)
+{
+	auto *saved_appdir = gq_appdir;
+	gq_appdir = directory;
+	const auto directories = editor_get_desktop_dirs();
+	gq_appdir = saved_appdir;
+	g_autofree gchar *expected = g_build_filename(directory, "applications", nullptr);
+	ASSERT_GE(directories.size(), 2U);
+	EXPECT_EQ(directories[1], expected);
+
+	write_plugin("available.desktop", "X-Geeqie-Windows-Requires=geeqie-missing|cmd.exe;\n");
+	write_plugin("missing.desktop", "X-Geeqie-Windows-Requires=cmd.exe;geeqie-missing;\n");
+	install(editor_load_desktop_files({directories[1]}, nullptr));
+	EXPECT_NE(get_editor_by_command("available.desktop"), nullptr);
+	EXPECT_EQ(get_editor_by_command("missing.desktop"), nullptr);
+}
+#endif
+
 TEST_F(PluginDiscovery, ExecutableChecksAndDisabledPluginsArePreserved)
 {
 	const auto disabled = write_plugin("disabled.desktop", "TryExec=/bin/true\n");

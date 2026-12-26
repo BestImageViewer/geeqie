@@ -32,10 +32,10 @@ project(
     'geeqie',
     'c',
     'cpp',
-    version : run_command('./build-aux/version.sh', check : true).stdout().strip(),
+    version : run_command(find_program('sh'), './build-aux/version.sh', check : true).stdout().strip(),
     license : ['GPL-2.0-or-later'],
     meson_version : '>=1.3.2',
-    default_options : ['cpp_std=c++17', 'warning_level=3', 'buildtype=debugoptimized', 'cpp_link_args=-rdynamic']
+    default_options : ['cpp_std=c++17', 'warning_level=3', 'buildtype=debugoptimized']
 )
 
 # To inhibit warnings from the generated file icons.h
@@ -59,6 +59,10 @@ project_sources = []
 gnome = import('gnome')
 thread_dep = dependency('threads')
 cc = meson.get_compiler('cpp')
+sh = find_program('sh', required : true)
+if host_machine.system() != 'windows'
+    add_project_link_arguments(cc.get_supported_link_arguments('-rdynamic'), language : 'cpp')
+endif
 i18n = import('i18n')
 fs = import('fs')
 configuration_inc = include_directories('.')
@@ -66,7 +70,11 @@ configuration_inc = include_directories('.')
 # Main library dependencies
 gtk_dep = dependency('gtk4', version : '>=4.18', required : true)
 glib_dep = dependency('glib-2.0', version : '>=2.66', required: true)
-gio_unix_dep = dependency('gio-unix-2.0', version : '>=2.66', required: true)
+gio_dep = dependency('gio-2.0', version : '>=2.66', required : true)
+gio_unix_dep = []
+if host_machine.system() != 'windows'
+    gio_unix_dep = dependency('gio-unix-2.0', version : '>=2.66', required : true)
+endif
 pango_dep = dependency('pango', version : '>=1.46', required: true)
 
 option = get_option('git')

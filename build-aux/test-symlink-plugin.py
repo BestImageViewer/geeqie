@@ -19,17 +19,19 @@ class SymlinkPlugin(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.source = self.root / "source folder"
         self.source.mkdir()
-        self.first = self.source / " image with spaces.jpg "
-        self.second = self.source / " image with spaces.jpg.xmp "
+        self.first = self.source / (" image with spaces.jpg" if os.name == "nt" else " image with spaces.jpg ")
+        self.second = self.source / (" image with spaces.jpg.xmp" if os.name == "nt" else " image with spaces.jpg.xmp ")
         self.first.write_text("image")
         self.second.write_text("metadata")
         self.destination = self.source / ".."
         self.binary = self.root / "bin"
         self.binary.mkdir()
         remote = self.binary / "geeqie"
-        remote.write_text("#!" + sys.executable + "\n" + r'''
+        remote.write_bytes(("#!" + Path(sys.executable).as_posix() + "\n" + r'''
 import json, os, sys
 from pathlib import Path
+if os.name == 'nt':
+    sys.stdout.reconfigure(newline='\n')
 settings=json.loads(Path(os.environ['GEEQIE_TEST_REMOTE']).read_text())
 argument=sys.argv[1]
 if argument.startswith('--get-sidecars='):
@@ -38,7 +40,7 @@ if argument.startswith('--get-sidecars='):
 path=argument[len('--get-destination='):]
 print(settings['destinations'].get(path, ''), end='')
 sys.exit(settings.get('destination_status', 0))
-''')
+''').encode())
         remote.chmod(0o700)
         self.settings = {"files": [str(self.first), str(self.second)],
                          "destinations": {str(path): str(self.destination / path.name)
@@ -54,7 +56,18 @@ sys.exit(settings.get('destination_status', 0))
         self.assertEqual(list(self.root.glob("geeqie-symlink.*")), [])
         return result
 
+    def require_symlinks(self):
+        if os.name == "nt":
+            try:
+                (self.root / "probe").symlink_to(self.first)
+                (self.root / "probe").unlink()
+            except OSError as error:
+                if error.winerror != 1314:
+                    raise
+                self.skipTest("Windows requires permission to create symbolic links")
+
     def test_parent_destination_and_grouped_filenames_with_spaces(self):
+        self.require_symlinks()
         result = self.run_plugin()
         self.assertEqual(result.returncode, 0, result.stderr)
         for path in (self.first, self.second):
@@ -93,6 +106,7 @@ sys.exit(settings.get('destination_status', 0))
                 elif kind == "directory":
                     target.mkdir()
                 else:
+                    self.require_symlinks()
                     target.symlink_to("missing-target")
                 result = self.run_plugin()
                 self.assertNotEqual(result.returncode, 0)
@@ -113,6 +127,7 @@ sys.exit(settings.get('destination_status', 0))
         self.assertFalse((self.destination / self.second.name).exists())
 
     def test_missing_later_destination_reports_partial_failure(self):
+        self.require_symlinks()
         del self.settings["destinations"][str(self.second)]
         result = self.run_plugin()
         self.assertNotEqual(result.returncode, 0)

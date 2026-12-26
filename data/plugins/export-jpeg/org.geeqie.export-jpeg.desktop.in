@@ -5,6 +5,7 @@ Name=Export jpeg
 Comment=Extract embedded jpegs from a raw file
 
 Exec=geeqie-export-jpeg %F
+X-Geeqie-Windows-Requires=zenity;mogrify;exiv2|exiftool;
 
 # show only if these are installed
 #TryExec=exiv2

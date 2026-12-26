@@ -9,6 +9,7 @@ Comment=Import all images from camera
 # be used to set auto-rename on download
 
 Exec=geeqie-camera-import
+X-Geeqie-Windows-Requires=zenity;gphoto2;
 
 # Desktop files that are usable only in Geeqie should be marked like this:
 Categories=X-Geeqie;Graphics;

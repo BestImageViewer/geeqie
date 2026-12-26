@@ -22,13 +22,16 @@
 
 #include <cerrno>
 #include <csignal>
-#include <sys/wait.h>
-#include <unistd.h>
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <glib-object.h>
 #include <glib.h>
 #include <glib/gstdio.h>
+
+#ifdef G_OS_UNIX
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
 
 #include "filedata.h"
 #include "image-load.h"
@@ -38,8 +41,10 @@
 namespace
 {
 
+#ifdef G_OS_UNIX
 GMutex preview_mutex;
 gint foreground_waiters = 0;
+#endif
 
 struct ImageLoaderExternal : public ImageLoaderBackend
 {
@@ -114,8 +119,9 @@ ImageLoaderExternal::~ImageLoaderExternal()
 
 } // namespace
 
-gint image_loader_run_external(ImageLoader *il, const gchar *const *argv, GError **error)
+gint image_loader_run_external([[maybe_unused]] ImageLoader *il, [[maybe_unused]] const gchar *const *argv, GError **error)
 {
+#ifdef G_OS_UNIX
 	if (!argv || !argv[0] || !*argv[0])
 		{
 		g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _("External preview command is not configured"));
@@ -177,6 +183,11 @@ gint image_loader_run_external(ImageLoader *il, const gchar *const *argv, GError
 	g_spawn_close_pid(pid);
 	if (g_spawn_check_wait_status(status, error)) return 0;
 	return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+#else
+	g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
+	                    _("External image previews are not supported on this platform yet."));
+	return -1;
+#endif
 }
 
 std::unique_ptr<ImageLoaderBackend> get_image_loader_backend_external()

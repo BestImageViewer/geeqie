@@ -193,10 +193,14 @@ gboolean FileData::FileList::read_list_real(const gchar *dir_path, GList **files
 
 	if (files) basename_hash = file_data_basename_hash_new();
 
+#ifdef _WIN32
+	stat_func = stat;
+#else
 	if (follow_symlinks)
 		stat_func = stat;
 	else
 		stat_func = lstat;
+#endif
 
 	while ((dir = readdir(dp)) != nullptr)
 		{
@@ -209,6 +213,9 @@ gboolean FileData::FileList::read_list_real(const gchar *dir_path, GList **files
 			}
 
 		struct stat ent_sbuf;
+#ifdef _WIN32
+		if (!follow_symlinks && g_file_test(filepath, G_FILE_TEST_IS_SYMLINK)) continue;
+#endif
 		if (stat_func(filepath, &ent_sbuf) >= 0)
 			{
 			if (S_ISDIR(ent_sbuf.st_mode))
@@ -306,10 +313,14 @@ gboolean FileData::FileList::read_list_real_all(const gchar *dir_path, GList **f
 
 	if (files) basename_hash = file_data_basename_hash_new();
 
+#ifdef _WIN32
+	stat_func = stat;
+#else
 	if (follow_symlinks)
 		stat_func = stat;
 	else
 		stat_func = lstat;
+#endif
 
 	while ((dir = readdir(dp)) != nullptr)
 		{
@@ -324,6 +335,9 @@ gboolean FileData::FileList::read_list_real_all(const gchar *dir_path, GList **f
 			}
 
 		struct stat ent_sbuf;
+#ifdef _WIN32
+		if (!follow_symlinks && g_file_test(filepath, G_FILE_TEST_IS_SYMLINK)) continue;
+#endif
 		if (stat_func(filepath, &ent_sbuf) >= 0)
 			{
 			if (S_ISDIR(ent_sbuf.st_mode))

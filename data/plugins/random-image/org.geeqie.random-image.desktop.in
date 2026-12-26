@@ -5,6 +5,7 @@ Name=Random image
 Comment=Display random image from Collections and current folder
 
 Exec=geeqie-random-image
+X-Geeqie-Windows-Requires=sed;sort;shuf;
 
 # Desktop files that are usable only in Geeqie should be marked like this:
 Categories=X-Geeqie;Graphics;

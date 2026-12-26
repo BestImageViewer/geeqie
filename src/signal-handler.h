@@ -21,6 +21,6 @@ bool signal_handler_set_snapshot(const std::string &snapshot);
 std::vector<std::string> crash_reports_pending(const char *directory);
 
 /** Offer to open or save reports from an earlier crash, once per launch. */
-void crash_report_notification_show(GtkWindow *parent, const char *directory = "/tmp");
+void crash_report_notification_show(GtkWindow *parent, const char *directory = nullptr);
 
 #endif /* SIGNAL_HANDLER_H */

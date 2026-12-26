@@ -8,7 +8,10 @@ subdir('geocode-parameters')
 subdir('lens')
 subdir('open-with')
 subdir('random-image')
-subdir('resize-image')
+# The third-party downsize helper requires separate redistribution permission.
+if host_machine.system() != 'windows'
+    subdir('resize-image')
+endif
 subdir('rotate')
 subdir('symlink')
 subdir('tethered-photography')

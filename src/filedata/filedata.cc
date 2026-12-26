@@ -33,10 +33,10 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <fstream>
 #include <limits>
 
 #include <glib-object.h>
-#include <pwd.h>
 
 #include <config.h>
 
@@ -51,6 +51,7 @@
 #include "options.h"
 #include "trash.h"
 #include "ui-fileops.h"
+#include "win32-compat.h"
 
 static gint sidecar_file_priority(const gchar *extension);
 static void file_data_check_sidecars(const GList *basename_list);
@@ -2984,6 +2985,12 @@ static void marks_get_files(gpointer, gpointer value, gpointer userdata)
 
 gboolean FileData::marks_list_load(const gchar *path)
 {
+#ifdef _WIN32
+	std::ifstream input(std::filesystem::u8path(path));
+	std::string record;
+	if (!std::getline(input, record) || record.compare(0, 6, "#Marks") != 0) return FALSE;
+
+#else
 	g_autofree gchar *pathl = path_from_utf8(path);
 
 	g_autoptr(FILE) f = fopen(pathl, "r");
@@ -3000,8 +3007,15 @@ gboolean FileData::marks_list_load(const gchar *path)
 
 	g_autofree gchar *line = nullptr;
 	size_t capacity = 0;
-	while (getline(&line, &capacity, f) >= 0)
+#endif
+	for (;;)
 		{
+#ifdef _WIN32
+		if (!std::getline(input, record)) break;
+		auto *line = record.data();
+#else
+		if (getline(&line, &capacity, f) < 0) break;
+#endif
 		if (line[0] == '#') continue;
 		g_strchomp(line);
 		/* The final comma separates the mask; filenames can contain commas. */

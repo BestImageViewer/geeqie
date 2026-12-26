@@ -18,6 +18,7 @@
 #include "filedata.h"
 #include "options.h"
 #include "rcfile.h"
+#include "win32-compat.h"
 
 namespace
 {
@@ -90,6 +91,13 @@ TEST_F(DateTimeFormat, FractionsFollowSecondsAndAreOmittedForDateOnly)
 	g_autofree gchar *with_fraction = date_time_format(fields, "", "0123");
 	g_autofree gchar *expected = g_strconcat(locale, ".0123", nullptr);
 	EXPECT_STREQ(with_fraction, expected);
+}
+
+TEST_F(DateTimeFormat, ParsingReturnsTheFirstUnconsumedCharacter)
+{
+	const char text[] = "2024:02:29 02:30:45 suffix";
+	EXPECT_EQ(strptime(text, "%Y:%m:%d %H:%M:%S", &fields), text + 19);
+	EXPECT_EQ(strptime("invalid", "%Y:%m:%d", &fields), nullptr);
 }
 
 TEST_F(DateTimeFormat, FileDatesUseConfiguredFormat)

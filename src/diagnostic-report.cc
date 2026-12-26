@@ -2,7 +2,9 @@
 
 #include "diagnostic-report.h"
 
+#ifndef _WIN32
 #include <sys/utsname.h>
+#endif
 
 #include <cstring>
 #include <memory>
@@ -204,6 +206,7 @@ std::string diagnostic_report_create(const LayoutWindow *layout, bool include_ge
 	out << "GLib=" << glib_major_version << '.' << glib_minor_version << '.' << glib_micro_version << '\n'; // NOTRANSLATE: Library name.
 	out << "Pango=" << pango_version_string() << '\n'; // NOTRANSLATE: Library name.
 	out << "pointer_bits=" << sizeof(void *) * 8 << '\n'; // NOTRANSLATE: Diagnostic field.
+#ifndef _WIN32
 	struct utsname system{};
 	if (uname(&system) == 0)
 		{
@@ -214,13 +217,16 @@ std::string diagnostic_report_create(const LayoutWindow *layout, bool include_ge
 		const char *architectures[] = {"x86_64", "aarch64", "i686", "armv7l", "ppc64le", "riscv64", nullptr}; // NOTRANSLATE: Architecture allowlist.
 		out << "architecture=" << (g_strv_contains(architectures, system.machine) ? system.machine : "other") << '\n'; // NOTRANSLATE: Diagnostic field.
 		}
+#endif
 	g_autofree gchar *distribution = g_get_os_info(G_OS_INFO_KEY_ID);
 	g_autofree gchar *version = g_get_os_info(G_OS_INFO_KEY_VERSION_ID);
 	const char *distributions[] = {"ubuntu", "debian", "fedora", "arch", "alpine", "opensuse-leap", "opensuse-tumbleweed", "void", "gentoo", "nixos", "linuxmint", "rhel", "rocky", "almalinux", nullptr}; // NOTRANSLATE: Distribution allowlist.
 	out << "distribution=" << (distribution && g_strv_contains(distributions, distribution) ? distribution : "other") << '\n'; // NOTRANSLATE: Diagnostic field.
 	if (version && strspn(version, "0123456789.") == strlen(version)) // NOTRANSLATE: Version characters.
 		out << "distribution_version=" << version << '\n'; // NOTRANSLATE: Diagnostic field.
-#ifdef __linux__
+#ifdef _WIN32
+	out << "OS=Windows\n"; // NOTRANSLATE: Operating system.
+#elif defined(__linux__)
 	out << "OS=Linux\n"; // NOTRANSLATE: Operating system.
 #elif defined(__FreeBSD__)
 	out << "OS=FreeBSD\n"; // NOTRANSLATE: Operating system.

@@ -32,7 +32,9 @@
 
 #include <gio/gio.h>
 #include <glib-object.h>
+#ifndef _WIN32
 #include <pwd.h>
+#endif
 
 #include "main-defines.h"
 #include "main.h"
@@ -285,6 +287,11 @@ gchar *get_symbolic_link(const gchar *path_utf8)
 
 	g_autofree gchar *sl = path_from_utf8(path_utf8);
 
+#ifdef _WIN32
+	g_free(ret);
+	ret = g_file_read_link(sl, nullptr);
+	if (!ret) ret = g_strdup("");
+#else
 	struct stat st;
 	if (lstat(sl, &st) == 0 && S_ISLNK(st.st_mode))
 		{
@@ -298,13 +305,14 @@ gchar *get_symbolic_link(const gchar *path_utf8)
 			std::swap(ret, buf);
 			}
 		}
+#endif
 
 	return ret;
 }
 
 gint get_cpu_cores()
 {
-    return sysconf(_SC_NPROCESSORS_ONLN);
+	return g_get_num_processors();
 }
 
 /**

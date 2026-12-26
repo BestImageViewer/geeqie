@@ -466,7 +466,7 @@ TEST_F(EmptyFolderDelete, MergeDuplicateAllHandlesDotfilesAndDirectoryConflicts)
 	operation.conflict = [&conflicts](GFile *, GFile *)
 		{
 		conflicts++;
-		return FileTreeConflict{FileTreeConflictAction::DUPLICATE, {}, true};
+		return FileTreeConflict{FileTreeConflictAction::KEEP_BOTH, {}, true};
 		};
 	g_autoptr(GFile) source = g_file_new_for_path(folder);
 	g_autoptr(GFile) dest = g_file_new_for_path(destination);

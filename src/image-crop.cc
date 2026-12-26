@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
+#include <filesystem>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -46,10 +47,15 @@ bool is_source_file(const gchar *source, const gchar *destination)
 	g_autoptr(GFile) destination_file = g_file_new_for_path(destination);
 	if (g_file_equal(source_file, destination_file)) return true;
 
+#ifdef _WIN32
+	std::error_code error;
+	return std::filesystem::equivalent(std::filesystem::u8path(source), std::filesystem::u8path(destination), error);
+#else
 	struct stat source_stat;
 	struct stat destination_stat;
 	return g_stat(source, &source_stat) == 0 && g_stat(destination, &destination_stat) == 0 &&
 	       source_stat.st_dev == destination_stat.st_dev && source_stat.st_ino == destination_stat.st_ino;
+#endif
 }
 
 void crop_dialog_free(CropDialog *data)

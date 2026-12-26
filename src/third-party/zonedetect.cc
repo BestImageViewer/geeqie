@@ -29,12 +29,12 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
+#include <vector>
 #if defined(_MSC_VER) || defined(__MINGW32__)
 #include <windows.h>
 #elif defined(__APPLE__) || defined(__linux__) || defined(__unix__) || defined(_POSIX_VERSION)
 #include <cerrno>
-#include <memory>
-#include <vector>
 
 #include <fcntl.h>
 #include <sys/mman.h>
@@ -856,7 +856,7 @@ ZoneDetect *ZDOpenDatabase(const char *path)
             return nullptr;
         }
 
-        library->mapping = MapViewOfFile(library->fdMap, FILE_MAP_READ, 0, 0, 0);
+        library->mapping = static_cast<uint8_t *>(MapViewOfFile(library->fdMap, FILE_MAP_READ, 0, 0, 0));
         if (!library->mapping) {
             zdError(ZD_E_DB_MMAP_MSVIEW, (int)GetLastError());
             return nullptr;

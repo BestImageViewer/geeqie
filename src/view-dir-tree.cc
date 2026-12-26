@@ -36,6 +36,7 @@
 #include "ui-fileops.h"
 #include "ui-tree-edit.h"
 #include "view-dir.h"
+#include "win32-compat.h"
 
 namespace
 {

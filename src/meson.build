@@ -380,6 +380,10 @@ if conf_data.get('HAVE_WEBP', 0) == 1
     )
 endif
 
+if host_machine.system() == 'windows'
+    main_sources += files('signal-handler-win32.cc', 'win32-compat.h')
+endif
+
 code_sources += main_sources
 
 # The AppKit backends of window-fullscreen.cc and window-position.cc are
@@ -414,6 +418,7 @@ exiv2_dep,
 exr_dep,
 fits_dep,
 glib_dep,
+gio_dep,
 gio_unix_dep,
 imath_dep,
 lcms_dep,

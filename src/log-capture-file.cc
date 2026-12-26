@@ -26,7 +26,7 @@ void capture_error(GError **error, int code)
 } // namespace
 
 LogCaptureFile::LogCaptureFile()
-	: LogCaptureFile({g_mkstemp_full, ::write, ::close})
+	: LogCaptureFile({g_mkstemp_full, [](int fd, const void *data, std::size_t size) -> ssize_t { return ::write(fd, data, size); }, ::close})
 {}
 
 LogCaptureFile::LogCaptureFile(Io operations)
@@ -77,7 +77,11 @@ bool LogCaptureFile::start(const gchar *directory, const gchar *header, std::siz
 		return false;
 		}
 	g_autofree gchar *path = g_build_filename(directory, "geeqie-debug-XXXXXX.txt", nullptr);
+#ifdef _WIN32
+	fd = io.create(path, O_RDWR | O_BINARY | O_NOINHERIT, 0600);
+#else
 	fd = io.create(path, O_RDWR | O_CLOEXEC, 0600);
+#endif
 	if (fd < 0)
 		{
 		capture_error(error, errno);

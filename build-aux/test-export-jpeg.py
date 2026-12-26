@@ -25,11 +25,15 @@ class ExportJpeg(unittest.TestCase):
                          'mktemp', 'basename', 'rm', 'cat', 'sort'):
                 tool = shutil.which(name)
                 self.assertIsNotNone(tool)
-                (tools / name).symlink_to(tool)
+                if os.name == 'nt':
+                    # Launch in the original directory alongside the MSYS DLLs.
+                    (tools / name).write_bytes(f'#!/bin/sh\nexec "{Path(tool).as_posix()}" "$@"\n'.encode())
+                else:
+                    (tools / name).symlink_to(tool)
 
             def script(name, body):
                 path = tools / name
-                path.write_text('#!/bin/sh\n' + body)
+                path.write_bytes(('#!/bin/sh\n' + body).encode())
                 path.chmod(0o755)
 
             script('exiv2', 'exit 0\n')
@@ -68,7 +72,7 @@ esac
 
             def run(**settings):
                 log.write_text('')
-                return subprocess.run(['/bin/sh', PLUGIN, 'first.raw', 'second.raw'],
+                return subprocess.run([shutil.which('sh'), PLUGIN, 'first.raw', 'second.raw'],
                                       env=dict(environment, **settings),
                                       capture_output=True, text=True, check=False)
 

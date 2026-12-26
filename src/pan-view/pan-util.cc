@@ -24,6 +24,7 @@
 // IWYU pragma: no_include <features.h>
 
 #include "date-time.h"
+#include "win32-compat.h"
 
 
 /*

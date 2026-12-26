@@ -50,7 +50,7 @@
 /* error handler data */
 struct error_handler_data {
 	struct jpeg_error_mgr pub;
-	sigjmp_buf setjmp_buffer;
+	jmp_buf setjmp_buffer;
 	GError **error;
 };
 
@@ -160,7 +160,7 @@ fatal_error_handler (j_common_ptr cinfo)
                              buffer);
         }
 
-	siglongjmp (errmgr->setjmp_buffer, 1);
+	longjmp (errmgr->setjmp_buffer, 1);
 
         g_assert_not_reached ();
 }
@@ -304,7 +304,7 @@ gboolean ImageLoaderJpeg::write(const guchar *buf, gsize &chunk_size, gsize coun
 	jerr.error = error;
 
 
-	if (sigsetjmp(jerr.setjmp_buffer, 0))
+	if (setjmp(jerr.setjmp_buffer))
 		{
 		/* If we get here, the JPEG code has signaled an error.
 		 * We need to clean up the JPEG object, close the input file, and return.

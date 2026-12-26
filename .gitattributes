@@ -1,1 +1,4 @@
 *.c linguist-language=C
+*.sh text eol=lf
+data/plugins/*/geeqie-* text eol=lf
+packaging/windows-fstab text eol=lf

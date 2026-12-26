@@ -525,7 +525,7 @@ bool match_is_between(T val, T a, T b)
 
 double to_radians(gdouble deg)
 {
-	return deg * M_PI / 180.0;
+	return deg * G_PI / 180.0;
 }
 
 #define MATCH_TYPE_KEY "match_type"

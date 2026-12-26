@@ -33,6 +33,7 @@
 #include "options.h"
 #include "similar.h"
 #include "ui-fileops.h"
+#include "win32-compat.h"
 
 
 static gboolean cache_loader_phase2_process(gpointer data);

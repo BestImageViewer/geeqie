@@ -46,7 +46,8 @@ do
 			printf 'Symlink destination already exists: %s\n' "$destination" >&2
 			exit 1
 		fi
-		if ! ln -s "$sidecar" "$destination"
+		# MSYS defaults to copying the source when native links are unavailable.
+		if ! MSYS="${MSYS:+$MSYS }winsymlinks:nativestrict" ln -s "$sidecar" "$destination"
 		then
 			printf 'Cannot create symlink: %s -> %s\n' "$destination" "$sidecar" >&2
 			exit 1

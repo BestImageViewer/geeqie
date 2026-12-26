@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+none / cygdrive binary,posix=0,noacl,user 0 0
+none /tmp usertemp binary,posix=0 0 0

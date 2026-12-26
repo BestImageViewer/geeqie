@@ -28,6 +28,7 @@
 #include "layout-image.h"
 #include "layout.h"
 #include "main-defines.h"
+#include "main.h"
 #include "misc.h"
 #include "pixbuf-renderer.h"
 #include "print.h"
@@ -36,6 +37,26 @@
 
 namespace
 {
+
+gchar *default_shell_path()
+{
+#ifdef _WIN32
+	if (gq_prefix)
+		{
+		g_autofree gchar *shell = g_build_filename(gq_prefix, "runtime", "usr", "bin", GQ_DEFAULT_SHELL_PATH, nullptr);
+		if (g_file_test(shell, G_FILE_TEST_IS_REGULAR)) return g_steal_pointer(&shell);
+		}
+
+	// An uninstalled developer build can use the host MSYS2 shell.
+	constexpr char msys_shell[] = "C:/msys64/usr/bin/sh.exe";
+	if (g_file_test(msys_shell, G_FILE_TEST_IS_REGULAR)) return g_strdup(msys_shell);
+
+	g_autofree gchar *shell = g_find_program_in_path(GQ_DEFAULT_SHELL_PATH);
+	return shell ? g_steal_pointer(&shell) : g_strdup(msys_shell);
+#else
+	return g_strdup(GQ_DEFAULT_SHELL_PATH);
+#endif
+}
 
 constexpr gint DEFAULT_THUMB_WIDTH = 96;
 constexpr gint DEFAULT_THUMB_HEIGHT = 72;
@@ -307,7 +328,7 @@ void setup_default_options(ConfOptions *options)
 	set_default_image_overlay_template_string(options);
 	options->sidecar.ext = g_strdup("%raw;.jpg;.gqv;.xmp;.pp3;.arp;%unknown");
 
-	options->shell.path = g_strdup(GQ_DEFAULT_SHELL_PATH);
+	options->shell.path = default_shell_path();
 	options->shell.options = g_strdup(GQ_DEFAULT_SHELL_OPTIONS);
 
 	for (i = 0; i < FILEDATA_MARKS_SIZE; i++)

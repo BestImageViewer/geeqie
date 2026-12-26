@@ -4,6 +4,7 @@ Type=Application
 Name=Tethered photography
 
 Exec=geeqie-tethered-photography
+X-Geeqie-Windows-Requires=zenity;gphoto2;
 
 # Desktop files that are usable only in Geeqie should be marked like this:
 Categories=X-Geeqie;Graphics;

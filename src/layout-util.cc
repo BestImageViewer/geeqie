@@ -22,7 +22,9 @@
 #include "layout-util.h"
 
 #include <dirent.h>
+#ifndef _WIN32
 #include <sys/wait.h>
+#endif
 #include <unistd.h>
 
 #include <algorithm>
@@ -679,7 +681,11 @@ static void layout_menu_write_rotate_cb(GSimpleAction  *, GVariant *, gpointer)
 		g_autofree gchar *command = g_strdup_printf("%s/geeqie-rotate -r %d %s \"%s\"",
 		                                            gq_bindir, fd_n->user_orientation, keep_date_arg, fd_n->path);
 		int cmdstatus = runcmd(command);
+#ifdef _WIN32
+		gint run_result = cmdstatus;
+#else
 		gint run_result = WEXITSTATUS(cmdstatus);
+#endif
 		if (!run_result)
 			{
 			fd_n->user_orientation = 0;

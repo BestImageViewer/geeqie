@@ -5,6 +5,7 @@ Name=Apply the orientation to image content
 
 # call the helper script
 Exec=geeqie-rotate -g %f
+X-Geeqie-Windows-Requires=exiv2;exiftran;jpegtran;mogrify;
 
 # Desktop files that are usable only in Geeqie should be marked like this:
 Categories=X-Geeqie;Graphics;

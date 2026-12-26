@@ -13,7 +13,9 @@ import unittest
 
 
 PLUGIN = sys.argv.pop(1)
-CONVERTER = shutil.which('magick') or shutil.which('convert')
+CONVERTER = shutil.which('magick')
+if not CONVERTER and os.name != 'nt':
+    CONVERTER = shutil.which('convert')
 
 
 @unittest.skipUnless(CONVERTER, 'Requires ImageMagick')

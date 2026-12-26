@@ -98,8 +98,13 @@ void scan_task(GTask *task, gpointer, gpointer task_data, GCancellable *cancella
 					}
 				}
 			struct stat attributes{};
+#ifdef _WIN32
+			if (stat(path, &attributes) != 0) continue;
+			const bool link = g_file_test(path, G_FILE_TEST_IS_SYMLINK);
+#else
 			if (lstat(path, &attributes) != 0) continue;
 			const bool link = S_ISLNK(attributes.st_mode);
+#endif
 			if (link && stat(path, &attributes) != 0) continue;
 			g_autofree gchar *utf8 = path_to_utf8(path);
 			if (!utf8) continue;

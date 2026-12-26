@@ -33,7 +33,9 @@
 #include <string>
 
 #include <gdk/gdk.h>
+#ifndef _WIN32
 #include <langinfo.h>
+#endif
 
 #include "filedata.h"
 #include "geometry.h"
@@ -81,6 +83,15 @@ int date_get_first_day_of_week()
  */
 const gchar *date_get_abbreviated_day_name(int day)
 {
+#ifdef _WIN32
+	if (day < 1 || day > 7) return nullptr;
+	// January 1, 2023 was a Sunday.
+	static gchar names[7][64]{};
+	g_autoptr(GDateTime) date = g_date_time_new_local(2023, 1, day, 12, 0, 0);
+	g_autofree gchar *name = g_date_time_format(date, "%a");
+	g_strlcpy(names[day - 1], name, sizeof(names[0]));
+	return names[day - 1];
+#else
 	switch (day)
 		{
 		case 1: return nl_langinfo(ABDAY_1);
@@ -92,6 +103,7 @@ const gchar *date_get_abbreviated_day_name(int day)
 		case 7: return nl_langinfo(ABDAY_7);
 		default: return nullptr;
 		}
+#endif
 }
 
 constexpr gint PAN_CAL_POPUP_BORDER = 1;

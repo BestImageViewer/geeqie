@@ -20,7 +20,9 @@
 
 #include "debug.h"
 
+#ifndef _WIN32
 #include <sys/resource.h>
+#endif
 #include <unistd.h>
 
 #include <algorithm>
@@ -690,12 +692,16 @@ void log_print_file_data_dump(const gchar *file, gint line, const gchar *functio
  */
 void log_print_ru(const gchar *file, gint line, const gchar *function)
 {
+#ifdef _WIN32
+	log_printf("%s:%s:%d", file, function, line);
+#else
 	struct rusage r_usage;
 
 	getrusage(RUSAGE_SELF,&r_usage);
 
 	log_printf("%s:%s:%d kB:%ld", file, function, line, r_usage.ru_maxrss);
 	log_printf("%s:%s:%d secs:%ld", file, function, line, r_usage.ru_utime.tv_sec);
+#endif
 }
 
 #endif /* DEBUG */

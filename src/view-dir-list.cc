@@ -42,6 +42,7 @@
 #include "ui-tree-edit.h"
 #include "utilops.h"
 #include "view-dir.h"
+#include "win32-compat.h"
 
 struct ViewDirInfoList
 {

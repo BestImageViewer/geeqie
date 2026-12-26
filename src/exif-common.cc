@@ -51,6 +51,7 @@
 #include "misc.h"
 #include "third-party/zonedetect.h"
 #include "ui-fileops.h"
+#include "win32-compat.h"
 
 namespace
 {

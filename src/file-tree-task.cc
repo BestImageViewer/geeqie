@@ -84,7 +84,7 @@ void conflict_rename(GenericDialog *, gpointer data)
 void conflict_duplicate(GenericDialog *, gpointer data)
 {
 	auto *request = static_cast<ConflictRequest *>(data);
-	conflict_finish(request, {FileTreeConflictAction::DUPLICATE, {},
+	conflict_finish(request, {FileTreeConflictAction::KEEP_BOTH, {},
 	                         gtk_check_button_get_active(GTK_CHECK_BUTTON(request->apply_to_all)) != FALSE});
 }
 

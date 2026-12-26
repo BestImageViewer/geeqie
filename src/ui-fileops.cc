@@ -37,8 +37,12 @@
 #include <unordered_set>
 #include <vector>
 
+#include <gio/gio.h>
+#ifdef G_OS_UNIX
 #include <gio/gunixmounts.h>
+#endif
 #include <glib-object.h>
+#include <glib/gstdio.h>
 #include <gtk/gtk.h>
 
 #include <config.h>
@@ -50,6 +54,7 @@
 #include "md5-util.h"
 #include "ui-utildlg.h"
 #include "utilops.h"
+#include "win32-compat.h"
 
 /*
  *-----------------------------------------------------------------------------
@@ -275,7 +280,11 @@ gboolean lstat_utf8(const gchar *s, struct stat *st)
 
 	g_autofree gchar *sl = path_from_utf8(s);
 
+#ifdef _WIN32
+	return stat(sl, st) == 0;
+#else
 	return lstat(sl, st) == 0;
+#endif
 }
 
 gboolean isname(const gchar *s)
@@ -301,9 +310,13 @@ gboolean isdir(const gchar *s)
 
 gboolean islink(const gchar *s)
 {
+#ifdef _WIN32
+	return s && g_file_test(s, G_FILE_TEST_IS_SYMLINK);
+#else
 	struct stat st;
 
 	return (lstat_utf8(s, &st) && S_ISLNK(st.st_mode));
+#endif
 }
 
 gint64 filesize(const gchar *s)
@@ -364,7 +377,7 @@ gboolean mkdir_utf8(const gchar *s, gint mode)
 
 	g_autofree gchar *sl = path_from_utf8(s);
 
-	return mkdir(sl, mode) == 0;
+	return g_mkdir(sl, mode) == 0;
 }
 
 gboolean rmdir_utf8(const gchar *s)
@@ -392,9 +405,11 @@ gboolean copy_file_attributes(const gchar *s, const gchar *t, gint perms, gint m
 
 	if (perms)
 		{
+#ifndef _WIN32
 		/* Ignores chown errors, while still doing chown
 		   (so root still can copy files preserving ownership) */
 		[[maybe_unused]] int err = chown(tl, st.st_uid, st.st_gid);
+#endif
 
 		if (chmod(tl, st.st_mode) < 0)
 			{
@@ -414,6 +429,7 @@ gboolean copy_file_attributes(const gchar *s, const gchar *t, gint perms, gint m
 	return ret;
 }
 
+#ifndef _WIN32
 /* paths are in filesystem encoding */
 static gboolean hard_linked(const gchar *a, const gchar *b)
 {
@@ -482,10 +498,16 @@ static gboolean transfer_symbolic_link(const gchar *source, const gchar *destina
 
 	return !move || unlink(source) == 0;
 }
+#endif
 
 gboolean copy_file(const gchar *s, const gchar *t)
 {
 	if (!s || !t) return FALSE;
+#ifdef _WIN32
+	g_autoptr(GFile) source = g_file_new_for_path(s);
+	g_autoptr(GFile) destination = g_file_new_for_path(t);
+	return g_file_copy(source, destination, static_cast<GFileCopyFlags>(G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS), nullptr, nullptr, nullptr, nullptr);
+#else
 	gchar buf[16384];
 	size_t b;
 	gint fd = -1;
@@ -547,12 +569,18 @@ gboolean copy_file(const gchar *s, const gchar *t)
 		}
 
 	return copy_file_attributes(s, t, TRUE, TRUE);
+#endif
 }
 
 gboolean move_file(const gchar *s, const gchar *t)
 {
 	if (!s || !t) return FALSE;
 
+#ifdef _WIN32
+	g_autoptr(GFile) source = g_file_new_for_path(s);
+	g_autoptr(GFile) destination = g_file_new_for_path(t);
+	return g_file_move(source, destination, static_cast<GFileCopyFlags>(G_FILE_COPY_OVERWRITE | G_FILE_COPY_NOFOLLOW_SYMLINKS), nullptr, nullptr, nullptr, nullptr);
+#else
 	g_autofree gchar *sl = path_from_utf8(s);
 	g_autofree gchar *tl = path_from_utf8(t);
 	struct stat source_stat;
@@ -573,6 +601,7 @@ gboolean move_file(const gchar *s, const gchar *t)
 		}
 
 	return TRUE;
+#endif
 }
 
 gboolean rename_file(const gchar *s, const gchar *t)
@@ -788,37 +817,13 @@ gboolean recursive_mkdir_if_not_exists(const gchar *path, mode_t mode)
 {
 	if (!path) return FALSE;
 
-	if (!isdir(path))
+	g_autofree gchar *local_path = path_from_utf8(path);
+	if (!local_path) return FALSE;
+
+	if (g_mkdir_with_parents(local_path, mode) != 0)
 		{
-		g_autofree gchar *npath = g_strdup(path);
-		gchar *p = npath;
-
-		while (p[0] != '\0')
-			{
-			p++;
-			if (p[0] == G_DIR_SEPARATOR || p[0] == '\0')
-				{
-				gboolean end = TRUE;
-
-				if (p[0] != '\0')
-					{
-					p[0] = '\0';
-					end = FALSE;
-					}
-
-				if (!isdir(npath))
-					{
-					DEBUG_LOG(DebugCategory::FILES, 3, "creating sub dir:%s", npath); // NOTRANSLATE: Diagnostic message.
-					if (!mkdir_utf8(npath, mode))
-						{
-						log_printf("create dir failed: %s\n", npath);
-						return FALSE;
-						}
-					}
-
-				if (!end) p[0] = G_DIR_SEPARATOR;
-				}
-			}
+		log_printf("create dir failed: %s (%s)\n", path, g_strerror(errno));
+		return FALSE;
 		}
 
 	return TRUE;
@@ -1024,6 +1029,7 @@ gboolean tree_progress(GFile *file, FileTreeOperation *operation, GError **error
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
 G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 #endif
+#ifdef G_OS_UNIX
 gboolean tree_mount_check(GFile *file, GFileInfo *info, guint32 root_device, GError **error)
 {
 	if (g_file_info_get_file_type(info) == G_FILE_TYPE_SYMBOLIC_LINK) return TRUE;
@@ -1048,6 +1054,15 @@ gboolean tree_mount_check(GFile *file, GFileInfo *info, guint32 root_device, GEr
 	g_set_error(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, _("Refusing to cross or remove a mount point:\n%s"), display);
 	return FALSE;
 }
+#else
+gboolean tree_mount_check(GFile *, GFileInfo *, guint32, GError **error)
+{
+	// Do not traverse junctions or volume mount points without native boundary checks.
+	g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED,
+	                    _("Recursive file operations are not supported on this platform yet."));
+	return FALSE;
+}
+#endif
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
 G_GNUC_END_IGNORE_DEPRECATIONS
 #endif
@@ -1420,7 +1435,7 @@ gboolean file_tree_merge(GFile *source, GFile *dest, gboolean move, gboolean &so
 				merge_directory = true;
 				break;
 				}
-			const auto choice = duplicate_current ? FileTreeConflict{FileTreeConflictAction::DUPLICATE, {}} :
+			const auto choice = duplicate_current ? FileTreeConflict{FileTreeConflictAction::KEEP_BOTH, {}} :
 			                    repeated_choice.apply_to_all ? repeated_choice :
 			                    (operation && operation->conflict ? operation->conflict(file, destination) : FileTreeConflict{});
 			if (choice.action == FileTreeConflictAction::MERGE && folders)
@@ -1429,7 +1444,7 @@ gboolean file_tree_merge(GFile *source, GFile *dest, gboolean move, gboolean &so
 				if (choice.apply_to_all) merge_all_folders = true;
 				break;
 				}
-			if (choice.apply_to_all && (choice.action == FileTreeConflictAction::SKIP || choice.action == FileTreeConflictAction::DUPLICATE)) repeated_choice = choice;
+			if (choice.apply_to_all && (choice.action == FileTreeConflictAction::SKIP || choice.action == FileTreeConflictAction::KEEP_BOTH)) repeated_choice = choice;
 			if (choice.action == FileTreeConflictAction::CANCEL)
 				{
 				g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_CANCELLED, _("Folder merge canceled."));
@@ -1440,7 +1455,7 @@ gboolean file_tree_merge(GFile *source, GFile *dest, gboolean move, gboolean &so
 				skip = true;
 				break;
 				}
-			if (choice.action == FileTreeConflictAction::DUPLICATE)
+			if (choice.action == FileTreeConflictAction::KEEP_BOTH)
 				{
 				duplicate_current = true;
 				// Keep each item's own name and extension when automatically renaming.
@@ -1664,20 +1679,26 @@ gboolean secure_save(const gchar *file_name, const gchar *contents, gsize length
 	const mode_t saved_mask = umask(mask);
 
 	guint permissions = 0;
+#ifndef _WIN32
 	guint32 gid = 0;
 	guint32 uid = 0;
+#endif
 	struct stat st;
 	if (stat(file_name, &st) == 0)
 		{
 		permissions = st.st_mode & 0777;
+#ifndef _WIN32
 		gid = st.st_gid;
 		uid = st.st_uid;
+#endif
 		}
 	else
 		{
 		permissions = 0600;
+#ifndef _WIN32
 		gid = getgid();
 		uid = getuid();
+#endif
 		}
 
 	constexpr auto flags = static_cast<GFileSetContentsFlags>(G_FILE_SET_CONTENTS_CONSISTENT | G_FILE_SET_CONTENTS_DURABLE);
@@ -1706,10 +1727,12 @@ gboolean secure_save(const gchar *file_name, const gchar *contents, gsize length
 		}
 	else
 		{
+#ifndef _WIN32
 		if (chown(file_name, uid, gid) == -1)
 			{
 			log_printf("secure_save: chown failed");
 			}
+#endif
 
 		if (chmod(file_name, permissions) == -1)
 			{

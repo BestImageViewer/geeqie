@@ -33,8 +33,10 @@
 #include <string>
 
 #include <glib-object.h>
+#ifndef _WIN32
 #include <grp.h>
 #include <pwd.h>
+#endif
 
 #include <config.h>
 
@@ -159,9 +161,11 @@ inline gboolean is_keywords_separator(gchar c)
 gchar *mode_number(mode_t m)
 {
 	gint mb = 0;
+#ifndef _WIN32
 	if (m & S_ISUID) mb |= 4;
 	if (m & S_ISGID) mb |= 2;
 	if (m & S_ISVTX) mb |= 1;
+#endif
 
 	gint mu = 0;
 	if (m & S_IRUSR) mu |= 4;
@@ -195,22 +199,32 @@ gchar *mode_number(mode_t m)
 
 gchar *get_file_owner(const gchar *path_utf8)
 {
+#ifdef _WIN32
+	(void)path_utf8;
+	return nullptr;
+#else
 	struct stat st;
 	if (!stat_utf8(path_utf8, &st)) return nullptr;
 
 	struct passwd *user = getpwuid(st.st_uid);
 
 	return user ? g_strdup(user->pw_name) : g_strdup_printf("%u", st.st_uid);
+#endif
 }
 
 gchar *get_file_group(const gchar *path_utf8)
 {
+#ifdef _WIN32
+	(void)path_utf8;
+	return nullptr;
+#else
 	struct stat st;
 	if (!stat_utf8(path_utf8, &st)) return nullptr;
 
 	struct group *group = getgrgid(st.st_gid);
 
 	return group ? g_strdup(group->gr_name) : g_strdup_printf("%u", st.st_gid);
+#endif
 }
 
 gchar *metadata_file_info(const FileData *fd, const gchar *key)

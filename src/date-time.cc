@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "options.h"
+#include "win32-compat.h"
 
 namespace
 {

@@ -5,6 +5,7 @@ Name=Symlink grouped files
 
 # call the helper script
 Exec=geeqie-symlink %f
+X-Geeqie-Windows-Requires=ln;mktemp;rm;
 
 # Desktop files that are usable only in Geeqie should be marked like this:
 Categories=X-Geeqie;Graphics;

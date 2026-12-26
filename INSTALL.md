@@ -365,6 +365,12 @@ Uninstalling leaves your personal configuration, history, and collections intact
 
 ## Windows
 
+Experimental native Windows development uses the same source repository as
+Unix builds. See [Windows port development](doc/windows-port.md) for the MSYS2
+MinGW64 build instructions, shared development workflow, and current limitations.
+
+### Windows Subsystem for Linux
+
 Geeqie can be run on Windows 11 (and possibly Windows 10) via Windows Subsystem for Linux (WSL2).
 
 If the Ubuntu distribution is loaded by WSL, Geeqie can be run as an Ubuntu package or as an extracted AppImage. Geeqie can also be compiled from sources.

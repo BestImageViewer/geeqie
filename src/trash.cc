@@ -46,6 +46,7 @@
 #include "ui-fileops.h"
 #include "ui-utildlg.h"
 #include "utilops.h"
+#include "win32-compat.h"
 #include "window.h"
 
 /*
@@ -116,7 +117,11 @@ static gboolean file_util_safe_read_dir(const gchar *path, gboolean has_trashinf
 			complete = FALSE;
 			continue;
 			}
+#ifdef _WIN32
+		if (!has_trashinfo && !S_ISREG(stat_buf.st_mode) && !islink(entry_path)) continue;
+#else
 		if (!has_trashinfo && !S_ISREG(stat_buf.st_mode) && !S_ISLNK(stat_buf.st_mode)) continue;
+#endif
 		g_autoptr(GFile) file = g_file_new_for_path(entry_fs);
 		FileTreeStats stats;
 		// An unreadable tree must not be partially purged to enforce the size limit.
@@ -130,7 +135,7 @@ static gboolean file_util_safe_read_dir(const gchar *path, gboolean has_trashinf
 			g_autofree gchar *info_dir = file_util_safe_subdir("info", settings);
 			g_autofree gchar *info_name = g_strconcat(filename_from_path(entry_path), ".trashinfo", nullptr);
 			g_autofree gchar *info_path = g_build_filename(info_dir, info_name, nullptr);
-			GStatBuf info_stat;
+			struct stat info_stat;
 			if (stat_utf8(info_path, &info_stat)) stat_buf.st_mtime = info_stat.st_mtime;
 			}
 		entries.push_back({entry_path, stats.bytes, stat_buf.st_mtime, has_trashinfo});
@@ -240,7 +245,7 @@ static void file_util_trash_clear_full(const TrashSettings &settings, FileTreeOp
 		g_autofree gchar *entry_name = g_strndup(name, strlen(name) - strlen(".trashinfo"));
 		g_autofree gchar *files_dir = file_util_safe_subdir("files", settings);
 		g_autofree gchar *entry = g_build_filename(files_dir, entry_name, nullptr);
-		GStatBuf stat_buf;
+		struct stat stat_buf;
 		if (!lstat_utf8(entry, &stat_buf) && errno == ENOENT && isfile(path)) unlink_file(path);
 		}
 }
@@ -283,7 +288,7 @@ static gchar *file_util_safe_dest(const gchar *path, const TrashSettings &settin
 		g_autofree gchar *dest = g_build_filename(files_dir, name, nullptr);
 		g_autofree gchar *info_name = g_strconcat(name, ".trashinfo", nullptr);
 		g_autofree gchar *info = g_build_filename(info_dir, info_name, nullptr);
-		GStatBuf stat_buf;
+		struct stat stat_buf;
 		if (!lstat_utf8(dest, &stat_buf) && !lstat_utf8(info, &stat_buf)) return g_steal_pointer(&dest);
 		}
 }
@@ -346,7 +351,7 @@ static gboolean file_util_safe_trash_restore_to(const gchar *path, const gchar *
 		warning_dialog(_("Restore failed"), lock_error->message, GQ_ICON_DIALOG_WARNING, parent);
 		return FALSE;
 		}
-	GStatBuf stat_buf;
+	struct stat stat_buf;
 	if (lstat_utf8(dest_path, &stat_buf))
 		{
 		g_autofree gchar *message = g_strdup_printf(_("The destination already contains an item named:\n%s"), dest_path);
@@ -530,7 +535,7 @@ gboolean file_util_safe_unlink_full(const gchar *path, const TrashSettings &sett
 	g_autofree gchar *dest_fs = path_from_utf8(dest);
 	g_autoptr(GFile) destination = g_file_new_for_path(dest_fs);
 	const gboolean success = file_tree_move(source, destination, error, operation);
-	GStatBuf stat_buf;
+	struct stat stat_buf;
 	if (!success && !lstat_utf8(dest, &stat_buf) && errno == ENOENT) file_util_safe_remove_info(dest, settings);
 
 	return success;

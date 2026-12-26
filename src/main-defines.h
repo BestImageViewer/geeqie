@@ -47,7 +47,11 @@
 
 #define GQ_COLLECTION_EXT ".gqv"
 
+#ifdef _WIN32
+#define GQ_DEFAULT_SHELL_PATH "sh.exe"
+#else
 #define GQ_DEFAULT_SHELL_PATH "/bin/sh"
+#endif
 #define GQ_DEFAULT_SHELL_OPTIONS "-c"
 
 #define DEFAULT_MINIMAL_WINDOW_SIZE 100
