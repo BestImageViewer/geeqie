@@ -130,6 +130,7 @@ void advanced_exif_row_init(AdvancedExifRow *)
 {
 }
 
+#if HAVE_EXIV2
 // Bound Pango layout work when recycled cells contain large metadata values.
 gchar *advanced_exif_preview(const gchar *value)
 {
@@ -164,6 +165,7 @@ AdvancedExifRow *advanced_exif_row_new(const gchar *tag, const gchar *name, cons
 
 	return row;
 }
+#endif
 
 } // namespace
 
@@ -197,15 +199,11 @@ static gchar *advanced_exif_sidecar_path(FileData *fd, const gchar *suffix)
 
 static void advanced_exif_update(ExifWin *ew)
 {
-	ExifData *exif;
-
-	ExifData *exif_original;
-	ExifItem *item;
-
 	const gchar *path = advanced_exif_source_path(ew);
 	gtk_label_set_text(GTK_LABEL(ew->label_file_name), path ? path : "");
+
 	FileDataRef source = path ? FileData::new_simple(path) : FileDataRef(nullptr);
-	exif = exif_read_fd(source);
+	ExifData *exif = exif_read_fd(source);
 
 	gtk_widget_set_sensitive(ew->scrolled, !!exif);
 
@@ -215,11 +213,12 @@ static void advanced_exif_update(ExifWin *ew)
 		return;
 		}
 
-	exif_original = exif_get_original(exif);
+#if HAVE_EXIV2
+	ExifData *exif_original = exif_get_original(exif);
 
 	g_autoptr(GPtrArray) rows = g_ptr_array_new_with_free_func(g_object_unref);
 
-	item = exif_get_first_item(exif_original);
+	ExifItem *item = exif_get_first_item(exif_original);
 	while (item)
 		{
 		g_autofree gchar *tag = g_strdup_printf("0x%04x", exif_item_get_tag_id(item));
@@ -242,8 +241,8 @@ static void advanced_exif_update(ExifWin *ew)
 		item = exif_get_next_item(exif_original);
 		}
 	g_list_store_splice(ew->store, 0, g_list_model_get_n_items(G_LIST_MODEL(ew->store)), rows->pdata, rows->len);
+#endif
 	exif_free_fd(source, exif);
-
 }
 
 static GdkContentProvider *advanced_exif_dnd_prepare(GtkDragSource *source, gdouble, gdouble, gpointer data)

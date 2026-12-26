@@ -27,6 +27,7 @@
 #include <exception>
 #include <map>
 #include <memory>
+#include <numeric>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -42,6 +43,7 @@
 #include "debug.h"
 #include "filedata.h"
 #include "filefilter.h"
+#include "jpeg-parser.h"
 #include "metadata.h"
 #include "misc.h"
 #include "options.h"
@@ -1220,6 +1222,72 @@ guchar *exif_get_preview(const ExifData *exif, gsize &data_len, gint requested_w
 void exif_free_preview(const guchar *buf)
 {
 	delete[] static_cast<const Exiv2::byte*>(buf);
+}
+
+/* embedded icc in jpeg */
+
+bool exif_jpeg_parse_color(ExifData *exif, const guchar *data, guint size)
+{
+	std::vector<JpegSegment> chunks;
+	chunks.reserve(255);
+
+	/* For jpeg/jfif, ICC color profile data can be in more than one segment.
+	   the data is in APP2 data segments that start with "ICC_PROFILE\x00\xNN\xTT"
+	   NN = segment number for data
+	   TT = total number of ICC segments (TT in each ICC segment should match)
+	 */
+	constexpr std::string_view magic{ "ICC_PROFILE\x00", 12 };
+	constexpr guint magic_len = magic.size();
+	JpegSegment seg;
+	guint offset = 0;
+	while (jpeg_segment_find(data + offset, size - offset,
+	                         JPEG_MARKER_APP2, magic, seg))
+		{
+		// The segment finder returns offsets relative to its input buffer.
+		seg.offset += offset;
+		offset = seg.offset + seg.length;
+		if (seg.length < magic_len + 2) return false;
+
+		const guchar chunk_num = data[seg.offset + magic_len];
+		const guchar chunk_tot = data[seg.offset + magic_len + 1];
+
+		if (chunk_num == 0 || chunk_tot == 0) return false;
+
+		if (chunks.empty())
+			{
+			chunks.resize(chunk_tot);
+			}
+
+		if (chunk_tot != chunks.size() ||
+		    chunk_num > chunks.size() ||
+		    chunks[chunk_num - 1].offset != 0) return false;
+
+		chunks[chunk_num - 1] = { seg.offset + (magic_len + 2), seg.length - (magic_len + 2) };
+		}
+
+	if (chunks.empty()) return false;
+
+	const guint cp_length = std::accumulate(chunks.cbegin(), chunks.cend(), 0,
+	                                        [](guint len, const JpegSegment &chunk){ return len + chunk.length; });
+	g_autofree auto *cp_data = static_cast<guchar *>(g_malloc(cp_length));
+
+	guint cp_offset = 0;
+	for (const JpegSegment &chunk : chunks)
+		{
+		if (chunk.offset == 0)
+			{
+			/* error, we never saw this chunk */
+			return false;
+			}
+
+		memcpy(cp_data + cp_offset, data + chunk.offset, chunk.length);
+		cp_offset += chunk.length;
+		}
+
+	DEBUG_LOG(DebugCategory::RENDER, 2, "Found embedded icc profile in jpeg"); // NOTRANSLATE: Diagnostic message.
+	exif_add_jpeg_color_profile(exif, g_steal_pointer(&cp_data), cp_length);
+
+	return true;
 }
 
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */

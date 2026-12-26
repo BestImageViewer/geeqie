@@ -712,7 +712,9 @@ void startup_common(GtkApplication *, gpointer)
 	textdomain(PACKAGE);
 #endif
 
+#if HAVE_EXIV2
 	exif_init();
+#endif
 
 #if HAVE_LUA
 	lua_init();

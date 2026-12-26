@@ -11,9 +11,7 @@
 #include <config.h>
 #include <glib/gstdio.h>
 #include <gtk/gtk.h>
-#if HAVE_EXIV2
 #include <exiv2/exiv2.hpp>
-#endif
 
 #include "exif.h"
 #include "filedata.h"
@@ -21,7 +19,6 @@
 #include "metadata.h"
 #include "options.h"
 
-#if HAVE_EXIV2
 namespace
 {
 
@@ -316,4 +313,3 @@ TEST_P(GroupedMetadataSidecars, ColorLabelsFollowTheGroupedMetadataPreference)
 INSTANTIATE_TEST_SUITE_P(GroupLeaders, GroupedMetadataSidecars, testing::Bool());
 
 } // namespace
-#endif
