@@ -479,7 +479,11 @@ gboolean metadata_write_perform(FileData *fd)
 	exif = exif_read_fd(fd);
 	if (!exif) return FALSE;
 
+#if HAVE_EXIV2
 	success = (fd->change->dest) ? exif_write_sidecar(exif, fd->change->dest) : exif_write(exif); /* write modified metadata */
+#else
+	success = FALSE;
+#endif
 	exif_free_fd(fd, exif);
 
 	if (fd->change->dest)
@@ -531,10 +535,12 @@ gboolean metadata_write_list(FileData *fd, const gchar *key, const GList *values
 
 	metadata_cache_remove(fd, key);
 
+#if HAVE_EXIV2
 	if (fd->exif)
 		{
 		exif_update_metadata(fd->exif, key, values);
 		}
+#endif
 	metadata_write_queue_add(fd);
 	file_data_increment_version(fd);
 	file_data_send_notification(fd, NOTIFY_METADATA);
@@ -776,7 +782,6 @@ static GList *remove_duplicate_strings_from_list(GList *list)
 
 GList *metadata_read_list(FileData *fd, const gchar *key, MetadataFormat format)
 {
-	ExifData *exif;
 	GList *list = nullptr;
 	const GList *cache_values;
 	if (!fd) return nullptr;
@@ -836,9 +841,11 @@ GList *metadata_read_list(FileData *fd, const gchar *key, MetadataFormat format)
 		}
 #endif
 
-	exif = exif_read_fd(fd); /* this is cached, thus inexpensive */
+	ExifData *exif = exif_read_fd(fd); /* this is cached, thus inexpensive */
 	if (!exif) return nullptr;
+#if HAVE_EXIV2
 	list = exif_get_metadata(exif, key, format);
+#endif
 	exif_free_fd(fd, exif);
 
 	if (format == METADATA_PLAIN && strcmp(key, KEYWORD_KEY) == 0)
