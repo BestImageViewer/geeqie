@@ -158,6 +158,7 @@ struct ExifData
 
 	virtual Exiv2::XmpData &xmpData() = 0;
 
+	/* jpeg embedded icc support */
 	virtual void add_jpeg_color_profile(unsigned char *cp_data, guint cp_length) = 0;
 
 	virtual guchar *get_jpeg_color_profile(guint *data_len) = 0;
@@ -1125,11 +1126,6 @@ gchar *exif_read_xmp_text(const gchar *path, const gchar *key)
 		}
 }
 
-void exif_add_jpeg_color_profile(ExifData *exif, unsigned char *cp_data, guint cp_length)
-{
-	exif->add_jpeg_color_profile(cp_data, cp_length);
-}
-
 guchar *exif_get_color_profile(ExifData *exif, guint *data_len)
 {
 	guchar *ret = exif->get_jpeg_color_profile(data_len);
@@ -1280,7 +1276,7 @@ bool exif_jpeg_parse_color(ExifData *exif, const std::vector<guchar> &data)
 		}
 
 	DEBUG_LOG(DebugCategory::RENDER, 2, "Found embedded icc profile in jpeg"); // NOTRANSLATE: Diagnostic message.
-	exif_add_jpeg_color_profile(exif, g_steal_pointer(&cp_data), cp_length);
+	exif->add_jpeg_color_profile(g_steal_pointer(&cp_data), cp_length);
 
 	return true;
 }

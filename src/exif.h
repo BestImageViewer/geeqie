@@ -123,9 +123,6 @@ gchar *exif_read_xmp_text(const gchar *path, const gchar *key);
 
 guchar *exif_get_color_profile(ExifData *exif, guint *data_len);
 
-/* jpeg embedded icc support */
-void exif_add_jpeg_color_profile(ExifData *exif, guchar *cp_data, guint cp_length);
-
 /* support for so called "jpeg comment" */
 gchar* exif_get_image_comment(FileData* fd);
 void exif_set_image_comment(FileData* fd, const gchar* comment);
