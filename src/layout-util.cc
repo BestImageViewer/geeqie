@@ -2560,7 +2560,7 @@ static void layout_menu_up_cb(GSimpleAction *, GVariant *, gpointer)
 	auto lw = get_current_layout();
 	ViewDir *vd = lw->vd;
 
-	if (!vd->dir_fd || strcmp(vd->dir_fd->path, G_DIR_SEPARATOR_S) == 0) return;
+	if (!vd->dir_fd || path_is_root(vd->dir_fd->path)) return;
 
 	if (!vd->select_func) return;
 

@@ -97,6 +97,7 @@ GList *string_list_copy(const GList *list);
 gchar *unique_filename(const gchar *path, const gchar *ext, const gchar *divider, gboolean pad);
 
 const gchar *filename_from_path(const gchar *path);
+bool path_is_root(const gchar *path);
 gchar *remove_trailing_slash(const gchar *path);
 gchar *remove_level_from_path(const gchar *path);
 

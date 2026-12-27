@@ -354,11 +354,11 @@ void FileData::set_path(const gchar *new_path)
 	original_path = g_strdup(new_path);
 	g_hash_table_insert(context->file_data_pool, original_path, this);
 
-	if (strcmp(new_path, G_DIR_SEPARATOR_S) == 0)
+	if (path_is_root(new_path))
 		{
 		path = g_strdup(new_path);
 		name = path;
-		extension = name + 1;
+		extension = name + strlen(name);
 		file_data_set_collate_keys(this);
 		return;
 		}

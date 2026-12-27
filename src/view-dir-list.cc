@@ -164,7 +164,7 @@ static gboolean vdlist_populate(ViewDir *vd, gboolean clear)
 
 	/* add . and .. */
 
-	if (options->file_filter.show_parent_directory && strcmp(vd->dir_fd->path, G_DIR_SEPARATOR_S) != 0)
+	if (options->file_filter.show_parent_directory && !path_is_root(vd->dir_fd->path))
 		{
 		g_autofree gchar *filepath = g_build_filename(vd->dir_fd->path, "..", NULL);
 		fd = file_data_new_dir(filepath);

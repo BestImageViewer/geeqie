@@ -640,7 +640,7 @@ static void vd_pop_menu_up_cb(GSimpleAction *, GVariant *, gpointer data)
 {
 	auto vd = static_cast<ViewDir *>(data);
 
-	if (!vd->dir_fd || strcmp(vd->dir_fd->path, G_DIR_SEPARATOR_S) == 0) return;
+	if (!vd->dir_fd || path_is_root(vd->dir_fd->path)) return;
 
 	if (vd->select_func)
 		{
@@ -984,7 +984,7 @@ void vd_pop_menu(ViewDir *vd, FileData *fd, GtkWidget *parent, gdouble x, gdoubl
 
 
 	GAction *action = g_action_map_lookup_action(G_ACTION_MAP(vd->layout->window), "dir-win-up");
-	g_simple_action_set_enabled(G_SIMPLE_ACTION(action), (vd->dir_fd && strcmp(vd->dir_fd->path, G_DIR_SEPARATOR_S) != 0));
+	g_simple_action_set_enabled(G_SIMPLE_ACTION(action), vd->dir_fd && !path_is_root(vd->dir_fd->path));
 
 	action = g_action_map_lookup_action(G_ACTION_MAP(vd->layout->window), "dir-win-slideshow");
 	g_simple_action_set_enabled(G_SIMPLE_ACTION(action), fd != nullptr);

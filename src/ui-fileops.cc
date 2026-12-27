@@ -701,12 +701,30 @@ const gchar *filename_from_path(const gchar *path)
 	return path;
 }
 
+// Keep the drive prefix outside the part processed as a rooted path.
+static size_t drive_prefix_length(const gchar *path)
+{
+#ifdef G_OS_WIN32
+	if (g_ascii_isalpha(path[0]) && path[1] == ':' && G_IS_DIR_SEPARATOR(path[2])) return 2;
+#else
+	(void)path;
+#endif
+	return 0;
+}
+
+bool path_is_root(const gchar *path)
+{
+	const gchar *root = path + drive_prefix_length(path);
+	return G_IS_DIR_SEPARATOR(root[0]) && root[1] == '\0';
+}
+
 gchar *remove_trailing_slash(const gchar *path)
 {
 	if (!path) return nullptr;
 
 	size_t l = strlen(path);
-	while (l > 1 && path[l - 1] == G_DIR_SEPARATOR) l--;
+	const size_t minimum = drive_prefix_length(path) + 1;
+	while (l > minimum && G_IS_DIR_SEPARATOR(path[l - 1])) l--;
 
 	return g_strndup(path, l);
 }
@@ -715,12 +733,11 @@ gchar *remove_level_from_path(const gchar *path)
 {
 	if (!path) return g_strdup("");
 
-	const gchar *base = strrchr(path, G_DIR_SEPARATOR);
-	if (!base) return g_strdup("");
-
-	/* Take account of a file being in the root ( / ) folder - ensure the returned value
-	 * is at least one character long */
-	return g_strndup(path, (path == base) ? 1 : (strlen(path) - strlen(base)));
+	size_t length = strlen(path);
+	while (length && !G_IS_DIR_SEPARATOR(path[length - 1])) length--;
+	if (!length) return g_strdup("");
+	if (length > drive_prefix_length(path) + 1) length--;
+	return g_strndup(path, length);
 }
 
 gboolean file_extension_match(const gchar *path, const gchar *ext)
@@ -758,6 +775,10 @@ void parse_out_relatives(gchar *path)
 
 	if (!path) return;
 
+#ifdef G_OS_WIN32
+	g_strdelimit(path, "/", G_DIR_SEPARATOR);
+	path += drive_prefix_length(path);
+#endif
 	s = t = 0;
 
 	while (path[s] != '\0')

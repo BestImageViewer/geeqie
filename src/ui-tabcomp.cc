@@ -758,9 +758,8 @@ static gboolean tab_completion_do(TabCompData *td)
 		return home_exp;
 		}
 
-	ptr = const_cast<gchar *>(filename_from_path(entry_dir));
-	if (ptr > entry_dir) ptr--;
-	ptr[0] = '\0';
+	g_autofree gchar *full_path = entry_dir;
+	entry_dir = remove_level_from_path(full_path);
 
 	if (entry_dir[0] == '\0')
 		{

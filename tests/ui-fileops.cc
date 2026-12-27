@@ -18,6 +18,25 @@
 namespace
 {
 
+#ifdef G_OS_WIN32
+TEST(PathNavigation, PreservesDriveRoot)
+{
+	g_autofree gchar *parent = remove_level_from_path("C:\\msys64");
+	EXPECT_STREQ("C:\\", parent);
+	EXPECT_TRUE(path_is_root(parent));
+	EXPECT_FALSE(path_is_root("C:"));
+	g_autofree gchar *root = remove_trailing_slash("C:\\");
+	EXPECT_STREQ("C:\\", root);
+
+	for (const gchar *input : {"C:\\", "C:\\msys64\\..", "C:\\..", "C:/msys64/../"})
+		{
+		g_autofree gchar *path = g_strdup(input);
+		parse_out_relatives(path);
+		EXPECT_STREQ("C:\\", path);
+		}
+}
+#endif
+
 TEST(FileExtensionMatch, MatchesAsciiExtensionsInUtf8Filenames)
 {
 	EXPECT_TRUE(file_extension_match("/photos/été_日本.JPG", ".jpg"));
