@@ -45,7 +45,7 @@
        NNN.: the data in this segment
  */
 
-gboolean is_jpeg_container(const guchar *data, guint size);
+bool is_jpeg_container(const std::vector<guchar> &data);
 
 struct JpegSegment
 {

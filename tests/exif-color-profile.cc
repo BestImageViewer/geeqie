@@ -63,7 +63,7 @@ protected:
 	void expect_profile(const std::vector<guchar> &expected)
 	{
 		jpeg.insert(jpeg.end(), {0xff, 0xd9});
-		ASSERT_TRUE(exif_jpeg_parse_color(metadata.get(), jpeg.data(), jpeg.size()));
+		ASSERT_TRUE(exif_jpeg_parse_color(metadata.get(), jpeg));
 		guint length = 0;
 		g_autofree guchar *profile = exif_get_color_profile(metadata.get(), &length);
 		ASSERT_NE(profile, nullptr);
@@ -74,7 +74,7 @@ protected:
 	void expect_rejected()
 	{
 		jpeg.insert(jpeg.end(), {0xff, 0xd9});
-		EXPECT_FALSE(exif_jpeg_parse_color(metadata.get(), jpeg.data(), jpeg.size()));
+		EXPECT_FALSE(exif_jpeg_parse_color(metadata.get(), jpeg));
 		guint length = 0;
 		g_autofree guchar *profile = exif_get_color_profile(metadata.get(), &length);
 		EXPECT_EQ(profile, nullptr);

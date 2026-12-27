@@ -31,42 +31,38 @@
 
 #if HAVE_RAW
 
-#include <algorithm>
-
 #include <libraw/libraw.h>
 
 #include "ui-fileops.h"
 
-guchar *libraw_get_preview(const gchar *path, gsize &data_len)
+std::vector<guchar> libraw_get_preview(const gchar *path)
 {
-	auto lr = std::make_unique<LibRaw>();
+	LibRaw lr{};
 
 	g_autofree gchar *pathl = path_from_utf8(path);
-	int ret = lr->open_file(pathl);
-	if (ret == LIBRAW_SUCCESS)
+	int ret = lr.open_file(pathl);
+	if (ret != LIBRAW_SUCCESS) return {};
+
+	ret = lr.unpack_thumb();
+	lr.recycle_datastream();
+	if (ret != LIBRAW_SUCCESS || !lr.is_jpeg_thumb()) return {};
+
+	try
 		{
-		ret = lr->unpack_thumb();
-		lr->recycle_datastream();
-		if (ret == LIBRAW_SUCCESS && lr->is_jpeg_thumb())
-			{
-			auto *b = static_cast<guchar *>(g_try_malloc(lr->imgdata.thumbnail.tlength));
-			if (!b) return nullptr;
-
-			std::copy_n(lr->imgdata.thumbnail.thumb, lr->imgdata.thumbnail.tlength, b);
-			data_len = lr->imgdata.thumbnail.tlength;
-
-			return b;
-			}
+		const auto &thumbnail = lr.imgdata.thumbnail;
+		return { thumbnail.thumb, thumbnail.thumb + thumbnail.tlength };
 		}
-
-	return nullptr;
+	catch (const std::bad_alloc &)
+		{
+		return {};
+		}
 }
 
 #else /* !define HAVE_RAW */
 
-guchar *libraw_get_preview(const gchar *, gsize &)
+std::vector<guchar> libraw_get_preview(const gchar *)
 {
-	return nullptr;
+	return {};
 }
 
 #endif
