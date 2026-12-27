@@ -895,71 +895,25 @@ static void layout_menu_view_in_new_window_cb(GSimpleAction *, GVariant *, gpoin
 		view_window_new(layout_image_get_fd(lw));
 }
 
-struct OpenWithData
+static void open_with_response_cb(GtkDialog *dialog, gint response_id, gpointer data)
 {
-	GAppInfo *application;
-	GList *g_file_list;
-	GtkWidget *app_chooser_dialog;
-};
-
-static void open_with_data_free(OpenWithData *open_with_data)
-{
-	if (!open_with_data) return;
-
-	g_object_unref(open_with_data->application);
-	g_object_unref(g_list_first(open_with_data->g_file_list)->data);
-	g_list_free(open_with_data->g_file_list);
-	gtk_window_destroy(GTK_WINDOW(open_with_data->app_chooser_dialog));
-	g_free(open_with_data);
-}
-
-static void open_with_response_cb(GtkDialog *, gint response_id, gpointer data)
-{
-	auto open_with_data = static_cast<OpenWithData *>(data);
-
 	if (response_id == GTK_RESPONSE_OK)
 		{
+#ifndef SHOW_ALL_DEPRECATED_WARNINGS
+		G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+#endif
+		g_autoptr(GAppInfo) application = gtk_app_chooser_get_app_info(GTK_APP_CHOOSER(dialog));
+#ifndef SHOW_ALL_DEPRECATED_WARNINGS
+		G_GNUC_END_IGNORE_DEPRECATIONS
+#endif
+		GList files{data, nullptr, nullptr};
 		g_autoptr(GError) error = nullptr;
-		g_app_info_launch(open_with_data->application, open_with_data->g_file_list, nullptr, &error);
-
-		if (error)
+		if (application && !g_app_info_launch(application, &files, nullptr, &error))
 			{
 			log_printf("Error launching app: %s\n", error->message); // NOTRANSLATE: Diagnostic message.
 			}
 		}
-
-	open_with_data_free(open_with_data);
-}
-
-static void open_with_close(GtkDialog *, gpointer data)
-{
-	auto open_with_data = static_cast<OpenWithData *>(data);
-
-	open_with_data_free(open_with_data);
-}
-
-static void open_with_application_selected_cb(GtkAppChooserWidget *, GAppInfo *application, gpointer data)
-{
-	auto open_with_data = static_cast<OpenWithData *>(data);
-
-	g_object_unref(open_with_data->application);
-
-	open_with_data->application = g_app_info_dup(application);
-}
-
-static void open_with_application_activated_cb(GtkAppChooserWidget *, GAppInfo *application, gpointer data)
-{
-	auto open_with_data = static_cast<OpenWithData *>(data);
-
-	g_autoptr(GError) error = nullptr;
-	g_app_info_launch(application, open_with_data->g_file_list, nullptr, &error);
-
-	if (error)
-		{
-		log_printf("Error launching app.: %s\n", error->message); // NOTRANSLATE: Diagnostic message.
-		}
-
-	open_with_data_free(open_with_data);
+	gtk_window_destroy(GTK_WINDOW(dialog));
 }
 
 struct OpenWithPortalData
@@ -987,9 +941,6 @@ static void open_with_portal_response_cb(GObject *source, GAsyncResult *result, 
 static void layout_menu_open_with_cb(GSimpleAction *, GVariant *, gpointer)
 {
 	auto lw = get_current_layout();
-	FileData *fd;
-	GtkWidget *widget;
-	OpenWithData *open_with_data;
 
 	g_autoptr(FileDataList) selection = layout_selection_list(lw);
 	if (selection)
@@ -1007,30 +958,19 @@ static void layout_menu_open_with_cb(GSimpleAction *, GVariant *, gpointer)
 			}
 		else
 			{
-			open_with_data = g_new(OpenWithData, 1);
-
-			fd = static_cast<FileData *>(selection->data);
-
-			open_with_data->g_file_list = g_list_append(nullptr, g_file_new_for_path(fd->path));
-
+			auto *source = static_cast<FileData *>(selection->data);
+			g_autoptr(GFile) file = g_file_new_for_path(source->path);
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
 			G_GNUC_BEGIN_IGNORE_DEPRECATIONS
 #endif
-			open_with_data->app_chooser_dialog = gtk_app_chooser_dialog_new(nullptr, GTK_DIALOG_MODAL, G_FILE(g_list_first(open_with_data->g_file_list)->data));
-
-			widget = gtk_app_chooser_dialog_get_widget(GTK_APP_CHOOSER_DIALOG(open_with_data->app_chooser_dialog));
-
-			open_with_data->application = gtk_app_chooser_get_app_info(GTK_APP_CHOOSER(open_with_data->app_chooser_dialog));
+			auto *dialog = gtk_app_chooser_dialog_new(GTK_WINDOW(lw->window), GTK_DIALOG_MODAL, file);
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
 			G_GNUC_END_IGNORE_DEPRECATIONS
 #endif
-
-			g_signal_connect(G_OBJECT(widget), "application-selected", G_CALLBACK(open_with_application_selected_cb), open_with_data);
-			g_signal_connect(G_OBJECT(widget), "application-activated", G_CALLBACK(open_with_application_activated_cb), open_with_data);
-			g_signal_connect(G_OBJECT(open_with_data->app_chooser_dialog), "response", G_CALLBACK(open_with_response_cb), open_with_data);
-			g_signal_connect(G_OBJECT(open_with_data->app_chooser_dialog), "close", G_CALLBACK(open_with_close), open_with_data);
-
-			gtk_window_present(GTK_WINDOW(open_with_data->app_chooser_dialog));
+			// The chooser already converts activation and dismissal into responses.
+			g_signal_connect_data(dialog, "response", G_CALLBACK(open_with_response_cb), g_steal_pointer(&file),
+			                      +[](gpointer data, GClosure *) { g_object_unref(data); }, G_CONNECT_DEFAULT);
+			gtk_window_present(GTK_WINDOW(dialog));
 			}
 		}
 }
