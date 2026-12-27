@@ -221,9 +221,7 @@ public:
 			if (image_->mimeType() == "image/jpeg")
 				{
 				// Profile parsing must also survive truncation by an external editor.
-				gsize length;
-				g_autofree auto *data = read_file_snapshot(pathl, length);
-				if (data) exif_jpeg_parse_color(this, data, length);
+				exif_jpeg_parse_color(this, read_file_snapshot(pathl));
 				}
 			}
 		catch (Exiv2::AnyError& e)
@@ -1163,25 +1161,25 @@ void exif_set_image_comment(FileData* fd, const gchar* comment)
 }
 
 
-guchar *exif_get_preview(const ExifData *exif, gsize &data_len, gint requested_width, gint requested_height)
+std::vector<guchar> exif_get_preview(const ExifData *exif, gint requested_width, gint requested_height)
 {
-	if (!exif) return nullptr;
+	if (!exif) return {};
 
 	Exiv2::Image *image = exif->image();
-	if (!image) return nullptr;
+	if (!image) return {};
 
 	const std::string path = image->io().path();
 	/* given image pathname, first do simple (and fast) file extension test */
 	const gboolean is_raw = filter_file_class(path.c_str(), FORMAT_CLASS_RAWIMAGE);
 
-	if (!is_raw && requested_width == 0) return nullptr;
+	if (!is_raw && requested_width == 0) return {};
 
 	try
 		{
 		const Exiv2::PreviewManager pm(*image);
 
 		const Exiv2::PreviewPropertiesList list = pm.getPreviewProperties();
-		if (list.empty()) return nullptr;
+		if (list.empty()) return {};
 
 		auto pos = --list.cend(); // the largest
 
@@ -1198,34 +1196,33 @@ guchar *exif_get_preview(const ExifData *exif, gsize &data_len, gint requested_w
 			else if (!is_raw)
 				{
 				// we are not interested in smaller thumbnails in normal image formats - we can use full image instead
-				return nullptr;
+				return {};
 				}
 			}
 
 		const Exiv2::PreviewImage img = pm.getPreviewImage(*pos);
-
-		// Let's not touch data_len until we finish copy.
-		// Just in case we run into OOM.
-		const size_t img_sz = img.size();
-		auto *b = static_cast<guchar *>(g_try_malloc(img_sz));
-		if (!b) return nullptr;
-
-		std::copy_n(img.pData(), img_sz, b);
-		data_len = img_sz;
-
-		return b;
+		try
+			{
+			return { img.pData(), img.pData() + img.size() };
+			}
+		catch (const std::bad_alloc &)
+			{
+			return {};
+			}
 		}
 	catch (Exiv2::AnyError& e)
 		{
 		debug_exception(e);
-		return nullptr;
+		return {};
 		}
 }
 
 /* embedded icc in jpeg */
 
-bool exif_jpeg_parse_color(ExifData *exif, const guchar *data, guint size)
+bool exif_jpeg_parse_color(ExifData *exif, const std::vector<guchar> &data)
 {
+	if (data.empty()) return false;
+
 	std::vector<JpegSegment> chunks;
 	chunks.reserve(255);
 
@@ -1238,7 +1235,7 @@ bool exif_jpeg_parse_color(ExifData *exif, const guchar *data, guint size)
 	constexpr guint magic_len = magic.size();
 	JpegSegment seg;
 	guint offset = 0;
-	while (jpeg_segment_find(data + offset, size - offset,
+	while (jpeg_segment_find(data.data() + offset, data.size() - offset,
 	                         JPEG_MARKER_APP2, magic, seg))
 		{
 		// The segment finder returns offsets relative to its input buffer.
@@ -1278,7 +1275,7 @@ bool exif_jpeg_parse_color(ExifData *exif, const guchar *data, guint size)
 			return false;
 			}
 
-		memcpy(cp_data + cp_offset, data + chunk.offset, chunk.length);
+		memcpy(cp_data + cp_offset, data.data() + chunk.offset, chunk.length);
 		cp_offset += chunk.length;
 		}
 

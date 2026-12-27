@@ -59,7 +59,7 @@ TEST_P(ImageLoaderSource, TruncationDoesNotInvalidatePreparedInput)
 	auto fd = FileData::new_simple(path);
 	g_autoptr(ImageLoader) loader = image_loader_new(fd);
 	ASSERT_TRUE(image_loader_start(loader));
-	ASSERT_EQ(loader->bytes_total, length);
+	ASSERT_EQ(loader->input_buffer.size(), length);
 
 	// Truncate the same inode, rather than atomically replacing the path.
 	// Reading the original file-backed mapping here would raise SIGBUS even
@@ -68,7 +68,7 @@ TEST_P(ImageLoaderSource, TruncationDoesNotInvalidatePreparedInput)
 		g_autoptr(FILE) output = g_fopen(path, "wb");
 		ASSERT_NE(output, nullptr);
 	}
-	EXPECT_EQ(std::memcmp(loader->input_buffer, encoded, length), 0);
+	EXPECT_EQ(std::memcmp(loader->input_buffer.data(), encoded, length), 0);
 	const gint64 deadline = g_get_monotonic_time() + 5 * G_TIME_SPAN_SECOND;
 	while (!image_loader_get_is_done(loader) && g_get_monotonic_time() < deadline)
 		{
@@ -106,7 +106,7 @@ TEST(ImageLoader, EmptySourceReportsReadFailure)
 	auto fd = FileData::new_simple(path);
 	g_autoptr(ImageLoader) loader = image_loader_new(fd);
 	EXPECT_FALSE(image_loader_start(loader));
-	EXPECT_EQ(loader->input_buffer, nullptr);
+	EXPECT_TRUE(loader->input_buffer.empty());
 	g_autoptr(GError) error = image_loader_dup_error(loader);
 	EXPECT_NE(error, nullptr);
 	g_remove(path);
@@ -120,25 +120,23 @@ TEST(ImageLoader, SourceReadRejectsTruncationAndCancellation)
 	g_autofree gchar *path = g_build_filename(directory, "source", nullptr);
 	g_autofree auto *data = static_cast<gchar *>(g_malloc0(2 * 1024 * 1024));
 	ASSERT_TRUE(g_file_set_contents(path, data, 2 * 1024 * 1024, nullptr));
-	gsize length = 99;
 	g_autoptr(GError) error = nullptr;
-	g_autofree guchar *buffer = read_file_snapshot(path, length, &error, G_MAXSIZE, []() { return true; });
-	EXPECT_EQ(buffer, nullptr);
-	EXPECT_EQ(length, 0U);
+	std::vector<guchar> buffer = read_file_snapshot(path, &error, G_MAXSIZE, []() { return true; });
+	EXPECT_TRUE(buffer.empty());
 	ASSERT_NE(error, nullptr);
 	EXPECT_EQ(error->domain, G_IO_ERROR);
 	EXPECT_EQ(error->code, G_IO_ERROR_CANCELLED);
 	g_clear_error(&error);
 
 	// Video input needs only its header, even when the source is much larger.
-	buffer = read_file_snapshot(path, length, &error, 4096);
-	ASSERT_NE(buffer, nullptr);
-	EXPECT_EQ(length, 4096U);
-	EXPECT_EQ(std::memcmp(buffer, data, length), 0);
-	g_clear_pointer(&buffer, g_free);
+	buffer = read_file_snapshot(path, &error, 4096);
+	ASSERT_FALSE(buffer.empty());
+	EXPECT_EQ(buffer.size(), 4096U);
+	EXPECT_EQ(std::memcmp(buffer.data(), data, buffer.size()), 0);
+	buffer.clear();
 
 	int reads = 0;
-	buffer = read_file_snapshot(path, length, &error, G_MAXSIZE, [&]()
+	buffer = read_file_snapshot(path, &error, G_MAXSIZE, [&]()
 		{
 		if (++reads == 2)
 			{
@@ -147,8 +145,7 @@ TEST(ImageLoader, SourceReadRejectsTruncationAndCancellation)
 			}
 		return false;
 		});
-	EXPECT_EQ(buffer, nullptr);
-	EXPECT_EQ(length, 0U);
+	EXPECT_TRUE(buffer.empty());
 	ASSERT_NE(error, nullptr);
 	EXPECT_EQ(error->domain, G_IO_ERROR);
 	EXPECT_EQ(error->code, G_IO_ERROR_BUSY);
@@ -212,7 +209,7 @@ TEST(ImageLoader, CancelPendingStart)
 	EXPECT_TRUE(il->debug_operation.active);
 	EXPECT_GT(il->debug_operation.id, 0U);
 #endif
-	EXPECT_EQ(il->input_buffer, nullptr);
+	EXPECT_TRUE(il->input_buffer.empty());
 	const guint source_id = il->idle_id;
 	EXPECT_NE(g_main_context_find_source_by_id(nullptr, source_id), nullptr);
 	EXPECT_FALSE(image_loader_start_deferred(il));

@@ -27,6 +27,7 @@
 #define IMAGE_LOAD_H
 
 #include <memory>
+#include <vector>
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gdk/gdk.h>
@@ -101,7 +102,6 @@ struct ImageLoader
 	gchar *path;
 
 	gsize bytes_read;
-	gsize bytes_total;
 
 	gint requested_width;
 	gint requested_height;
@@ -133,7 +133,7 @@ struct ImageLoader
 	GCond *can_destroy_cond;
 	gboolean thread;
 
-	guchar *input_buffer; /**< Owned encoded data, independent of source-file changes. */
+	std::vector<guchar> input_buffer; /**< Owned encoded data, independent of source-file changes. */
 	gsize read_buffer_size;
 	guint idle_read_loop_count;
 };

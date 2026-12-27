@@ -232,9 +232,9 @@ gint mpo_parse_Attributes_IFD_entry(const guchar *tiff, guint offset, TiffByteOr
 
 } // namespace
 
-gboolean is_jpeg_container(const guchar *data, guint size)
+bool is_jpeg_container(const std::vector<guchar> &data)
 {
-	return data != nullptr && size >= 2
+	return data.size() >= 2
 	    && data[0] == JPEG_MARKER
 	    && data[1] == JPEG_MARKER_SOI;
 }

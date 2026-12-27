@@ -21,9 +21,11 @@
 #ifndef IMAGE_LOAD_RAW_H
 #define IMAGE_LOAD_RAW_H
 
+#include <vector>
+
 #include <glib.h>
 
-guchar *libraw_get_preview(const gchar *path, gsize &data_len);
+std::vector<guchar> libraw_get_preview(const gchar *path);
 
 #endif
 

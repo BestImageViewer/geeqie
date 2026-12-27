@@ -144,13 +144,12 @@ static void image_loader_init(GTypeInstance *instance, gpointer)
 	il->backend.reset(nullptr);
 
 	il->bytes_read = 0;
-	il->bytes_total = 0;
 
 	il->idle_done_id = 0;
 
 	il->read_buffer_size = IMAGE_LOADER_READ_BUFFER_SIZE_DEFAULT;
 	il->idle_read_loop_count = IMAGE_LOADER_IDLE_READ_LOOP_COUNT_DEFAULT;
-	il->input_buffer = nullptr;
+	il->input_buffer.clear();
 
 	il->requested_width = 0;
 	il->requested_height = 0;
@@ -634,8 +633,8 @@ static gboolean image_loader_setup_loader(ImageLoader *il)
 		else
 #endif
 #if HAVE_FITS
-		if (il->bytes_total >= 6 &&
-			(memcmp(il->input_buffer, "SIMPLE", 6) == 0))
+		if (il->input_buffer.size() >= 6 &&
+		    (memcmp(il->input_buffer.data(), "SIMPLE", 6) == 0))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom fits loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_fits();
@@ -643,8 +642,8 @@ static gboolean image_loader_setup_loader(ImageLoader *il)
 		else
 #endif
 #if HAVE_PDF
-		if (il->bytes_total >= 4 &&
-		    (memcmp(il->input_buffer + 0, "%PDF", 4) == 0))
+		if (il->input_buffer.size() >= 4 &&
+		    (memcmp(il->input_buffer.data() + 0, "%PDF", 4) == 0))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom pdf loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_pdf();
@@ -652,12 +651,12 @@ static gboolean image_loader_setup_loader(ImageLoader *il)
 		else
 #endif
 #if HAVE_HEIF
-		if (il->bytes_total >= 12 &&
-		    ((memcmp(il->input_buffer + 4, "ftypheic", 8) == 0) ||
-		     (memcmp(il->input_buffer + 4, "ftypheix", 8) == 0) ||
-		     (memcmp(il->input_buffer + 4, "ftypmsf1", 8) == 0) ||
-		     (memcmp(il->input_buffer + 4, "ftypmif1", 8) == 0) ||
-		     (memcmp(il->input_buffer + 4, "ftypavif", 8) == 0)))
+		if (il->input_buffer.size() >= 12 &&
+		    ((memcmp(il->input_buffer.data() + 4, "ftypheic", 8) == 0) ||
+		     (memcmp(il->input_buffer.data() + 4, "ftypheix", 8) == 0) ||
+		     (memcmp(il->input_buffer.data() + 4, "ftypmsf1", 8) == 0) ||
+		     (memcmp(il->input_buffer.data() + 4, "ftypmif1", 8) == 0) ||
+		     (memcmp(il->input_buffer.data() + 4, "ftypavif", 8) == 0)))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom heif loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_heif();
@@ -665,9 +664,9 @@ static gboolean image_loader_setup_loader(ImageLoader *il)
 		else
 	#endif
 	#if HAVE_WEBP
-		if (il->bytes_total >= 12 &&
-			(memcmp(il->input_buffer, "RIFF", 4) == 0) &&
-			(memcmp(il->input_buffer + 8, "WEBP", 4) == 0))
+		if (il->input_buffer.size() >= 12 &&
+		    (memcmp(il->input_buffer.data(), "RIFF", 4) == 0) &&
+		    (memcmp(il->input_buffer.data() + 8, "WEBP", 4) == 0))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom webp loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_webp();
@@ -675,9 +674,9 @@ static gboolean image_loader_setup_loader(ImageLoader *il)
 		else
 #endif
 #if HAVE_DJVU
-		if (il->bytes_total >= 16 &&
-			(memcmp(il->input_buffer, "AT&TFORM", 8) == 0) &&
-			(memcmp(il->input_buffer + 12, "DJV", 3) == 0))
+		if (il->input_buffer.size() >= 16 &&
+		    (memcmp(il->input_buffer.data(), "AT&TFORM", 8) == 0) &&
+		    (memcmp(il->input_buffer.data() + 12, "DJV", 3) == 0))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom djvu loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_djvu();
@@ -685,8 +684,8 @@ static gboolean image_loader_setup_loader(ImageLoader *il)
 		else
 #endif
 #if HAVE_EXR
-		if (il->bytes_total >= 4 &&
-			(memcmp(il->input_buffer, "\x76\x2F\x31\x01", 4) == 0))
+		if (il->input_buffer.size() >= 4 &&
+		    (memcmp(il->input_buffer.data(), "\x76\x2F\x31\x01", 4) == 0))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom exr loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_exr();
@@ -694,16 +693,18 @@ static gboolean image_loader_setup_loader(ImageLoader *il)
 		else
 #endif
 #if HAVE_JPEG
-		if (il->bytes_total >= 2 && il->input_buffer[0] == 0xff && il->input_buffer[1] == 0xd8)
+		if (il->input_buffer.size() >= 2 &&
+		    il->input_buffer[0] == 0xff &&
+		    il->input_buffer[1] == 0xd8)
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom jpeg loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_jpeg();
 			}
 #if !HAVE_RAW
 		else
-		if (il->bytes_total >= 11 &&
-		    (memcmp(il->input_buffer + 4, "ftypcrx", 7) == 0) &&
-		    (memcmp(il->input_buffer + 64, "CanonCR3", 8) == 0)) // NOTRANSLATE: File signature.
+		if (il->input_buffer.size() >= 11 &&
+		    (memcmp(il->input_buffer.data() + 4, "ftypcrx", 7) == 0) &&
+		    (memcmp(il->input_buffer.data() + 64, "CanonCR3", 8) == 0)) // NOTRANSLATE: File signature.
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom cr3 loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_cr3();
@@ -712,11 +713,11 @@ static gboolean image_loader_setup_loader(ImageLoader *il)
 		else
 #endif
 #if HAVE_TIFF
-		if (il->bytes_total >= 10 &&
-		    (memcmp(il->input_buffer, "MM\0*", 4) == 0 ||
-		     memcmp(il->input_buffer, "MM\0+\0\x08\0\0", 8) == 0 ||
-		     memcmp(il->input_buffer, "II+\0\x08\0\0\0", 8) == 0 ||
-		     memcmp(il->input_buffer, "II*\0", 4) == 0))
+		if (il->input_buffer.size() >= 10 &&
+		    (memcmp(il->input_buffer.data(), "MM\0*", 4) == 0 ||
+		     memcmp(il->input_buffer.data(), "MM\0+\0\x08\0\0", 8) == 0 ||
+		     memcmp(il->input_buffer.data(), "II+\0\x08\0\0\0", 8) == 0 ||
+		     memcmp(il->input_buffer.data(), "II*\0", 4) == 0))
 		     	{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom tiff loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_tiff();
@@ -724,30 +725,33 @@ static gboolean image_loader_setup_loader(ImageLoader *il)
 		else
 #endif
 #if HAVE_NPY
-		if (il->bytes_total >= 6 &&
-			(memcmp(il->input_buffer, "\x93NUMPY", 6) == 0))
+		if (il->input_buffer.size() >= 6 &&
+		    (memcmp(il->input_buffer.data(), "\x93NUMPY", 6) == 0))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom npy loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_npy();
 			}
 		else
 #endif
-		if (il->bytes_total >= 3 && il->input_buffer[0] == 0x44 && il->input_buffer[1] == 0x44 && il->input_buffer[2] == 0x53)
+		if (il->input_buffer.size() >= 3 &&
+		    il->input_buffer[0] == 0x44 &&
+		    il->input_buffer[1] == 0x44 &&
+		    il->input_buffer[2] == 0x53)
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using dds loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_dds();
 			}
 		else
-		if (il->bytes_total >= 6 &&
-			(memcmp(il->input_buffer, "8BPS\0\x01", 6) == 0))
+		if (il->input_buffer.size() >= 6 &&
+		    (memcmp(il->input_buffer.data(), "8BPS\0\x01", 6) == 0))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom psd loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_psd();
 			}
 		else
 #if HAVE_J2K
-		if (il->bytes_total >= 12 &&
-			(memcmp(il->input_buffer, "\0\0\0\x0CjP\x20\x20\x0D\x0A\x87\x0A", 12) == 0))
+		if (il->input_buffer.size() >= 12 &&
+		    (memcmp(il->input_buffer.data(), "\0\0\0\x0CjP\x20\x20\x0D\x0A\x87\x0A", 12) == 0))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom j2k loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_j2k();
@@ -755,17 +759,17 @@ static gboolean image_loader_setup_loader(ImageLoader *il)
 		else
 #endif
 #if HAVE_JPEGXL
-		if ((il->bytes_total >= 12 &&
-		     (memcmp(il->input_buffer, "\0\0\0\x0C\x4A\x58\x4C\x20\x0D\x0A\x87\x0A", 12) == 0)) ||
-		    (il->bytes_total >= 2 &&
-		     (memcmp(il->input_buffer, "\xFF\x0A", 2) == 0)))
+		if ((il->input_buffer.size() >= 12 &&
+		     (memcmp(il->input_buffer.data(), "\0\0\0\x0C\x4A\x58\x4C\x20\x0D\x0A\x87\x0A", 12) == 0)) ||
+		    (il->input_buffer.size() >= 2 &&
+		     (memcmp(il->input_buffer.data(), "\xFF\x0A", 2) == 0)))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom jpeg xl loader"); // NOTRANSLATE: Diagnostic message.
 			il->backend = get_image_loader_backend_jpegxl();
 			}
 		else
 #endif
-		if ((il->bytes_total == 6144 || il->bytes_total == 6912) &&
+		if ((il->input_buffer.size() == 6144 || il->input_buffer.size() == 6912) &&
 			(file_extension_match(il->fd->path, ".scr")))
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 2, "Using custom zxscr loader"); // NOTRANSLATE: Diagnostic message.
@@ -815,21 +819,21 @@ static gboolean image_loader_continue(ImageLoader *il)
 	c = il->idle_read_loop_count ? il->idle_read_loop_count : 1;
 	while (c > 0 && !image_loader_get_stopping(il))
 		{
-		if (il->bytes_total == il->bytes_read)
+		if (il->input_buffer.size() == il->bytes_read)
 			{
 			image_loader_done(il);
 			return G_SOURCE_REMOVE;
 			}
 
-		if (il->bytes_total < il->bytes_read)
+		if (il->input_buffer.size() < il->bytes_read)
 			{
 			image_loader_error(il);
 			return G_SOURCE_REMOVE;
 			}
 
-		gsize b = std::min(il->read_buffer_size, il->bytes_total - il->bytes_read);
+		gsize b = std::min(il->read_buffer_size, il->input_buffer.size() - il->bytes_read);
 
-		if (!il->backend->write(il->input_buffer + il->bytes_read, b, il->bytes_total, &il->error))
+		if (!il->backend->write(il->input_buffer.data() + il->bytes_read, b, il->input_buffer.size(), &il->error))
 			{
 			image_loader_error(il);
 			return G_SOURCE_REMOVE;
@@ -840,7 +844,7 @@ static gboolean image_loader_continue(ImageLoader *il)
 		c--;
 		}
 
-	if (il->bytes_total > 0)
+	if (!il->input_buffer.empty())
 		{
 		image_loader_emit_percent(il);
 		}
@@ -852,14 +856,14 @@ static gboolean image_loader_begin(ImageLoader *il)
 {
 	if (il->pixbuf) return FALSE;
 
-	if (il->bytes_total <= il->bytes_read) return FALSE;
+	if (il->input_buffer.size() <= il->bytes_read) return FALSE;
 
-	gsize b = std::min(il->read_buffer_size, il->bytes_total - il->bytes_read);
+	gsize b = std::min(il->read_buffer_size, il->input_buffer.size() - il->bytes_read);
 
 	if (!image_loader_setup_loader(il)) return FALSE;
 
 	g_assert(il->bytes_read == 0);
-	if (!il->backend->write(il->input_buffer, b, il->bytes_total, &il->error))
+	if (!il->backend->write(il->input_buffer.data(), b, il->input_buffer.size(), &il->error))
 		{
 		image_loader_stop_loader(il);
 		return FALSE;
@@ -872,14 +876,14 @@ static gboolean image_loader_begin(ImageLoader *il)
 	/* read until size is known */
 	while (il->backend && !il->backend->get_pixbuf() && b > 0 && !image_loader_get_stopping(il))
 		{
-		if (il->bytes_total < il->bytes_read)
+		if (il->input_buffer.size() < il->bytes_read)
 			{
 			image_loader_stop_loader(il);
 			return FALSE;
 			}
 
-		b = std::min(il->read_buffer_size, il->bytes_total - il->bytes_read);
-		if (b > 0 && !il->backend->write(il->input_buffer + il->bytes_read, b, il->bytes_total, &il->error))
+		b = std::min(il->read_buffer_size, il->input_buffer.size() - il->bytes_read);
+		if (b > 0 && !il->backend->write(il->input_buffer.data() + il->bytes_read, b, il->input_buffer.size(), &il->error))
 			{
 			image_loader_stop_loader(il);
 			return FALSE;
@@ -888,7 +892,7 @@ static gboolean image_loader_begin(ImageLoader *il)
 		}
 	if (!il->pixbuf) image_loader_sync_pixbuf(il);
 
-	if (il->bytes_read == il->bytes_total || b < 1)
+	if (il->bytes_read == il->input_buffer.size() || b < 1)
 		{
 		/* done, handle (broken) loaders that do not have pixbuf till close */
 		image_loader_stop_loader(il);
@@ -920,14 +924,14 @@ static gboolean image_loader_read_source(ImageLoader *il)
 	// The video backend opens the path itself and does not consume this buffer.
 	if (il->fd->format_class == FORMAT_CLASS_VIDEO) maximum = 4096;
 #endif
-	il->input_buffer = read_file_snapshot(path, il->bytes_total, &il->error, maximum,
+	il->input_buffer = read_file_snapshot(path, &il->error, maximum,
 	    [il]() { return image_loader_get_stopping(il); });
-	return il->input_buffer != nullptr;
+	return !il->input_buffer.empty();
 }
 
 static gboolean image_loader_setup_source(ImageLoader *il)
 {
-	if (!il || il->backend || il->input_buffer) return FALSE;
+	if (!il || il->backend || !il->input_buffer.empty()) return FALSE;
 
 #if HAVE_FFMPEGTHUMBNAILER
 	// Video frames come from the video backend, not RAW preview extraction.
@@ -941,29 +945,29 @@ static gboolean image_loader_setup_source(ImageLoader *il)
 #if HAVE_EXIV2
 		if (options->thumbnails.use_exif)
 			{
-			il->input_buffer = exif_get_preview(exif, il->bytes_total, il->requested_width, il->requested_height);
+			il->input_buffer = exif_get_preview(exif, il->requested_width, il->requested_height);
 			}
 		else
 #endif
 			{
-			il->input_buffer = libraw_get_preview(il->fd->path, il->bytes_total);
+			il->input_buffer = libraw_get_preview(il->fd->path);
 			}
 
 #if HAVE_EXIV2
 		/* If libraw does not find a thumbnail, try exiv2 */
-		if (!il->input_buffer)
+		if (il->input_buffer.empty())
 			{
-			il->input_buffer = exif_get_preview(exif, il->bytes_total, 0, 0); /* get the largest available preview image or NULL for normal images*/
+			il->input_buffer = exif_get_preview(exif, 0, 0); /* get the largest available preview image or NULL for normal images*/
 
-			if (il->input_buffer && !is_jpeg_container(il->input_buffer, il->bytes_total))
+			if (!is_jpeg_container(il->input_buffer))
 				{
 				/* exiv2 sometimes returns a pointer to a file section that is not a jpeg */
-				g_clear_pointer(&il->input_buffer, g_free);
+				il->input_buffer.clear();
 				}
 			}
 #endif
 
-		if (il->input_buffer)
+		if (!il->input_buffer.empty())
 			{
 			DEBUG_LOG(DebugCategory::IMAGE, 3, "Usable reduced size (preview) image loaded from file %s", il->fd->path); // NOTRANSLATE: Diagnostic message.
 			}
@@ -971,14 +975,14 @@ static gboolean image_loader_setup_source(ImageLoader *il)
 		exif_free_fd(il->fd, exif);
 		}
 
-	return il->input_buffer || image_loader_read_source(il);
+	return !il->input_buffer.empty() || image_loader_read_source(il);
 }
 
 static void image_loader_stop_source(ImageLoader *il)
 {
 	if (!il) return;
 
-	g_clear_pointer(&il->input_buffer, g_free);
+	il->input_buffer.clear();
 }
 
 static void image_loader_stop(ImageLoader *il)
@@ -1286,9 +1290,9 @@ gdouble image_loader_get_percent(ImageLoader *il)
 	if (!il) return 0.0;
 
 	g_autoptr(GMutexLocker) locker = g_mutex_locker_new(il->data_mutex);
-	if (il->bytes_total == 0) return 0.0;
+	if (il->input_buffer.empty()) return 0.0;
 
-	return static_cast<gdouble>(il->bytes_read) / il->bytes_total;
+	return static_cast<gdouble>(il->bytes_read) / il->input_buffer.size();
 }
 
 gboolean image_loader_get_is_done(ImageLoader *il)

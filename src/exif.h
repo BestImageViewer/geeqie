@@ -27,6 +27,7 @@
 #define EXIF_H
 
 #include <optional>
+#include <vector>
 
 #include <glib.h>
 
@@ -130,10 +131,10 @@ gchar* exif_get_image_comment(FileData* fd);
 void exif_set_image_comment(FileData* fd, const gchar* comment);
 
 /*raw support */
-guchar *exif_get_preview(const ExifData *exif, gsize &data_len, gint requested_width, gint requested_height);
+std::vector<guchar> exif_get_preview(const ExifData *exif, gint requested_width, gint requested_height);
 
 /* jpeg embedded icc support */
-bool exif_jpeg_parse_color(ExifData *exif, const guchar *data, guint size);
+bool exif_jpeg_parse_color(ExifData *exif, const std::vector<guchar> &data);
 #endif
 /*
  *-----------------------------------------------------------------------------
