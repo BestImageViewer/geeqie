@@ -5332,6 +5332,14 @@ TEST_F(PartialLayoutConfig, CrashNotificationOffersReportAndDoesNotRepeat)
 	auto *selection = find_widget(GTK_WIDGET(notification), GTK_TYPE_DROP_DOWN);
 	ASSERT_NE(selection, nullptr);
 	EXPECT_STREQ(gtk_string_object_get_string(GTK_STRING_OBJECT(gtk_drop_down_get_selected_item(GTK_DROP_DOWN(selection)))), path);
+	auto *preview = find_widget(GTK_WIDGET(notification), GTK_TYPE_TEXT_VIEW);
+	ASSERT_NE(preview, nullptr);
+	auto *buffer = gtk_text_view_get_buffer(GTK_TEXT_VIEW(preview));
+	GtkTextIter start;
+	GtkTextIter end;
+	gtk_text_buffer_get_bounds(buffer, &start, &end);
+	g_autofree gchar *text = gtk_text_buffer_get_text(buffer, &start, &end, FALSE);
+	EXPECT_STREQ(text, "Geeqie test\nGeeqie fatal error\nSignal: Abort\n");
 	EXPECT_NE(find_widget(GTK_WIDGET(notification), GTK_TYPE_BUTTON, "Open report"), nullptr);
 	EXPECT_NE(find_widget(GTK_WIDGET(notification), GTK_TYPE_BUTTON, "Save a copy…"), nullptr);
 	auto *dismiss = find_widget(GTK_WIDGET(notification), GTK_TYPE_BUTTON, "Dismiss");
