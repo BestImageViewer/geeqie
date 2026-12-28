@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Geeqie Windows installer build
+run-name: ${{ github.actor }} is running Geeqie Windows installer build
+on: [push]
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe",
+                                    "$env:ProgramFiles\Inno Setup *\ISCC.exe",
+                                    "$env:LOCALAPPDATA\Programs\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue |
+                      Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$compiler) { throw 'Inno Setup compiler not found' }
+          "INNO_DIR=$($compiler.DirectoryName)" >> $env:GITHUB_ENV
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git coreutils findutils gawk grep sed
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            mingw-w64-ucrt-x86_64-python
+            mingw-w64-ucrt-x86_64-meson
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gettext-tools
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-glib-networking
+            mingw-w64-ucrt-x86_64-librsvg
+            mingw-w64-ucrt-x86_64-adwaita-icon-theme
+            mingw-w64-ucrt-x86_64-adwaita-icon-theme-legacy
+            mingw-w64-ucrt-x86_64-shared-mime-info
+            mingw-w64-ucrt-x86_64-exiv2
+            mingw-w64-ucrt-x86_64-lcms2
+            mingw-w64-ucrt-x86_64-libheif
+            mingw-w64-ucrt-x86_64-libjpeg-turbo
+            mingw-w64-ucrt-x86_64-libjxl
+            mingw-w64-ucrt-x86_64-libraw
+            mingw-w64-ucrt-x86_64-libshumate
+            mingw-w64-ucrt-x86_64-libsoup3
+            mingw-w64-ucrt-x86_64-poppler
+
+      - name: Build Geeqie and compile the installer
+        shell: msys2 {0}
+        run: |
+          set -eu
+          export PATH="$(cygpath -u "$INNO_DIR"):$PATH"
+          meson setup build --buildtype=release
+          python packaging/windows-portable.py build --msys "$(cygpath -m /)"
+
+      - name: Create Release
+        uses: ncipollo/release-action@v1
+        with:
+          allowUpdates: true
+          tag: continuous
+          name: Continuous build
+          prerelease: true
+          artifacts: build/geeqie-windows-x86_64-setup.exe
+          replacesArtifacts: true
+          removeArtifacts: false
+          artifactErrorsFailBuild: true
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/geeqie-windows-x86_64-setup.exe
+          archive: false
+          if-no-files-found: error
+
+      - name: Upload logs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-all-build-windows-installer
+          path: build/meson-logs/*.txt
+          retention-days: 5
