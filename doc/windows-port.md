@@ -1,84 +1,96 @@
-# Experimental Windows port
+# Geeqie for Windows (pre-release)
 
 <!-- SPDX-License-Identifier: GPL-2.0-or-later -->
 
-The shared source tree contains initial Windows portability work, guarded where
-platform-specific implementations are needed. Native Windows builds remain
-experimental; additional compiler errors and unsupported operations are expected.
+Geeqie builds and runs natively on 64-bit Windows using MSYS2 UCRT64.
+The Windows application and the Inno Setup installer have both been
+built successfully.
+
+## Build and run
+
+Use the MSYS2 **UCRT64** terminal. Install the UCRT64 versions of the
+C++ compiler, Python, Meson, Ninja, pkg-config, GTK 4.18 or later,
+gettext, and the image libraries. Build scripts also use the MSYS2
+shell and standard Unix utilities.
+
+Keep the checkout and build directory on a local disk. From the checkout
+root, configure a debug build, compile Geeqie, and start the application.
+
+```sh
+meson setup build --buildtype=debug
+ninja -C build
+./build/src/geeqie.exe
+```
+
+For subsequent builds, run `ninja -C build`. To refresh the configuration
+and version information after pulling changes, run
+`meson setup --reconfigure build` before rebuilding. Meson records
+configuration details in `build/meson-logs/meson-log.txt`.
 
 ## Shared development workflow
 
-Use the same GitHub repository and development branch on Linux and Windows.
-Commit and push changes from one computer, then pull them on the other. Keep
-build directories separate and untracked. Windows-specific fixes should retain
-the existing Unix implementation behind platform guards.
+Use the same repository and branch on Linux and Windows. Keep separate,
+untracked build directories for each checkout. If Windows reports
+unwanted executable-bit changes, run `git config --local core.fileMode false`
+in the Windows checkout. Preserve LF line endings in shell scripts.
 
-For the first shared checkout, preserve the old Windows working copy and clone
-the updated repository into a new local directory. This avoids carrying forward
-executable-bit changes and missing symlinks from the earlier porting checkout.
-On Windows, `git config core.fileMode false` disables executable-bit tracking for
-that checkout; do not apply it globally to Unix checkouts. Keep any remaining
-experiments in the old working copy until they have been reviewed and committed.
+## Windows behavior and limitations
 
-## First build attempt
-
-Use the MSYS2 **MinGW64** terminal. Keep the compiler, Python, Meson, Ninja,
-pkg-config, GTK4, gettext, and image libraries in the same MinGW64 environment.
-Geeqie currently requires GTK4 4.18 or later. The MSYS2 shell and its standard
-Unix utilities are also required for build-time scripts.
-
-Keep the checkout and build directory on the Windows computer's local disk.
-Configure a separate build directory with optional features disabled, except
-for the JPEG decoder:
-
-```sh
-meson setup build-win --backend=ninja --buildtype=debug \
-  -Dauto_features=disabled -Djpeg=enabled -Dunit_tests=disabled
-meson compile -C build-win
-```
-
-If configuration or compilation fails, retain the complete output, starting with
-the first error. Configuration details are also recorded in
-`build-win/meson-logs/meson-log.txt`. Do not attempt installation or standalone
-packaging until the program builds and runs from the MinGW64 terminal.
-
-## Initial platform boundaries
-
-- GIO is required on every platform; GIO Unix mount support is required only on
-  Unix builds.
+- All builds require GIO. Only Unix builds require GIO Unix mount support.
 - The Unix `-rdynamic` linker option is checked for support and omitted on Windows.
 - Mandatory version, author, and translation scripts run through an explicit
   shell. Shell scripts retain LF line endings in Windows checkouts.
-- Windows records unhandled exceptions and SIGABRT in the user cache under
-  `geeqie/crashes`. Reports include the latest settings snapshot and recent
-  actions. Geeqie offers completed reports on the next launch and removes the
-  unused report on normal exit. Geeqie also saves settings and
-  recent actions while running so a forced exit leaves diagnostics even if
-  Windows bypasses the exception handler.
-- External image preview commands report an unsupported-operation error on
-  Windows. Their Unix process-group cancellation has not been ported.
-- Recursive file operations are rejected on Windows until native checks for
-  volume boundaries and reparse points are implemented. The Unix mount checks
-  remain enabled.
+- Geeqie saves settings and recent actions under `geeqie/crashes` in the
+  user cache. After an unexpected exit, the next launch offers a report
+  preview and options to open or save it. Reports can include exception
+  details for unhandled Windows exceptions and `SIGABRT`. If Windows
+  bypasses the handler, only the last saved diagnostics may be available.
+  Geeqie removes the unused report on normal exit.
+- External image preview commands are unavailable because their cancellation
+  mechanism depends on Unix process groups.
+- Regular files can be moved to the Recycle Bin or Geeqie Trash. Recursive
+  folder operations remain disabled pending native checks for volume
+  boundaries and reparse points.
 
-Further work includes Unix filesystem calls and headers, drive and UNC paths,
-Unicode filenames, process launching, desktop integration, runtime data paths,
-and packaging GTK and image-library dependencies. Some plugins still require additional
-Windows tools and testing.
+## Windows installer
 
-The initial Linux validation checks that the Unix implementations still build
-and pass their focused tests. It does not establish Windows build compatibility.
+Install Inno Setup 6 for the current user or add its compiler
+(`ISCC.exe`) to PATH. From a UCRT64 terminal in the checkout, use a
+configured native x86_64 build directory and run
+
+```sh
+python packaging/windows-portable.py build
+```
+
+For a different MSYS2 installation, append `--msys D:/msys64` and use
+its UCRT64 terminal. The script runs Ninja, stages application files,
+GTK data and modules, DLLs and the plugin shell runtime in a temporary
+directory, then compiles `build/geeqie-windows-x86_64-setup.exe`.
+
+By default, the installer places Geeqie in
+`%LOCALAPPDATA%\Programs\Geeqie` for the current user. It adds a Start
+menu shortcut and offers a desktop shortcut. File associations and user preferences
+are left unchanged.
+
+Before release, test on a Windows machine without MSYS2, including opening
+images and running plugins. Some plugins need external tools. Review the
+installed `packages.txt` and license files, and supply any missing notices
+and corresponding source materials before redistributing.
 
 ## Windows plugins
 
-After a native build, stage the plugin scripts and translated definitions next
-to the build tree. Run these commands from the checkout in a Windows shell
-with the native MSYS2 Python, Meson, Ninja and objdump on PATH.
+The installer includes the plugin scripts, translated definitions, shell,
+and common MSYS2 utilities. Some plugins also need external tools for image
+conversion, camera access, or dialogs. The Windows build omits Resize
+because its downsize helper requires separate redistribution permission.
 
-```powershell
-ninja -C build-win
-python packaging/windows-plugins.py build-win --msys C:/msys64
-build-win/src/geeqie.exe
+To test plugins directly from the build directory, run these commands
+from the checkout in UCRT64 with Python and objdump on PATH.
+
+```sh
+ninja -C build
+python packaging/windows-plugins.py build --msys C:/msys64
+./build/src/geeqie.exe
 ```
 
 Repeat staging after changing a script or desktop definition. Omit `--msys`
@@ -88,19 +100,6 @@ shell on PATH. Existing profiles retain their saved shell. If the saved path
 is obsolete, close Geeqie and update `shell.path` in
 `%LOCALAPPDATA%/geeqie/geeqierc.xml` to the absolute path of the chosen
 `sh.exe`, with `shell.options` set to `-c`.
-
-For an installer, generate the plugin payload separately.
-
-```powershell
-python packaging/windows-plugins.py build-win --msys C:/msys64 --zip build-win/geeqie-windows-plugins.zip
-```
-
-Extract the ZIP at the Geeqie installation root, alongside `bin/`. It contains
-the Meson plugin files and, with `--msys`, a shell, common utilities and their
-MSYS DLLs. The application, GTK and optional image, camera and dialog tools
-must be packaged separately. Include the corresponding third-party notices
-and source materials before distributing a runtime. The Windows build omits
-Resize because its downsize helper requires separate redistribution permission.
 
 User definitions in `%LOCALAPPDATA%/geeqie/applications` take priority over
 `share/geeqie/applications`. Scripts go in `lib/geeqie`. Windows uses a
