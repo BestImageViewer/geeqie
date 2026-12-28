@@ -165,7 +165,7 @@ gboolean file_tree_merge(GFile *source, GFile *dest, gboolean move, gboolean &so
 
 gboolean rmdir_recursive(GFile *file, GCancellable *cancellable, GError **error, FileTreeOperation *operation = nullptr);
 
-/** @brief Read a stable owned image buffer; free the result with g_free(). */
+/** @brief Read owned encoded bytes; return an empty vector on failure. */
 std::vector<guchar> read_file_snapshot(const gchar *path, GError **error = nullptr,
                                        gsize maximum = G_MAXSIZE, const std::function<bool()> &cancelled = {});
 

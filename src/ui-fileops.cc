@@ -1581,11 +1581,10 @@ fail:
 /**
  * @brief Read owned encoded data so external truncation cannot cause SIGBUS.
  * @param path Source path in filesystem encoding.
- * @param size_out Bytes returned, or zero on failure.
  * @param error Optional read, allocation, cancellation, or change-detection error.
  * @param maximum Maximum number of bytes to read (a prefix for video backends).
  * @param cancelled Optional cancellation check before each read.
- * @return Data freed with g_free(), or nullptr on failure.
+ * @return Owned encoded bytes, or an empty vector on failure.
  *
  * Size and timestamp checks detect changes during reading on a best-effort
  * basis; they do not provide an atomic filesystem snapshot.
