@@ -743,6 +743,10 @@ void EditorVerboseWindow::watch_channel(int fd)
 	g_io_channel_set_flags(channel, G_IO_FLAG_NONBLOCK, nullptr);
 #endif
 	g_io_channel_set_encoding(channel, nullptr, nullptr);
+#ifdef _WIN32
+	// Read only what the Win32 channel's reader thread has made available.
+	g_io_channel_set_buffered(channel, FALSE);
+#endif
 
 	g_io_add_watch_full(channel, G_PRIORITY_HIGH, static_cast<GIOCondition>(G_IO_IN | G_IO_ERR | G_IO_HUP),
 	                    editor_verbose_io_cb, this, nullptr);

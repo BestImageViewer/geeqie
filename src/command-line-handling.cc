@@ -96,26 +96,12 @@ gboolean print0 = FALSE;
  * @param[in] app_command_line
  * @returns absolute path
  *
- * If first character of input filepath is not the directory
- * separator, assume it as a relative path and prepend
- * the directory the remote command was initiated from
- *
  * Return value must be freed with g_free()
  */
 gchar *set_cwd(gchar *filename, GApplicationCommandLine *app_command_line)
 {
-	gchar *temp;
-
-	if (strncmp(filename, G_DIR_SEPARATOR_S, 1) != 0)
-		{
-		temp = g_build_filename(g_application_command_line_get_cwd(app_command_line), filename, NULL);
-		}
-	else
-		{
-		temp = g_strdup(filename);
-		}
-
-	return temp;
+	if (g_path_is_absolute(filename)) return g_strdup(filename);
+	return g_build_filename(g_application_command_line_get_cwd(app_command_line), filename, nullptr);
 }
 
 gboolean close_window_cb(gpointer)
