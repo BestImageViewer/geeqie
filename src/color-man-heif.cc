@@ -116,9 +116,9 @@ double PQ_fct(double x)
  *
  * Copied from: gimp/libgimpcolor/gimpcolorprofile.c
  */
-guchar *nclx_to_lcms_profile(const heif_color_profile_nclx *nclx, guint &profile_len)
+ColorProfile nclx_to_lcms_profile(const heif_color_profile_nclx *nclx)
 {
-	if (!nclx || nclx->color_primaries == heif_color_primaries_unspecified) return nullptr;
+	if (!nclx || nclx->color_primaries == heif_color_primaries_unspecified) return {};
 
 	[[maybe_unused]] const gchar *primaries_name = "";
 	switch (nclx->color_primaries)
@@ -158,7 +158,7 @@ guchar *nclx_to_lcms_profile(const heif_color_profile_nclx *nclx, guint &profile
 			break;
 		default:
 			log_printf("nclx unsupported color_primaries value: %d\n", nclx->color_primaries);
-			return nullptr;
+			return {};
 		}
 
 	DEBUG_LOG(DebugCategory::RENDER, 3, "nclx primaries: %s: ", primaries_name); // NOTRANSLATE: Diagnostic message.
@@ -239,23 +239,27 @@ guchar *nclx_to_lcms_profile(const heif_color_profile_nclx *nclx, guint &profile
 
 	DEBUG_LOG(DebugCategory::RENDER, 3, "nclx transfer characteristic: %s", trc_name); // NOTRANSLATE: Diagnostic message.
 
-	if (!profile) return nullptr;
+	if (!profile) return {};
 
 	cmsUInt32Number size;
-	if (!cmsSaveProfileToMem(profile, nullptr, &size)) return nullptr;
+	if (!cmsSaveProfileToMem(profile, nullptr, &size)) return {};
 
-	auto *data = static_cast<guchar *>(g_malloc(size));
-	if (cmsSaveProfileToMem(profile, data, &size))
+	ColorProfile cp(size);
+	if (cmsSaveProfileToMem(profile, cp.data(), &size))
 		{
-		profile_len = size;
+		cp.resize(size);
+		}
+	else
+		{
+		cp.clear();
 		}
 
-	return data;
+	return cp;
 }
 
 } // namespace
 
-guchar *heif_color_profile(const gchar *path, guint &profile_len)
+ColorProfile heif_color_profile(const gchar *path)
 {
 	heif::Context ctx{};
 
@@ -268,15 +272,15 @@ guchar *heif_color_profile(const gchar *path, guint &profile_len)
 
 		if (heif_image_handle_get_color_profile_type(handle) == heif_color_profile_type_prof)
 			{
-			profile_len = heif_image_handle_get_raw_color_profile_size(handle);
-			auto *data = static_cast<guint8 *>(g_malloc0(profile_len));
+			const size_t profile_len = heif_image_handle_get_raw_color_profile_size(handle);
+			ColorProfile profile(profile_len);
 
-			heif_error error = heif_image_handle_get_raw_color_profile(handle, data);
+			heif_error error = heif_image_handle_get_raw_color_profile(handle, profile.data());
 			if (error.code) throw heif::Error(error);
 
 			DEBUG_LOG(DebugCategory::RENDER, 3, "heif color profile type: prof"); // NOTRANSLATE: Diagnostic message.
 
-			return static_cast<guchar *>(data);
+			return profile;
 			}
 
 		g_autoptr(heif_color_profile_nclx) nclx_cp = heif_nclx_color_profile_alloc();
@@ -284,7 +288,7 @@ guchar *heif_color_profile(const gchar *path, guint &profile_len)
 		heif_error error = heif_image_handle_get_nclx_color_profile(handle, &nclx_cp);
 		if (error.code) throw heif::Error(error);
 
-		return nclx_to_lcms_profile(nclx_cp, profile_len);
+		return nclx_to_lcms_profile(nclx_cp);
 		}
 	catch (const heif::Error &error)
 		{
@@ -296,15 +300,15 @@ guchar *heif_color_profile(const gchar *path, guint &profile_len)
 			}
 		}
 
-	return nullptr;
+	return {};
 }
 
 #else /* define HAVE_LCMS && HAVE_HEIF */
 /*** color support not enabled ***/
 
-guchar *heif_color_profile(const gchar *, guint &)
+ColorProfile heif_color_profile(const gchar *)
 {
-	return nullptr;
+	return {};
 }
 
 #endif /* define HAVE_LCMS && HAVE_HEIF */

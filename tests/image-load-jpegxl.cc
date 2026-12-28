@@ -189,8 +189,7 @@ void check_jpegxl_profile(bool original_profile, bool embedded_profile)
 	ColorManProfileType type = COLOR_PROFILE_NONE;
 	auto profile = exif_get_color_profile(fd.get(), type);
 	ASSERT_EQ(type, COLOR_PROFILE_MEM);
-	ASSERT_NE(profile.ptr, nullptr);
-	EXPECT_GT(profile.len, 0U);
+	ASSERT_FALSE(profile.empty());
 
 	auto loader = get_image_loader_backend_jpegxl();
 	loader->init([](gpointer, gint, gint, gint, gint, gpointer) {}, [](gpointer, gint, gint, gpointer) {}, nullptr);
@@ -241,10 +240,8 @@ TEST(JpegXLColorProfile, StructuredSrgbWithoutEmbeddedIcc)
 
 TEST(JpegXLColorProfile, MissingFileClearsLength)
 {
-	guint length = 123;
-	g_autofree guchar *profile = jpegxl_color_profile("/nonexistent/geeqie-profile.jxl", length);
-	EXPECT_EQ(profile, nullptr);
-	EXPECT_EQ(length, 0U);
+	ColorProfile profile = jpegxl_color_profile("/nonexistent/geeqie-profile.jxl");
+	EXPECT_TRUE(profile.empty());
 }
 
 TEST(JpegXLColorProfile, NoCurrentImage)
@@ -252,8 +249,7 @@ TEST(JpegXLColorProfile, NoCurrentImage)
 	ColorManProfileType type = COLOR_PROFILE_MEM;
 	auto profile = exif_get_color_profile(nullptr, type);
 	EXPECT_EQ(type, COLOR_PROFILE_NONE);
-	EXPECT_EQ(profile.ptr, nullptr);
-	EXPECT_EQ(profile.len, 0U);
+	EXPECT_TRUE(profile.empty());
 }
 
 #endif // HAVE_LCMS

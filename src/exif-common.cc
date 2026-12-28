@@ -495,11 +495,9 @@ gchar *exif_build_formatted_ColorProfile(ExifData *exif)
 	const gchar *source = "";
 
 #if HAVE_EXIV2
-	guint profile_len;
-	g_autofree guchar *profile_data = exif_get_color_profile(exif, &profile_len);
-	if (profile_data)
+	if (ColorProfile profile = exif_get_color_profile(exif); !profile.empty())
 		{
-		const gchar *profile_name = get_profile_name(profile_data, profile_len);
+		const gchar *profile_name = get_profile_name(profile);
 		if (profile_name) name = profile_name;
 
 		source = _("embedded");
@@ -978,7 +976,7 @@ void exif_free_fd(FileData *fd, ExifData *exif)
 	g_assert(fd->exif == exif);
 }
 
-ColorManMemData exif_get_color_profile(FileData *fd, ColorManProfileType &color_profile_from_image)
+ColorProfile exif_get_color_profile(FileData *fd, ColorManProfileType &color_profile_from_image)
 {
 	color_profile_from_image = COLOR_PROFILE_NONE;
 	if (!fd) return {};
@@ -986,9 +984,8 @@ ColorManMemData exif_get_color_profile(FileData *fd, ColorManProfileType &color_
 #if HAVE_JPEGXL
 	if (g_strcmp0(fd->format_name, "jxl") == 0)
 		{
-		ColorManMemData profile{};
-		profile.ptr.reset(jpegxl_color_profile(fd->path, profile.len));
-		if (profile.ptr) color_profile_from_image = COLOR_PROFILE_MEM;
+		ColorProfile profile = jpegxl_color_profile(fd->path);
+		if (!profile.empty()) color_profile_from_image = COLOR_PROFILE_MEM;
 		return profile;
 		}
 #endif
@@ -996,21 +993,21 @@ ColorManMemData exif_get_color_profile(FileData *fd, ColorManProfileType &color_
 	ExifData *exif = exif_read_fd(fd);
 	if (!exif) return {};
 
-	ColorManMemData profile{};
+	ColorProfile profile{};
 
 	if (g_strcmp0(fd->format_name, "heif") == 0)
 		{
-		profile.ptr.reset(heif_color_profile(fd->path, profile.len));
+		profile = heif_color_profile(fd->path);
 		}
 
 #if HAVE_EXIV2
-	if (!profile.ptr)
+	if (profile.empty())
 		{
-		profile.ptr.reset(exif_get_color_profile(exif, &profile.len));
+		profile = exif_get_color_profile(exif);
 		}
 #endif
 
-	if (profile.ptr)
+	if (!profile.empty())
 		{
 		DEBUG_LOG(DebugCategory::RENDER, 2, "Found embedded color profile"); // NOTRANSLATE: Diagnostic message.
 		color_profile_from_image = COLOR_PROFILE_MEM;

@@ -24,7 +24,9 @@
 
 #include <glib.h>
 
-guchar *heif_color_profile(const gchar *path, guint &profile_len);
+#include "color-man.h"
+
+ColorProfile heif_color_profile(const gchar *path);
 
 #endif
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */

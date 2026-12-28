@@ -673,10 +673,9 @@ static GdkMonitor *image_get_monitor(const ImageWindow *imd)
 	return surface ? gdk_display_get_monitor_at_surface(display, surface) : nullptr;
 }
 
-static bool image_get_system_screen_profile(const ImageWindow *imd, ColorManMemData &screen_data)
+static bool image_get_system_screen_profile(const ImageWindow *imd, ColorProfile &screen_data)
 {
-	screen_data.ptr.reset();
-	screen_data.len = 0;
+	screen_data.clear();
 
 	auto *monitor = image_get_monitor(imd);
 	if (!monitor || !gdk_monitor_is_valid(monitor)) return false;
@@ -708,9 +707,8 @@ static bool image_get_system_screen_profile(const ImageWindow *imd, ColorManMemD
 	if (!bytes) return false;
 
 	gsize length = 0;
-	const auto *contents = g_bytes_get_data(bytes, &length);
-	screen_data.ptr.reset(static_cast<guchar *>(g_memdup2(contents, length)));
-	screen_data.len = length;
+	const auto *contents = static_cast<const guchar *>(g_bytes_get_data(bytes, &length));
+	screen_data.assign(contents, contents + length);
 	return true;
 }
 
@@ -724,12 +722,12 @@ static gboolean image_post_process_color(ImageWindow *imd, gboolean run_in_bg)
 
 	if (imd->cm) return FALSE;
 
-	ColorManMemData screen_profile;
+	ColorProfile screen_profile;
 	if (options->color_profile.use_x11_screen_profile &&
 	    image_get_system_screen_profile(imd, screen_profile))
 		{
 		screen_type = COLOR_PROFILE_MEM;
-		DEBUG_LOG(DebugCategory::RENDER, 2, "Using system screen profile, length: %u", screen_profile.len); // NOTRANSLATE: Diagnostic message.
+		DEBUG_LOG(DebugCategory::RENDER, 2, "Using system screen profile, length: %zu", screen_profile.size()); // NOTRANSLATE: Diagnostic message.
 		}
 	else if (options->color_profile.screen_file &&
 	    is_readable_file(options->color_profile.screen_file))
@@ -745,11 +743,11 @@ static gboolean image_post_process_color(ImageWindow *imd, gboolean run_in_bg)
 
 
 	ColorManProfileType color_profile_from_image = COLOR_PROFILE_NONE;
-	ColorManMemData profile = exif_get_color_profile(imd->image_fd, color_profile_from_image);
+	ColorProfile profile = exif_get_color_profile(imd->image_fd, color_profile_from_image);
 
 	if (!imd->color_profile_use_image)
 		{
-		profile.ptr.reset();
+		profile.clear();
 		color_profile_from_image = COLOR_PROFILE_NONE;
 		}
 
@@ -779,7 +777,7 @@ static gboolean image_post_process_color(ImageWindow *imd, gboolean run_in_bg)
 
 	const GdkPixbuf *pixbuf = run_in_bg ? image_get_pixbuf(imd) : nullptr;
 
-	if (profile.ptr)
+	if (!profile.empty())
 		{
 		cm = color_man_new_embedded(pixbuf, profile,
 		                            screen_type, screen_file, screen_profile);

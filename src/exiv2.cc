@@ -159,9 +159,9 @@ struct ExifData
 	virtual Exiv2::XmpData &xmpData() = 0;
 
 	/* jpeg embedded icc support */
-	virtual void add_jpeg_color_profile(unsigned char *cp_data, guint cp_length) = 0;
+	virtual void add_jpeg_color_profile(ColorProfile cp) = 0;
 
-	virtual guchar *get_jpeg_color_profile(guint *data_len) = 0;
+	virtual ColorProfile get_jpeg_color_profile() = 0;
 
 	[[nodiscard]] virtual std::string image_comment() const = 0;
 
@@ -190,8 +190,7 @@ protected:
 	Exiv2::Image::AutoPtr image_;
 
 	/* the icc profile in jpeg is not technically exif - store it here */
-	unsigned char *cp_data_;
-	guint cp_length_;
+	ColorProfile cp_;
 	gboolean valid_;
 
 	Exiv2::ExifData emptyExifData_;
@@ -201,8 +200,7 @@ protected:
 public:
 	ExifDataOriginal(const gchar *path)
 	{
-		cp_data_ = nullptr;
-		cp_length_ = 0;
+		cp_.clear();
 		valid_ = TRUE;
 
 		try
@@ -243,11 +241,6 @@ public:
 			}
 	}
 
-	~ExifDataOriginal() override
-	{
-		g_free(cp_data_);
-	}
-
 	[[nodiscard]] Exiv2::Image *image() const override
 	{
 		if (!valid_) return nullptr;
@@ -272,25 +265,14 @@ public:
 		return image_->xmpData();
 	}
 
-	void add_jpeg_color_profile(unsigned char *cp_data, guint cp_length) override
+	void add_jpeg_color_profile(ColorProfile cp) override
 	{
-		g_free(cp_data_);
-		cp_data_ = cp_data;
-		cp_length_ = cp_length;
+		cp_ = std::move(cp);
 	}
 
-	guchar *get_jpeg_color_profile(guint *data_len) override
+	ColorProfile get_jpeg_color_profile() override
 	{
-		if (cp_data_)
-		{
-			if (data_len) *data_len = cp_length_;
-#if GLIB_CHECK_VERSION(2,68,0)
-			return static_cast<unsigned char *>(g_memdup2(cp_data_, cp_length_));
-#else
-			return static_cast<unsigned char *>(g_memdup(cp_data_, cp_length_));
-#endif
-		}
-		return nullptr;
+		return cp_;
 	}
 
 	[[nodiscard]] std::string image_comment() const override
@@ -488,14 +470,14 @@ public:
 		return xmpData_;
 	}
 
-	void add_jpeg_color_profile(unsigned char *cp_data, guint cp_length) override
+	void add_jpeg_color_profile(ColorProfile cp) override
 	{
-		imageData_->add_jpeg_color_profile(cp_data, cp_length);
+		imageData_->add_jpeg_color_profile(std::move(cp));
 	}
 
-	guchar *get_jpeg_color_profile(guint *data_len) override
+	ColorProfile get_jpeg_color_profile() override
 	{
-		return imageData_->get_jpeg_color_profile(data_len);
+		return imageData_->get_jpeg_color_profile();
 	}
 
 	[[nodiscard]] std::string image_comment() const override
@@ -764,21 +746,22 @@ guint exif_item_get_elements(ExifItem *item)
 	}
 }
 
-static char *exif_item_get_data(ExifItem *item, guint *data_len)
+static std::vector<guchar> exif_item_get_data(ExifItem *item)
 {
-	try {
-		if (!item) return nullptr;
-		auto md = reinterpret_cast<Exiv2::Metadatum *>(item);
-		if (data_len) *data_len = md->size();
-		auto data = static_cast<char *>(g_malloc(md->size()));
-		auto res = md->copy(reinterpret_cast<Exiv2::byte *>(data), Exiv2::littleEndian /* should not matter */);
+	try
+		{
+		if (!item) return {};
+		auto *md = reinterpret_cast<Exiv2::Metadatum *>(item);
+		std::vector<guchar> data(md->size());
+		auto res = md->copy(reinterpret_cast<Exiv2::byte *>(data.data()), Exiv2::littleEndian /* should not matter */);
 		g_assert(res == md->size());
 		return data;
-	}
-	catch (Exiv2::AnyError& e) {
+		}
+	catch (Exiv2::AnyError& e)
+		{
 		debug_exception(e);
-		return nullptr;
-	}
+		return {};
+		}
 }
 
 char *exif_item_get_description(ExifItem *item)
@@ -1126,18 +1109,18 @@ gchar *exif_read_xmp_text(const gchar *path, const gchar *key)
 		}
 }
 
-guchar *exif_get_color_profile(ExifData *exif, guint *data_len)
+ColorProfile exif_get_color_profile(ExifData *exif)
 {
-	guchar *ret = exif->get_jpeg_color_profile(data_len);
-	if (ret) return ret;
+	ColorProfile ret = exif->get_jpeg_color_profile();
+	if (!ret.empty()) return ret;
 
 	ExifItem *prof_item = exif_get_item(exif, "Exif.Image.InterColorProfile"); // NOTRANSLATE: Metadata key defined by the file format.
-	if (!prof_item) return nullptr;
+	if (!prof_item) return {};
 
 	const Exiv2::TypeId type_id = exif_item_get_type_id(prof_item);
-	if (type_id == Exiv2::undefined || type_id == Exiv2::comment) // comment is stored as undefined
-		ret = reinterpret_cast<guchar *>(exif_item_get_data(prof_item, data_len));
-	return ret;
+	if (type_id != Exiv2::undefined && type_id != Exiv2::comment) return {}; // comment is stored as undefined
+
+	return exif_item_get_data(prof_item);
 }
 
 gchar* exif_get_image_comment(FileData* fd)
@@ -1260,7 +1243,7 @@ bool exif_jpeg_parse_color(ExifData *exif, const std::vector<guchar> &data)
 
 	const guint cp_length = std::accumulate(chunks.cbegin(), chunks.cend(), 0,
 	                                        [](guint len, const JpegSegment &chunk){ return len + chunk.length; });
-	g_autofree auto *cp_data = static_cast<guchar *>(g_malloc(cp_length));
+	ColorProfile cp(cp_length);
 
 	guint cp_offset = 0;
 	for (const JpegSegment &chunk : chunks)
@@ -1271,12 +1254,12 @@ bool exif_jpeg_parse_color(ExifData *exif, const std::vector<guchar> &data)
 			return false;
 			}
 
-		memcpy(cp_data + cp_offset, data.data() + chunk.offset, chunk.length);
+		memcpy(cp.data() + cp_offset, data.data() + chunk.offset, chunk.length);
 		cp_offset += chunk.length;
 		}
 
 	DEBUG_LOG(DebugCategory::RENDER, 2, "Found embedded icc profile in jpeg"); // NOTRANSLATE: Diagnostic message.
-	exif->add_jpeg_color_profile(g_steal_pointer(&cp_data), cp_length);
+	exif->add_jpeg_color_profile(std::move(cp));
 
 	return true;
 }

@@ -31,10 +31,10 @@
 
 #include <glib.h>
 
-enum ColorManProfileType : int;
+#include "color-man.h"
+
 enum MetadataFormat : gint;
 
-struct ColorManMemData;
 struct ExifData;
 struct ExifItem;
 class FileData;
@@ -120,7 +120,7 @@ GList *exif_get_metadata(ExifData *exif, const gchar *key, MetadataFormat format
  */
 gchar *exif_read_xmp_text(const gchar *path, const gchar *key);
 
-guchar *exif_get_color_profile(ExifData *exif, guint *data_len);
+ColorProfile exif_get_color_profile(ExifData *exif);
 
 /* support for so called "jpeg comment" */
 gchar* exif_get_image_comment(FileData* fd);
@@ -155,7 +155,7 @@ ExifData *exif_read_fd(FileData *fd);
 gchar *exif_read_xmp_text_fd(FileData *fd, const gchar *key);
 void exif_free_fd(FileData *fd, ExifData *exif);
 
-ColorManMemData exif_get_color_profile(FileData *fd, ColorManProfileType &color_profile_from_image);
+ColorProfile exif_get_color_profile(FileData *fd, ColorManProfileType &color_profile_from_image);
 
 /** @} */
 
