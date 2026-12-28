@@ -219,8 +219,8 @@ void image_crop_dialog_show(ImageWindow *imd, GtkWidget *parent)
 	if (!crop->profile)
 		{
 		ColorManProfileType type;
-		auto profile = exif_get_color_profile(crop->source, type);
-		if (profile.ptr) crop->profile = g_base64_encode(profile.ptr.get(), profile.len);
+		ColorProfile profile = exif_get_color_profile(crop->source, type);
+		if (!profile.empty()) crop->profile = g_base64_encode(profile.data(), profile.size());
 		}
 	crop->dialog = generic_dialog_new(_("Save cropped copy"), "crop_output", parent, FALSE, crop_cancel_cb, crop);
 	gtk_window_set_modal(GTK_WINDOW(crop->dialog->dialog), TRUE);

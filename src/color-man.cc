@@ -113,7 +113,7 @@ gint scale_factor()
 std::vector<ColorManCachePtr> cm_cache_list;
 
 
-cmsHPROFILE color_man_cache_load_profile(ColorManProfileType type, const gchar *file, const ColorManMemData &data)
+cmsHPROFILE color_man_cache_load_profile(ColorManProfileType type, const gchar *file, const ColorProfile &cp)
 {
 	cmsHPROFILE profile = nullptr;
 
@@ -133,9 +133,9 @@ cmsHPROFILE color_man_cache_load_profile(ColorManProfileType type, const gchar *
 			profile = color_man_create_adobe_comp();
 			break;
 		case COLOR_PROFILE_MEM:
-			if (data.ptr)
+			if (!cp.empty())
 				{
-				profile = cmsOpenProfileFromMem(data.ptr.get(), data.len);
+				profile = cmsOpenProfileFromMem(cp.data(), cp.size());
 				}
 			break;
 		case COLOR_PROFILE_NONE:
@@ -146,8 +146,8 @@ cmsHPROFILE color_man_cache_load_profile(ColorManProfileType type, const gchar *
 	return profile;
 }
 
-ColorManCachePtr color_man_cache_new(ColorManProfileType in_type, const gchar *in_file, const ColorManMemData &in_data,
-                                     ColorManProfileType out_type, const gchar *out_file, const ColorManMemData &out_data,
+ColorManCachePtr color_man_cache_new(ColorManProfileType in_type, const gchar *in_file, const ColorProfile &in_data,
+                                     ColorManProfileType out_type, const gchar *out_file, const ColorProfile &out_data,
                                      gboolean has_alpha)
 {
 	g_auto(cmsHPROFILE) profile_in = color_man_cache_load_profile(in_type, in_file, in_data);
@@ -230,8 +230,8 @@ ColorManCachePtr color_man_cache_find(ColorManProfileType in_type, const gchar *
 	return (it != cm_cache_list.end()) ? *it : nullptr;
 }
 
-ColorManCachePtr color_man_cache_get(ColorManProfileType in_type, const gchar *in_file, const ColorManMemData &in_data,
-                                     ColorManProfileType out_type, const gchar *out_file, const ColorManMemData &out_data,
+ColorManCachePtr color_man_cache_get(ColorManProfileType in_type, const gchar *in_file, const ColorProfile &in_data,
+                                     ColorManProfileType out_type, const gchar *out_file, const ColorProfile &out_data,
                                      gboolean has_alpha)
 {
 	ColorManCachePtr cc = color_man_cache_find(in_type, in_file, out_type, out_file, has_alpha);
@@ -278,9 +278,9 @@ void ColorMan::Cache::correct_region(GdkPixbuf *pixbuf, GdkRectangle region) con
 
 static ColorMan *color_man_new_real(const GdkPixbuf *pixbuf,
                                     ColorManProfileType input_type, const gchar *input_file,
-                                    const ColorManMemData &input_data,
+                                    const ColorProfile &input_data,
                                     ColorManProfileType screen_type, const gchar *screen_file,
-                                    const ColorManMemData &screen_data)
+                                    const ColorProfile &screen_data)
 {
 	ColorManCachePtr profile = color_man_cache_get(input_type, input_file, input_data,
 	                                               screen_type, screen_file, screen_data,
@@ -293,7 +293,7 @@ static ColorMan *color_man_new_real(const GdkPixbuf *pixbuf,
 ColorMan *color_man_new(const GdkPixbuf *pixbuf,
                         ColorManProfileType input_type, const gchar *input_file,
                         ColorManProfileType screen_type, const gchar *screen_file,
-                        const ColorManMemData &screen_data)
+                        const ColorProfile &screen_data)
 {
 	return color_man_new_real(pixbuf,
 	                          input_type, input_file, {},
@@ -301,9 +301,9 @@ ColorMan *color_man_new(const GdkPixbuf *pixbuf,
 }
 
 ColorMan *color_man_new_embedded(const GdkPixbuf *pixbuf,
-                                 const ColorManMemData &input_data,
+                                 const ColorProfile &input_data,
                                  ColorManProfileType screen_type, const gchar *screen_file,
-                                 const ColorManMemData &screen_data)
+                                 const ColorProfile &screen_data)
 {
 	return color_man_new_real(pixbuf,
 	                          COLOR_PROFILE_MEM, nullptr, input_data,
@@ -353,9 +353,9 @@ void color_man_update()
 	color_man_cache_reset();
 }
 
-const gchar *get_profile_name(const guchar *profile_data, guint profile_len)
+const gchar *get_profile_name(const ColorProfile &cp)
 {
-	g_auto(cmsHPROFILE) profile = cmsOpenProfileFromMem(profile_data, profile_len);
+	g_auto(cmsHPROFILE) profile = cmsOpenProfileFromMem(cp.data(), cp.size());
 	if (!profile) return nullptr;
 
 	static cmsUInt8Number profileID[17];
@@ -373,16 +373,16 @@ const gchar *get_profile_name(const guchar *profile_data, guint profile_len)
 ColorMan *color_man_new(const GdkPixbuf *,
                         ColorManProfileType, const gchar *,
                         ColorManProfileType, const gchar *,
-                        const ColorManMemData &)
+                        const ColorProfile &)
 {
 	/* no op */
 	return nullptr;
 }
 
 ColorMan *color_man_new_embedded(const GdkPixbuf *,
-                                 const ColorManMemData &,
+                                 const ColorProfile &,
                                  ColorManProfileType, const gchar *,
-                                 const ColorManMemData &)
+                                 const ColorProfile &)
 {
 	/* no op */
 	return nullptr;
@@ -404,7 +404,7 @@ std::optional<ColorManStatus> ColorMan::get_status() const
 	return {};
 }
 
-const gchar *get_profile_name(const guchar *, guint)
+const gchar *get_profile_name(const ColorProfile &)
 {
 	/* no op */
 	return nullptr;

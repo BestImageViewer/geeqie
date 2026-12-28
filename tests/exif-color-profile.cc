@@ -64,20 +64,18 @@ protected:
 	{
 		jpeg.insert(jpeg.end(), {0xff, 0xd9});
 		ASSERT_TRUE(exif_jpeg_parse_color(metadata.get(), jpeg));
-		guint length = 0;
-		g_autofree guchar *profile = exif_get_color_profile(metadata.get(), &length);
-		ASSERT_NE(profile, nullptr);
-		ASSERT_EQ(length, expected.size());
-		EXPECT_EQ(memcmp(profile, expected.data(), length), 0);
+		ColorProfile profile = exif_get_color_profile(metadata.get());
+		ASSERT_FALSE(profile.empty());
+		ASSERT_EQ(profile.size(), expected.size());
+		EXPECT_EQ(profile, expected);
 	}
 
 	void expect_rejected()
 	{
 		jpeg.insert(jpeg.end(), {0xff, 0xd9});
 		EXPECT_FALSE(exif_jpeg_parse_color(metadata.get(), jpeg));
-		guint length = 0;
-		g_autofree guchar *profile = exif_get_color_profile(metadata.get(), &length);
-		EXPECT_EQ(profile, nullptr);
+		ColorProfile profile = exif_get_color_profile(metadata.get());
+		EXPECT_TRUE(profile.empty());
 	}
 
 	std::vector<guchar> jpeg{0xff, 0xd8};

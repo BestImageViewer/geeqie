@@ -25,6 +25,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include <gdk-pixbuf/gdk-pixbuf.h>
 #include <gdk/gdk.h>
@@ -57,23 +58,20 @@ private:
 	std::shared_ptr<Cache> profile;
 };
 
-struct ColorManMemData {
-	std::unique_ptr<guchar, decltype(&g_free)> ptr{nullptr, g_free};
-	guint len = 0;
-};
+using ColorProfile = std::vector<guchar>;
 
 ColorMan *color_man_new(const GdkPixbuf *pixbuf,
                         ColorManProfileType input_type, const gchar *input_file,
                         ColorManProfileType screen_type, const gchar *screen_file,
-                        const ColorManMemData &screen_data);
+                        const ColorProfile &screen_data);
 ColorMan *color_man_new_embedded(const GdkPixbuf *pixbuf,
-                                 const ColorManMemData &input_data,
+                                 const ColorProfile &input_data,
                                  ColorManProfileType screen_type, const gchar *screen_file,
-                                 const ColorManMemData &screen_data);
+                                 const ColorProfile &screen_data);
 
 void color_man_update();
 
-const gchar *get_profile_name(const guchar *profile_data, guint profile_len);
+const gchar *get_profile_name(const ColorProfile &cp);
 
 #endif
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */

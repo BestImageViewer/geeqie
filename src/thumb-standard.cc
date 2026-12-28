@@ -454,7 +454,7 @@ void thumb_loader_std_calibrate_pixbuf(FileData *fd, GdkPixbuf *pixbuf)
 	if (!options->thumbnails.use_color_management) return;
 
 	ColorManProfileType color_profile_from_image = COLOR_PROFILE_NONE;
-	ColorManMemData profile = exif_get_color_profile(fd, color_profile_from_image);
+	ColorProfile profile = exif_get_color_profile(fd, color_profile_from_image);
 
 	if (color_profile_from_image == COLOR_PROFILE_NONE) return;
 
@@ -462,7 +462,7 @@ void thumb_loader_std_calibrate_pixbuf(FileData *fd, GdkPixbuf *pixbuf)
 	constexpr ColorManProfileType screen_type = COLOR_PROFILE_SRGB;
 
 	std::unique_ptr<ColorMan> cm = nullptr;
-	if (profile.ptr)
+	if (!profile.empty())
 		{
 		cm.reset(color_man_new_embedded(pixbuf, profile,
 		                                screen_type, nullptr, {}));

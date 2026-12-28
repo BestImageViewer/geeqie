@@ -227,17 +227,16 @@ ImageLoaderJPEGXL::~ImageLoaderJPEGXL()
 
 } // namespace
 
-guchar *jpegxl_color_profile(const gchar *path, guint &profile_len)
+ColorProfile jpegxl_color_profile(const gchar *path)
 {
-	profile_len = 0;
 	g_autofree gchar *path_local = path_from_utf8(path);
 	std::vector<guchar> data = read_file_snapshot(path_local);
-	if (data.empty()) return nullptr;
+	if (data.empty()) return {};
 
 	JxlDecoderPtr decoder = JxlDecoderMake(nullptr);
-	if (!decoder || JxlDecoderSubscribeEvents(decoder.get(), JXL_DEC_COLOR_ENCODING) != JXL_DEC_SUCCESS) return nullptr;
-	if (JxlDecoderSetInput(decoder.get(), data.data(), data.size()) != JXL_DEC_SUCCESS) return nullptr;
-	if (JxlDecoderProcessInput(decoder.get()) != JXL_DEC_COLOR_ENCODING) return nullptr;
+	if (!decoder || JxlDecoderSubscribeEvents(decoder.get(), JXL_DEC_COLOR_ENCODING) != JXL_DEC_SUCCESS) return {};
+	if (JxlDecoderSetInput(decoder.get(), data.data(), data.size()) != JXL_DEC_SUCCESS) return {};
+	if (JxlDecoderProcessInput(decoder.get()) != JXL_DEC_COLOR_ENCODING) return {};
 
 	// The profile must describe the decoder's pixels, which may differ from the original image.
 	size_t size = 0;
@@ -247,17 +246,23 @@ guchar *jpegxl_color_profile(const gchar *path, guint &profile_len)
 #else
 	if (JxlDecoderGetICCProfileSize(decoder.get(), JXL_COLOR_PROFILE_TARGET_DATA, &size) != JXL_DEC_SUCCESS ||
 #endif
-	    size == 0 || size > G_MAXUINT) return nullptr;
-	g_autofree auto *profile = static_cast<guchar *>(g_try_malloc(size));
-	if (!profile) return nullptr;
+	    size == 0 || size > G_MAXUINT) return {};
+	ColorProfile profile;
+	try
+		{
+		profile.resize(size);
+		}
+	catch (const std::bad_alloc &)
+		{
+		return {};
+		}
 #if JPEGXL_MAJOR_VERSION == 0 && JPEGXL_MINOR_VERSION < 9
-	if (JxlDecoderGetColorAsICCProfile(decoder.get(), &format, JXL_COLOR_PROFILE_TARGET_DATA, profile, size) != JXL_DEC_SUCCESS) return nullptr;
+	if (JxlDecoderGetColorAsICCProfile(decoder.get(), &format, JXL_COLOR_PROFILE_TARGET_DATA, profile.data(), size) != JXL_DEC_SUCCESS) return {};
 #else
-	if (JxlDecoderGetColorAsICCProfile(decoder.get(), JXL_COLOR_PROFILE_TARGET_DATA, profile, size) != JXL_DEC_SUCCESS) return nullptr;
+	if (JxlDecoderGetColorAsICCProfile(decoder.get(), JXL_COLOR_PROFILE_TARGET_DATA, profile.data(), size) != JXL_DEC_SUCCESS) return {};
 #endif
 
-	profile_len = size;
-	return g_steal_pointer(&profile);
+	return profile;
 }
 
 std::unique_ptr<ImageLoaderBackend> get_image_loader_backend_jpegxl()

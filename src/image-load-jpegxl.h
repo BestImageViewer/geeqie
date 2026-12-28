@@ -25,10 +25,12 @@
 
 #include <glib.h>
 
+#include "color-man.h"
+
 struct ImageLoaderBackend;
 
 std::unique_ptr<ImageLoaderBackend> get_image_loader_backend_jpegxl();
-guchar *jpegxl_color_profile(const gchar *path, guint &profile_len);
+ColorProfile jpegxl_color_profile(const gchar *path);
 
 #endif /* IMAGE_LOAD_JPEGXL_H */
 /* vim: set shiftwidth=8 softtabstop=0 cindent cinoptions={1s: */
