@@ -764,7 +764,7 @@ guint exif_item_get_elements(ExifItem *item)
 	}
 }
 
-char *exif_item_get_data(ExifItem *item, guint *data_len)
+static char *exif_item_get_data(ExifItem *item, guint *data_len)
 {
 	try {
 		if (!item) return nullptr;
