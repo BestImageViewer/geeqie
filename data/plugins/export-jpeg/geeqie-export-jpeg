@@ -41,9 +41,9 @@ export_image()
 	exiv2_count=0
 	if list=$(exiv2 --print preview "$1" 2>/dev/null)
 	then
-		if [ "$(echo "$list" | wc --words)" -gt 1 ]
+		if [ "$(printf '%s\n' "$list" | wc --words)" -gt 1 ]
 		then
-			exiv2_count=$(echo "$list" | wc --lines)
+			exiv2_count=$(printf '%s\n' "$list" | wc --lines)
 		fi
 	fi
 
@@ -126,21 +126,19 @@ export_image()
 				image/jpeg|image/tiff|image/png) ;;
 				*) continue ;;
 			esac
-			if [ "$n" -eq 1 ]
-			then
-				image_list="${image_list:+${image_list}}TRUE\nPreview $n: $mime,\t $size pixels,\t $bytes bytes\n$n:$preview_name:$mime\n"
-			else
-				image_list="${image_list:+${image_list}}FALSE\nPreview $n: $mime,\t $size pixels,\t $bytes bytes\n$n:$preview_name:$mime\n"
-			fi
+			label=$(printf 'Preview %s: %s,\t %s pixels,\t %s bytes' "$n" "$mime" "$size" "$bytes")
+			id="$n:$preview_name:$mime"
 		else
-			if [ "$n" -eq 1 ]
-			then
-				image_list="${image_list:+${image_list}}TRUE\n$image\n$n\n"
-			else
-				image_list="${image_list:+${image_list}}FALSE\n$image\n$n\n"
-			fi
+			label=$image
+			id=$n
 		fi
 
+		selected=FALSE
+		[ "$n" -eq 1 ] && selected=TRUE
+		image_list="${image_list}$selected
+$label
+$id
+"
 		n=$((n + 1))
 	done
 
@@ -149,7 +147,7 @@ export_image()
 		zenity --info --no-markup --text="No usable embedded images found in: $1" --title="Geeqie export jpeg"
 		return 0
 	fi
-	image_selected=$(printf '%b' "$image_list" | zenity --title="Geeqie export jpeg" --list --text "Select embedded image" --radiolist --column "Select" --column "Image" --column "n" --hide-column=3 --print-column=3 2> /dev/null) || return 2
+	image_selected=$(printf '%s' "$image_list" | zenity --title="Geeqie export jpeg" --list --text "Select embedded image" --radiolist --column "Select" --column "Image" --column "n" --hide-column=3 --print-column=3 2> /dev/null) || return 2
 
 	# Keep only the first selection if Zenity appends a field separator.
 	image_selected=${image_selected%%"|"*}
@@ -191,7 +189,7 @@ export_image()
 		base_name=$(basename "$tmpdir/"*)
 		image_extension="${base_name##*.}"
 
-		if echo "$base_name" | grep --quiet --ignore-case "\.jpeg$" || echo "$base_name" | grep --quiet --ignore-case "\.jpg$"
+		if printf '%s\n' "$base_name" | grep -Eiq '\.jpe?g$'
 		then
 			render_str=$(geeqie --get-render-intent)
 

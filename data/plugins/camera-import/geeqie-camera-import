@@ -46,40 +46,34 @@ then
 	rm /tmp/geeqie-camera-import.log
 fi
 
-if [ "$(gphoto2 --auto-detect | wc -l)" -le 2 ]
+cameras=$(gphoto2 --auto-detect | tail -n +3)
+if [ -z "$cameras" ]
 then
 	zenity --error --title="Geeqie camera import" --text="No camera detected" --window-icon=/usr/local/share/icons/hicolor/scalable/apps/geeqie.svg 2> /dev/null
 	exit 0
 fi
 
-IFS='
-'
-
-list=$(gphoto2 --auto-detect | tail -n +3)
-camera_list=""
-n=1
-count=$(gphoto2 --auto-detect | tail -n +3 | wc -l)
+count=$(printf '%s\n' "$cameras" | wc -l)
 if [ "$count" -gt 1 ]
 then
-	for camera in $list
-	do
-		if [ "$n" -eq "$count" ]
-		then
-			camera_list="${camera_list:+${camera_list}}TRUE\n$camera\n$n"
-		else
-			camera_list="${camera_list:+${camera_list}}FALSE\n$camera\n$n\n"
-		fi
-		n=$((n + 1))
-	done
-
-	camera_selected=$(printf '%b' "$camera_list" | zenity --title="Geeqie camera import" --list --text "Select camera" --radiolist --column "Select" --column "Camera" --column "n" --print-column=2 2> /dev/null)
+	camera_selected=$(printf '%s\n' "$cameras" |
+	{
+		n=1
+		while IFS= read -r camera
+		do
+			selected=FALSE
+			[ "$n" -eq "$count" ] && selected=TRUE
+			printf '%s\n' "$selected" "$camera" "$n"
+			n=$((n + 1))
+		done
+	} | zenity --title="Geeqie camera import" --list --text "Select camera" --radiolist --column "Select" --column "Camera" --column "n" --print-column=2 2> /dev/null)
 
 	if [ $? = 1 ]
 	then
 		exit 0
 	fi
 else
-	camera_selected=$(gphoto2 --auto-detect | tail +3)
+	camera_selected=$cameras
 fi
 
 port_type=$(printf '%s\n' "$camera_selected" | awk -W posix -F ':' '{print $1}' | awk 'BEGIN {LINT = "fatal"} {print $NF}')

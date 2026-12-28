@@ -5,60 +5,32 @@
 ## in Collections and the currently displayed folder
 ##
 
-IFS='
-'
+# Keep filenames literal. Windows paths can contain printf escapes such as \U.
+image_paths()
+{
+	geeqie --get-collection-list | sed 's/[[:space:]]*$//' |
+	while IFS= read -r collection_name
+	do
+		[ -n "$collection_name" ] || continue
+		geeqie --get-collection="$collection_name"
+	done
 
-# get list of images in all collections
-collection_list=$(geeqie --get-collection-list)
+	geeqie --get-filelist= | sed -n '
+		s/    Class: Image[[:space:]]*$//p
+		s/    Class: RAW [Ii]mage[[:space:]]*$//p
+	'
+}
 
-for collection_name in $collection_list
-do
-	collection_file_list=$(geeqie --get-collection="$collection_name")
-	for collection_file in $collection_file_list
-		do
-		list="${list:+${list}}\n${collection_file}"
-		done
-done
+images=$(image_paths | sed 's/[[:space:]]*$//; /^$/d' | sort -u)
+[ -n "$images" ] || exit 0
 
-# get list of images in current folder
-file_list=$(geeqie --get-filelist=)
+current_image=$(geeqie --tell | sed 's/    Collection: .*//; s/[[:space:]]*$//')
+display_image=$(printf '%s\n' "$images" | shuf -n 1)
 
-for file_name in $file_list
-do
-	class_whitespace="${file_name##*Class:}"
-	class="${class_whitespace#"${class_whitespace%%[![:space:]]*}"}"
-
-	if [ "$class" = "Image" ]
-	then
-		list="$list${file_name%%Class*}\n"
-	fi
-
-	if [ "$class" = "RAW Image" ]
-	then
-		list="$list""${file_name%%Class*}\n"
-	fi
-done
-
-# remove blank lines
-files_no_blanks=$(printf '%b\n' "$list" | sed -e 's/^[[:blank:]]*$//')
-
-# remove leading trailing whitespace
-files_no_spaces=$(printf '%b\n' "$files_no_blanks" | sed 's/^[ \t]*//;s/[ \t]*$//')
-
-# remove duplicate lines and select random line
-display_image=$( (printf '%b\n'  "$files_no_spaces")  | sort --uniq | shuf -n 1)
-
-# get image currently displayed
-current_image_collection=$(geeqie --tell)
-# remove collection name, if it is there
-current_image_spaces="${current_image_collection%%Collection:*}"
-# remove leading trailing whitespace
-current_image=$(printf '%b\n' "$current_image_spaces" | sed 's/^[ \t]*//;s/[ \t]*$//')
-
-# if the selected random image is currently displayed, try again
+# If the selected image is already displayed, try once more.
 if [ "$current_image" = "$display_image" ]
 then
-	display_image=$(printf '%b' "$files_no_spaces" | sort --uniq | shuf -n 1)
+	display_image=$(printf '%s\n' "$images" | shuf -n 1)
 fi
 
 geeqie --file="$display_image"

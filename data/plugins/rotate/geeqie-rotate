@@ -83,7 +83,7 @@ gq_mogrify()
 
 rotate()
 {
-	ext=$(echo "${1##*.}" | tr "[:upper:]" "[:lower:]")
+	ext=$(printf '%s\n' "${1##*.}" | tr "[:upper:]" "[:lower:]")
 	[ "$ext" = "" ] && return 1 #no extension
 
 	gq_metadata="$GQ_METADATA_DIR/$1.gq.xmp"
@@ -159,7 +159,7 @@ rotate()
 
 rotate_image_file()
 {
-	ext=$(echo "${3##*.}" | tr "[:upper:]" "[:lower:]")
+	ext=$(printf '%s\n' "${3##*.}" | tr "[:upper:]" "[:lower:]")
 	[ "$ext" = "" ] && return 1 #no extension
 
 	case "$ext" in
