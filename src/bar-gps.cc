@@ -95,6 +95,8 @@ struct PaneGPSData
 	guint num_added;
 	guint create_markers_id;
 	GList *geocode_list;
+	gboolean drop_pending;
+	GenericDialog *geocode_dialog;
 	GtkWidget *progress;
 	gint selection_count;
 	gboolean centre_map_checked;
@@ -145,6 +147,8 @@ void bar_pane_gps_close_cancel_cb(GenericDialog *, gpointer data)
 
 	file_data_list_free(pgd->geocode_list);
 	pgd->geocode_list = nullptr;
+	pgd->geocode_dialog = nullptr;
+	pgd->drop_pending = FALSE;
 }
 
 void bar_pane_gps_close_save_cb(GenericDialog *, gpointer data)
@@ -163,6 +167,8 @@ void bar_pane_gps_close_save_cb(GenericDialog *, gpointer data)
 
 	file_data_list_free(pgd->geocode_list);
 	pgd->geocode_list = nullptr;
+	pgd->geocode_dialog = nullptr;
+	pgd->drop_pending = FALSE;
 }
 
 void bar_pane_gps_dnd_file_received(GdkDrop *drop, GList *list, gpointer data)
@@ -228,11 +234,16 @@ void bar_pane_gps_dnd_file_received(GdkDrop *drop, GList *list, gpointer data)
 		g_string_append_printf(message, _("\n\nPosition: %lf %lf \n"), pgd->dest_latitude, pgd->dest_longitude);
 
 		GenericDialog *gd = generic_dialog_new(_("Geocode images"), "geocode_images", nullptr, TRUE, bar_pane_gps_close_cancel_cb, pgd);
+		pgd->geocode_dialog = gd;
 		generic_dialog_add_message(gd, GQ_ICON_DIALOG_QUESTION, _("Write lat/long to meta-data?"), message->str, TRUE);
 		generic_dialog_add_button(gd, GQ_ICON_SAVE, _("Save"), bar_pane_gps_close_save_cb, TRUE);
 
 		gtk_window_present(GTK_WINDOW(gd->dialog));
 		action = GDK_ACTION_COPY;
+		}
+	else
+		{
+		pgd->drop_pending = FALSE;
 		}
 
 	gdk_drop_finish(drop, action);
@@ -268,6 +279,7 @@ void bar_pane_gps_dnd_text_received(GdkDrop *drop, const gchar *text, gpointer d
 			}
 		}
 
+	pgd->drop_pending = FALSE;
 	gdk_drop_finish(drop, action);
 	bar_pane_gps_dnd_drop_data_free(drop_data);
 }
@@ -294,11 +306,14 @@ void bar_pane_gps_dnd_uri_received(GdkDrop *drop, const gchar *text, gpointer da
 gboolean bar_pane_gps_dnd_drop(GtkDropTargetAsync *target, GdkDrop *drop, gdouble x, gdouble y, gpointer data)
 {
 	auto *pgd = static_cast<PaneGPSData *>(data);
+	// Keep the files and coordinates unchanged until reading and confirmation finish.
+	if (pgd->drop_pending) return FALSE;
 	GtkWidget *widget = gtk_event_controller_get_widget(GTK_EVENT_CONTROLLER(target));
 
 	GdkContentFormats *formats = gdk_drop_get_formats(drop);
 	if (gdk_content_formats_contain_mime_type(formats, "text/uri-list"))
 		{
+		pgd->drop_pending = TRUE;
 		shumate_viewport_widget_coords_to_location(pgd->viewport, widget, x, y, &pgd->dest_latitude, &pgd->dest_longitude);
 		auto *drop_data = g_new(PaneGPSDndDropData, 1);
 		drop_data->widget = GTK_WIDGET(g_object_ref(pgd->pane.widget));
@@ -307,6 +322,7 @@ gboolean bar_pane_gps_dnd_drop(GtkDropTargetAsync *target, GdkDrop *drop, gdoubl
 		}
 	if (gdk_content_formats_contain_gtype(formats, GDK_TYPE_FILE_LIST))
 		{
+		pgd->drop_pending = TRUE;
 		shumate_viewport_widget_coords_to_location(pgd->viewport, widget, x, y, &pgd->dest_latitude, &pgd->dest_longitude);
 		auto *drop_data = g_new(PaneGPSDndDropData, 1);
 		drop_data->widget = GTK_WIDGET(g_object_ref(pgd->pane.widget));
@@ -318,6 +334,7 @@ gboolean bar_pane_gps_dnd_drop(GtkDropTargetAsync *target, GdkDrop *drop, gdoubl
 	    gdk_content_formats_contain_mime_type(formats, "text/plain; charset=utf-8") ||
 	    gdk_content_formats_contain_mime_type(formats, "text/plain"))
 		{
+		pgd->drop_pending = TRUE;
 		auto *drop_data = g_new(PaneGPSDndDropData, 1);
 		drop_data->widget = GTK_WIDGET(g_object_ref(pgd->pane.widget));
 		dnd_read_text_async(drop, bar_pane_gps_dnd_text_received, drop_data);
@@ -986,6 +1003,8 @@ GtkWidget *bar_pane_gps_menu(PaneGPSData *pgd)
 void bar_pane_gps_destroy(gpointer data)
 {
 	auto pgd = static_cast<PaneGPSData *>(data);
+	if (pgd->geocode_dialog) generic_dialog_close(pgd->geocode_dialog);
+	file_data_list_free(pgd->geocode_list);
 
 	file_data_unregister_notify_func(bar_pane_gps_notify_cb, pgd);
 
