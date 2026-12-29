@@ -1825,8 +1825,13 @@ void vflist_scroll_to_file(ViewFile *vf, FileData *fd)
 
 	auto *view = GTK_TREE_VIEW(vf->listview);
 	g_autoptr(GtkTreePath) path = gtk_tree_model_get_path(gtk_tree_view_get_model(view), &iter);
-	if (gtk_tree_path_up(path)) gtk_tree_view_expand_to_path(view, path);
-	tree_view_row_make_visible(view, &iter, TRUE);
+	g_autoptr(GtkTreePath) parent = gtk_tree_path_copy(path);
+	if (gtk_tree_path_up(parent)) gtk_tree_view_expand_to_path(view, parent);
+	// The visible range can be stale until GTK validates a refreshed model.
+	// Always replace any pending scroll with this navigation request. Avoid
+	// recentering rows that are already visible once validation completes.
+	gtk_tree_view_scroll_to_cell(view, path, nullptr,
+	                             !tree_view_row_is_visible(view, &iter, TRUE), 0.5, 0.0);
 }
 
 void vflist_select_by_fd(ViewFile *vf, FileData *fd)

@@ -1477,10 +1477,9 @@ protected:
 		// Put the surviving reference image inside the viewport, including in icon view.
 		if (after_selection)
 			{
-			// Fit the reference in the usable row area, excluding headers and scrollbars.
-			// Use GTK's own scroll anchor rather than a fixed pixel offset.
-			g_autoptr(GtkTreePath) path = gtk_tree_path_new_from_indices(vf_index_by_fd(vf, anchor), -1);
-			gtk_tree_view_scroll_to_cell(GTK_TREE_VIEW(vf->listview), path, nullptr, TRUE, 0.5, 0.0);
+			// Explicit navigation cancels a pending refresh restoration before
+			// fitting the reference row into the usable viewport.
+			vf_scroll_to_file(vf, anchor);
 			}
 		else
 			{
@@ -2257,6 +2256,92 @@ TEST_P(RevealFile, NavigationAfterDragMoveReplacesSelection)
 	EXPECT_TRUE(vflist_is_selected(vf, next));
 }
 
+TEST_P(RevealFile, DragKeepsPressedFilesAfterScrolling)
+{
+	g_autofree gchar *xdotool = g_find_program_in_path("xdotool");
+	if (!xdotool || !g_getenv("DISPLAY")) GTEST_SKIP() << "Requires xdotool and X11";
+	gtk_window_set_title(GTK_WINDOW(window), "Geeqie drag snapshot test");
+	g_autoptr(GListModel) controllers = gtk_widget_observe_controllers(vf->listview);
+	GtkDragSource *source = nullptr;
+	for (guint i = 0; i < g_list_model_get_n_items(controllers); ++i)
+		{
+		g_autoptr(GObject) controller = G_OBJECT(g_list_model_get_item(controllers, i));
+		if (GTK_IS_DRAG_SOURCE(controller)) source = GTK_DRAG_SOURCE(controller);
+		}
+	ASSERT_NE(source, nullptr);
+
+	for (bool group : {false, true})
+		{
+		SCOPED_TRACE(group ? "selected group" : "unselected image");
+		auto *first = vf_index_get_data(vf, 0);
+		auto *second = vf_index_get_data(vf, 1);
+		vf_select_none(vf);
+		if (group)
+			{
+			g_autoptr(FileDataList) selection = g_list_append(nullptr, file_data_ref(first));
+			selection = g_list_append(selection, file_data_ref(second));
+			vf_select_list(vf, selection);
+			}
+		else vf_select_by_fd(vf, second);
+		vf_scroll_to_file(vf, first);
+		settle();
+
+		graphene_point_t point{};
+		bool found = false;
+		for (int y = 0; y < gtk_widget_get_height(vf->listview) && !found; y += 4)
+			for (int x = 0; x < gtk_widget_get_width(vf->listview); x += 4)
+				if (vf_find_data_by_coord(vf, x, y, nullptr) == first)
+					{
+					point = {static_cast<float>(x), static_cast<float>(y)};
+					found = true;
+					break;
+					}
+		ASSERT_TRUE(found);
+		graphene_point_t window_point;
+		ASSERT_TRUE(gtk_widget_compute_point(vf->listview, window, &point, &window_point));
+		const std::string x = std::to_string(static_cast<int>(window_point.x));
+		const std::string y = std::to_string(static_cast<int>(window_point.y));
+		const gchar *press[] = {xdotool, "search", "--name", "^Geeqie drag snapshot test$",
+		                        "mousemove", "--window", "%1", x.c_str(), y.c_str(), "mousedown", "1", nullptr};
+		ASSERT_TRUE(g_spawn_sync(nullptr, const_cast<gchar **>(press), nullptr, G_SPAWN_DEFAULT,
+		                         nullptr, nullptr, nullptr, nullptr, nullptr, nullptr));
+		struct ReleaseMouse
+		{
+			const gchar *program;
+			~ReleaseMouse()
+			{
+				const gchar *args[] = {program, "mouseup", "1", nullptr};
+				g_spawn_sync(nullptr, const_cast<gchar **>(args), nullptr, G_SPAWN_DEFAULT,
+				             nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+			}
+		} release_mouse{xdotool};
+		settle();
+		ASSERT_EQ(vf->drag_fd, first);
+		vf_scroll_to_file(vf, vf_index_get_data(vf, 120));
+		settle();
+		ASSERT_NE(vf_find_data_by_coord(vf, point.x, point.y, nullptr), first);
+		g_autoptr(GdkContentProvider) provider = nullptr;
+		g_signal_emit_by_name(source, "prepare", static_cast<double>(point.x), static_cast<double>(point.y), &provider);
+		ASSERT_NE(provider, nullptr);
+		GValue value = G_VALUE_INIT;
+		g_value_init(&value, GDK_TYPE_FILE_LIST);
+		ASSERT_TRUE(gdk_content_provider_get_value(provider, &value, nullptr));
+		auto *files = gdk_file_list_get_files(static_cast<GdkFileList *>(g_value_get_boxed(&value)));
+		EXPECT_EQ(g_slist_length(files), group ? 2U : 1U);
+		g_autofree gchar *path = g_file_get_path(G_FILE(files->data));
+		EXPECT_STREQ(path, first->path);
+		if (group && files->next)
+			{
+			g_autofree gchar *second_path = g_file_get_path(G_FILE(files->next->data));
+			EXPECT_STREQ(second_path, second->path);
+			}
+		g_value_unset(&value);
+		g_signal_emit_by_name(source, "drag-end", nullptr, FALSE);
+		EXPECT_EQ(vf->drag_fd, nullptr);
+		}
+	settle();
+}
+
 // Retained GtkTreeView APIs pending migration to GTK list models.
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
 G_GNUC_BEGIN_IGNORE_DEPRECATIONS
@@ -2604,6 +2689,9 @@ TEST_P(RevealFile, ColorLabelsReadOnlyVisibleMetadataWithoutAFilter)
 
 TEST_P(RevealFile, ColorLabelsWaitForScrollingToPause)
 {
+	// Hovering over a filename can load its label for a tooltip independently
+	// of the viewport loader. Keep pointer placement out of this check.
+	gtk_widget_set_has_tooltip(vf->listview, FALSE);
 	const auto clear_labels = [this]()
 		{
 		for (GList *work = vf->list; work; work = work->next)

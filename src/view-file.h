@@ -78,10 +78,10 @@ struct ViewFile
 	GList *list;
 
 	FileData *click_fd;
+	FileData *drag_fd; /**< Owned reference to the image grabbed at mouse press. */
 	gboolean drag_started;
 	gboolean preserve_selection;
 	FileDataList *drag_selection;
-	gint64 last_press_time;
 
 	FileData::FileList::SortSettings sort;
 

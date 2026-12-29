@@ -196,23 +196,22 @@ static bool vf_is_selected(const ViewFile *vf, const FileData *fd);
 
 static void vf_press_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 {
-	const gint64 press_time = g_get_monotonic_time();
 	/* GtkDragSource immediately starts a second press sequence when it takes
-	 * over from GtkGestureClick. Preserve the selection across that handoff. */
-	const gboolean drag_takeover = press_time - vf->last_press_time <= 50 * G_TIME_SPAN_MILLISECOND;
-	if (!drag_takeover)
+	 * over from GtkGestureClick. Keep the original press across that handoff. */
+	if (vf->drag_fd)
 		{
-		file_data_list_free(vf->drag_selection);
-		vf->drag_selection = nullptr;
+		if (vf->drag_selection)
+			{
+			vf_select_none(vf);
+			vf_select_list(vf, vf->drag_selection);
+			}
+		return;
 		}
-	else if (vf->drag_selection)
-		{
-		vf_select_none(vf);
-		vf_select_list(vf, vf->drag_selection);
-		}
-	vf->last_press_time = press_time;
+	g_clear_pointer(&vf->drag_selection, file_data_list_free);
 	vf->drag_started = FALSE;
 	vf->preserve_selection = FALSE;
+	auto *fd = vf_find_data_by_coord(vf, static_cast<gint>(event.x), static_cast<gint>(event.y), nullptr);
+	vf->drag_fd = fd ? file_data_ref(fd) : nullptr;
 
 	switch (vf->type)
 	{
@@ -221,10 +220,10 @@ static void vf_press_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 	default: break;
 	}
 
-	if (!vf->drag_selection && vf->click_fd && vf_is_selected(vf, vf->click_fd) &&
-	    vf_selection_count(vf, nullptr) > 1)
+	if (!vf->drag_selection && vf->drag_fd)
 		{
-		vf->drag_selection = vf_selection_get_list(vf);
+		vf->drag_selection = vf_is_selected(vf, vf->drag_fd) ? vf_selection_get_list(vf) :
+		                     g_list_append(nullptr, file_data_ref(vf->drag_fd));
 		}
 }
 
@@ -236,6 +235,11 @@ static void vf_release_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 	case FILEVIEW_ICON: vficon_release_cb(vf, event); break;
 	default: break;
 	}
+	if (!vf->drag_started)
+		{
+		g_clear_pointer(&vf->drag_fd, file_data_unref);
+		g_clear_pointer(&vf->drag_selection, file_data_list_free);
+		}
 }
 
 
@@ -431,33 +435,20 @@ void vf_click_at_point(ViewFile *vf, gdouble x, gdouble y, GdkModifierType state
 	vf_release_cb(vf, event);
 }
 
-static GdkContentProvider *vf_dnd_prepare(GtkDragSource *source, gdouble x, gdouble y, gpointer data)
+static GdkContentProvider *vf_dnd_prepare(GtkDragSource *source, gdouble, gdouble, gpointer data)
 {
 	auto *vf = static_cast<ViewFile *>(data);
 
-	FileData *fd = vf_find_data_by_coord(vf, static_cast<gint>(x), static_cast<gint>(y), nullptr);
-	if (fd)
-		{
-		vf->click_fd = fd;
-		}
-
-	if (!vf->click_fd) return nullptr;
-	if (vf->drag_selection && g_list_find(vf->drag_selection, vf->click_fd))
+	// Coordinates may now identify another row after scrolling or model allocation.
+	if (!vf->drag_fd || !vf->drag_selection) return nullptr;
+	vf->click_fd = vf->drag_fd;
+	if (vf_is_selected(vf, vf->drag_fd))
 		{
 		vf_select_none(vf);
 		vf_select_list(vf, vf->drag_selection);
 		}
 
-	g_autoptr(FileDataList) list = nullptr;
-
-	if (vf_is_selected(vf, vf->click_fd))
-		{
-		list = vf_selection_get_list(vf);
-		}
-	else
-		{
-		list = g_list_append(nullptr, file_data_ref(vf->click_fd));
-		}
+	g_autoptr(FileDataList) list = filelist_copy(vf->drag_selection);
 
 	if (!list) return nullptr;
 
@@ -515,6 +506,7 @@ static void vf_dnd_end(GtkDragSource *, GdkDrag *, gboolean, gpointer data)
 	vf_dnd_clear_marker(vf);
 	file_data_list_free(vf->drag_selection);
 	vf->drag_selection = nullptr;
+	g_clear_pointer(&vf->drag_fd, file_data_unref);
 }
 
 struct VfDndTextDropData
@@ -2092,6 +2084,7 @@ static void vf_destroy_cb(GtkWidget *, gpointer data)
 	if (vf->type == FILEVIEW_ICON) vficon_scroll_cancel(vf);
 	vf_thumbnail_destroy(vf);
 	file_data_list_free(vf->drag_selection);
+	if (vf->drag_fd) file_data_unref(vf->drag_fd);
 
 	if (vf->marks_filter_controller && vf->layout && vf->layout->window)
 		{
