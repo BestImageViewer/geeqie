@@ -1,16 +1,115 @@
 # Geeqie
 
-GitHub Code Status:
+[![Build Status](https://github.com/BestImageViewer/geeqie/actions/workflows/check-build-actions.yml/badge.svg)](https://github.com/BestImageViewer/geeqie/actions/workflows/check-build-actions.yml)
+[![AppImage Build Status](https://github.com/BestImageViewer/geeqie/actions/workflows/appimage-x86_64.yml/badge.svg)](https://github.com/BestImageViewer/geeqie/actions/workflows/appimage-x86_64.yml)
+[![Windows Installer Build Status](https://github.com/BestImageViewer/geeqie/actions/workflows/windows-installer.yml/badge.svg)](https://github.com/BestImageViewer/geeqie/actions/workflows/windows-installer.yml)
 
-![Build Status](https://github.com/BestImageViewer/geeqie/actions/workflows/check-build-actions.yml/badge.svg)
-![GitHub Downloads](https://img.shields.io/github/downloads/BestImageViewer/geeqie/total)
+Geeqie is a free, open-source image viewer and organizer for Linux, FreeBSD,
+macOS and other Unix-like operating systems. A native 64-bit Windows version
+is also available as a pre-release.
 
-Package Status:
+Browse folders without importing images into a database. Geeqie lets you
+view RAW files, compare photos side by side, edit metadata, find duplicates
+and search by location, keywords or visual similarity.
+
+Geeqie is the successor to GQview.
+
+## Releases
+
+* [Latest stable release](https://github.com/BestImageViewer/geeqie/releases/latest)
+* [Continuous build](https://github.com/BestImageViewer/geeqie/releases/tag/continuous)
+  – pre-release builds, including the Windows installer.
+
+For release notes, see the NEWS file in the installation folder or
+[Geeqie News at GitHub](https://github.com/BestImageViewer/geeqie/blob/master/NEWS).
+
+See also the [Geeqie ChangeLog](https://github.com/BestImageViewer/geeqie/commits/master/).
+
+![Geeqie displaying a photo alongside a street map](https://raw.githubusercontent.com/BestImageViewer/geeqie-test-images/main/screenshots/Screenshot_2017-08-13_12-02-32_640x360.png)
+
+## Features
+
+Some features and plugins are unavailable in the Windows pre-release,
+including recursive folder operations and the Resize plugin. See the
+[Windows guide](https://github.com/BestImageViewer/geeqie/blob/master/doc/windows-port.md#windows-behavior-and-limitations) for details.
+
+### Viewing and comparison
+
+* Browse images with a single click. Automatic navigation to the next or previous folder is optional and disabled by default.
+* View images full screen, play a slideshow or compare two or four images with synchronized zoom.
+* Browse thumbnails in a grid or use Pan View to explore images by date or folder.
+* Arrange docked or floating panels and customize the text and metadata displayed over images.
+* Automatically rotate images using Exif orientation and apply embedded color profiles with a system or custom monitor profile.
+* View stereoscopic JPS and MPO images as a single image, anaglyph, side-by-side pair, mirror pair or half-width side-by-side pair for 3D TVs.
+* Preview video clips as thumbnails and play them in an external player.
+
+Supported formats depend on the build configuration and installed libraries.
+Geeqie can display images in ZIP and RAR archives and play animated GIF and WebP files.
+
+#### Examples of supported file extensions
+
+The following list includes all image, RAW, document and archive extensions defined in
+[Geeqie’s default filters](https://github.com/BestImageViewer/geeqie/blob/master/src/filefilter.cc). Installed GdkPixbuf loaders
+can add more formats.
+
+* Images: APNG AVIF BMP CUR DDS EXR FIT FITS FTS GIF HEIC HEIF ICO JP2 JPE JPEG JPG JPS JXL MPO NPY ORA PBM PGM PNG PNM PPM PSD RAS SCR SVG TIF TIFF WEBP XBM XPM
+* Camera RAW: 3FR ARW CR2 CR3 CRW DCR DNG ERF K25 KDC MEF MOS MRW NEF NRW ORF PEF R3D RAF RAW RW2 SR2 SRF SRW
+* Documents: DJV DJVU PDF
+* Archives: 7Z BZ2 CBR CBZ GZ LZA LZH RAR TAR TAR.BZ2 TAR.GZ TAR.XZ TBZ TGZ TXZ XZ ZIP
+* Additional images (loader-dependent): ANI APM J2C J2K QIF QOI QTIF SVG.GZ SVGZ TARGA TGA WMF
+
+### File management
+
+* Organize images into collections and group related files such as JPEG, RAW and XMP files.
+* Select multiple files to move, copy, delete, rename or drag and drop.
+* Preview destinations and rename files automatically using a naming pattern when copying or moving them.
+* Copy or move files to preset folders with one click and undo the operation if needed.
+* Depending on the image format and installed tools, you can rotate images in 90-degree steps or flip them without losing quality. Open images in external editors such as GIMP and Inkscape.
+
+### Metadata and maps
+
+* Inspect Exif, IPTC and XMP metadata, color histograms, tags and ratings.
+* Rate images and save custom tags and keywords in image files, sidecar files or directory metadata files.
+* Apply metadata templates to multiple images, replacing, appending or clearing descriptions, headlines, copyright notices and other fields.
+* Locate geotagged images on [OpenStreetMap](https://www.openstreetmap.org), see the camera direction when available and drag images onto the map to set coordinates.
+
+### Searching
+
+* Search by filename, size, age, dimensions, keywords, descriptions or visual similarity. Find geotagged images within a radius of a location.
+* Find duplicates within a folder or across two folders by name, size, dimensions, content or visual similarity, even when images are rotated.
+
+### Automation and plugins
+
+* Control Geeqie remotely from other applications.
+* Extend Geeqie with plugins and custom scripts using tools such as ImageMagick.
+* Cache thumbnails and similarity data to speed up browsing and searches.
+
+On Unix-like systems, run the following command to update the cache recursively
+for a folder. You can schedule it with `cron` or `anacron`.
+
+```sh
+GQ_CACHE_MAINTENANCE=y geeqie --cache-maintenance=/path/to/images
+```
+
+## Documentation
+
+* [User manual](https://www.geeqie.org/help/GuideIndex.html) ([PDF](https://www.geeqie.org/help-pdf/help.pdf))
+* [Downloading, installing, and building](INSTALL.md)
+* [Windows installation and development](https://github.com/BestImageViewer/geeqie/blob/master/doc/windows-port.md)
+* [Testing](https://github.com/BestImageViewer/geeqie/blob/master/TESTING.md)
+* [Coding style](https://github.com/BestImageViewer/geeqie/blob/master/CODING.md)
+* [Developer notes](https://github.com/BestImageViewer/geeqie/blob/master/DEVELOPER-NOTES.md)
+* [Translators](https://github.com/BestImageViewer/geeqie/blob/master/TRANSLATORS.md)
+* [Code of conduct](https://github.com/BestImageViewer/geeqie/blob/master/CODE_OF_CONDUCT.md)
+
+## Package and translation status
+
+### Packages
 
 [![Packaging status](https://repology.org/badge/tiny-repos/geeqie.svg)](https://repology.org/project/geeqie/versions)
 [![latest packaged version(s)](https://repology.org/badge/latest-versions/geeqie.svg)](https://repology.org/project/geeqie/versions)
 
-Versions:
+### Versions
 
 ![AppImage](https://img.shields.io/badge/AppImage-CI-blue)
 ![Arch](https://img.shields.io/archlinux/v/extra/x86_64/geeqie)
@@ -22,100 +121,9 @@ Versions:
 ![Ubuntu](https://img.shields.io/ubuntu/v/geeqie)
 ![Snap](https://img.shields.io/snapcraft/v/geeqie/latest/edge)
 
-Language Translations:
+### Translations
 
-[![Languages](https://img.shields.io/badge/languages-38-blue)](po/LINGUAS)
-[![Japanese translation](https://img.shields.io/badge/Japanese-100%25-brightgreen)](po/ja.po)
-[![Swedish translation](https://img.shields.io/badge/Swedish-100%25-brightgreen)](po/sv.po)
-[![German translation](https://img.shields.io/badge/German-81%25-brightgreen)](po/de.po)
-[![Spanish translation](https://img.shields.io/badge/Spanish-80%25-brightgreen)](po/es.po)
-[![Slovakian translation](https://img.shields.io/badge/Slovakian-74%25-brightgreen)](po/sk.po)
-[![Catalan translation](https://img.shields.io/badge/Catalan-73%25-brightgreen)](po/ca.po)
-
-## Geeqie - an image viewer
-
-Geeqie is a free open software image viewer and organiser program for Linux,
-FreeBSD and other Unix-like operating systems. It can be used as a simple
-database-free image viewer, but it also has extensive capabilities.
-
-Geeqie is a successor of GQview.
-
-## Geeqie Features
-
-Geeqie is a graphics file viewer. Basic features:
-
-* Single click image viewing / navigation.
-
-* Auto next folder - automatically advance to the next or previous sibling folder when reaching the last or first image in the current folder.
-
-* Zoom functions.
-
-* Thumbnails, with optional caching.
-
-* Multiple file selection for move, copy, delete, rename, drag and drop.
-
-* Thumbnail preview of the destination for move, copy and rename functions.
-
-* On-the-fly renaming for move and copy functions, with formatted and auto-rename features.
-
-* File grouping (an image having jpeg, RAW and xmp files will appear as a single entity).
-
-* Selectable exif auto-rotation of images.
-
-* Single click file copy or move to pre-defined folders - with undo feature.
-* Drag and drop.
-
-* Collections.
-
-* Support for stereoscopic images
-    * input: side-by-side (JPS) and MPO format
-    * output: single image, anaglyph, SBS, mirror, SBS half size (3DTV)
-
-* Viewing raster and vector images, in the following formats:
-    * 3FR ANI ARW AVIF BMP CR2 CR3 CRW CUR DDS DJVU DNG ERF EXR FIT FITS FTS GIF GQV HEIC HEIF ICO JP2 JPE JPEG JPG JPS JXL KDC MEF MOS MPO MRW NEF NPY NRW ORF PBM PDF PEF PGM PNG PNM PPM PSD QIF QTIF RAF RAW RW2 SCR SR2 SRF SVG SVGZ TGA TIF TIFF WEBP XBM XPM.
-    * Display images in archive files (.ZIP, .RAR etc.).
-    * Animated GIF and WEBP files are supported.
-
-* Preview and thumbnails of video clips can be displayed. Clips can be run via a defined external program.
-
-* Images can be displayed singly in normal or fullscreen mode; static or slideshow mode; in sets of two or four per page for comparison; or as thumbnails of various sizes. Synchronised zoom when multi images are displayed.
-
-* Pan(orama) view displays image thumbnails in calendar, grid, folder and other layouts.
-* All available metadata and Exif/IPTC/XMP data can be displayed, as well as colour histograms and assigned tags, keywords and descriptions.
-
-* Selectable image overlay display box - can contain any text or meta-data.
-
-* Panels can be docked or floating.
-
-* Tags, both predefined and custom, can be assigned to images, and stored either as image metadata (where the file format allows), sidecar files, or in directory metadata files. Keywords and descriptions can also be assigned.
-
-* Reusable metadata templates apply descriptions, headlines, keywords, copyright, and custom fields to selected images, with options to replace, append, or clear values.
-
-* Basic editing in the form of lossless 90/180-degree rotation and flipping is supported; external programs such as GIMP, Inkscape, and custom scripts using ImageMagick can be linked to allow further processing.
-
-* Advanced searching is available using criteria such as filename, file size, age, image dimensions, similarity to a specified image, or by keywords or descriptions. If images have GPS coordinates embedded, you may also search for images within a radius of a geographical point.
-
-* Geeqie supports applying the colour profile embedded in an image along with the system monitor profile (or a user-specified monitor profile).
-
-* Geeqie sessions can be remotely controlled from external software, so it can be used as an image-viewer component of a bigger application.
-
-* Geeqie includes a 'find duplicates' tool which can compare images using a variety of criteria (filename, file size, visual similarity, dimensions, image content), either within a single folder or between two folders. Finding duplicates ignoring the rotation of images is also supported.
-* Images may be given a rating value (also known as a "star rating").
-
-* Maps from [OpenStreetMap](https://www.openstreetmap.org) may be displayed in a side panel. If an image has GPS coordinates embedded, its position will be displayed on the map - if Image Direction is encoded, that will be displayed also. If an image does not have embedded GPS coordinates, it may be dragged-and-dropped onto the map to encode its position.
-
-* Speed of operation can be increased by caching thumbnails and similarity data of images. When Geeqie is run as a stand-alone command line program (`GQ_CACHE_MAINTENANCE=y geeqie --cache-maintenance=&lt;path&gt;`) these data will be recursively created from the defined start point. This program can be called from `cron` or `anacron` so that cache updating is automatically done at specified intervals.
-
-* Extensible via plugins.
-
-## Documentation
-
-* [Downloading, installing, and building](INSTALL.md)
-* [Testing](TESTING.md)
-* [Coding style](CODING.md)
-* [Developer notes](DEVELOPER-NOTES.md)
-* [Translators](TRANSLATORS.md)
-* [Code of conduct](CODE_OF_CONDUCT.md)
+[![Languages](https://img.shields.io/badge/languages-38-blue)](https://github.com/BestImageViewer/geeqie/blob/master/po/LINGUAS)
 
 ## Contact
 
@@ -128,15 +136,7 @@ responses. Subscribe to the mailing list
 [here](https://www.freelists.org/list/geeqie).
 
 The project website is <https://www.geeqie.org/> and you will find the latest
-sources in the [Geeqie repository](http://geeqie.org/cgi-bin/gitweb.cgi?p=geeqie.git).
-
-## Latest release
-
-See the NEWS file in the installation folder, or
-[Geeqie News at GitHub](https://github.com/BestImageViewer/geeqie/blob/master/NEWS).
-
-See either the ChangeLog file or
-[Geeqie ChangeLog](http://geeqie.org/cgi-bin/gitweb.cgi?p=geeqie.git;a=shortlog).
+sources in the [Geeqie repository](https://github.com/BestImageViewer/geeqie).
 
 ## Contributing
 
@@ -146,3 +146,7 @@ duplication of effort.
 
 Known bugs are tracked in the
 [Geeqie Bug Tracker](https://github.com/BestImageViewer/geeqie/issues).
+
+## License
+
+Geeqie is distributed under the [GNU General Public License](COPYING).
