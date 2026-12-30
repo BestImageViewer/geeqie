@@ -20,6 +20,20 @@ meson test -C build --suite analysis --suite unit
 
 See the Unit tests section for how to enable unit tests.
 
+## PDF manual bookmarks
+
+When PDF help is enabled and `mutool` and `pdftotext` are installed, a
+functional test checks that each chapter bookmark opens a page containing
+that chapter's heading:
+
+```sh
+meson test -C build 'PDF manual bookmarks' --print-errorlogs
+```
+
+These inspection tools are optional and are not needed to generate the PDF.
+FOP output is saved in `doc/help-fop.log` under the build directory and
+printed automatically if PDF generation fails.
+
 ## Minimum GTK compatibility
 
 The `Check-Build-GTK-4-18` CI job uses Debian Trixie to compile against the

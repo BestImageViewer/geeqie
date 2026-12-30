@@ -17,7 +17,7 @@ Keep the checkout and build directory on a local disk. From the checkout
 root, configure a debug build, compile Geeqie, and start the application.
 
 ```sh
-meson setup build --buildtype=debug
+meson setup build --buildtype=debug -Dyelp_build=disabled -Dlua=disabled
 ninja -C build
 ./build/src/geeqie.exe
 ```
@@ -53,6 +53,19 @@ in the Windows checkout. Preserve LF line endings in shell scripts.
   boundaries and reparse points.
 
 ## Windows installer
+
+The installer includes the HTML manual. CI builds it on Linux from the
+same commit. For a local installer, run the following from the matching
+checkout on a system with yelp-tools and copy the resulting manual
+directory to `build/doc/html-no-lua` on Windows, or pass its location with
+`--html-help DIRECTORY` if it is elsewhere. The installer script selects
+`html` for Lua builds and `html-no-lua` for builds without Lua, preferring
+the matching manual in `doc/prebuilt` when supplied by a release archive.
+An explicit `--html-help` directory must match the build's Lua support too.
+
+```sh
+python3 build-aux/build-help.py manual --no-lua
+```
 
 Install Inno Setup 6 for the current user or add its compiler
 (`ISCC.exe`) to PATH. From a UCRT64 terminal in the checkout, use a

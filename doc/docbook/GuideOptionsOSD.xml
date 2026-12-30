@@ -96,11 +96,11 @@
             <entry>&lt;meta_tag&gt;</entry>
             <entry>The Exif, XMP, or IPTC tag from metadata</entry>
           </row>
-          <row>
+          <row condition="lua">
             <entry>lua/&lt;lua_script&gt;/</entry>
             <entry>The output of a Lua script file</entry>
           </row>
-          <row>
+          <row condition="lua">
             <entry>lua//&lt;lua_command&gt;</entry>
             <entry>The output of a Lua command</entry>
           </row>
@@ -120,11 +120,13 @@
       <programlisting xml:space="preserve">
         %keywords%
         %Exif.Photo.DateTimeOriginal%
+      </programlisting>
+      <programlisting condition="lua" xml:space="preserve">
         %lua/jpeg_comment.lua/:12%
         %lua//return(os.date())%
       </programlisting>
     </para>
-    <para>
+    <para condition="lua">
       Refer to
       <emphasis role="underline"><link linkend="GuideReferenceLua">Lua Extensions</link></emphasis>
       for further information.

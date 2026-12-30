@@ -54,18 +54,19 @@ jobs:
             yes | sudo apt-get install python3-setuptools
             yes | sudo apt-get install python3-wheel
             yes | sudo apt-get install wget fuse
-            yes | sudo apt-get install yelp-tools
+            yes | sudo apt-get install yelp-tools doxygen
             yes | sudo apt-get install zsync
             mkdir -p $GITHUB_WORKSPACE/AppDir
             mkdir -p $GITHUB_WORKSPACE/AppDir/usr
             meson setup \
               --buildtype=debugoptimized \
               -Dcms=enabled \
-              -Ddoxygen=disabled \
+              -Ddoxygen=enabled \
               -Dunit_tests=disabled \
               -Dyelp_build=enabled \
               -Dprefix=$GITHUB_WORKSPACE/AppDir/usr build
             ninja -C build install
+            python3 build-aux/check-help.py "$GITHUB_WORKSPACE/AppDir/usr/share/doc/geeqie/html"
             mkdir -p tools
             wget https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-aarch64.AppImage \
               -O tools/linuxdeploy-aarch64.AppImage

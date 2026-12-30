@@ -79,6 +79,11 @@ class ReleaseTest(unittest.TestCase):
             'po/test.po': 'Old translation\n',
             'build-aux/generate-man-page.sh':
                 '#!/bin/sh\nset -eu\nprintf "New man page\\n" > data/man/geeqie.1\nprintf "<new/>\\n" > doc/docbook/CommandLineOptions.xml\n',
+            'build-aux/check-help.py': 'from pathlib import Path\nimport sys\nassert (Path(sys.argv[1]) / "index.html").is_file()\n',
+            'build-aux/build-help.py': (
+                'from pathlib import Path\nimport sys\n'
+                'out = Path(sys.argv[1])\nout.mkdir(parents=True)\n'
+                'out.joinpath("index.html").write_text("minimal" if "--no-lua" in sys.argv else "full")\n'),
             'build-aux/version.sh': '#!/bin/sh\nsed -n "1s/^Geeqie //p" NEWS\n',
         }
         for filename, text in files.items():
@@ -131,6 +136,9 @@ class ReleaseTest(unittest.TestCase):
             self.assertTrue(Path(str(archive) + '.asc').exists())
             with tarfile.open(archive) as source:
                 names = source.getnames()
+                for folder, contents in [('html', b'full'), ('html-no-lua', b'minimal')]:
+                    manual = f'geeqie-3.3/doc/prebuilt/{folder}/index.html'
+                    self.assertEqual(source.extractfile(manual).read(), contents)
                 self.assertFalse(any('/.git' in name or '/build/' in name for name in names))
                 meta = ET.fromstring(source.extractfile('geeqie-3.3/data/org.geeqie.Geeqie.metainfo.xml.in').read())
                 entry = meta.find('releases')[0]
@@ -149,6 +157,27 @@ class ReleaseTest(unittest.TestCase):
         (self.repo / 'NEWS').write_text('Geeqie 3.2.1\nPatch notes\n')
         self.run_release('-v', '3.2', '-p', '1')
         self.assertEqual(len(list(self.output.glob('*/geeqie-3.2.1.tar.xz'))), 1)
+
+    def test_patch_from_legacy_stable_without_help_helpers(self):
+        helpers = ['build-aux/build-help.py', 'build-aux/check-help.py']
+        self.git('rm', *helpers)
+        self.git('commit', '-m', 'Legacy stable branch without help helpers')
+        self.git('branch', 'stable/3.2')
+        self.git('checkout', 'HEAD^', '--', *helpers)
+        self.git('commit', '-m', 'Add help helpers on master only')
+        (self.repo / 'NEWS').write_text('Geeqie 3.2.1\nPatch notes\n')
+        result = self.run_release()
+        self.assertIn('Legacy snapshot', result.stdout)
+        archive = next(self.output.glob('*/geeqie-3.2.1.tar.xz'))
+        with tarfile.open(archive) as source:
+            self.assertFalse(any('/doc/prebuilt/' in name for name in source.getnames()))
+            self.assertNotIn('geeqie-3.2.1/build-aux/build-help.py', source.getnames())
+
+    def test_incomplete_help_helpers_are_rejected(self):
+        self.git('rm', 'build-aux/check-help.py')
+        self.git('commit', '-m', 'Incomplete help generation support')
+        result = self.run_release(success=False)
+        self.assertIn('incomplete HTML help', result.stderr)
 
     def test_start_commit_excludes_later_source_changes(self):
         start = self.git('rev-parse', 'HEAD').strip()

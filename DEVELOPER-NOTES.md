@@ -33,6 +33,31 @@ be overridden by special plugins. The following defines are in `main-defines.h`:
 #define CMD_FOLDER   "geeqie-folder-command.desktop"
 ```
 
+## Publishing the user manual
+
+The website tracks the latest published stable GitHub release. After
+publishing a release, fetch its tag and run `tools/web-help.sh` with
+`geeqie.github.io` checked out beside `geeqie`. Install GitHub CLI
+(`gh`), the normal build dependencies including Lua, Yelp Tools, Doxygen
+and the PDF tools listed in INSTALL.md, plus Poppler's `pdfinfo` for validation.
+Older stable tags such as `v3.6` also require `pdfoutline`, `pdftotext`
+and awk for their original PDF pipeline. On Debian-based systems,
+`pdfoutline` is supplied by `fntsample`.
+The script checks the tag against
+GitHub, exports it to a temporary directory, and builds the two manuals.
+It stops if the website has pending manual changes.
+
+Review `help/`, `help-pdf/help.pdf` and `help-version.txt` in the website
+checkout before committing. Include newly generated assets and deletions.
+The script does not commit or push. Use `python3 build-aux/test-help.py`
+to check both local HTML variants and upgrades between them independently
+of publication. HTML installation records the generated files in
+`.geeqie-help-files.json` so subsequent installs can remove obsolete pages
+without deleting unrelated files. Migration from installations without an
+inventory removes known Lua entry pages but preserves unowned API assets
+and user files. Release snapshots predating the help
+helpers retain their original packaging path.
+
 ## Doxygen Documentation
 
 Complete code documentation in html format can be generated via the script `./tools/doxygen.sh`.

@@ -2,90 +2,33 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 ## @file
-## @brief Create the Lua API html document, which is part of
-## the Geeqie Help file.
-##
-## It is run during the generation of the help files.
-##
-## The generated Lua html files are placed in doc/html/lua-api
-##
-## The doxygen.conf file is modified to extract only those comments
-## that are useful as part of an API description.
-##
+## @brief Generate HTML for the application Lua API only.
 
-if ! command -v doxygen > /dev/null
-then
-	printf '%s\n' "doxygen not installed"
-	exit 1
-fi
-
-export PROJECT="Geeqie"
-VERSION=$(git tag --list v[1-9]* | tail -1)
+set -eu
+export SRCDIR="$1" DOCDIR="$2" PROJECT=Geeqie
+cd "$SRCDIR"
+VERSION=$(./build-aux/version.sh)
 export VERSION
-export SRCDIR="$1"
-export DOCDIR="$2"
-mkdir -p "$DOCDIR" || exit 1
-export INLINE_SOURCES=NO
-export STRIP_CODE_COMMENTS=YES
-
-TMPFILE=$(mktemp "${TMPDIR:-/tmp}/geeqie.XXXXXXXXXX") || exit 1
-trap 'rm -f "$TMPFILE"' EXIT
-
-# Modify the Geeqie doxygen.conf file to produce
-# only the data needed for the lua API document
-awk -W posix '
-BEGIN {
-	LINT = "fatal"
-	file_patterns_found = "FALSE"
-	}
-{
-	if (file_patterns_found == "TRUE")
-		{
-		if ($0 ~ /\\/)
-			{
-			next
-			}
-		else
-			{
-			file_patterns_found = "FALSE"
-			next
-			}
-		}
-	if (NF > 0 && $1 == "SHOW_INCLUDE_FILES")
-		{
-		{print "SHOW_INCLUDE_FILES = NO"}
-		}
-	else if (NF > 0 && $1 == "FILE_PATTERNS")
-		{
-		print "FILE_PATTERNS = lua.cc"
-		file_patterns_found = "TRUE"
-		next
-		}
-	else if (NF > 0 && $1 == "EXCLUDE_SYMBOLS")
-		{
-		print "EXCLUDE_SYMBOLS = L \\"
-		print "lua_callvalue \\"
-		print "lua_check_exif \\"
-		print "lua_check_image \\"
-		print "lua_init \\"
-		print "_XOPEN_SOURCE \\"
-		print "LUA_register_global \\"
-		print "LUA_register_meta"
-		}
-	else if (NF > 0 && $1 == "SOURCE_BROWSER")
-		{
-		print "SOURCE_BROWSER = NO"
-		}
-	else if (NF > 0 && $1 == "HAVE_DOT")
-		{
-		{print "HAVE_DOT = NO"}
-		}
-	else
-		{
-		{print}
-		}
-}
-' "$SRCDIR"/doc/doxygen.conf > "$TMPFILE"
-
-doxygen "$TMPFILE"
-exit $?
+mkdir -p "$DOCDIR"
+# Read the common settings first. Restrict input to the application file so
+# tests/lua.cc cannot change the public filename to src_2lua_8cc.html.
+doxygen - <<'CONFIG'
+@INCLUDE = doc/doxygen.conf
+INPUT = "$(SRCDIR)/src/lua.cc"
+OUTPUT_DIRECTORY = "$(DOCDIR)"
+EXCLUDE_SYMBOLS = L lua_callvalue lua_check_exif lua_check_image lua_init _XOPEN_SOURCE LUA_register_global LUA_register_meta
+SHOW_INCLUDE_FILES = NO
+SOURCE_BROWSER = NO
+INLINE_SOURCES = NO
+STRIP_CODE_COMMENTS = YES
+IMAGE_PATH =
+HTML_EXTRA_STYLESHEET =
+HAVE_DOT = NO
+PLANTUML_JAR_PATH =
+QUIET = YES
+GENERATE_HTML = YES
+GENERATE_LATEX = NO
+GENERATE_TAGFILE =
+WARN_LOGFILE =
+CONFIG
+test -s "$DOCDIR/html/lua_8cc.html"

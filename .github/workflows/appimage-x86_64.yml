@@ -38,6 +38,7 @@ jobs:
             build-essential \
             curl \
             desktop-file-utils \
+            doxygen \
             docbook-xsl \
             dpkg-dev \
             dbus-daemon \
@@ -99,10 +100,12 @@ jobs:
       - name: Meson setup
         run: |
           meson setup build --prefix=/usr --datadir=share \
-            --buildtype="$BUILD_TYPE" -Dstrip=false -Dcms=enabled -Dexecinfo=enabled
+            --buildtype="$BUILD_TYPE" -Dstrip=false -Dcms=enabled -Dexecinfo=enabled -Dyelp_build=enabled
 
       - name: Ninja compile
-        run: DESTDIR="$GITHUB_WORKSPACE/AppDir" ninja -C build install
+        run: |
+          DESTDIR="$GITHUB_WORKSPACE/AppDir" ninja -C build install
+          python3 build-aux/check-help.py "$GITHUB_WORKSPACE/AppDir/usr/share/doc/geeqie/html"
 
       - name: Record debug build information
         if: matrix.variant == 'debug'

@@ -9,7 +9,7 @@
 ## Dialogs allow the user to install additional features.
 ##
 
-version="2026-09-28"
+version="2026-12-29"
 description='
 Geeqie is an image viewer.
 This script will download, compile, and install Geeqie on Debian-based systems.
@@ -39,12 +39,12 @@ pkg-config
 libglib2.0-dev
 libgtk-4-dev
 meson
-ninja-build"
+ninja-build
+yelp-tools
+doxygen"
 
 # Optional libraries
-optional_array="yelp-tools (optional HTML-help generation)
-yelp-tools
-help2man (developer documentation tools)
+optional_array="help2man (developer documentation tools)
 help2man
 doclifter (developer documentation tools)
 doclifter

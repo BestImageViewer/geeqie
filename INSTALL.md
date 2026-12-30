@@ -14,7 +14,7 @@ Geeqie is available:
 
 * as a [Snap](https://snapcraft.io/geeqie) (x86_64 only) from the  [Snapcraft site](https://snapcraft.io) ([Edge channel](https://snapcraft.io/docs/channels)).
 
-* via WSL2 on Windows 11 - see notes below.
+* with the [native Windows installer](#windows) for 64-bit Windows (pre-release).
 
 ## AppImages
 
@@ -185,10 +185,24 @@ version; the library's own requirements still apply.
 Additional image formats can be supplied by GdkPixbuf loaders on your system.
 The `npy` option enables NumPy image support without an additional library.
 
-Optional documentation tools include Yelp Tools (`yelp_build`) for HTML help,
-Pandoc (`pandoc`) for the HTML README, and Doxygen (`doxygen`) for Lua API help
-when building from Git. PDF help (`help_pdf`) uses Apache FOP, libxslt's
-`xsltproc`, DocBook XSL stylesheets, Poppler's `pdftotext`, `pdfoutline`, and awk.
+### Local HTML help
+
+Release tarballs produced with the current release tooling include ready-to-install
+manuals for builds with and without Lua. Meson selects the matching manual.
+For a Git checkout or an older tarball without prebuilt manuals, install
+`yelp-tools` before running Meson. Doxygen adds local Lua API pages; when
+it is unavailable or disabled, Lua builds link to the online API instead.
+Use `-Ddoxygen=enabled` to require local API generation. The HTML
+manual is enabled by default. Packagers should include the installed
+`share/doc/geeqie/html` directory. If a local page is missing, Geeqie opens
+the corresponding page on www.geeqie.org.
+
+For development or CI builds, `-Dyelp_build=disabled` skips HTML help.
+With `-Ddoxygen=disabled`, a Lua build from Git links to the online API.
+Pandoc (`pandoc`) is optional for the HTML README.
+PDF help (`help_pdf`) uses Apache FOP, libxslt's
+`xsltproc`, and DocBook XSL stylesheets. FOP generates the sidebar bookmarks
+directly from section anchors, without assuming a fixed number of front-matter pages.
 These tools are not needed to compile the viewer. Unit tests (`unit_tests`)
 use GoogleTest and GoogleMock, with a Meson subproject fallback; see [TESTING.md](TESTING.md).
 
@@ -226,7 +240,7 @@ Package names vary between distributions. The Debian-based installation script
 can list the packages it uses:
 
 ```sh
-wget https://raw.githubusercontent.com/BestImageViewer/geeqie/master/geeqie-install-debian.sh
+wget https://raw.githubusercontent.com/BestImageViewer/geeqie/master/tools/geeqie-install-debian.sh
 chmod +x geeqie-install-debian.sh
 ./geeqie-install-debian.sh --list
 ```
@@ -252,7 +266,7 @@ The second script will run only on Debian-based system, but will fulfil all depe
 To get the script, from the command line type:
 
 ```sh
-wget https://raw.githubusercontent.com/BestImageViewer/geeqie/master/geeqie-install-debian.sh
+wget https://raw.githubusercontent.com/BestImageViewer/geeqie/master/tools/geeqie-install-debian.sh
 chmod +x geeqie-install-debian.sh
 ```
 
@@ -365,14 +379,8 @@ Uninstalling leaves your personal configuration, history, and collections intact
 
 ## Windows
 
-Experimental native Windows development uses the same source repository as
-Unix builds. See [Windows port development](doc/windows-port.md) for the MSYS2
-MinGW64 build instructions, shared development workflow, and current limitations.
+Download the 64-bit Windows installer from the
+[continuous pre-release](https://github.com/BestImageViewer/geeqie/releases/tag/continuous).
 
-### Windows Subsystem for Linux
-
-Geeqie can be run on Windows 11 (and possibly Windows 10) via Windows Subsystem for Linux (WSL2).
-
-If the Ubuntu distribution is loaded by WSL, Geeqie can be run as an Ubuntu package or as an extracted AppImage. Geeqie can also be compiled from sources.
-
-Note that some icons are not displayed correctly, and Help and Print do not work. However the Help manual is available [on-line](https://www.geeqie.org/help/GuideIndex.html).
+See the [Windows guide](https://github.com/BestImageViewer/geeqie/blob/master/doc/windows-port.md) for installation details,
+MSYS2 UCRT64 build instructions and current limitations.

@@ -30,6 +30,8 @@ const char *window_get_diagnostic_type(GtkWidget *window);
 void window_close_on_escape(GtkWidget *window, GtkPropagationPhase phase = GTK_PHASE_BUBBLE);
 gboolean window_maximized(GtkWidget *window);
 
+/** Return a newly allocated local or online URI for a manual page. */
+gchar *help_page_uri(const gchar *directory, const gchar *key);
 void help_window_show(const gchar *key);
 void help_search_window_show();
 

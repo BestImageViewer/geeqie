@@ -78,6 +78,7 @@ unit_test_sources = files(
 'view-file-selection.cc',
 'view-file-thumbnail.cc',
 'view-file-list.cc',
+'window.cc',
 'window-placement.cc')
 
 if conf_data.get('HAVE_EXIV2', 0) == 1

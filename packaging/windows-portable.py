@@ -31,6 +31,38 @@ def add_tree(files, source, destination):
         raise FileNotFoundError(source)
 
 
+def build_has_lua(build):
+    config = (build / "config.h").read_text(encoding="utf-8")
+    return bool(re.search(r"^#define\s+HAVE_LUA\s+1\b", config, re.MULTILINE))
+
+
+def find_html_help(build, source=ROOT):
+    with_lua = build_has_lua(build)
+    variant = "html" if with_lua else "html-no-lua"
+    # Match Meson's preference for the release archive's prebuilt manual.
+    for directory in (source / "doc/prebuilt" / variant, build / "doc" / variant):
+        guide = directory / "GuideIndex.html"
+        if guide.is_file() and guide.stat().st_size:
+            return directory
+    raise ValueError(f"Missing {variant} manual; supply --html-help DIRECTORY")
+
+
+def add_html_help(files, source, with_lua):
+    destination = Path("share/doc/geeqie/html")
+    guide = source / "GuideIndex.html"
+    if not guide.is_file() or not guide.stat().st_size:
+        raise ValueError(f"Missing HTML manual: {guide}")
+    lua_pages = [source / name for name in ("GuideReferenceLua.html", "GuideReferenceLuaAPI.html")]
+    if with_lua:
+        if not all(page.is_file() and page.stat().st_size for page in lua_pages):
+            raise ValueError("The supplied HTML manual does not include Lua help")
+    elif any(page.exists() for page in lua_pages) or (source / "lua-api").exists():
+        raise ValueError("The supplied HTML manual includes Lua help for a build without Lua")
+    add_tree(files, source, destination)
+    # Use a regular file for the Help menu entry point on Windows.
+    files[destination / "index.html"] = guide
+
+
 def application_files(build):
     info = build / "meson-info"
     host = json.loads((info / "intro-machines.json").read_bytes())["host"]
@@ -145,12 +177,14 @@ def main():
     # Accept the previous command line for existing builds.
     parser.add_argument("--installer", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--msys", type=Path, default=Path("C:/msys64"))
+    parser.add_argument("--html-help", type=Path, help="Directory containing the generated HTML manual")
     args = parser.parse_args()
     build = args.build.resolve()
     msys = args.msys.resolve()
     prefix = msys / "ucrt64"
     subprocess.run(["ninja", "-C", build], check=True)
     files = application_files(build)
+    add_html_help(files, args.html_help or find_html_help(build), build_has_lua(build))
     add_gtk(files, prefix)
     add_dependencies(files, prefix)
     # The shell uses its own MSYS DLLs, isolated from the native UCRT64 DLLs.

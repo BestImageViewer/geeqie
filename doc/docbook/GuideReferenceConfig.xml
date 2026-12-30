@@ -30,7 +30,7 @@
     are in the folder:
     <programlisting xml:space="preserve">.../applications</programlisting>
   </para>
-  <para>
+  <para condition="lua">
     Lua script files for
     <emphasis role="underline"><link linkend="GuideReferenceLua">Lua Extensions</link></emphasis>
     are in the folder:

@@ -7,13 +7,35 @@ permissions:
   contents: write
 
 jobs:
+  manual:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Generate HTML help
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y yelp-tools
+          python3 build-aux/build-help.py manual --no-lua
+          python3 build-aux/check-help.py manual --no-lua
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-manual
+          path: manual/
+          if-no-files-found: error
+
   installer:
+    needs: manual
     runs-on: windows-2025
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-manual
+          path: manual
 
       - name: Install Inno Setup
         shell: pwsh
@@ -61,8 +83,8 @@ jobs:
         run: |
           set -eu
           export PATH="$(cygpath -u "$INNO_DIR"):$PATH"
-          meson setup build --buildtype=release
-          python packaging/windows-portable.py build --msys "$(cygpath -m /)"
+          meson setup build --buildtype=release -Dyelp_build=disabled -Dlua=disabled
+          python packaging/windows-portable.py build --html-help manual --msys "$(cygpath -m /)"
 
       - name: Create Release
         uses: ncipollo/release-action@v1

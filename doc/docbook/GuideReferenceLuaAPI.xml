@@ -2,6 +2,6 @@
 <section id="GuideReferenceLuaAPI">
   <title>Lua API</title>
   <para>
-    <ulink url="./lua-api/html/lua_8cc.html">The Lua API document</ulink>
+    <ulink url="https://www.geeqie.org/help/lua-api/html/lua_8cc.html">The Lua API document</ulink>
   </para>
 </section>

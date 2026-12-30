@@ -110,7 +110,7 @@ static void help_browser_run(const gchar *path)
 	g_autoptr(GError) error = nullptr;
 	g_autofree char *uri = nullptr;
 
-	if (g_uri_is_valid(path, G_URI_FLAGS_NONE, nullptr))
+	if (!g_path_is_absolute(path) && g_uri_is_valid(path, G_URI_FLAGS_NONE, nullptr))
 		{
 		uri = g_strdup(path);
 		}
@@ -146,24 +146,27 @@ static void help_window_destroy_cb(GtkWidget *, gpointer data)
 	*help_window = nullptr;
 }
 
+gchar *help_page_uri(const gchar *directory, const gchar *key)
+{
+	// A fragment belongs to the URI, not the local filename.
+	g_auto(GStrv) parts = g_strsplit(key, "#", 2);
+	g_autofree gchar *path = g_build_filename(directory, parts[0], NULL);
+	if (isfile(path))
+		{
+		g_autofree gchar *uri = g_filename_to_uri(path, nullptr, nullptr);
+		if (uri) return g_strconcat(uri, parts[1] ? "#" : "", parts[1], nullptr);
+		}
+
+	const gchar *page = g_str_equal(parts[0], "index.html") ? "GuideIndex.html" : parts[0]; // NOTRANSLATE: Documentation filename.
+	return g_strconcat("https://www.geeqie.org/help/", page, parts[1] ? "#" : "", parts[1], nullptr);
+}
+
 void help_window_show(const gchar *key)
 {
 	if (key && strstr(key, ".html") != nullptr)
 		{
-		g_autofree gchar *path = g_build_filename(gq_htmldir, key, NULL);
-		if (!isfile(path))
-			{
-			g_free(path);
-			if (g_strcmp0(key, "index.html") == 0)
-				{
-				path = g_build_filename("https://www.geeqie.org/help/", "GuideIndex.html", NULL); // NOTRANSLATE: Documentation filename.
-				}
-			else
-				{
-				path = g_build_filename("https://www.geeqie.org/help/", key, NULL);
-				}
-			}
-		help_browser_run(path);
+		g_autofree gchar *uri = help_page_uri(gq_htmldir, key);
+		help_browser_run(uri);
 		return;
 		}
 

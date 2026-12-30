@@ -75,10 +75,12 @@ jobs:
             -Dtiff=disabled \
             -Dvideothumbnailer=disabled \
             -Dwebp=disabled \
-            -Dyelp_build=disabled
+            -Dyelp_build=enabled
 
       - name: Ninja compile
-        run: DESTDIR="$GITHUB_WORKSPACE/AppDir" ninja -C build install
+        run: |
+          DESTDIR="$GITHUB_WORKSPACE/AppDir" ninja -C build install
+          python3 build-aux/check-help.py "$GITHUB_WORKSPACE/AppDir/usr/share/doc/geeqie/html" --no-lua
 
 # The linuxdeploy-plugin-gtk forces the backend to be X11, as it was considered
 # that Wayland has problems. Delete this and let the user choose.

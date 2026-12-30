@@ -169,9 +169,26 @@ git commit --allow-empty -m "Preparing for release v$revision"
 git tag --sign "v$revision" --message="Release v$revision"
 git verify-tag "v$revision"
 
-# Export only tracked release files: no build output, VCS files, or local debris.
+# Export the signed snapshot and generate both manuals from that exact source.
 archive="$release_dir/geeqie-$revision.tar.xz"
 git archive --format=tar --prefix="geeqie-$revision/" "v$revision" > "$release_dir/source.tar"
+if [ -f build-aux/build-help.py ] && [ -f build-aux/check-help.py ]
+then
+	docs="$release_dir/manuals"
+	mkdir "$docs"
+	tar -xf "$release_dir/source.tar" -C "$docs"
+	snapshot="$docs/geeqie-$revision"
+	python3 "$snapshot/build-aux/build-help.py" "$snapshot/doc/prebuilt/html"
+	python3 "$snapshot/build-aux/build-help.py" "$snapshot/doc/prebuilt/html-no-lua" --no-lua
+	python3 "$snapshot/build-aux/check-help.py" "$snapshot/doc/prebuilt/html"
+	python3 "$snapshot/build-aux/check-help.py" "$snapshot/doc/prebuilt/html-no-lua" --no-lua
+	tar -rf "$release_dir/source.tar" -C "$docs" "geeqie-$revision/doc/prebuilt"
+elif [ -f build-aux/build-help.py ] || [ -f build-aux/check-help.py ]
+then
+	fail 'Release snapshot contains incomplete HTML help generation support'
+else
+	printf '%s\n' 'Legacy snapshot: retaining its original help packaging'
+fi
 xz -c "$release_dir/source.tar" > "$archive"
 rm "$release_dir/source.tar"
 sign --armor --detach-sign --output "$archive.asc" "$archive"

@@ -82,7 +82,7 @@ if not option.disabled()
     running_from_git = find_program('git', required: false).found() and fs.is_dir('.git')
 else
     running_from_git = false
-    summary({'git' : ['disabled - ChangeLog, ChangeLog.html, lua-api help file created:', false]}, section : 'Documentation', bool_yn : true)
+    summary({'git' : ['disabled - ChangeLog, ChangeLog.html created:', false]}, section : 'Documentation', bool_yn : true)
 endif
 
 debug = get_option('debug')
@@ -902,6 +902,20 @@ endif
 
 # Release preparation test
 release_test_python = find_program('python3', required : true)
+test('Windows installer help selection', release_test_python,
+     args: [join_paths(buildauxdir, 'test-windows-help.py')], suite: 'functional')
+test('HTML help replacement recovery', release_test_python,
+     args: [join_paths(buildauxdir, 'test-help-recovery.py')], suite: 'functional')
+if conf_data.get('HAVE_LUA') == 1 and find_program('yelp-build', required: false).found()
+    test('HTML help dependency configuration', release_test_python,
+         args: [join_paths(buildauxdir, 'test-help-configuration.py')], timeout: 90, suite: 'functional')
+endif
+if find_program('yelp-build', required: false).found() and find_program('doxygen', required: false).found()
+    test('Installed HTML manuals', release_test_python,
+         args: [join_paths(buildauxdir, 'test-help.py')], timeout: 90, suite: 'functional')
+    test('Prebuilt HTML manual installation', release_test_python,
+         args: [join_paths(buildauxdir, 'test-prebuilt-help.py')], timeout: 90, suite: 'functional')
+endif
 release_test_git = find_program('git', required : false)
 if release_test_git.found()
     test('Release preparation', release_test_python,

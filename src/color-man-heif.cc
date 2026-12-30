@@ -109,10 +109,10 @@ double PQ_fct(double x)
 }
 
 /**
- * @brief
- * @param nclx
- * @param profile_len
- * @returns
+ * @brief Convert HEIF NCLX color information to a serialized ICC profile.
+ * @param nclx Borrowed color information, or nullptr.
+ * @return Owned ICC profile bytes, or an empty profile if no usable color
+ * information is available or conversion fails.
  *
  * Copied from: gimp/libgimpcolor/gimpcolorprofile.c
  */

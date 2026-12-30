@@ -114,12 +114,12 @@ parts:
       - --buildtype=debugoptimized
       - --prefix=/usr
       - --wrap-mode=default
-      - -Ddoxygen=disabled
+      - -Ddoxygen=enabled
       - -Dgit=disabled
       - -Dhelp_pdf=disabled
       - -Dpandoc=disabled
       - -Dunit_tests=disabled
-      - -Dyelp_build=disabled
+      - -Dyelp_build=enabled
     parse-info:
       - usr/share/metainfo/org.geeqie.Geeqie.metainfo.xml
     build-environment:
@@ -129,6 +129,7 @@ parts:
       - appstream
       - build-essential
       - curl
+      - doxygen
       - gettext
       - git
       - libarchive-dev
@@ -162,6 +163,7 @@ parts:
       - meson
       - ninja-build
       - pkg-config
+      - yelp-tools
     stage-packages:
       - adwaita-icon-theme
       - bash-completion
@@ -234,6 +236,7 @@ parts:
     override-prime: |
       set -eux
       craftctl default
+      python3 "$CRAFT_PART_SRC/build-aux/check-help.py" "$CRAFT_PRIME/usr/share/doc/geeqie/html"
 
       # stamp version even if adopt-info is set
       ver="$(git describe --tags --dirty --always 2>/dev/null || date +'%Y%m%d').edge"
