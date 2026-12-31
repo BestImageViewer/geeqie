@@ -138,7 +138,6 @@ bool exif_jpeg_parse_color(ExifData *exif, const std::vector<guchar> &data);
  *-----------------------------------------------------------------------------
  */
 
-GHashTable *exif_get_formatted(ExifData *exif);
 std::optional<gchar *> exif_get_formatted_by_key(ExifData *exif, const gchar *key);
 
 gchar *exif_get_description_by_key(const gchar *key);
