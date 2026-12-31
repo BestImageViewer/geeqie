@@ -38,7 +38,18 @@
 #include "ui-fileops.h"
 
 struct ColorMan::Cache {
-	Cache() = default;
+	Cache(cmsHTRANSFORM transform,
+	      ColorManProfileType in_type, const char *in_file,
+	      ColorManProfileType out_type, const char *out_file,
+	      ColorManStatus status, gboolean has_alpha)
+	    : transform(transform)
+	    , profile_in_type(in_type)
+	    , profile_in_file(in_file ? in_file : "")
+	    , profile_out_type(out_type)
+	    , profile_out_file(out_file ? out_file : "")
+	    , status(std::move(status))
+	    , has_alpha(has_alpha)
+	{}
 	~Cache();
 	Cache(const Cache &) = delete;
 	Cache(Cache &&) = delete;
@@ -46,29 +57,22 @@ struct ColorMan::Cache {
 	Cache &operator=(Cache &&) = delete;
 
 	void correct_region(GdkPixbuf *pixbuf, GdkRectangle region) const;
-	[[nodiscard]] ColorManStatus get_status() const;
 
-	cmsHPROFILE   profile_in;
-	cmsHPROFILE   profile_out;
 	cmsHTRANSFORM transform;
 
 	ColorManProfileType profile_in_type;
-	gchar *profile_in_file;
+	std::string profile_in_file;
 
 	ColorManProfileType profile_out_type;
-	gchar *profile_out_file;
+	std::string profile_out_file;
 
+	ColorManStatus status;
 	gboolean has_alpha;
 };
 
 ColorMan::Cache::~Cache()
 {
 	if (transform) cmsDeleteTransform(transform);
-	if (profile_in) cmsCloseProfile(profile_in);
-	if (profile_out) cmsCloseProfile(profile_out);
-
-	g_free(profile_in_file);
-	g_free(profile_out_file);
 }
 
 using ColorManCachePtr = std::shared_ptr<ColorMan::Cache>;
@@ -146,6 +150,31 @@ cmsHPROFILE color_man_cache_load_profile(ColorManProfileType type, const gchar *
 	return profile;
 }
 
+std::string color_man_get_profile_name(ColorManProfileType type, cmsHPROFILE profile)
+{
+	switch (type)
+		{
+		case COLOR_PROFILE_SRGB:
+			return _("sRGB");
+		case COLOR_PROFILE_ADOBERGB:
+			return _("Adobe RGB compatible");
+		case COLOR_PROFILE_MEM:
+		case COLOR_PROFILE_FILE:
+			if (profile)
+				{
+				char buffer[20];
+				buffer[0] = '\0';
+				cmsGetProfileInfoASCII(profile, cmsInfoDescription, "en", "US", buffer, 20);
+				buffer[19] = '\0'; /* Just to be sure */
+				return buffer;
+				}
+			return _("Custom profile");
+		case COLOR_PROFILE_NONE:
+		default:
+			return "";
+		}
+}
+
 ColorManCachePtr color_man_cache_new(ColorManProfileType in_type, const gchar *in_file, const ColorProfile &in_data,
                                      ColorManProfileType out_type, const gchar *out_file, const ColorProfile &out_data,
                                      gboolean has_alpha)
@@ -174,20 +203,13 @@ ColorManCachePtr color_man_cache_new(ColorManProfileType in_type, const gchar *i
 		return nullptr;
 		}
 
-	auto cc = std::make_shared<ColorMan::Cache>();
+	ColorManStatus status{
+		color_man_get_profile_name(in_type, profile_in),
+		color_man_get_profile_name(out_type, profile_out)
+	};
 
-	cc->profile_in = g_steal_pointer(&profile_in);
-	cc->profile_out = g_steal_pointer(&profile_out);
-
-	cc->transform = g_steal_pointer(&transform);
-
-	cc->profile_in_type = in_type;
-	cc->profile_in_file = g_strdup(in_file);
-
-	cc->profile_out_type = out_type;
-	cc->profile_out_file = g_strdup(out_file);
-
-	cc->has_alpha = has_alpha;
+	auto cc = std::make_shared<ColorMan::Cache>(g_steal_pointer(&transform), in_type, in_file,
+	                                            out_type, out_file, std::move(status), has_alpha);
 
 	if (cc->profile_in_type != COLOR_PROFILE_MEM && cc->profile_out_type != COLOR_PROFILE_MEM)
 		{
@@ -214,13 +236,11 @@ ColorManCachePtr color_man_cache_find(ColorManProfileType in_type, const gchar *
 
 		if (match && cc->profile_in_type == COLOR_PROFILE_FILE)
 			{
-			match = (cc->profile_in_file && in_file &&
-			         strcmp(cc->profile_in_file, in_file) == 0);
+			match = (in_file && cc->profile_in_file == in_file);
 			}
 		if (match && cc->profile_out_type == COLOR_PROFILE_FILE)
 			{
-			match = (cc->profile_out_file && out_file &&
-			         strcmp(cc->profile_out_file, out_file) == 0);
+			match = (out_file && cc->profile_out_file == out_file);
 			}
 
 		return match;
@@ -310,42 +330,9 @@ ColorMan *color_man_new_embedded(const GdkPixbuf *pixbuf,
 	                          screen_type, screen_file, screen_data);
 }
 
-static std::string color_man_get_profile_name(ColorManProfileType type, cmsHPROFILE profile)
-{
-	switch (type)
-		{
-		case COLOR_PROFILE_SRGB:
-			return _("sRGB");
-		case COLOR_PROFILE_ADOBERGB:
-			return _("Adobe RGB compatible");
-		case COLOR_PROFILE_MEM:
-		case COLOR_PROFILE_FILE:
-			if (profile)
-				{
-				char buffer[20];
-				buffer[0] = '\0';
-				cmsGetProfileInfoASCII(profile, cmsInfoDescription, "en", "US", buffer, 20);
-				buffer[19] = '\0'; /* Just to be sure */
-				return buffer;
-				}
-			return _("Custom profile");
-		case COLOR_PROFILE_NONE:
-		default:
-			return "";
-		}
-}
-
 std::optional<ColorManStatus> ColorMan::get_status() const
 {
-	return profile->get_status();
-}
-
-ColorManStatus ColorMan::Cache::get_status() const
-{
-	return {
-		color_man_get_profile_name(profile_in_type, profile_in),
-		color_man_get_profile_name(profile_out_type, profile_out)
-	};
+	return profile->status;
 }
 
 void color_man_update()
