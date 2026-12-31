@@ -866,22 +866,6 @@ void exif_release_cb([[maybe_unused]] FileData *fd)
 
 } // namespace
 
-GHashTable *exif_get_formatted(ExifData *exif)
-{
-	GHashTable *formatted = g_hash_table_new_full(g_str_hash, g_str_equal, nullptr, g_free);
-
-	for (const auto &eft : ExifFormattedList)
-		{
-		auto text = exif_get_formatted_by_key(exif, eft.key);
-		if (text && text.value())
-			{
-			g_hash_table_insert(formatted, const_cast<gchar *>(eft.key), text.value());
-			}
-		}
-
-	return formatted;
-}
-
 std::optional<gchar *> exif_get_formatted_by_key(ExifData *exif, const gchar *key)
 {
 	if (strncmp(key, EXIF_FORMATTED(), EXIF_FORMATTED_LEN) != 0) return {};
