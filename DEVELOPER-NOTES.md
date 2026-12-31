@@ -66,11 +66,33 @@ the browser's portal ID. This runs in a worker thread, uses a session-only
 export, and falls back to the matching website page if export fails. Windows
 and native Unix browsers continue to open local files directly.
 
-## Doxygen Documentation
+## Doxygen documentation
 
-Complete code documentation in html format can be generated via the script `./tools/doxygen.sh`.
+The [Geeqie Developer Guide and API reference](https://www.geeqie.org/developer-docs/index.html)
+are hosted on the project website. They document the current source checkout,
+independently of the stable-release user manual.
 
-From the top level generated documentation, `Files / File List / scripts` provides a summary of files that may be useful.
+To generate documentation locally, run this command from the Geeqie checkout root:
+
+```sh
+tools/doxygen.sh
+```
+
+Open `../doxygen/html/index.html` to view the result. See [CODING.md](CODING.md)
+for dependencies, generation options, and documentation checks.
+
+To refresh the website copy, run this command from the sibling
+`geeqie.github.io` checkout:
+
+```sh
+python3 tools/update-developer-docs.py
+```
+
+The updater invokes Geeqie's Doxygen generator against the current sources and
+stages validated HTML under `developer-docs/`. Review and commit the complete
+generated directory, including `source.json`, in the website repository. The
+updater does not commit or push. See that repository's README for prerequisites,
+alternative source locations, and validation commands.
 
 [image_ref_image_osd_color_png]:
 data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAC8AAAA4CAMAAABaKlG9AAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6JgAAgIQAAPoAAACA6AAAdTAAAOpgAAA6mAAAF3CculE8AAAAaVBMVEUAAAAMDAwlJSUyMjJwcHCWlpbIyMjIu7vIoqLIlpbIV1fIMjLIAAC7opaiVzKWMgCiu5ZXojIylgCWyJYyyDIAyACWu6IyolcAljKWorsyV6IAMpaWlsgyMsgAAMiioshXV8i7u8j///+Wu6iCAAAAAWJLR0QiXWVcrAAAAAd0SU1FB+cMCxA4MY8D9CsAAAAQY2FOdgAAAGAAAABNAAAAEgAAAAaBW3h1AAAAiUlEQVRIx+3WwRaCIBSE4StIgqRpmqZB6Pu/ZMu7a8Ad5/Ct//0MUe4qIaOJikjUKlotiKS6RVPyWt9oA+mGe91aqNXcG3uHrCl9rn3XP6C+434Yn9A4cD/NL2ieSp9rv6xvaF243/YPtG/cO/+FvCt9rn04PHQE7s/goHBe39OUPvUPpP6N4p8ff3aBez1VWm4AAAAldEVYdGRhdGU6Y3JlYXRlADIwMjMtMTItMTFUMTY6NTY6MzcrMDA6MDAHcncUAAAAJXRFWHRkYXRlOm1vZGlmeQAyMDIzLTEyLTExVDE2OjQ2OjEzKzAwOjAwAcszBgAAAABJRU5ErkJggg==
