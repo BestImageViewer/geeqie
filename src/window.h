@@ -30,8 +30,12 @@ const char *window_get_diagnostic_type(GtkWidget *window);
 void window_close_on_escape(GtkWidget *window, GtkPropagationPhase phase = GTK_PHASE_BUBBLE);
 gboolean window_maximized(GtkWidget *window);
 
-/** Return a newly allocated local or online URI for a manual page. */
+/** Return an owned manual URI; a nullptr directory forces the online manual. */
 gchar *help_page_uri(const gchar *directory, const gchar *key);
+#ifdef G_OS_UNIX
+/** Return an owned portal permission ID for a sandboxed desktop browser, or nullptr. */
+gchar *help_browser_portal_id(GAppInfo *browser);
+#endif
 void help_window_show(const gchar *key);
 void help_search_window_show();
 

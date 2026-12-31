@@ -29,6 +29,14 @@
 
 #include <config.h>
 
+#ifdef G_OS_UNIX
+#include <fcntl.h>
+#include <unistd.h>
+
+#include <gio/gdesktopappinfo.h>
+#include <gio/gunixfdlist.h>
+#endif
+
 #include "intl.h"
 #include "log.h"
 #include "main-defines.h"
@@ -134,6 +142,147 @@ static void help_browser_run(const gchar *path)
 		}
 }
 
+#ifdef G_OS_UNIX
+gchar *help_browser_portal_id(GAppInfo *browser)
+{
+	if (!G_IS_DESKTOP_APP_INFO(browser)) return nullptr;
+	auto *desktop = G_DESKTOP_APP_INFO(browser);
+	g_autofree gchar *flatpak = g_desktop_app_info_get_string(desktop, "X-Flatpak"); // NOTRANSLATE: Desktop entry key.
+	if (flatpak && *flatpak) return g_steal_pointer(&flatpak);
+	g_autofree gchar *snap = g_desktop_app_info_get_string(desktop, "X-SnapInstanceName"); // NOTRANSLATE: Desktop entry key.
+	return snap && *snap ? g_strconcat("snap.", snap, nullptr) : nullptr; // NOTRANSLATE: Portal application ID prefix.
+}
+
+namespace
+{
+
+struct HelpExport
+{
+	gchar *directory;
+	gchar *key;
+	gchar *app_id;
+	GAppInfo *browser;
+
+	~HelpExport()
+	{
+		g_free(directory);
+		g_free(key);
+		g_free(app_id);
+		g_object_unref(browser);
+	}
+};
+
+void help_export_worker(GTask *task, gpointer, gpointer task_data, GCancellable *)
+{
+	auto *request = static_cast<HelpExport *>(task_data);
+	g_autoptr(GError) error = nullptr;
+	g_autoptr(GDBusConnection) bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &error);
+	if (!bus)
+		{
+		g_task_return_error(task, g_steal_pointer(&error));
+		return;
+		}
+
+	// Export only the manual, never its installation prefix or other user files.
+	const int fd = open(request->directory, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	if (fd < 0)
+		{
+		g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED, "Cannot open manual directory"); // NOTRANSLATE: Diagnostic message.
+		return;
+		}
+	g_autoptr(GUnixFDList) fds = g_unix_fd_list_new();
+	const int handle = g_unix_fd_list_append(fds, fd, &error);
+	close(fd);
+	if (handle < 0)
+		{
+		g_task_return_error(task, g_steal_pointer(&error));
+		return;
+		}
+
+	GVariantBuilder handles;
+	g_variant_builder_init(&handles, G_VARIANT_TYPE("ah"));
+	g_variant_builder_add(&handles, "h", handle);
+	const gchar *permissions[] = {"read", nullptr}; // NOTRANSLATE: Portal permission.
+	// Reuse session entries; do not persist paths into temporary AppImage mounts.
+	constexpr guint export_directory = 1 | 8;
+	g_autoptr(GVariant) reply = g_dbus_connection_call_with_unix_fd_list_sync(
+	        bus, "org.freedesktop.portal.Documents", "/org/freedesktop/portal/documents", // NOTRANSLATE: D-Bus endpoint.
+	        "org.freedesktop.portal.Documents", "AddFull", // NOTRANSLATE: D-Bus interface and method.
+	        g_variant_new("(ahus^as)", &handles, export_directory, request->app_id, permissions),
+	        G_VARIANT_TYPE("(asa{sv})"), G_DBUS_CALL_FLAGS_NONE, 5000, fds, nullptr, nullptr, &error);
+	if (!reply)
+		{
+		g_task_return_error(task, g_steal_pointer(&error));
+		return;
+		}
+
+	g_auto(GStrv) ids = nullptr;
+	g_autoptr(GVariant) extra = nullptr;
+	g_variant_get(reply, "(^as@a{sv})", &ids, &extra);
+	g_autoptr(GVariant) mount = g_variant_lookup_value(extra, "mountpoint", G_VARIANT_TYPE_BYTESTRING); // NOTRANSLATE: Portal result key.
+	if (!ids[0] || !*ids[0] || !mount)
+		{
+		g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Invalid manual export response"); // NOTRANSLATE: Diagnostic message.
+		return;
+		}
+	g_autofree gchar *name = g_path_get_basename(request->directory);
+	g_autofree gchar *directory = g_build_filename(g_variant_get_bytestring(mount), ids[0], name, nullptr);
+	g_task_return_pointer(task, help_page_uri(directory, request->key), g_free);
+}
+
+void help_export_ready(GObject *, GAsyncResult *result, gpointer)
+{
+	auto *task = G_TASK(result);
+	auto *request = static_cast<HelpExport *>(g_task_get_task_data(task));
+	g_autoptr(GError) error = nullptr;
+	g_autofree auto *uri = static_cast<gchar *>(g_task_propagate_pointer(task, &error));
+	if (uri)
+		{
+		GList item{uri, nullptr, nullptr};
+		if (g_app_info_launch_uris(request->browser, &item, nullptr, &error)) return;
+		}
+	log_printf("Cannot open exported manual: %s\n", error ? error->message : "unknown error"); // NOTRANSLATE: Diagnostic message.
+	g_autofree gchar *fallback = help_page_uri(nullptr, request->key);
+	help_browser_run(fallback);
+}
+
+} // namespace
+#endif
+
+static void help_manual_open(const gchar *key)
+{
+	g_autofree gchar *uri = help_page_uri(gq_htmldir, key);
+#ifdef G_OS_UNIX
+	// A file-only portal export breaks relative links and supporting assets.
+	g_autoptr(GAppInfo) browser = g_app_info_get_default_for_uri_scheme("https"); // NOTRANSLATE: URI scheme.
+	g_autofree gchar *app_id = help_browser_portal_id(browser);
+	if (app_id && g_str_has_prefix(uri, "file:")) // NOTRANSLATE: URI scheme.
+		{
+		auto *request = new HelpExport{g_strdup(gq_htmldir), g_strdup(key), g_steal_pointer(&app_id), g_steal_pointer(&browser)};
+		g_autoptr(GTask) task = g_task_new(nullptr, nullptr, help_export_ready, nullptr);
+		g_task_set_task_data(task, request, [](gpointer data) { delete static_cast<HelpExport *>(data); });
+		g_task_run_in_thread(task, help_export_worker);
+		return;
+		}
+	if (g_str_has_prefix(uri, "file:")) // NOTRANSLATE: URI scheme.
+		{
+		if (g_getenv("SNAP") || g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS)) // NOTRANSLATE: Sandbox indicators.
+			{
+			g_clear_pointer(&uri, g_free);
+			uri = help_page_uri(nullptr, key);
+			}
+		else if (browser)
+			{
+			GList item{uri, nullptr, nullptr};
+			g_autoptr(GError) error = nullptr;
+			if (g_app_info_launch_uris(browser, &item, nullptr, &error)) return;
+			log_printf("Cannot launch help browser: %s\n", error->message); // NOTRANSLATE: Diagnostic message.
+			}
+		}
+#endif
+	help_browser_run(uri);
+}
+
 /*
  *-----------------------------------------------------------------------------
  * help window
@@ -150,8 +299,8 @@ gchar *help_page_uri(const gchar *directory, const gchar *key)
 {
 	// A fragment belongs to the URI, not the local filename.
 	g_auto(GStrv) parts = g_strsplit(key, "#", 2);
-	g_autofree gchar *path = g_build_filename(directory, parts[0], NULL);
-	if (isfile(path))
+	g_autofree gchar *path = directory ? g_build_filename(directory, parts[0], NULL) : nullptr;
+	if (path && isfile(path))
 		{
 		g_autofree gchar *uri = g_filename_to_uri(path, nullptr, nullptr);
 		if (uri) return g_strconcat(uri, parts[1] ? "#" : "", parts[1], nullptr);
@@ -165,8 +314,7 @@ void help_window_show(const gchar *key)
 {
 	if (key && strstr(key, ".html") != nullptr)
 		{
-		g_autofree gchar *uri = help_page_uri(gq_htmldir, key);
-		help_browser_run(uri);
+		help_manual_open(key);
 		return;
 		}
 

@@ -58,6 +58,14 @@ inventory removes known Lua entry pages but preserves unowned API assets
 and user files. Release snapshots predating the help
 helpers retain their original packaging path.
 
+Local help opened in a Snap or Flatpak browser needs access to the whole
+manual directory. Exporting only the requested HTML file through the document
+portal leaves relative links and stylesheets inaccessible. The help launcher
+exports the directory with `Documents.AddFull` and grants read permission to
+the browser's portal ID. This runs in a worker thread, uses a session-only
+export, and falls back to the matching website page if export fails. Windows
+and native Unix browsers continue to open local files directly.
+
 ## Doxygen Documentation
 
 Complete code documentation in html format can be generated via the script `./tools/doxygen.sh`.
