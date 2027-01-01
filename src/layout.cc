@@ -3155,14 +3155,23 @@ void layout_sync_options_with_current_state(LayoutWindow *lw)
 
 	const gboolean fullscreen = gtk_window_is_fullscreen(GTK_WINDOW(lw->window));
 	lw->options.main_window.fullscreen = options->save_window_fullscreen && fullscreen;
-	// GTK keeps the normal size in default-width/default-height even when the
-	// window is maximized or fullscreen. Do not retain an older session's size.
-	gtk_window_get_default_size(GTK_WINDOW(lw->window),
-	                            &lw->options.main_window.rect.width,
-	                            &lw->options.main_window.rect.height);
+	const gboolean maximized = window_maximized(lw->window);
+	if (!fullscreen && !maximized)
+		{
+		/* Save the size the window actually has. The default size is the
+		 * size set when the window was created, so it does not follow
+		 * resizes or a tiling window manager, while the divider
+		 * positions below are read from the real panes. Saving one
+		 * without the other makes the panels jump on the next start.
+		 * When maximized or fullscreen, keep the last normal size. */
+		const gint width = gtk_widget_get_width(lw->window);
+		const gint height = gtk_widget_get_height(lw->window);
+		if (width > 0) lw->options.main_window.rect.width = width;
+		if (height > 0) lw->options.main_window.rect.height = height;
+		}
 	if (!fullscreen)
 		{
-		lw->main_window_was_maximized = window_maximized(lw->window);
+		lw->main_window_was_maximized = maximized;
 		}
 	lw->options.main_window.maximized = lw->main_window_was_maximized;
 
