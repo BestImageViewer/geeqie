@@ -3466,7 +3466,9 @@ static void layout_file_view_click_cb(GtkGestureClick *gesture, gint n_press, gd
 				}
 
 			FileData *fd = vf_find_data_by_coord(lw->vf, static_cast<gint>(file_point.x), static_cast<gint>(file_point.y), nullptr);
-			if (fd)
+			// Pressing a selected file may start a drag of the whole selection.
+			// Leave it to the file view, which selects the single file on release.
+			if (fd && !vf_is_selected(lw->vf, fd))
 				{
 				gtk_widget_grab_focus(lw->vf->listview);
 				vf_click_at_point(lw->vf, file_point.x, file_point.y, state);

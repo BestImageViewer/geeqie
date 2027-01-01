@@ -512,9 +512,10 @@ static void vficon_select_region_util(ViewFile *vf, FileData *start, FileData *e
 		}
 }
 
-bool vficon_is_selected(const ViewFile *, const FileData *fd)
+bool vficon_is_selected(const ViewFile *vf, const FileData *fd)
 {
-	return (fd->selected & SELECTION_SELECTED);
+	// The flag is shared by all windows showing this file.
+	return (fd->selected & SELECTION_SELECTED) && g_list_find(VFICON(vf)->selection, fd);
 }
 
 guint vficon_selection_count(ViewFile *vf, gint64 *bytes)

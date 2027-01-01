@@ -192,8 +192,6 @@ static gboolean vf_press_key_cb(GtkEventControllerKey *, guint keyval, guint, Gd
  *-------------------------------------------------------------------
  */
 
-static bool vf_is_selected(const ViewFile *vf, const FileData *fd);
-
 static void vf_press_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 {
 	/* GtkDragSource immediately starts a second press sequence when it takes
@@ -219,6 +217,13 @@ static void vf_press_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 	case FILEVIEW_ICON: vficon_press_cb(vf, event); break;
 	default: break;
 	}
+
+	if (event.button == GDK_BUTTON_SECONDARY)
+		{
+		// The context menu takes the release, and this press cannot start a drag.
+		g_clear_pointer(&vf->drag_fd, file_data_unref);
+		return;
+		}
 
 	if (!vf->drag_selection && vf->drag_fd)
 		{
@@ -249,7 +254,7 @@ static void vf_release_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
  *-----------------------------------------------------------------------------
  */
 
-static bool vf_is_selected(const ViewFile *vf, const FileData *fd)
+bool vf_is_selected(const ViewFile *vf, const FileData *fd)
 {
 	switch (vf->type)
 		{
