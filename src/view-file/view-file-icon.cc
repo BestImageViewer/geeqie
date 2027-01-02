@@ -295,6 +295,17 @@ static gint vficon_mark_at_coord(ViewFile *vf, gint x, gint y)
  *-------------------------------------------------------------------
  */
 
+static void vficon_item_changed(ViewFile *vf, FileData *fd)
+{
+	const gint position = g_list_index(vf->list, fd);
+	if (position >= 0 && static_cast<guint>(position) < g_list_model_get_n_items(G_LIST_MODEL(VFICON(vf)->store)))
+		{
+		auto *item = static_cast<ViewFileIconItem *>(g_list_model_get_item(G_LIST_MODEL(VFICON(vf)->store), position));
+		g_signal_emit(item, view_file_icon_item_signals[VIEW_FILE_ICON_ITEM_CHANGED], 0);
+		g_object_unref(item);
+		}
+}
+
 static void vficon_selection_set(ViewFile *vf, FileData *fd, SelectionType value, GtkTreeIter *iter)
 {
 	if (!fd) return;
@@ -303,13 +314,7 @@ static void vficon_selection_set(ViewFile *vf, FileData *fd, SelectionType value
 	fd->selected = value;
 	if (iter) *iter = {};
 
-	const gint position = g_list_index(vf->list, fd);
-	if (position >= 0 && static_cast<guint>(position) < g_list_model_get_n_items(G_LIST_MODEL(VFICON(vf)->store)))
-		{
-		auto *item = static_cast<ViewFileIconItem *>(g_list_model_get_item(G_LIST_MODEL(VFICON(vf)->store), position));
-		g_signal_emit(item, view_file_icon_item_signals[VIEW_FILE_ICON_ITEM_CHANGED], 0);
-		g_object_unref(item);
-		}
+	vficon_item_changed(vf, fd);
 }
 
 static void vficon_selection_add(ViewFile *vf, FileData *fd, SelectionType mask, GtkTreeIter *iter)
@@ -367,7 +372,7 @@ void vficon_select_all(ViewFile *vf)
 		work = work->next;
 
 		VFICON(vf)->selection = g_list_append(VFICON(vf)->selection, fd);
-		vficon_selection_add(vf, fd, SELECTION_SELECTED, nullptr);
+		vficon_item_changed(vf, fd);
 		}
 
 	vf_send_update(vf);
@@ -375,19 +380,12 @@ void vficon_select_all(ViewFile *vf)
 
 void vficon_select_none(ViewFile *vf)
 {
-	GList *work;
-
-	work = VFICON(vf)->selection;
-	while (work)
+	// Items are redrawn from the selection list, so clear it first.
+	g_autoptr(GList) old_selection = g_steal_pointer(&VFICON(vf)->selection);
+	for (GList *work = old_selection; work; work = work->next)
 		{
-		auto fd = static_cast<FileData *>(work->data);
-		work = work->next;
-
-		vficon_selection_remove(vf, fd, SELECTION_SELECTED, nullptr);
+		vficon_item_changed(vf, static_cast<FileData *>(work->data));
 		}
-
-	g_list_free(VFICON(vf)->selection);
-	VFICON(vf)->selection = nullptr;
 
 	vf_send_update(vf);
 }
@@ -402,15 +400,15 @@ void vficon_select_invert(ViewFile *vf)
 		auto fd = static_cast<FileData *>(work->data);
 		work = work->next;
 
-		if (fd->selected & SELECTION_SELECTED)
+		if (vficon_is_selected(vf, fd))
 			{
 			VFICON(vf)->selection = g_list_remove(VFICON(vf)->selection, fd);
-			vficon_selection_remove(vf, fd, SELECTION_SELECTED, nullptr);
+			vficon_item_changed(vf, fd);
 			}
 		else
 			{
 			VFICON(vf)->selection = g_list_append(VFICON(vf)->selection, fd);
-			vficon_selection_add(vf, fd, SELECTION_SELECTED, nullptr);
+			vficon_item_changed(vf, fd);
 			}
 		}
 
@@ -421,10 +419,10 @@ static void vficon_select(ViewFile *vf, FileData *fd)
 {
 	VFICON(vf)->prev_selection = fd;
 
-	if (!fd || fd->selected & SELECTION_SELECTED) return;
+	if (!fd || vficon_is_selected(vf, fd)) return;
 
 	VFICON(vf)->selection = g_list_append(VFICON(vf)->selection, fd);
-	vficon_selection_add(vf, fd, SELECTION_SELECTED, nullptr);
+	vficon_item_changed(vf, fd);
 
 	vf_send_update(vf);
 }
@@ -433,10 +431,10 @@ static void vficon_unselect(ViewFile *vf, FileData *fd)
 {
 	VFICON(vf)->prev_selection = fd;
 
-	if (!fd || !(fd->selected & SELECTION_SELECTED) ) return;
+	if (!fd || !vficon_is_selected(vf, fd)) return;
 
 	VFICON(vf)->selection = g_list_remove(VFICON(vf)->selection, fd);
-	vficon_selection_remove(vf, fd, SELECTION_SELECTED, nullptr);
+	vficon_item_changed(vf, fd);
 
 	vf_send_update(vf);
 }
@@ -512,9 +510,19 @@ static void vficon_select_region_util(ViewFile *vf, FileData *start, FileData *e
 		}
 }
 
-bool vficon_is_selected(const ViewFile *, const FileData *fd)
+bool vficon_is_selected(const ViewFile *vf, const FileData *fd)
 {
-	return (fd->selected & SELECTION_SELECTED);
+	// FileData is shared by all windows, so only the list of this view is reliable.
+	return g_list_find(VFICON(vf)->selection, fd) != nullptr;
+}
+
+/** Snapshot of the selection, for checking many files. */
+static GHashTable *vficon_selection_get_set(const ViewFile *vf)
+{
+	GHashTable *set = g_hash_table_new(g_direct_hash, g_direct_equal);
+	for (GList *work = VFICON(vf)->selection; work; work = work->next)
+		g_hash_table_add(set, work->data);
+	return set;
 }
 
 guint vficon_selection_count(ViewFile *vf, gint64 *bytes)
@@ -605,7 +613,7 @@ void vficon_select_by_fd(ViewFile *vf, FileData *fd)
 	if (!fd) return;
 	if (!g_list_find(vf->list, fd)) return;
 
-	if (!(fd->selected & SELECTION_SELECTED))
+	if (!vficon_is_selected(vf, fd))
 		{
 		vficon_select_none(vf);
 		vficon_select(vf, fd);
@@ -621,10 +629,10 @@ void vficon_select_list(ViewFile *vf, const FileDataList *list)
 	for (const GList *work = list; work; work = work->next)
 		{
 		auto *fd = static_cast<FileData *>(work->data);
-		if (g_list_find(vf->list, fd))
+		if (g_list_find(vf->list, fd) && !vficon_is_selected(vf, fd))
 			{
 			VFICON(vf)->selection = g_list_append(VFICON(vf)->selection, fd);
-			vficon_selection_add(vf, fd, SELECTION_SELECTED, nullptr);
+			vficon_item_changed(vf, fd);
 			}
 		}
 }
@@ -633,16 +641,19 @@ void vficon_mark_to_selection(ViewFile *vf, gint mark, MarkToSelectionMode mode)
 {
 	g_assert(mark >= 1 && mark <= FILEDATA_MARKS_SIZE);
 
+	g_autoptr(GHashTable) old_selected = vficon_selection_get_set(vf);
 	for (GList *work = vf->list; work; work = work->next)
 		{
 		auto fd = static_cast<FileData *>(work->data);
+		const gboolean was_selected = g_hash_table_contains(old_selected, fd);
 		gboolean selected;
 
 		g_assert(fd->magick == FD_MAGICK);
 
-		selected = file_data_mark_to_selection(fd, mark, mode, fd->selected & SELECTION_SELECTED);
+		selected = file_data_mark_to_selection(fd, mark, mode, was_selected);
 
-		vficon_select_util(vf, fd, selected);
+		VFICON(vf)->prev_selection = fd;
+		if (!selected != !was_selected) vficon_select_util(vf, fd, selected);
 		}
 }
 
@@ -909,7 +920,7 @@ gboolean vficon_press_key_cb(ViewFile *vf, GtkWidget *, guint keyval, GdkModifie
 					{
 					gint selected;
 
-					selected = fd->selected & SELECTION_SELECTED;
+					selected = vficon_is_selected(vf, fd);
 					if (selected)
 						{
 						vficon_unselect(vf, fd);
@@ -1065,7 +1076,7 @@ void vficon_release_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 
 	if (!fd || vf->click_fd != fd) return;
 
-	was_selected = !!(fd->selected & SELECTION_SELECTED);
+	was_selected = vficon_is_selected(vf, fd);
 
 	switch (event.button)
 		{
@@ -1077,7 +1088,7 @@ void vficon_release_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 				{
 				gboolean select;
 
-				select = !(fd->selected & SELECTION_SELECTED);
+				select = !vficon_is_selected(vf, fd);
 				if ((event.state & GDK_SHIFT_MASK) && VFICON(vf)->prev_selection)
 					{
 					vficon_select_region_util(vf, VFICON(vf)->prev_selection, fd, select);
@@ -1105,14 +1116,14 @@ void vficon_release_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 			break;
 		case GDK_BUTTON_MIDDLE:
 			{
-			vficon_select_util(vf, fd, !(fd->selected & SELECTION_SELECTED));
+			vficon_select_util(vf, fd, !vficon_is_selected(vf, fd));
 			}
 			break;
 		default:
 			break;
 		}
 
-	if (!was_selected && (fd->selected & SELECTION_SELECTED))
+	if (!was_selected && vficon_is_selected(vf, fd))
 		{
 		vficon_send_layout_select(vf, fd);
 		}
@@ -1475,6 +1486,7 @@ static gboolean vficon_refresh_real(ViewFile *vf, gboolean keep_position)
 	GList *new_filelist = nullptr;
 	GList *new_fd_list = nullptr;
 	GList *old_selected = nullptr;
+	g_autoptr(GHashTable) was_selected = vficon_selection_get_set(vf);
 
 	if (vf->dir_fd || vf->collection)
 		{
@@ -1527,7 +1539,7 @@ static gboolean vficon_refresh_real(ViewFile *vf, gboolean keep_position)
 				/* not changed, go to next */
 				work = work->next;
 				new_work = new_work->next;
-				if (fd->selected & SELECTION_SELECTED)
+				if (g_hash_table_contains(was_selected, fd))
 					{
 					VFICON(vf)->selection = g_list_prepend(VFICON(vf)->selection, fd);
 					}
@@ -1761,7 +1773,7 @@ static void vficon_item_update(ViewFileIconItem *item, GtkWidget *child)
 	gtk_widget_remove_css_class(child, "view-file-grid-selected");
 	gtk_widget_remove_css_class(child, "view-file-grid-prelight");
 	gtk_widget_remove_css_class(child, "view-file-grid-focus");
-	if (fd->selected & SELECTION_SELECTED) gtk_widget_add_css_class(child, "view-file-grid-selected");
+	if (vficon_is_selected(vf, fd)) gtk_widget_add_css_class(child, "view-file-grid-selected");
 	if (fd->selected & SELECTION_PRELIGHT) gtk_widget_add_css_class(child, "view-file-grid-prelight");
 	auto *focus = static_cast<GtkEventControllerFocus *>(g_object_get_data(G_OBJECT(vf->listview), "view-file-focus-controller"));
 	if (VFICON(vf)->focus_fd == fd && focus && gtk_event_controller_focus_contains_focus(focus))

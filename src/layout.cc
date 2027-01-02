@@ -3444,13 +3444,12 @@ static void layout_file_view_click_cb(GtkGestureClick *gesture, gint n_press, gd
 	const guint button = gtk_gesture_single_get_current_button(GTK_GESTURE_SINGLE(gesture));
 	const GdkModifierType state = gtk_event_controller_get_current_event_state(GTK_EVENT_CONTROLLER(gesture));
 
-	if (button != GDK_BUTTON_PRIMARY ||
-	    n_press != 1 ||
-	    (state & (GDK_SHIFT_MASK | GDK_CONTROL_MASK)) ||
-	    !lw->vf)
-		{
-		return;
-		}
+	if (button != GDK_BUTTON_PRIMARY || n_press != 1 || !lw->vf) return;
+
+	// The previous release is lost if its press hid the window, for example by opening fullscreen.
+	vf_drag_clear(lw->vf);
+
+	if (state & (GDK_SHIFT_MASK | GDK_CONTROL_MASK)) return;
 
 	GtkWidget *picked = gtk_widget_pick(widget, x, y, GTK_PICK_DEFAULT);
 	for (GtkWidget *work = picked; work; work = gtk_widget_get_parent(work))
@@ -3466,7 +3465,9 @@ static void layout_file_view_click_cb(GtkGestureClick *gesture, gint n_press, gd
 				}
 
 			FileData *fd = vf_find_data_by_coord(lw->vf, static_cast<gint>(file_point.x), static_cast<gint>(file_point.y), nullptr);
-			if (fd)
+			// Pressing a selected file may start a drag of the whole selection.
+			// Leave it to the file view, which selects the single file on release.
+			if (fd && !vf_is_selected(lw->vf, fd))
 				{
 				gtk_widget_grab_focus(lw->vf->listview);
 				vf_click_at_point(lw->vf, file_point.x, file_point.y, state);

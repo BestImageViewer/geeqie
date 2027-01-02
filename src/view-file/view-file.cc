@@ -192,7 +192,12 @@ static gboolean vf_press_key_cb(GtkEventControllerKey *, guint keyval, guint, Gd
  *-------------------------------------------------------------------
  */
 
-static bool vf_is_selected(const ViewFile *vf, const FileData *fd);
+/** Forget the pressed file and the files to drag. */
+void vf_drag_clear(ViewFile *vf)
+{
+	g_clear_pointer(&vf->drag_fd, file_data_unref);
+	g_clear_pointer(&vf->drag_selection, file_data_list_free);
+}
 
 static void vf_press_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 {
@@ -220,6 +225,13 @@ static void vf_press_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 	default: break;
 	}
 
+	if (event.button == GDK_BUTTON_SECONDARY)
+		{
+		// The context menu takes the release, and this press cannot start a drag.
+		vf_drag_clear(vf);
+		return;
+		}
+
 	if (!vf->drag_selection && vf->drag_fd)
 		{
 		vf->drag_selection = vf_is_selected(vf, vf->drag_fd) ? vf_selection_get_list(vf) :
@@ -235,11 +247,7 @@ static void vf_release_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
 	case FILEVIEW_ICON: vficon_release_cb(vf, event); break;
 	default: break;
 	}
-	if (!vf->drag_started)
-		{
-		g_clear_pointer(&vf->drag_fd, file_data_unref);
-		g_clear_pointer(&vf->drag_selection, file_data_list_free);
-		}
+	if (!vf->drag_started) vf_drag_clear(vf);
 }
 
 
@@ -249,7 +257,7 @@ static void vf_release_cb(ViewFile *vf, const ViewFileMouseButtonEvent &event)
  *-----------------------------------------------------------------------------
  */
 
-static bool vf_is_selected(const ViewFile *vf, const FileData *fd)
+bool vf_is_selected(const ViewFile *vf, const FileData *fd)
 {
 	switch (vf->type)
 		{
@@ -1110,6 +1118,7 @@ static void vf_popup_destroy_cb(GtkWidget *popup, gpointer data)
 	auto vf = static_cast<ViewFile *>(data);
 	if (vf->popup != popup) return;
 	// A subsequent press may already have selected another target.
+	FileData *pressed_fd = vf->drag_fd && vf->click_fd == vf->drag_fd ? vf->click_fd : nullptr;
 	vf->click_fd = static_cast<FileData *>(g_object_get_data(G_OBJECT(popup), "view-file-popup-target")); // NOTRANSLATE: Object data key.
 
 	switch (vf->type)
@@ -1118,7 +1127,7 @@ static void vf_popup_destroy_cb(GtkWidget *popup, gpointer data)
 	case FILEVIEW_ICON: vficon_popup_destroy_cb(vf); break;
 	}
 
-	vf->click_fd = nullptr;
+	vf->click_fd = pressed_fd; // Its release is still to come.
 	vf->popup = nullptr;
 	vf_collection_actions_update(vf);
 

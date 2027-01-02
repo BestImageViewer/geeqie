@@ -178,6 +178,8 @@ gint vf_index_by_fd(ViewFile *vf, FileData *in_fd);
 guint vf_count(ViewFile *vf, gint64 *bytes = nullptr);
 GList *vf_get_list(ViewFile *vf);
 FileData *vf_find_data_by_coord(ViewFile *vf, gint x, gint y, GtkTreeIter *iter);
+bool vf_is_selected(const ViewFile *vf, const FileData *fd);
+void vf_drag_clear(ViewFile *vf);
 void vf_click_at_point(ViewFile *vf, gdouble x, gdouble y, GdkModifierType state);
 
 guint vf_selection_count(ViewFile *vf, gint64 *bytes);
