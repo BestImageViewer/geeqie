@@ -110,9 +110,8 @@ enum SelectionToMarkMode {
 
 enum SelectionType {
 	SELECTION_NONE		= 0,
-	SELECTION_SELECTED	= 1 << 0,
-	SELECTION_PRELIGHT	= 1 << 1,
-	SELECTION_FOCUS		= 1 << 2
+	SELECTION_PRELIGHT	= 1 << 0,
+	SELECTION_FOCUS		= 1 << 1
 };
 
 struct FileDataChangeInfo {

@@ -1034,17 +1034,47 @@ TEST_P(RepeatedDelete, SelectedImageNavigationPreservesOrderAndWrapping)
 	options->circular_selection_lists = saved_circular;
 }
 
-TEST_P(RepeatedDelete, PressingSelectedFileKeepsSelectionForDrag)
+// The window's own click handler sees a press before the file view, so these tests use real input.
+class PointerSelection : public RepeatedDelete
 {
-	g_autofree gchar *xdotool = g_find_program_in_path("xdotool");
-	if (!xdotool || !g_getenv("DISPLAY")) GTEST_SKIP() << "Requires xdotool and X11";
-	auto *vf = layout->vf;
-	auto *window = layout->window;
-	vf_thumb_set(vf, std::get<1>(GetParam()));
-	gtk_window_present(GTK_WINDOW(window));
+protected:
+	void SetUp() override
+	{
+		RepeatedDelete::SetUp();
+		if (IsSkipped() || HasFatalFailure()) return;
+		xdotool = g_find_program_in_path("xdotool");
+		if (!xdotool || !g_getenv("DISPLAY")) GTEST_SKIP() << "Requires xdotool and X11";
+		// DISPLAY is also set by Xwayland, where xdotool cannot reach a Wayland window.
+#ifdef GDK_WINDOWING_X11
+		if (!GDK_IS_X11_DISPLAY(gtk_widget_get_display(layout->window))) GTEST_SKIP() << "Requires X11";
+#else
+		GTEST_SKIP() << "Requires X11";
+#endif
+		pointer_used = true;
+		vf = layout->vf;
+		window = layout->window;
+		vf_thumb_set(vf, std::get<1>(GetParam()));
+		gtk_window_present(GTK_WINDOW(window));
+		other = vf_index_get_data(vf, 0);
+		pressed = vf_index_get_data(vf, 1);
+		graphene_point_t ready;
+		ASSERT_TRUE(wait_for([&]() { return find_file(pressed, ready); }));
+		settle();
+	}
 
-	const auto wait_for = [](const std::function<bool()> &done)
-		{
+	void TearDown() override
+	{
+		if (pointer_used)
+			{
+			pointer({"mouseup", "1"});
+			pointer({"mouseup", "3"});
+			}
+		g_free(xdotool);
+		RepeatedDelete::TearDown();
+	}
+
+	static bool wait_for(const std::function<bool()> &done)
+	{
 		const gint64 end = g_get_monotonic_time() + (5 * G_TIME_SPAN_SECOND);
 		while (!done() && g_get_monotonic_time() < end)
 			{
@@ -1052,42 +1082,38 @@ TEST_P(RepeatedDelete, PressingSelectedFileKeepsSelectionForDrag)
 			g_usleep(1000);
 			}
 		return done();
-		};
-	const auto settle = []()
-		{
+	}
+
+	static void settle()
+	{
 		const gint64 end = g_get_monotonic_time() + (300 * G_TIME_SPAN_MILLISECOND);
 		while (g_get_monotonic_time() < end)
 			{
 			while (g_main_context_iteration(nullptr, FALSE)) {}
 			g_usleep(1000);
 			}
-		};
-	const auto pointer = [xdotool](std::vector<const gchar *> args)
-		{
+	}
+
+	bool pointer(std::vector<const gchar *> args) const
+	{
 		args.insert(args.begin(), xdotool);
 		args.push_back(nullptr);
 		gint status = 0;
 		return g_spawn_sync(nullptr, const_cast<gchar **>(args.data()), nullptr, G_SPAWN_DEFAULT,
 		                    nullptr, nullptr, nullptr, nullptr, &status, nullptr) &&
 		       g_spawn_check_wait_status(status, nullptr);
-		};
-	struct ReleaseMouse
-	{
-		const decltype(pointer) &run;
-		~ReleaseMouse() { run({"mouseup", "1"}); }
-	} release_mouse{pointer};
+	}
 
-	auto *pressed = vf_index_get_data(vf, 1);
-	auto *other = vf_index_get_data(vf, 0);
-	const auto select_first_two = [vf, pressed, other]()
-		{
+	void select_first_two() const
+	{
 		g_autoptr(FileDataList) files = g_list_append(nullptr, file_data_ref(other));
 		files = g_list_append(files, file_data_ref(pressed));
 		vf_select_none(vf);
 		vf_select_list(vf, files);
-		};
-	const auto find_file = [vf](const FileData *fd, graphene_point_t &point)
-		{
+	}
+
+	bool find_file(const FileData *fd, graphene_point_t &point) const
+	{
 		for (int y = 0; y < gtk_widget_get_height(vf->listview); y += 4)
 			for (int x = 0; x < gtk_widget_get_width(vf->listview); x += 4)
 				if (vf_find_data_by_coord(vf, x, y, nullptr) == fd)
@@ -1096,29 +1122,46 @@ TEST_P(RepeatedDelete, PressingSelectedFileKeepsSelectionForDrag)
 					return true;
 					}
 		return false;
-		};
-	const auto press = [&](const FileData *fd, const gchar *button)
-		{
-		graphene_point_t point;
-		graphene_point_t window_point;
-		if (!find_file(fd, point) || !gtk_widget_compute_point(vf->listview, window, &point, &window_point)) return false;
-		const std::string x = std::to_string(static_cast<int>(window_point.x));
-		const std::string y = std::to_string(static_cast<int>(window_point.y));
-		// Displaying another image replaces the window title.
-		gtk_window_set_title(GTK_WINDOW(window), "Geeqie drag selection test");
-		gdk_display_flush(gtk_widget_get_display(window));
-		return pointer({"search", "--name", "^Geeqie drag selection test$",
-		                "mousemove", "--window", "%1", x.c_str(), y.c_str(), "mousedown", button});
-		};
-	graphene_point_t ready;
-	ASSERT_TRUE(wait_for([&]() { return find_file(pressed, ready); }));
-	settle();
+	}
 
-	// The window's own click handler sees the press first, so use real input.
+	bool press_at(const graphene_point_t &point, const gchar *button) const
+	{
+		graphene_point_t window_point;
+		if (!gtk_widget_compute_point(vf->listview, window, &point, &window_point)) return false;
+		// GTK uses logical coordinates, xdotool uses X11 pixels.
+		const int scale = gtk_widget_get_scale_factor(window);
+		const std::string x = std::to_string(static_cast<int>(window_point.x * scale));
+		const std::string y = std::to_string(static_cast<int>(window_point.y * scale));
+		// Displaying another image replaces the window title.
+		gtk_window_set_title(GTK_WINDOW(window), "Geeqie pointer selection test");
+		gdk_display_flush(gtk_widget_get_display(window));
+		return pointer({"search", "--name", "^Geeqie pointer selection test$",
+		                "mousemove", "--window", "%1", x.c_str(), y.c_str(), "mousedown", button});
+	}
+
+	bool press(const FileData *fd, const gchar *button) const
+	{
+		graphene_point_t point;
+		return find_file(fd, point) && press_at(point, button);
+	}
+
+	ViewFile *vf = nullptr;
+	GtkWidget *window = nullptr;
+	FileData *other = nullptr;
+	FileData *pressed = nullptr;
+	gchar *xdotool = nullptr;
+	bool pointer_used = false;
+};
+
+INSTANTIATE_TEST_SUITE_P(FileViews, PointerSelection,
+                        testing::Combine(testing::Values(FILEVIEW_LIST, FILEVIEW_ICON), testing::Bool()));
+
+TEST_P(PointerSelection, PressingSelectedFileKeepsSelectionForDrag)
+{
 	select_first_two();
 	ASSERT_EQ(vf_selection_count(vf, nullptr), 2U);
 	ASSERT_TRUE(press(pressed, "1"));
-	ASSERT_TRUE(wait_for([vf, pressed]() { return vf->drag_fd == pressed; }));
+	ASSERT_TRUE(wait_for([this]() { return vf->drag_fd == pressed; }));
 	settle();
 	EXPECT_EQ(vf_selection_count(vf, nullptr), 2U);
 
@@ -1132,7 +1175,7 @@ TEST_P(RepeatedDelete, PressingSelectedFileKeepsSelectionForDrag)
 	EXPECT_EQ(g_list_length(vf->drag_selection), 2U);
 	EXPECT_EQ(vf_selection_count(vf, nullptr), 2U);
 	ASSERT_TRUE(pointer({"mouseup", "1"}));
-	ASSERT_TRUE(wait_for([vf]() { return !vf->drag_fd; }));
+	ASSERT_TRUE(wait_for([this]() { return !vf->drag_fd; }));
 	settle();
 	EXPECT_EQ(vf_selection_count(vf, nullptr), 2U);
 
@@ -1141,14 +1184,14 @@ TEST_P(RepeatedDelete, PressingSelectedFileKeepsSelectionForDrag)
 	settle();
 	EXPECT_EQ(vf_selection_count(vf, nullptr), 2U);
 	ASSERT_TRUE(pointer({"mouseup", "1"}));
-	EXPECT_TRUE(wait_for([vf]() { return vf_selection_count(vf, nullptr) == 1; }));
+	EXPECT_TRUE(wait_for([this]() { return vf_selection_count(vf, nullptr) == 1; }));
 	EXPECT_TRUE(vf_is_selected(vf, pressed));
-	EXPECT_TRUE(wait_for([this, pressed]() { return layout_image_get_fd(layout) == pressed; }));
+	EXPECT_TRUE(wait_for([this]() { return layout_image_get_fd(layout) == pressed; }));
 
 	// A context menu takes the release, which must not affect the next press.
 	select_first_two();
 	ASSERT_TRUE(press(pressed, "3"));
-	ASSERT_TRUE(wait_for([vf]() { return vf->popup != nullptr; }));
+	ASSERT_TRUE(wait_for([this]() { return vf->popup != nullptr; }));
 	settle();
 	ASSERT_TRUE(pointer({"mouseup", "3"}));
 	settle();
@@ -1158,8 +1201,66 @@ TEST_P(RepeatedDelete, PressingSelectedFileKeepsSelectionForDrag)
 	ASSERT_TRUE(press(other, "1"));
 	settle();
 	ASSERT_TRUE(pointer({"mouseup", "1"}));
-	EXPECT_TRUE(wait_for([vf]() { return vf_selection_count(vf, nullptr) == 1; }));
+	EXPECT_TRUE(wait_for([this]() { return vf_selection_count(vf, nullptr) == 1; }));
 	EXPECT_TRUE(vf_is_selected(vf, other));
+}
+
+TEST_P(PointerSelection, PressAfterDoubleClickUsesThePressedFile)
+{
+	const gboolean saved_hide = options->hide_window_in_fullscreen;
+	options->hide_window_in_fullscreen = TRUE;
+	// The fullscreen window hides this one, so the second release never arrives.
+	EXPECT_TRUE(press(other, "1"));
+	EXPECT_TRUE(pointer({"mouseup", "1", "mousedown", "1"}));
+	EXPECT_TRUE(wait_for([this]() { return layout->full_screen != nullptr; }));
+	EXPECT_TRUE(pointer({"mouseup", "1"}));
+	settle();
+	vf_select_none(vf);
+	vf_select_by_fd(vf, pressed);
+	layout_image_full_screen_stop(layout);
+	options->hide_window_in_fullscreen = saved_hide;
+	ASSERT_TRUE(wait_for([this]() { return gtk_widget_get_mapped(vf->listview); }));
+	settle();
+
+	ASSERT_TRUE(press(pressed, "1"));
+	settle();
+	EXPECT_EQ(vf->drag_fd, pressed);
+	EXPECT_TRUE(vf_is_selected(vf, pressed));
+	EXPECT_FALSE(vf_is_selected(vf, other));
+	ASSERT_TRUE(pointer({"mouseup", "1"}));
+	settle();
+	EXPECT_TRUE(vf_is_selected(vf, pressed));
+	EXPECT_EQ(vf_selection_count(vf, nullptr), 1U);
+}
+
+TEST_P(PointerSelection, PressBeforeTheClosedMenuIsDetachedStillSelectsOnRelease)
+{
+	select_first_two();
+	ASSERT_TRUE(press(pressed, "3"));
+	ASSERT_TRUE(wait_for([this]() { return vf->popup != nullptr; }));
+	settle();
+	ASSERT_TRUE(pointer({"mouseup", "3"}));
+	settle();
+	// Other work can delay the low priority source that detaches a closed menu.
+	const guint busy = g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, +[](gpointer) -> gboolean { g_usleep(100); return G_SOURCE_CONTINUE; }, nullptr, nullptr);
+	const auto run = [](const std::function<bool()> &done)
+		{
+		const gint64 end = g_get_monotonic_time() + (5 * G_TIME_SPAN_SECOND);
+		while (!done() && g_get_monotonic_time() < end) g_main_context_iteration(nullptr, FALSE);
+		return done();
+		};
+	gtk_popover_popdown(GTK_POPOVER(vf->popup));
+	const gint64 closing = g_get_monotonic_time() + (300 * G_TIME_SPAN_MILLISECOND);
+	run([closing]() { return g_get_monotonic_time() > closing; });
+	EXPECT_NE(vf->popup, nullptr);
+	EXPECT_TRUE(press(pressed, "1"));
+	EXPECT_TRUE(run([this]() { return vf->drag_fd == pressed; }));
+	g_source_remove(busy);
+	ASSERT_TRUE(wait_for([this]() { return vf->popup == nullptr; }));
+	EXPECT_EQ(vf_selection_count(vf, nullptr), 2U);
+	ASSERT_TRUE(pointer({"mouseup", "1"}));
+	EXPECT_TRUE(wait_for([this]() { return vf_selection_count(vf, nullptr) == 1; }));
+	EXPECT_TRUE(vf_is_selected(vf, pressed));
 }
 
 TEST_P(RepeatedDelete, SelectionIsSeparateInEachWindow)
@@ -1181,6 +1282,32 @@ TEST_P(RepeatedDelete, SelectionIsSeparateInEachWindow)
 	EXPECT_TRUE(vf_is_selected(layout->vf, first));
 	EXPECT_FALSE(vf_is_selected(layout->vf, second));
 	EXPECT_FALSE(vf_is_selected(other->vf, first));
+	EXPECT_TRUE(vf_is_selected(other->vf, second));
+
+	// A refresh must not pick up files selected in the other window.
+	vf_refresh(layout->vf);
+	EXPECT_EQ(vf_selection_count(layout->vf, nullptr), 1U);
+	EXPECT_TRUE(vf_is_selected(layout->vf, first));
+
+	// Both windows can select the same file.
+	vf_select_by_fd(other->vf, first);
+	EXPECT_EQ(vf_selection_count(other->vf, nullptr), 1U);
+	EXPECT_TRUE(vf_is_selected(other->vf, first));
+	EXPECT_TRUE(vf_is_selected(layout->vf, first));
+
+	// Deselecting it in one window keeps it selected in the other.
+	vf_select_none(other->vf);
+	EXPECT_FALSE(vf_is_selected(other->vf, first));
+	EXPECT_TRUE(vf_is_selected(layout->vf, first));
+	vf_refresh(layout->vf);
+	EXPECT_EQ(vf_selection_count(layout->vf, nullptr), 1U);
+	EXPECT_TRUE(vf_is_selected(layout->vf, first));
+
+	vf_select_all(other->vf);
+	vf_select_invert(layout->vf);
+	EXPECT_FALSE(vf_is_selected(layout->vf, first));
+	EXPECT_TRUE(vf_is_selected(layout->vf, second));
+	EXPECT_TRUE(vf_is_selected(other->vf, first));
 	EXPECT_TRUE(vf_is_selected(other->vf, second));
 }
 
@@ -1467,6 +1594,41 @@ GtkWidget *find_file_widget(GtkWidget *widget, FileData *fd)
 		if (auto *found = find_file_widget(child, fd)) return found;
 		}
 	return nullptr;
+}
+
+TEST_P(RepeatedDelete, IconHighlightFollowsSelectionOfItsWindow)
+{
+	if (layout->vf->type != FILEVIEW_ICON) GTEST_SKIP() << "Requires icon view";
+	g_autofree gchar *type = g_strdup_printf("%d", std::get<0>(GetParam()));
+	g_autofree gchar *startup = g_strdup_printf("%d", STARTUP_PATH_HOME);
+	const gchar *names[] = {"file_view_type", "home_path", "startup_path", nullptr};
+	const gchar *values[] = {type, directory, startup, nullptr};
+	std::unique_ptr<LayoutWindow, decltype(&layout_free)> other(layout_new_from_config(names, values, FALSE), layout_free);
+	ASSERT_NE(other, nullptr);
+	auto *fd = vf_index_get_data(layout->vf, 0);
+	gtk_window_present(GTK_WINDOW(layout->window));
+	gtk_window_present(GTK_WINDOW(other->window));
+	const gint64 end = g_get_monotonic_time() + (5 * G_TIME_SPAN_SECOND);
+	while ((!find_file_widget(layout->vf->listview, fd) || !find_file_widget(other->vf->listview, fd)) && g_get_monotonic_time() < end)
+		{
+		while (g_main_context_iteration(nullptr, FALSE)) {}
+		g_usleep(1000);
+		}
+	const auto highlighted = [fd](const LayoutWindow *lw)
+		{
+		auto *widget = find_file_widget(lw->vf->listview, fd);
+		return widget && gtk_widget_has_css_class(widget, "view-file-grid-selected");
+		};
+
+	vf_select_none(other->vf);
+	vf_select_by_fd(layout->vf, fd);
+	EXPECT_TRUE(highlighted(layout));
+	EXPECT_FALSE(highlighted(other.get()));
+	vf_select_by_fd(other->vf, fd);
+	EXPECT_TRUE(highlighted(other.get()));
+	vf_select_none(layout->vf);
+	EXPECT_FALSE(highlighted(layout));
+	EXPECT_TRUE(highlighted(other.get()));
 }
 
 #ifndef SHOW_ALL_DEPRECATED_WARNINGS
