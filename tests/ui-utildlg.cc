@@ -6,6 +6,7 @@
 
 #include "options.h"
 #include "ui-utildlg.h"
+#include "utilops.h"
 
 namespace
 {
@@ -46,6 +47,23 @@ TEST(FolderContentsDialog, CheckboxSkipAndCancel)
 			EXPECT_EQ(recursive, response == 1);
 			}
 		}
+	g_application_set_default(previous_app);
+}
+
+TEST(FileOperationWarning, IsShown)
+{
+	if (!gtk_init_check() || !gdk_display_get_default()) GTEST_SKIP() << "Requires a display";
+	if (!options) options = conf_options_new();
+	GApplication *previous_app = g_application_get_default();
+	g_autoptr(GtkApplication) app = gtk_application_new("org.geeqie.FileOperationWarningTest", G_APPLICATION_NON_UNIQUE);
+	ASSERT_TRUE(g_application_register(G_APPLICATION(app), nullptr, nullptr));
+	g_application_set_default(G_APPLICATION(app));
+
+	auto *gd = file_util_warning_dialog("Rename failed", "Another operation in progress.", "dialog-error", nullptr);
+	EXPECT_TRUE(gtk_widget_get_visible(gd->dialog));
+	// OK closes the dialog.
+	g_signal_emit_by_name(gtk_widget_get_last_child(gd->hbox), "clicked");
+
 	g_application_set_default(previous_app);
 }
 
